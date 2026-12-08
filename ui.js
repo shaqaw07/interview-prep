@@ -8,7 +8,7 @@
   let db = C.createEmptyDb();
   const QL = window.QuickLogic;
   const ML = window.MobileLogic;
-  const APP_BUILD = '1.3.0';
+  const APP_BUILD = '1.3.2';
   const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
   let view = { name: 'home' };
   let attempt = null; // the attempt being taken (also lives in db.attempts)
@@ -21,7 +21,8 @@
   const liveState = { query: '', theme: '', open: '', full: {}, all: {}, blank: false }; // the Live interview page (nothing here is saved)
   const STORY_ROWS_SHOWN = 3; // story rows shown before "Show all"
   let showAllFor = ''; // card whose full story list is open in practice (not saved)
-  let hintFor = ''; // id of the card whose story hint is open in practice (not saved)
+  let hintFor = ''; // id of the card whose hint is open in practice (not saved)
+  let hintLevel = 1; // for the two-step Hint on cards without a story: 1 = the start line, 2 = more help (not saved)
 
   // ---------- tiny DOM helper ----------
   function h(tag, props, ...kids) {
@@ -698,7 +699,7 @@
     const t = swTarget(q);
     return h('div', { class: 'stopwatch', id: 'stopwatch' },
       h('span', { id: 'swText', class: 'swtime ' + swClass(q, swMs()), 'aria-label': 'stopwatch' }, C.formatDuration(swMs())),
-      h('button', { id: 'swBtn', onclick: () => swToggle(q) }, sw.running ? 'Stop (S)' : 'Start stopwatch (S)'),
+      h('button', { id: 'swBtn', onclick: () => swToggle(q) }, (sw.running ? 'Stop' : 'Start stopwatch') + kbd(' (S)')),
       h('button', { id: 'swReset', disabled: !sw.elapsed && !sw.running, onclick: () => swReset(q) }, 'Reset'),
       h('span', { class: 'small muted' }, 'Aim for ' + t[0] + ' to ' + t[1] + ' seconds.'));
   }
@@ -803,9 +804,10 @@
     return box;
   }
 
-  // Before the answer is revealed: a tap-to-show hint of which story to tell (titles and themes only; tap one for its 60-second version).
+  // Before the answer is revealed: a tap-to-show hint. Story cards (they have themes): which story to tell (titles and themes only; tap one for its 60-second version).
+  // The opening, screening and closing cards without a story get a two-step hint instead: how to start, then "More help" (see hintStepsBlock).
   function hintBlock(q) {
-    if (!Array.isArray(q.themes) || !q.themes.length) return null;
+    if (!Array.isArray(q.themes) || !q.themes.length) return hintStepsBlock(q);
     const hk = attempt.id + ':' + q.id;
     const open = hintFor === hk;
     const box = h('div', { class: 'hintbox', id: 'hintBox' },
@@ -820,12 +822,42 @@
     return box;
   }
 
+  // Two steps, never saved and never scored. Step 1 is the start line of your written answer (or its first sentence, or the card's first key point);
+  // "More help" adds your short summary (or the card's key points when none is written).
+  function hintStepsBlock(q) {
+    const hf = C.hintFor(db, q);
+    if (!hf) return null;
+    const hk = attempt.id + ':' + q.id;
+    const open = hintFor === hk;
+    const box = h('div', { class: 'hintbox', id: 'hintBox' },
+      h('button', { id: 'hintBtn', 'aria-expanded': open ? 'true' : 'false', onclick: () => { hintFor = open ? '' : hk; hintLevel = 1; render(true); startTimerKeep(); } }, (open ? 'Hide hint' : 'Hint: how do I start?') + kbd(' (H)')));
+    if (!open) return box;
+    const more = hintLevel >= 2;
+    box.appendChild(h('div', { class: 'small muted', style: 'margin-top:6px' }, hf.step1From === 'keypoint' ? 'First thing to cover:' : 'Start with:'));
+    if (hf.step1) box.appendChild(h('div', { id: 'hintStep1', style: 'white-space:pre-wrap' }, hf.step1));
+    if (hf.state === 'empty') {
+      const noBackup = ML.needsImport(C, db);
+      box.appendChild(h('p', { class: 'small', id: 'hintEmpty', style: 'margin:6px 0' }, noBackup ? 'Your answers are not on this phone yet. Restore your backup file (Import) to bring them over.' : 'You have not written this answer yet. Write it in My answers before the interview.'));
+      box.appendChild(h('button', { id: 'hintAnswersBtn', onclick: () => go({ name: 'answers' }) }, 'Open my answers'));
+    }
+    if (!more) {
+      box.appendChild(h('div', { style: 'margin-top:8px' }, h('button', { id: 'hintMoreBtn', onclick: () => { hintLevel = 2; render(true); startTimerKeep(); } }, 'More help')));
+    } else if (hf.step2) {
+      box.appendChild(h('div', { class: 'small muted', style: 'margin-top:8px' }, 'In short:'));
+      box.appendChild(h('div', { id: 'hintStep2', style: 'white-space:pre-wrap' }, hf.step2));
+    } else if (hf.points.length) {
+      box.appendChild(h('div', { class: 'small muted', style: 'margin-top:8px' }, 'Cover these points:'));
+      box.appendChild(h('ul', { id: 'hintStep2', style: 'margin:4px 0 0 18px;padding:0' }, ...hf.points.map((x) => h('li', null, x))));
+    }
+    return box;
+  }
+
   VIEWS.take = function renderTake() {
     const a = attempt;
     const p = db.tracks[a.trackId];
     $('crumb').textContent = '/ ' + p.name + ' / ' + a.setTitle + ' (' + a.mode + ' mode)';
     const q = C.currentQuestion(a);
-    if (hintFor && hintFor !== a.id + ':' + q.id) hintFor = ''; // the hint belongs to one visit to one card
+    if (hintFor && hintFor !== a.id + ':' + q.id) { hintFor = ''; hintLevel = 1; } // the hint belongs to one visit to one card
     if (showAllFor && showAllFor !== a.id + ':' + q.id) showAllFor = ''; // so does "Show all"
     const kind = C.kindOf(q);
     const checked = !!a.checked[q.id];
@@ -912,7 +944,7 @@
     });
     right.appendChild(grid);
     right.appendChild(h('div', { class: 'small muted legend', style: 'margin-top:10px' }, 'Blue = answered or rated. Flag mark = flagged.'));
-    if (!TOUCH) right.appendChild(h('div', { class: 'small muted', style: 'margin-top:8px' }, (kind === 'mc' ? 'Keys: A-H or 1-8 choose, Enter checks (study), ' : 'Keys: Enter reveals, 1 2 3 rate, S stopwatch, ') + '← → move, F flag' + (a.pauseAllowed ? ', P pause' : '') + '.'));
+    if (!TOUCH) right.appendChild(h('div', { class: 'small muted', style: 'margin-top:8px' }, (kind === 'mc' ? 'Keys: A-H or 1-8 choose, Enter checks (study), ' : 'Keys: Enter reveals, 1 2 3 rate, S stopwatch, ' + ((Array.isArray(q.themes) && q.themes.length) || C.hintCardKind(q) ? 'H hint, ' : '')) + '← → move, F flag' + (a.pauseAllowed ? ', P pause' : '') + '.'));
 
     root.appendChild(h('div', { class: 'take' }, left, right));
 
@@ -1359,10 +1391,19 @@
     const meta = h('span', { class: 'small muted', 'data-meta': item.id });
     const saved = h('span', { class: 'small muted', 'data-saved': item.id });
     const refreshMeta = () => { const w = C.wordCount(ta.value); meta.textContent = w ? w + ' words, about ' + C.spokenSeconds(w) + ' seconds spoken' : 'Not written yet'; };
-    const saveIt = () => { const r = C.saveAnswer(db, { id: item.id, title: item.title, text: ta.value }, Date.now()); if (r.ok) { save(); saved.textContent = 'Saved.'; } };
+    // Optional hint lines for the Hint on practice cards (empty first line = your first sentence; empty summary = the card's key points)
+    const startIn = h('input', { type: 'text', id: 'hintStart_' + item.id, maxlength: String(C.START_MAX), 'aria-label': 'Hint start line for ' + item.title, placeholder: 'Empty: the first sentence of your answer', style: 'width:100%;min-width:0' });
+    startIn.value = item.start || '';
+    const hintIn = h('textarea', { id: 'hintSummary_' + item.id, maxlength: String(C.HINT_MAX), 'aria-label': 'Hint summary for ' + item.title, placeholder: 'Empty: the key points of the card', style: 'min-height:56px;font:inherit' });
+    hintIn.value = item.hint || '';
+    const hintState = h('span', { class: 'small muted' });
+    const refreshHint = () => { hintState.textContent = startIn.value.trim() || hintIn.value.trim() ? 'written' : 'none'; };
+    const saveIt = () => { const r = C.saveAnswer(db, { id: item.id, title: item.title, text: ta.value, start: startIn.value, hint: hintIn.value }, Date.now()); if (r.ok) { save(); saved.textContent = 'Saved.'; } };
     ta.addEventListener('input', () => { refreshMeta(); saved.textContent = ''; });
     ta.addEventListener('change', saveIt);
+    [startIn, hintIn].forEach((el) => { el.addEventListener('input', () => { refreshHint(); saved.textContent = ''; }); el.addEventListener('change', saveIt); });
     refreshMeta();
+    refreshHint();
     const card = h('div', { class: 'card', 'data-answer': item.id },
       h('div', { class: 'row between' }, h('strong', null, item.title),
         item.custom ? h('button', { class: 'danger', 'data-act': 'delete', onclick: async () => { if (await confirmBox('Delete this answer?', 'Delete "' + item.title + '"?', 'Delete', 'danger')) { C.deleteAnswer(db, item.id); save(); render(true); } } }, 'Delete') : null),
@@ -1373,7 +1414,11 @@
           if (ta.value.trim() && !(await confirmBox('Replace your text?', 'Your current text will be replaced by the fill-in starter. You cannot undo this.', 'Replace', 'danger'))) return;
           ta.value = item.template.template; refreshMeta(); saveIt(); ta.focus();
         } }, 'Start from a fill-in template') : null,
-        h('button', { 'data-act': 'save', onclick: saveIt }, 'Save')));
+        h('button', { 'data-act': 'save', onclick: saveIt }, 'Save')),
+      h('details', { id: 'hintLines_' + item.id, style: 'margin-top:8px' }, h('summary', null, 'Hint lines for practice (optional): ', hintState),
+        h('p', { class: 'small muted', style: 'margin:6px 0' }, 'The Hint on the opening, screening and closing cards shows the first line, and "More help" shows the summary. Leave them empty and the Hint uses the first sentence of your answer, then the key points of the card.'),
+        h('label', { for: 'hintStart_' + item.id }, 'First line (up to ' + C.START_MAX + ' characters)'), startIn,
+        h('label', { for: 'hintSummary_' + item.id, style: 'margin-top:6px;display:block' }, 'Short summary (one or two sentences, up to ' + C.HINT_MAX + ' characters)'), hintIn));
     return card;
   }
 
@@ -1918,7 +1963,7 @@
     const body = h('div', null,
       h('p', null, 'Everything (tracks, interview sets, results, unfinished attempts, your stories, your answers and any saved Claude feedback) is stored on this phone by the app. Save a backup file now and then.'),
       h('div', { class: 'row' },
-        h('button', { class: 'primary', id: 'saveBackupBtn', onclick: () => { download('interview-prep-backup-' + stamp() + '.json', JSON.stringify(C.makeBackup(db, Date.now()), null, 1), 'application/json', () => { setMeta({ lastBackupAt: Date.now() }); const l = $('lastBackupLine'); if (l) l.textContent = 'Last backup: ' + dateText(Date.now()) + '.'; }); } }, 'Save backup file'),
+        h('button', { class: 'primary', id: 'saveBackupBtn', onclick: () => { download('interview-prep-backup-' + stamp() + '.json', JSON.stringify(C.makeBackup(db, Date.now()), null, 1), 'application/json', () => { setMeta({ lastBackupAt: Date.now() }); const l = $('lastBackupLine'); if (l) l.textContent = 'Last backup: ' + dateText(Date.now()) + '.'; renderKeepModal(); }); } }, 'Save backup file'),
         h('button', { onclick: () => { document.querySelectorAll('.modal-back').forEach((m) => m.remove()); openImport(); } }, 'Restore from file...')),
       h('p', { class: 'small', id: 'lastBackupLine' }, getMeta().lastBackupAt ? 'Last backup: ' + dateText(getMeta().lastBackupAt) + '.' : 'No backup saved yet.'),
       h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.3 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
@@ -1955,7 +2000,14 @@
     else if (k === 'f') { C.toggleFlag(attempt, q); persist(); render(true); }
     else if (k === 'p' && attempt.pauseAllowed) doPause();
     else if (k === 's' && kind !== 'mc' && !attempt.checked[q.id]) swToggle(q);
-    else if (k === 'h' && kind !== 'mc' && !attempt.checked[q.id] && Array.isArray(q.themes) && q.themes.length) { const hk = attempt.id + ':' + q.id; hintFor = hintFor === hk ? '' : hk; render(true); startTimerKeep(); }
+    else if (k === 'h' && kind !== 'mc' && !attempt.checked[q.id] && ((Array.isArray(q.themes) && q.themes.length) || C.hintCardKind(q))) {
+      const hk = attempt.id + ':' + q.id;
+      if (Array.isArray(q.themes) && q.themes.length) hintFor = hintFor === hk ? '' : hk;
+      else if (hintFor !== hk) { hintFor = hk; hintLevel = 1; } // a card without a story: H goes from closed to start line to more help and back to closed
+      else if (hintLevel < 2) hintLevel = 2;
+      else { hintFor = ''; hintLevel = 1; }
+      render(true); startTimerKeep();
+    }
     else if (k === 'enter') {
       if (kind === 'mc') { if (attempt.mode === 'study' && !attempt.checked[q.id] && C.checkQuestion(attempt, q)) { persist(); render(true); } }
       else if (!attempt.checked[q.id]) { e.preventDefault(); reveal(q); }

@@ -14,10 +14,10 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.3.0';
+  const APP_VERSION = '1.3.1';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
-  const SEED_LEVEL = 7; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
+  const SEED_LEVEL = 8; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
   // Cards added to a starter set after the first release. Existing libraries get each one once, when their seedLevel is below `since`.
   const SEED_ADDED_CARDS = [
     { since: 2, trackId: 'general', setId: 'general-interview', id: 'gen-why-hire' },
@@ -121,6 +121,12 @@
   }
   const themeIds = STORY_THEMES.map((t) => t.id);
   const CUE_MAX = 60;
+  // Optional hint lines on a prepared answer, used by the two-step Hint on the opening, screening and closing cards that have no story:
+  // `start` (step 1; empty means the first sentence of the answer) and `hint` (step 2, a short summary; empty means the card's key points).
+  const START_MAX = 140;
+  const HINT_MAX = 280;
+  const HINT_PHASES = ['opening', 'screen', 'behavioral', 'closing'];
+  function cleanHintLine(v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; }
 
   function pushErr(errors, msg) {
     if (errors.length < MAX_ERRORS) errors.push(msg);
@@ -838,6 +844,7 @@
     let ns = 0;
     let na = 0;
     let nc = 0;
+    let nh = 0;
     const kept = [];
     const addedTitles = [];
     (Array.isArray(mine.stories) ? mine.stories : []).forEach((s) => {
@@ -855,12 +862,23 @@
     const addedAnswers = [];
     (Array.isArray(mine.answers) ? mine.answers : []).forEach((a) => {
       if (!isObj(a)) return;
+      // An existing answer keeps its wording, but a missing hint line is filled in (never replaced), like the story cue lines.
+      // Only while the answer still says what the app shipped: a hint line describes that wording, so it is not added to an answer you rewrote.
+      const have = db.answers[a.id];
+      if (have && typeof have.text === 'string' && have.text.trim() && have.text.trim() === String(a.text || '').trim()) {
+        const st = cleanHintLine(a.start, START_MAX);
+        const hn = cleanHintLine(a.hint, HINT_MAX);
+        let add = false;
+        if (st && !cleanHintLine(have.start, START_MAX)) { have.start = st; add = true; }
+        if (hn && !cleanHintLine(have.hint, HINT_MAX)) { have.hint = hn; add = true; }
+        if (add) nh += 1;
+      }
       // Same rule as for stories: a library that already received the answers (cuesOnly) only gets an answer marked `since: N` (N above the library's level), once.
       const newer = typeof a.since === 'number' && opts && typeof opts.level === 'number' && a.since > opts.level;
       if (opts && opts.cuesOnly && !newer) return;
       const cur = db.answers[a.id];
       if (cur && typeof cur.text === 'string' && cur.text.trim()) { if (cur.text.trim() !== String(a.text || '').trim()) kept.push(cur.title); return; }
-      if (saveAnswer(db, { id: a.id, title: a.title, text: a.text }, t).ok) { na += 1; addedAnswers.push(a.title); }
+      if (saveAnswer(db, { id: a.id, title: a.title, text: a.text, start: a.start, hint: a.hint }, t).ok) { na += 1; addedAnswers.push(a.title); }
     });
     const storiesNote = 'Added ' + ns + ' new ' + (ns === 1 ? 'story' : 'stories') + ' to My story bank: ' + addedTitles.join('; ') + '.';
     const answersNote = 'Added ' + na + ' new prepared ' + (na === 1 ? 'answer' : 'answers') + ' to My answers: ' + addedAnswers.join('; ') + '.';
@@ -871,6 +889,7 @@
     else if (ns) notes.push(storiesNote);
     else if (na) notes.push(answersNote);
     if (nc) notes.push('Added a short cue line to ' + nc + ' ' + (nc === 1 ? 'story' : 'stories') + ' (shown on the new Live interview page).');
+    if (nh) notes.push('Added hint lines to ' + nh + ' prepared ' + (nh === 1 ? 'answer' : 'answers') + ' (used by the new two-step Hint on the opening, screening and closing cards).');
     if (kept.length) notes.push('Kept your own wording for: ' + kept.join('; ') + '.');
     return notes;
   }
@@ -1324,6 +1343,11 @@
     if (!isObj(answer) || !isId(answer.id) || !nonEmpty(answer.title)) return { ok: false, errors: ['An answer needs an id and a title.'] };
     const prev = db.answers[answer.id];
     const a = { id: answer.id, title: answer.title.trim(), text: typeof answer.text === 'string' ? answer.text : '', createdAt: prev ? prev.createdAt : now, updatedAt: now };
+    // The hint lines are optional: left out of the call they are kept as they were; an empty line clears one; the key is only stored when there is text.
+    const start = answer.start === undefined ? cleanHintLine(prev && prev.start, START_MAX) : cleanHintLine(answer.start, START_MAX);
+    const hint = answer.hint === undefined ? cleanHintLine(prev && prev.hint, HINT_MAX) : cleanHintLine(answer.hint, HINT_MAX);
+    if (start) a.start = start;
+    if (hint) a.hint = hint;
     db.answers[a.id] = a;
     return { ok: true, answer: a };
   }
@@ -1334,11 +1358,38 @@
   function answersList(db) {
     const list = ANSWER_TEMPLATES.map((t) => {
       const a = db.answers[t.id];
-      return { id: t.id, title: t.title, text: a ? a.text : '', updatedAt: a ? a.updatedAt : 0, template: t, custom: false };
+      return { id: t.id, title: t.title, text: a ? a.text : '', start: a && a.start ? a.start : '', hint: a && a.hint ? a.hint : '', updatedAt: a ? a.updatedAt : 0, template: t, custom: false };
     });
     Object.values(db.answers).filter((a) => !ANSWER_TEMPLATES.some((t) => t.id === a.id)).sort((a, b) => b.updatedAt - a.updatedAt)
-      .forEach((a) => list.push({ id: a.id, title: a.title, text: a.text, updatedAt: a.updatedAt, template: null, custom: true }));
+      .forEach((a) => list.push({ id: a.id, title: a.title, text: a.text, start: a.start || '', hint: a.hint || '', updatedAt: a.updatedAt, template: null, custom: true }));
     return list;
+  }
+
+  // ---------- the two-step Hint for cards without a story (opening, screening and closing cards) ----------
+  // Null for any other card (story cards keep their own Hint). Otherwise: step1 (a start line), step2 (a short summary or, when none is
+  // written, the card's key points as a list), and the state: 'written' (your answer is there), 'empty' (the card points to an answer you have
+  // not written) or 'none' (the card has no answer to write). Display only: nothing here changes the library.
+  function hintCardKind(q) {
+    return !!q && kindOf(q) === 'recall' && HINT_PHASES.indexOf(q.phase) >= 0 && !(Array.isArray(q.themes) && q.themes.length);
+  }
+  function hintFor(db, q) {
+    if (!hintCardKind(q)) return null;
+    const fill = (t) => fillText(t, db.interview);
+    const points = checklistOf(q).map((x) => String(x));
+    const entry = q.answerRef ? answersList(db).find((x) => x.id === q.answerRef) : null;
+    const written = !!(entry && entry.text.trim());
+    const state = written ? 'written' : (q.answerRef ? 'empty' : 'none');
+    let step1 = '';
+    let step1From = 'keypoint';
+    let step2 = '';
+    if (written) {
+      if (entry.start) { step1 = fill(entry.start); step1From = 'start'; }
+      // (firstLine adds three dots to what it cuts, so START_MAX - 2 keeps the line within START_MAX)
+      else { step1 = firstLine(fill(entry.text), START_MAX - 2); step1From = 'sentence'; }
+      if (entry.hint) step2 = fill(entry.hint);
+    }
+    if (!step1) { step1 = points[0] || ''; step1From = 'keypoint'; }
+    return { state, answerRef: q.answerRef || '', title: entry ? entry.title : '', step1, step1From, step2, points };
   }
 
   // ---------- "This interview": details you type once, and the written answers fill in ----------
@@ -1523,7 +1574,15 @@
     });
     Object.keys(incoming.answers).forEach((id) => {
       const a = incoming.answers[id];
-      if (isObj(a) && a.id === id && nonEmpty(a.title) && typeof a.text === 'string') out.answers[id] = { id, title: a.title.trim(), text: a.text, createdAt: typeof a.createdAt === 'number' ? a.createdAt : 0, updatedAt: typeof a.updatedAt === 'number' ? a.updatedAt : 0 };
+      if (isObj(a) && a.id === id && nonEmpty(a.title) && typeof a.text === 'string') {
+        // hint lines: the backup's win; a backup made before they existed leaves the ones already here alone (merge)
+        const have = mode === 'replace' ? null : out.answers[id];
+        const start = cleanHintLine(a.start, START_MAX) || cleanHintLine(have && have.start, START_MAX);
+        const hint = cleanHintLine(a.hint, HINT_MAX) || cleanHintLine(have && have.hint, HINT_MAX);
+        out.answers[id] = { id, title: a.title.trim(), text: a.text, createdAt: typeof a.createdAt === 'number' ? a.createdAt : 0, updatedAt: typeof a.updatedAt === 'number' ? a.updatedAt : 0 };
+        if (start) out.answers[id].start = start;
+        if (hint) out.answers[id].hint = hint;
+      }
       else warnings.push('Skipped prepared answer "' + id + '".');
     });
     // picks are the person's own choices: restore replaces them with the backup's, merge keeps yours and adds the backup's for questions you have no pick for
@@ -2077,7 +2136,7 @@
     behavioralQuestions,
     saveAnswer,
     deleteAnswer,
-    answersList,
+    answersList, hintFor, hintCardKind, START_MAX, HINT_MAX,
     getInterview,
     saveInterview,
     clearInterview,
