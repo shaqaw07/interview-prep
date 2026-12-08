@@ -1,0 +1,10 @@
+Interview Prep v1.3 Mobile: files for GitHub Pages
+
+Upload ALL of these to the top level of your GitHub repository (not inside another folder):
+  - every file in this zip, and
+  - the "icons" folder.
+
+This site contains NO personal material: no stories, no answers, no interview details. Those come onto your phone
+only when you restore the backup file you save from the Windows app (Backup / Restore).
+
+Full steps: see MOBILE-SETUP-v1.3.md.

@@ -1,0 +1,1992 @@
+'use strict';
+/* Interview Prep v1.3 Mobile UI (phone build; shares its logic with the desktop app's core.js). Uses Core for all logic. All text goes in via textContent (never as markup). */
+(function () {
+  const C = window.Core;
+  const V_KEY = 'interviewprep.db.v1'; // used only when IndexedDB storage is not available (tests, plain browser)
+  const $ = (id) => document.getElementById(id);
+
+  let db = C.createEmptyDb();
+  const QL = window.QuickLogic;
+  const ML = window.MobileLogic;
+  const APP_BUILD = '1.3.0';
+  const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
+  let view = { name: 'home' };
+  let attempt = null; // the attempt being taken (also lives in db.attempts)
+  let timerHandle = null;
+  let storageOk = true;
+  let lastSaveError = false;
+  let readOnly = false; // true when saved data could not be read or is from a newer app: nothing is written
+  let saveTimer = null;
+  let storyDraft = null; // the story being edited in the story bank (not saved until you click Save story)
+  const liveState = { query: '', theme: '', open: '', full: {}, all: {}, blank: false }; // the Live interview page (nothing here is saved)
+  const STORY_ROWS_SHOWN = 3; // story rows shown before "Show all"
+  let showAllFor = ''; // card whose full story list is open in practice (not saved)
+  let hintFor = ''; // id of the card whose story hint is open in practice (not saved)
+
+  // ---------- tiny DOM helper ----------
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) {
+      Object.keys(props).forEach((k) => {
+        const v = props[k];
+        if (v == null || v === false) return;
+        if (k === 'class') el.className = v;
+        else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+        else if (k === 'disabled' || k === 'checked' || k === 'value' || k === 'readOnly') el[k] = v;
+        else el.setAttribute(k, v === true ? '' : v);
+      });
+    }
+    kids.flat(Infinity).forEach((c) => {
+      if (c == null || c === false) return;
+      el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+    });
+    return el;
+  }
+
+  // ---------- storage ----------
+  // Phone app: window.AppStore (IndexedDB, set up by boot.js). Otherwise: browser localStorage (tests, plain browser).
+  const adapter = window.AppStore ? {
+    kind: 'phone',
+    load: () => window.AppStore.loadSync(),
+    save: (text) => window.AppStore.saveSync(text),
+    backupRaw: (name, text) => window.AppStore.backupRawSync(name, text)
+  } : {
+    kind: 'browser',
+    load: () => {
+      try { const t = localStorage.getItem(V_KEY); return t == null ? { status: 'empty', text: null } : { status: 'ok', text: t }; } catch (e) { return { status: 'empty', text: null }; }
+    },
+    save: (text) => { try { localStorage.setItem(V_KEY, text); return { ok: true }; } catch (e) { return { ok: false, error: String(e) }; } },
+    backupRaw: (name, text) => { try { localStorage.setItem('interviewprep.backup.' + name + '.' + Date.now(), text); return { ok: true }; } catch (e) { return { ok: false, error: String(e) }; } }
+  };
+
+  // A short list of what the one-time update of an older library changed, shown on the home screen until dismissed.
+  let seedNotice = null;
+  function noteSeedUpdate(up) { if (up && up.changed && up.notes.length) seedNotice = up.notes; }
+
+  function load() {
+    const r = adapter.load();
+    let loaded = null;
+    if (r.status === 'ok' || r.status === 'recovered') {
+      loaded = C.parseDbText(r.text);
+      if (loaded.tooNew) {
+        readOnly = true;
+        db = C.createEmptyDb();
+        toast('Your saved data was made by a newer version of Interview Prep. Nothing will be saved. Please use the newer app.');
+        return;
+      }
+      if (loaded.corrupt) loaded = null; // fall through to the empty/corrupt handling below
+    }
+    if (loaded) {
+      db = loaded.db;
+      if (r.status === 'recovered') toast('Your main data file could not be read, so the latest automatic backup was loaded (' + (r.recoveredFrom || 'backup') + ').');
+    } else if (r.status === 'corrupt' || r.status === 'ok' || r.status === 'recovered') {
+      readOnly = true; // data exists but is unusable: never overwrite it silently
+      db = C.createEmptyDb();
+      toast('Saved data could not be read. Nothing will be saved until you choose "Start fresh" or restore a backup file.');
+    } else {
+      db = C.createEmptyDb();
+    }
+    if (readOnly) return;
+    const seed = window.SEED || { tracks: [], sets: [] };
+    if (!db.seeded) C.seedFresh(db, seed, window.MINE);
+    else noteSeedUpdate(C.applySeedUpdates(db, seed, window.MINE));
+    saveNow();
+  }
+
+  // save() is cheap and can be called often: it writes soon after. saveNow() writes immediately.
+  function save() {
+    if (readOnly) return;
+    if (saveTimer) return;
+    saveTimer = setTimeout(saveNow, 400);
+  }
+  function saveNow() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    if (readOnly) return;
+    const res = adapter.save(C.serializeDb(db));
+    if (res && res.ok) { lastSaveError = false; storageOk = true; return; }
+    storageOk = false;
+    if (!lastSaveError) toast('Could not save your progress (' + ((res && res.error) || 'unknown error') + '). Save a backup file to be safe.');
+    lastSaveError = true;
+  }
+
+  // ---------- small UI pieces ----------
+  function toast(msg) {
+    const t = h('div', { class: 'toast' }, msg);
+    $('toastRoot').appendChild(t);
+    setTimeout(() => t.remove(), 4500);
+  }
+
+  function modal(title, body, buttons) {
+    return new Promise((resolve) => {
+      const root = $('modalRoot');
+      const close = (v) => { back.remove(); resolve(v); };
+      const row = h('div', { class: 'row end' }, buttons.map((b) =>
+        h('button', { class: b.kind || '', onclick: () => close(b.value) }, b.label)));
+      const back = h('div', { class: 'modal-back', role: 'dialog', 'aria-modal': 'true' },
+        h('div', { class: 'modal' }, h('h2', { style: 'margin-top:0' }, title), body, row));
+      back.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(buttons[0] && buttons[0].value); });
+      root.appendChild(back);
+      const first = row.querySelector('button.primary') || row.querySelector('button');
+      if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
+      back.scrollTop = 0;
+      const mm = back.querySelector('.modal'); if (mm) mm.scrollTop = 0;
+    });
+  }
+
+  const confirmBox = (title, text, yes, kind) =>
+    modal(title, h('p', null, text), [{ label: 'Cancel', value: false }, { label: yes, value: true, kind: kind || 'primary' }]);
+
+  // Small settings kept outside the main data (last backup time, the import banner switch). IndexedDB when available, else localStorage.
+  const META_LS = 'interviewprep.mobile.meta';
+  function getMeta() {
+    if (window.AppStore && window.AppStore.getMeta) return window.AppStore.getMeta();
+    try { return JSON.parse(localStorage.getItem(META_LS) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function setMeta(patch) {
+    if (window.AppStore && window.AppStore.setMeta) return window.AppStore.setMeta(patch);
+    try { localStorage.setItem(META_LS, JSON.stringify(Object.assign(getMeta(), patch))); } catch (e) { /* ignore */ }
+  }
+  // A touch screen (phone): no keyboard hints, share sheet for saving files.
+  const TOUCH = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+  const kbd = (t) => (TOUCH ? '' : t);
+
+  // Save a file. On a phone this opens the share sheet (Save to Files, AirDrop...); otherwise a normal download.
+  // onDone(how) runs only when the file was really handed over ('shared' or 'downloaded').
+  function download(filename, text, mime, onDone) {
+    const anchor = () => { downloadViaLink(filename, text, mime); if (onDone) onDone('downloaded'); };
+    if (TOUCH && typeof File === 'function' && navigator.share && navigator.canShare) {
+      for (const type of [mime || 'text/plain', 'text/plain']) {
+        let file = null;
+        try { file = new File([text], filename, { type }); } catch (e) { file = null; }
+        if (file && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: filename }).then(() => { if (onDone) onDone('shared'); }).catch((e) => {
+            if (e && e.name === 'AbortError') return; // the person closed the share sheet
+            anchor();
+          });
+          return;
+        }
+      }
+    }
+    anchor();
+  }
+  function downloadViaLink(filename, text, mime) {
+    const blob = new Blob([text], { type: mime || 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = h('a', { href: url, download: filename });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  // Copy text to the clipboard. Returns true when it worked.
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; }
+    } catch (e) { /* fall through to the older way */ }
+    try {
+      const ta = h('textarea', { style: 'position:fixed;left:-9999px;top:0' });
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand && document.execCommand('copy');
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
+  }
+
+  const stamp = () => new Date().toISOString().slice(0, 10);
+  const pctText = (p) => (p == null ? '-' : p.toFixed(p % 1 === 0 ? 0 : 1) + '%');
+  const dateText = (ms) => new Date(ms).toLocaleString();
+  const bar = (p) => h('div', { class: 'bar ' + (p == null ? '' : p < 50 ? 'low' : p >= 75 ? 'high' : '') }, h('i', { style: 'width:' + (p || 0) + '%' }));
+  const trackName = (id) => (db.tracks[id] ? db.tracks[id].name : id);
+  const allAreas = () => [].concat(...Object.values(db.tracks).map((t) => t.areas || []));
+  const areaName = (p, id) => (p.areas.find((d) => d.id === id) || allAreas().find((d) => d.id === id) || { name: id }).name;
+  const themeName = (id) => (C.STORY_THEMES.find((t) => t.id === id) || { name: id }).name;
+  const kindPill = (kind) => h('span', { class: 'pill kind-' + kind }, KIND_LABEL[kind] || kind);
+  const KIND_NAMES = { quick: 'Quick study', topic: 'By topic', 'keep-missing': 'Keep missing', mock: 'Mock interview', retake: 'Retake', normal: 'Set run' };
+  const attemptLabel = (a) => KIND_NAMES[a.kind || (a.retakeOf ? 'retake' : 'normal')] || 'Set run';
+  // wording of a result status for one card
+  function statusText(it) {
+    if (it.kind === 'mc') return it.status === 'correct' ? 'correct' : it.status === 'incorrect' ? 'wrong' : it.status;
+    return it.status === 'correct' ? 'got it' : it.status === 'incorrect' ? 'missed' : it.status;
+  }
+  const statusClass = (it) => (it.status === 'correct' ? 'good' : it.status === 'incorrect' ? 'bad' : 'warn');
+  const kindsText = (kinds) => [kinds.recall ? kinds.recall + ' say-it' : null, kinds.walkthrough ? kinds.walkthrough + ' walkthrough' : null, kinds.mc ? kinds.mc + ' multiple choice' : null].filter(Boolean).join(', ');
+
+  // ---------- per-install settings: text size, Quick study size, mock setup. Not in data.json, so not in backups. ----------
+  const SETTINGS_KEY = 'interviewprep.settings.v1';
+  function getSettings() { try { const d = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } }
+  function setSettings(patch) { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(Object.assign(getSettings(), patch))); } catch (e) { /* settings are a convenience only */ } }
+  function applyTextSize(id) { document.documentElement.setAttribute('data-textsize', QL.cleanTextSize(id)); }
+  applyTextSize(getSettings().textSize);
+
+  // ---------- navigation ----------
+  // Back button. navStack holds the screens we came from. Going to a screen that is already in the stack drops the
+  // screens above it, so "Back to <track>" buttons do not pile up screens. Home clears the stack.
+  let navStack = [];
+  const vkey = (v) => v.name + ':' + (v.trackId || v.attemptId || '');
+  function pushPrev(v) {
+    if (!v || v.name === 'take' || v.name === 'home') return;
+    if (navStack.length && vkey(navStack[navStack.length - 1]) === vkey(v)) navStack[navStack.length - 1] = v; else navStack.push(v);
+    if (navStack.length > 20) navStack.shift();
+  }
+  function viewExists(v) {
+    if (v.name === 'home' || v.name === 'stories' || v.name === 'answers' || v.name === 'live' || v.name === 'picks') return true;
+    if (v.name === 'results') return !!(db.attempts[v.attemptId] && db.tracks[db.attempts[v.attemptId].trackId]);
+    return !!db.tracks[v.trackId];
+  }
+  function parentView(v) {
+    if (v.name === 'results') { const a = db.attempts[v.attemptId]; return a && db.tracks[a.trackId] ? { name: 'track', trackId: a.trackId } : { name: 'home' }; }
+    if (v.name === 'history' || v.name === 'review') return db.tracks[v.trackId] ? { name: 'track', trackId: v.trackId } : { name: 'home' };
+    return { name: 'home' };
+  }
+  function goBack() {
+    if (view.name === 'home' || view.name === 'take') return;
+    let target = null;
+    if (!view.fresh) { while (navStack.length && !target) { const c = navStack.pop(); if (viewExists(c) && vkey(c) !== vkey(view)) target = c; } }
+    if (!target) { target = parentView(view); navStack = []; }
+    go(target, true);
+  }
+  function go(v, isBack) {
+    stopTimer();
+    swStop();
+    storyDraft = null;
+    if (attempt && attempt.status === 'in-progress') { C.tick(attempt, Date.now()); C.saveAttempt(db, attempt); saveNow(); }
+    attempt = null;
+    if (!isBack) {
+      if (v.name === 'home') navStack = [];
+      else {
+        const at = navStack.findIndex((x) => vkey(x) === vkey(v));
+        if (at >= 0) navStack.length = at; // going back to a screen we already passed: drop the ones above it
+        else pushPrev(view);
+      }
+    }
+    view = v;
+    render();
+  }
+
+  const VIEWS = {};
+  function render(keepScroll) {
+    const main = $('main');
+    const top = main.scrollTop;
+    main.replaceChildren();
+    $('crumb').textContent = '';
+    $('backBtn').hidden = view.name === 'home' || view.name === 'take';
+    document.body.classList.toggle('taking', view.name === 'take');
+    if (readOnly) main.appendChild(readOnlyBanner());
+    main.appendChild(VIEWS[view.name]());
+    main.scrollTop = keepScroll ? top : 0;
+    if (view.name === 'take') updateTimer();
+  }
+
+  // ---------- own material missing (phone build) ----------
+  // The phone site has no personal text. A fresh phone (or one whose storage was cleared) has no stories or written answers
+  // until the backup from the computer is restored, so say so on Home and on the pages that would otherwise look empty.
+  let importSnoozed = false; // "Not now": hidden until the app is opened again
+  function importBanner() {
+    return h('div', { class: 'note importbanner', id: 'importBanner' },
+      h('strong', null, 'Your stories and answers are not on this phone yet.'),
+      h('p', { class: 'small', style: 'margin:6px 0' }, 'Without them, Hint, Live and My answers are mostly empty. On your computer open Interview Prep, choose Backup / Restore and Save backup file. Send that file to this phone (AirDrop or Files), then restore it here. It holds your own material, so keep it private.'),
+      h('div', { class: 'row' },
+        h('button', { class: 'primary', id: 'importBannerBtn', onclick: () => openImport() }, 'Restore from a file'),
+        h('button', { id: 'importNotNowBtn', onclick: () => { importSnoozed = true; render(true); } }, 'Not now'),
+        h('button', { id: 'importOffBtn', onclick: async () => {
+          if (!(await confirmBox('Stop reminding you?', 'The reminder will not come back on this phone. You can still restore a backup any time from Backup / Restore or Import.', 'Stop reminding'))) return;
+          setMeta({ importBannerOff: true }); render(true);
+        } }, 'Do not remind me')));
+  }
+  function importNeededNote(id) {
+    return h('div', { class: 'note importnote', id },
+      h('div', null, 'Your own stories and answers are not on this phone yet, so this page is mostly empty. Restore your backup file from the computer to bring them over.'),
+      h('button', { class: 'primary', style: 'margin-top:6px', onclick: () => openImport() }, 'Restore from a file'));
+  }
+
+  // ---------- home ----------
+  let featureResume = true; // the Resume card is shown the first time the home screen appears after the app opens
+  VIEWS.home = function renderHome() {
+    const root = h('div');
+    root.appendChild(h('h1', null, 'Your tracks'));
+    const ids = Object.keys(db.tracks).sort((x, y) => (db.tracks[y].shared ? 1 : 0) - (db.tracks[x].shared ? 1 : 0));
+    if (seedNotice) {
+      root.appendChild(h('div', { class: 'card', id: 'updateNotice' }, h('h3', { style: 'margin-top:0' }, 'Your library was updated'),
+        h('ul', { class: 'small' }, seedNotice.map((t) => h('li', null, t))),
+        h('button', { id: 'updateNoticeBtn', onclick: () => { seedNotice = null; render(true); } }, 'OK')));
+    }
+    if (!readOnly && ML.showImportBanner(C, db, getMeta(), importSnoozed)) root.appendChild(importBanner());
+    const unfinished = C.inProgressAttempts(db).filter((a) => db.tracks[a.trackId]);
+    let featured = null;
+    if (featureResume && unfinished.length) {
+      featured = unfinished[0];
+      const c = C.progressCounts(featured);
+      root.appendChild(h('div', { class: 'card resumecard', id: 'resumeCard' },
+        h('h3', { style: 'margin-top:0' }, 'Continue where you left off'),
+        h('div', null, trackName(featured.trackId) + ' / ' + featured.setTitle),
+        h('div', { class: 'small muted' }, attemptLabel(featured) + ', ' + featured.mode + ' mode. Card ' + (featured.currentIndex + 1) + ' of ' + c.total + ', ' + c.answered + ' answered.'),
+        h('button', { class: 'primary', id: 'resumeBigBtn', style: 'margin-top:8px', onclick: () => resume(featured.id) }, 'Resume')));
+    }
+    featureResume = false;
+    const bk = ML.backupDue(C, db, getMeta(), Date.now());
+    if (bk.due && !readOnly) {
+      root.appendChild(h('div', { class: 'note', id: 'backupReminder' },
+        h('div', null, bk.days == null ? 'You have your own material or results here but no backup yet.' : 'Your last backup was ' + bk.days + ' days ago.'),
+        h('div', { class: 'small' }, 'This phone keeps your data, and iPhone can clear it. Save a backup file to Files.'),
+        h('button', { class: 'primary', style: 'margin-top:6px', id: 'backupNowBtn', onclick: () => openData() }, 'Back up now')));
+    }
+    const inprog = C.inProgressAttempts(db).filter((a) => !featured || a.id !== featured.id);
+    if (inprog.length) {
+      const card = h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Unfinished attempts'));
+      inprog.forEach((a) => card.appendChild(h('div', { class: 'row between', style: 'margin:6px 0' },
+        h('span', null, trackName(a.trackId) + ' / ' + a.setTitle + ' (' + a.mode + ', ' + C.progressCounts(a).answered + ' of ' + a.questions.length + ' answered)'),
+        h('span', { class: 'row' },
+          h('button', { class: 'primary', onclick: () => resume(a.id) }, 'Resume'),
+          h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Discard attempt?', 'This attempt will be deleted.', 'Discard', 'danger')) { C.deleteAttempt(db, a.id); save(); render(); } } }, 'Discard')))));
+      root.appendChild(card);
+    }
+    if (!ids.length) root.appendChild(h('p', { class: 'muted' }, 'No tracks yet. Use Import to add a track file.'));
+    const grid = h('div', { class: 'grid' });
+    ids.forEach((id) => {
+      const p = db.tracks[id];
+      const sum = C.topicSummary(db, id);
+      grid.appendChild(h('div', { class: 'card' },
+        h('h3', { style: 'margin-top:0' }, p.name, p.shared ? h('span', { class: 'pill', style: 'margin-left:8px' }, 'All roles') : null),
+        h('div', { class: 'muted small' }, p.description || ''),
+        h('div', { class: 'small', style: 'margin:8px 0' }, p.areas.length + ' areas'),
+        h('div', { class: 'small muted', style: 'margin-bottom:10px' }, C.setsForTrack(db, id).length + ' set(s), ' + sum.total + ' cards' + (sum.total ? ' (' + kindsText(sum.kinds) + ')' : '')),
+        h('button', { class: 'primary', onclick: () => go({ name: 'track', trackId: id }) }, 'Open')));
+    });
+    root.appendChild(grid);
+    const nStories = Object.keys(db.stories).length;
+    const picksList = C.themedQuestions(db);
+    const picksTotal = picksList.length;
+    const picksSet = picksList.filter((q) => { const k = C.getPick(db, q.trackId, q.setId, q.id); return k && k.story; }).length;
+    const nAnswers = C.answersList(db).filter((a) => a.text.trim()).length;
+    const itv = C.getInterview(db);
+    root.appendChild(h('h2', null, 'Your own prep'));
+    root.appendChild(h('div', { class: 'card' },
+      h('p', { class: 'small muted', style: 'margin-top:0' }, 'These belong to you, not to a track. They stay when you remove a track.'),
+      h('div', { class: 'row' },
+        h('button', { id: 'liveBtn', class: 'primary', onclick: () => { liveState.query = ''; liveState.theme = ''; liveState.open = ''; liveState.full = {}; liveState.all = {}; liveState.blank = false; go({ name: 'live' }); } }, 'Live interview'),
+        h('button', { id: 'interviewBtn', onclick: () => go({ name: 'interview' }) }, 'This interview' + (itv.company ? ' (' + (itv.company.length > 22 ? itv.company.slice(0, 21) + '…' : itv.company) + ')' : '')),
+        h('button', { id: 'storiesBtn', onclick: () => go({ name: 'stories' }) }, 'My story bank (' + nStories + ')'),
+        h('button', { id: 'picksBtn', onclick: () => go({ name: 'picks' }) }, 'Story picks (' + picksSet + ' of ' + picksTotal + ')'),
+        h('button', { id: 'answersBtn', onclick: () => go({ name: 'answers' }) }, 'My answers (' + nAnswers + ' written)'),
+        h('button', { id: 'reviewBtn', disabled: !ids.length, onclick: () => go({ name: 'review', trackId: ids.find((x) => !db.tracks[x].shared) || ids[0] }) }, 'Night-before review'))));
+    return root;
+  };
+
+  function resume(id) {
+    const a = db.attempts[id];
+    if (!a || !db.tracks[a.trackId]) return toast('That attempt cannot be opened.');
+    C.restoreAttempt(a, Date.now());
+    attempt = a;
+    pushPrev(view);
+    view = { name: 'take', idx: a.currentIndex };
+    render();
+    startTimer();
+  }
+
+  // ---------- track page ----------
+  VIEWS.track = function renderTrack() {
+    const p = db.tracks[view.trackId];
+    if (!p) return h('p', null, 'This track no longer exists.');
+    $('crumb').textContent = '/ ' + p.name;
+    const root = h('div');
+    root.appendChild(h('h1', null, p.name));
+    if (p.description) root.appendChild(h('p', { class: 'muted' }, p.description));
+    if (p.shared) root.appendChild(h('p', { class: 'small', id: 'sharedNote' }, 'This track is for every role. Its cards also come up in mock interviews for your role tracks, and what you miss here shows in their lists too.'));
+    root.appendChild(h('table', { style: 'margin:10px 0;max-width:420px' },
+      h('thead', null, h('tr', null, h('th', null, 'Area'), h('th', null, 'Cards'))),
+      h('tbody', null, C.topicSummary(db, p.id).areas.map((d) => h('tr', null, h('td', null, d.name), h('td', null, String(d.count)))))));
+
+    const prefs = C.getTrackPrefs(db, p.id);
+    const prefBox = (key, label) => h('div', null, h('label', null, h('input', { type: 'checkbox', checked: !!prefs[key], onchange: (e) => { C.setTrackPref(db, p.id, key, e.target.checked); save(); } }), ' ' + label));
+    root.appendChild(h('div', { class: 'card' },
+      prefBox('shuffleQuestions', 'Shuffle card order'),
+      prefBox('shuffleOptions', 'Shuffle multiple-choice answers ("all of the above" style options keep their order)'),
+      prefBox('pauseAllowed', 'Allow pause in mock interviews'),
+      prefBox('showStudyTimer', 'Show a timer in study mode (counts up)')));
+    const kmCount = C.keepMissing(db, p.id, { minMisses: prefs.keepMissingMinMisses }).length;
+    root.appendChild(h('div', { class: 'row', style: 'margin-bottom:6px' },
+      h('button', { id: 'mockBtn', class: 'primary', onclick: () => openMock(p) }, 'Mock interview'),
+      h('button', { id: 'quickBtn', onclick: () => openQuickStudy(p) }, 'Quick study'),
+      h('button', { id: 'topicBtn', disabled: !C.topicSummary(db, p.id).total, onclick: () => openTopicStudy(p) }, 'Study by topic'),
+      h('button', { onclick: () => go({ name: 'history', trackId: p.id, setId: 'all' }) }, 'History and trends'),
+      h('button', { disabled: !kmCount, onclick: () => go({ name: 'history', trackId: p.id, setId: 'all', focus: 'keep' }) }, 'Cards I keep missing (' + kmCount + ')'),
+      h('button', { id: 'trackReviewBtn', onclick: () => go({ name: 'review', trackId: p.id }) }, 'Night-before review'),
+      h('button', { id: 'claudeBtn', onclick: () => openPromptPack(p) }, 'Practice with Claude (optional)')));
+
+    // where to practice next (weak-area targeting)
+    const stats = C.areaStats(db, p.id);
+    if (stats.length) {
+      root.appendChild(h('h2', null, 'Where to practice next'));
+      const card = h('div', { class: 'card', id: 'weakAreas' },
+        h('div', { class: 'small muted', style: 'margin-bottom:6px' }, 'Based on your last 3 times with each card. Partly counts as missed. Areas you have not practiced yet are listed last.'));
+      const tb = h('tbody');
+      stats.forEach((a) => {
+        const gotPct = a.practiced ? ((a.seen - a.misses) / a.seen) * 100 : null;
+        tb.appendChild(h('tr', null, h('td', null, a.name), h('td', null, a.cards + ' cards'),
+          h('td', { style: 'width:180px' }, a.practiced ? bar(gotPct) : h('span', { class: 'muted small' }, 'not practiced yet')),
+          h('td', null, a.practiced ? pctText(gotPct) + ' got it' : ''),
+          h('td', null, h('button', { 'data-area': a.id, onclick: () => practiceArea(p, a.id) }, 'Practice'))));
+      });
+      card.appendChild(h('table', null, tb));
+      root.appendChild(card);
+    }
+
+    root.appendChild(h('h2', null, 'Interview sets'));
+    const sets = C.setsForTrack(db, p.id);
+    if (!sets.length) root.appendChild(h('p', { class: 'muted' }, 'No sets yet. Use Import to add an interview set file for this track.'));
+    sets.forEach((s) => {
+      const kinds = { mc: 0, recall: 0, walkthrough: 0 };
+      s.questions.forEach((q) => { kinds[C.kindOf(q)]++; });
+      root.appendChild(h('div', { class: 'card' },
+        h('div', { class: 'row between' },
+          h('div', null, h('strong', null, s.title), h('div', { class: 'small muted' }, s.questions.length + ' cards (' + kindsText(kinds) + ')' + (s.description ? ' - ' + s.description : ''))),
+          h('div', { class: 'row' },
+            h('button', { class: 'primary', onclick: () => start(p, s, 'study') }, 'Study'),
+            h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Delete set?', 'Delete "' + s.title + '"? Past results stay.', 'Delete', 'danger')) { C.deleteSet(db, p.id, s.id); save(); render(); } } }, 'Delete')))));
+    });
+
+    root.appendChild(h('h2', null, 'Past attempts'));
+    const past = C.attemptsForTrack(db, p.id).filter((a) => a.status === 'finished');
+    if (!past.length) root.appendChild(h('p', { class: 'muted' }, 'No finished attempts yet.'));
+    else {
+      const tb = h('tbody');
+      past.forEach((a) => {
+        const s = C.summarize(a, p, allAreas());
+        tb.appendChild(h('tr', null,
+          h('td', null, dateText(a.startedAt)), h('td', null, a.setTitle), h('td', null, attemptLabel(a)),
+          h('td', null, pctText(s.percent) + ' got it (' + s.correctCount + '/' + s.total + ')' + (s.partlyCount ? ', ' + s.partlyCount + ' partly' : '')),
+          h('td', null, h('button', { onclick: () => go({ name: 'results', attemptId: a.id }) }, 'View'),
+            ' ', h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Delete this result?', 'It will be removed from history.', 'Delete', 'danger')) { C.deleteAttempt(db, a.id); save(); render(); } } }, 'Delete'))));
+      });
+      root.appendChild(h('table', null, h('thead', null, h('tr', null, ['Date', 'Set', 'Type', 'Result', ''].map((x) => h('th', null, x)))), tb));
+    }
+    root.appendChild(h('div', { style: 'margin-top:24px' },
+      h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Remove track?', 'This deletes the track, its sets, its attempts and its logged Claude sessions. Your stories and answers are kept.', 'Remove everything', 'danger')) { C.deleteTrack(db, p.id); save(); go({ name: 'home' }); } } }, 'Remove this track')));
+    return root;
+  };
+
+  function practiceArea(p, areaId) {
+    const set = C.buildTopicSet(db, p.id, { area: areaId, count: 10, weakestFirst: true });
+    if (!set.questions.length) return toast('No cards in that area.');
+    start(p, set, 'study', { kind: 'topic', shuffleQuestions: false });
+  }
+
+  // Quick study: 5, 10 or 20 cards. Missed first, then unseen, then got-it. Study mode; not in the trend.
+  function openQuickStudy(p) {
+    let size = QL.cleanQuickSize(getSettings().quickSize);
+    const info = h('div');
+    const row = h('div', { class: 'row', id: 'quickSizeRow' });
+    const refresh = () => {
+      row.querySelectorAll('button').forEach((b) => { const on = Number(b.getAttribute('data-size')) === size; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.className = on ? 'primary' : ''; });
+      const q = QL.quickStudy(C, db, p.id, { size });
+      info.replaceChildren(q
+        ? h('p', { id: 'quickInfo' }, 'A short study run of ' + q.set.questions.length + ' cards: ' + QL.quickSummary(q.counts) + '.')
+        : h('p', { class: 'muted', id: 'quickInfo' }, 'No cards yet. Import an interview set first.'));
+    };
+    QL.QUICK_SIZES.forEach((n) => row.appendChild(h('button', { 'data-size': String(n), onclick: () => { size = n; setSettings({ quickSize: n }); refresh(); } }, String(n))));
+    refresh();
+    const body = h('div', null, h('div', { class: 'row' }, h('span', null, 'How many cards'), row), info,
+      h('p', { class: 'small muted' }, 'Cards you missed (or got only partly) come first, then ones you have not seen, then ones you got right. Only finished attempts count. These runs are left out of your trend.'));
+    modal('Quick study', body, [{ label: 'Cancel', value: null }, { label: 'Start', value: 'go', kind: 'primary' }]).then((v) => {
+      if (v !== 'go') return;
+      const q = QL.quickStudy(C, db, p.id, { size });
+      if (!q) return toast('No cards yet. Import an interview set first.');
+      start(p, q.set, 'study', { kind: 'quick', shuffleQuestions: false });
+    });
+  }
+
+  // Study by topic: pick an area, topic and type (and optionally one set), then study those cards.
+  function openTopicStudy(p) {
+    let setId = 'all';
+    const setSel = h('select', { 'aria-label': 'Set' }, h('option', { value: 'all' }, 'All sets'),
+      C.setsForTrack(db, p.id).map((s) => h('option', { value: s.id }, s.title)));
+    const areaSel = h('select', { 'aria-label': 'Area' });
+    const topicSel = h('select', { 'aria-label': 'Topic' });
+    const kindSel = h('select', { 'aria-label': 'Type' }, h('option', { value: 'all' }, 'All types'),
+      C.KINDS.map((k) => h('option', { value: k }, KIND_LABEL[k])));
+    const countIn = h('input', { type: 'number', min: '1', value: '10', 'aria-label': 'How many cards', style: 'width:80px' });
+    const weakest = h('input', { type: 'checkbox', checked: true });
+    const info = h('p', { class: 'muted small' });
+    let sum = C.topicSummary(db, p.id);
+    const matching = () => C.buildTopicSet(db, p.id, { setId, area: areaSel.value, topic: topicSel.value, kind: kindSel.value }).questions.length;
+    const refresh = () => {
+      setId = setSel.value;
+      sum = C.topicSummary(db, p.id, setId);
+      const ar = areaSel.value || 'all';
+      areaSel.replaceChildren(h('option', { value: 'all' }, 'All areas (' + sum.total + ')'), ...sum.areas.filter((d) => d.count).map((d) => h('option', { value: d.id }, d.name + ' (' + d.count + ')')));
+      areaSel.value = Array.from(areaSel.options).some((o) => o.value === ar) ? ar : 'all';
+      const topics = sum.topics.filter((t) => areaSel.value === 'all' || t.areas[areaSel.value]);
+      const prev = topicSel.value;
+      topicSel.replaceChildren(h('option', { value: 'all' }, 'All topics'), ...topics.map((t) => h('option', { value: t.key }, t.topic + ' (' + (areaSel.value === 'all' ? t.count : t.areas[areaSel.value]) + ')')));
+      topicSel.value = Array.from(topicSel.options).some((o) => o.value === prev) ? prev : 'all';
+      const n = matching();
+      countIn.max = String(n);
+      if (Number(countIn.value) > n) countIn.value = String(n);
+      info.textContent = n + ' card' + (n === 1 ? '' : 's') + ' match. Study mode shows the answer after each card.';
+    };
+    [setSel, areaSel, topicSel, kindSel].forEach((s) => s.addEventListener('change', refresh));
+    refresh();
+    const body = h('div', null,
+      h('div', { class: 'row' }, h('label', null, 'Set ', setSel)), h('div', { class: 'row' }, h('label', null, 'Area ', areaSel)), h('div', { class: 'row' }, h('label', null, 'Topic ', topicSel)),
+      h('div', { class: 'row' }, h('label', null, 'Type ', kindSel)), h('div', { class: 'row' }, h('label', null, 'How many ', countIn)),
+      h('div', null, h('label', null, weakest, ' Weakest first (most recently missed first, never-asked cards last). Unchecked: use my shuffle setting.')),
+      info);
+    modal('Study by topic', body, [{ label: 'Cancel', value: null }, { label: 'Start study mode', value: 'go', kind: 'primary' }]).then((v) => {
+      if (v !== 'go') return;
+      if (!matching()) return toast('No cards match.');
+      const set = C.buildTopicSet(db, p.id, { setId, area: areaSel.value, topic: topicSel.value, kind: kindSel.value, count: countIn.value, weakestFirst: weakest.checked });
+      const extra = { kind: 'topic' };
+      if (weakest.checked) extra.shuffleQuestions = false;
+      start(p, set, 'study', extra);
+    });
+  }
+
+  // Mock interview: random cards, optional countdown, no feedback on multiple choice until the end.
+  function openMock(p) {
+    const st = getSettings();
+    const kindsNow = Array.isArray(st.mockKinds) && st.mockKinds.length ? st.mockKinds.filter((k) => C.KINDS.indexOf(k) >= 0) : ['recall', 'walkthrough'];
+    const formatNow = C.MOCK_FORMATS.some((f) => f.id === st.mockFormat) ? st.mockFormat : 'full';
+    const formatSel = h('select', { 'aria-label': 'Format', id: 'mockFormat' }, C.MOCK_FORMATS.map((f) => h('option', { value: f.id }, f.name)));
+    formatSel.value = formatNow;
+    const countSel = h('select', { 'aria-label': 'Number of cards', id: 'mockCount' }, [5, 8, 10, 15].map((n) => h('option', { value: String(n) }, String(n))));
+    countSel.value = String([5, 8, 10, 15].indexOf(Number(st.mockCount)) >= 0 ? st.mockCount : 8);
+    const secSel = h('select', { 'aria-label': 'Timer', id: 'mockTimer' }, [[0, 'No timer'], [60, '1 minute per card'], [120, '2 minutes per card'], [180, '3 minutes per card']].map(([v, t]) => h('option', { value: String(v) }, t)));
+    secSel.value = String([0, 60, 120, 180].indexOf(Number(st.mockSeconds)) >= 0 ? st.mockSeconds : 0);
+    const kindBoxes = C.KINDS.map((k) => ({ k, box: h('input', { type: 'checkbox', 'data-kind': k, checked: kindsNow.indexOf(k) >= 0 }) }));
+    const areaSel = h('select', { 'aria-label': 'Area', id: 'mockArea' }, h('option', { value: 'all' }, 'All areas'), p.areas.map((d) => h('option', { value: d.id }, d.name)));
+    const focus = h('input', { type: 'checkbox', id: 'mockFocus', checked: !!st.mockFocus });
+    const gap = h('input', { type: 'checkbox', id: 'mockGap', checked: st.mockGap !== false });
+    const salary = h('input', { type: 'checkbox', id: 'mockSalary', checked: formatNow === 'phone' });
+    const info = h('p', { class: 'small muted', id: 'mockInfo' });
+    const chosenKinds = () => kindBoxes.filter((x) => x.box.checked).map((x) => x.k);
+    const cfg = () => ({ count: Number(countSel.value), format: formatSel.value, kinds: chosenKinds(), area: areaSel.value, focusWeak: focus.checked, includeGap: gap.checked, includeSalary: salary.checked });
+    const STAGE_TEXT = [['opening', 'opening'], ['gap', 'about a gap'], ['salary', 'about salary'], ['behavioral', 'behavioral'], ['technical', 'technical'], ['closing', 'closing']];
+    const refresh = () => {
+      const f = formatSel.value;
+      const screenOk = f === 'full' || f === 'phone' || f === 'random';
+      gap.disabled = !screenOk; salary.disabled = !screenOk;
+      if (!chosenKinds().length) { info.textContent = 'Pick at least one card type.'; return; }
+      const plan = C.planMock(db, p.id, cfg());
+      let text;
+      if (!plan.total) text = 'No cards match these choices.';
+      else if (f === 'random') text = plan.total + ' cards in random order (' + plan.available.all + ' match).';
+      else text = 'Plan (' + plan.total + ' cards, in this order): ' + STAGE_TEXT.filter(([k]) => plan.counts[k]).map(([k, label]) => plan.counts[k] + ' ' + label).join(', ') + '.';
+      info.textContent = text + (plan.notes.length ? ' ' + plan.notes.join(' ') : '');
+    };
+    formatSel.addEventListener('change', () => { salary.checked = formatSel.value === 'phone'; refresh(); });
+    [countSel, areaSel, secSel, focus, gap, salary].forEach((x) => x.addEventListener('change', refresh));
+    kindBoxes.forEach((x) => x.box.addEventListener('change', refresh));
+    refresh();
+    const body = h('div', null,
+      h('p', { class: 'small muted', style: 'margin-top:0' }, 'Cards follow the order of a real interview. Answer out loud, reveal the answer, then rate yourself honestly. Multiple choice shows no feedback until the end.'),
+      h('div', { class: 'row' }, h('label', null, 'Format ', formatSel)),
+      h('div', { class: 'row' }, h('label', null, 'Cards ', countSel), h('label', null, 'Timer ', secSel)),
+      h('div', { class: 'row' }, h('span', null, 'Technical card types:'), kindBoxes.map((x) => h('label', null, x.box, ' ' + KIND_LABEL[x.k]))),
+      h('div', { class: 'row' }, h('label', null, 'Technical area ', areaSel)),
+      h('div', null, h('label', null, focus, ' Focus on cards I have been missing (up to half of each stage)')),
+      h('div', null, h('label', null, gap, ' Include questions about my gap and why I left')),
+      h('div', null, h('label', null, salary, ' Include salary questions')),
+      info,
+      h('p', { class: 'small' }, h('button', { class: 'link', id: 'mockClaudeBtn', onclick: () => { document.querySelectorAll('.modal-back').forEach((m) => m.remove()); openPromptPack(p); } }, 'Or practice with Claude in a chat (optional)...')));
+    modal('Mock interview', body, [{ label: 'Cancel', value: null }, { label: 'Start mock interview', value: 'go', kind: 'primary' }]).then((v) => {
+      if (v !== 'go') return;
+      const c = cfg();
+      if (!c.kinds.length) return toast('Pick at least one card type.');
+      const seconds = Number(secSel.value);
+      setSettings({ mockCount: c.count, mockSeconds: seconds, mockKinds: c.kinds, mockFocus: c.focusWeak, mockFormat: c.format, mockGap: c.includeGap });
+      const set = C.buildMockSet(db, p.id, c);
+      if (!set) return toast('No cards match these choices.');
+      start(p, set, 'mock', { kind: 'mock', shuffleQuestions: false, secondsPerQuestion: seconds });
+    });
+  }
+
+  // Optional: a prompt to paste into a chat with Claude, and a place to keep the feedback. Nothing is sent by the app.
+  function openPromptPack(p) {
+    const st = getSettings();
+    const countSel = h('select', { 'aria-label': 'Number of questions', id: 'packCount' }, [5, 8, 10, 15].map((n) => h('option', { value: String(n) }, String(n))));
+    countSel.value = String([5, 8, 10, 15].indexOf(Number(st.packCount)) >= 0 ? st.packCount : 8);
+    const incl = h('input', { type: 'checkbox', id: 'packStories', checked: !!st.packStories });
+    const ta = h('textarea', { id: 'promptText', readOnly: true, 'aria-label': 'Prompt for Claude', style: 'min-height:200px' });
+    const status = h('span', { class: 'small muted', id: 'copyStatus' });
+    const refresh = () => { ta.value = C.buildPromptPack(db, p.id, { count: Number(countSel.value), includeStories: incl.checked, includeGap: getSettings().mockGap !== false }); status.textContent = ''; setSettings({ packCount: Number(countSel.value), packStories: incl.checked }); };
+    countSel.addEventListener('change', refresh);
+    incl.addEventListener('change', refresh);
+    refresh();
+    const fb = h('textarea', { id: 'feedbackText', placeholder: 'Paste the feedback summary from Claude here.', 'aria-label': 'Feedback from Claude', style: 'min-height:110px' });
+    const logBtn = h('button', { id: 'logFeedbackBtn', onclick: () => {
+      const r = C.addSession(db, { trackId: p.id, feedback: fb.value }, Date.now());
+      if (!r.ok) return toast(r.errors[0]);
+      saveNow();
+      fb.value = '';
+      toast('Saved to your history for ' + p.name + '.');
+    } }, 'Save feedback to my history');
+    const body = h('div', null,
+      h('p', { class: 'small muted', style: 'margin-top:0' }, 'Optional. This app works fully without it. Nothing is sent anywhere: you copy the text and paste it into a chat with Claude yourself (that needs an internet connection and Claude).'),
+      h('div', { class: 'row' }, h('label', null, 'Questions to start with ', countSel), h('label', null, incl, ' Include my story titles and themes (not the story text)')),
+      ta,
+      h('div', { class: 'row', style: 'margin:8px 0' }, h('button', { class: 'primary', id: 'copyPackBtn', onclick: async () => { const ok = await copyText(ta.value); status.textContent = ok ? 'Copied. Paste it into a chat with Claude.' : 'Could not copy automatically. Select the text and copy it.'; if (!ok) { ta.focus(); ta.select(); } } }, 'Copy prompt'), status),
+      h('h3', null, 'When you are done'),
+      h('p', { class: 'small muted' }, 'Paste the feedback summary here to keep it with this track. The app stores it as a note and does not read it.'),
+      fb, h('div', { class: 'row', style: 'margin-top:8px' }, logBtn));
+    modal('Practice with Claude (optional)', body, [{ label: 'Close', value: true }]);
+  }
+
+
+  function start(track, set, mode, extra) {
+    const pr = C.getTrackPrefs(db, track.id);
+    const opts = Object.assign({ track, set, mode, now: Date.now(), pauseAllowed: !!pr.pauseAllowed, showTimer: !!pr.showStudyTimer, shuffleQuestions: !!pr.shuffleQuestions, shuffleOptions: !!pr.shuffleOptions }, extra || {});
+    try { attempt = C.createAttempt(opts); } catch (e) { return toast(e.message); }
+    C.saveAttempt(db, attempt);
+    save();
+    pushPrev(view);
+    view = { name: 'take' };
+    render();
+    startTimer();
+  }
+
+  // ---------- timer ----------
+  function startTimer() {
+    stopTimer();
+    timerHandle = setInterval(onTick, 500);
+  }
+  function stopTimer() {
+    if (timerHandle) clearInterval(timerHandle);
+    timerHandle = null;
+  }
+  let lastSaved = 0;
+  function onTick() {
+    if (!attempt || attempt.status !== 'in-progress') return stopTimer();
+    const now = Date.now();
+    if (C.isExpired(attempt, now)) return finish(true);
+    updateTimer();
+    updateStopwatch();
+    if (now - lastSaved > 5000) { C.tick(attempt, now); C.saveAttempt(db, attempt); save(); lastSaved = now; }
+  }
+  function updateTimer() {
+    const el = $('timerText');
+    if (!el || !attempt) return;
+    const now = Date.now();
+    if (attempt.limitMs != null) {
+      const rem = C.remainingMs(attempt, now);
+      el.textContent = C.formatDuration(rem);
+      el.classList.toggle('low', rem < 60000);
+    } else if (attempt.showTimer) el.textContent = C.formatDuration(C.activeMs(attempt, now));
+  }
+
+  // ---------- stopwatch (say-it and walkthrough cards): practice staying inside a spoken length ----------
+  let sw = { qid: null, elapsed: 0, running: false, since: 0 };
+  function swSync(qid) { if (sw.qid !== qid) sw = { qid, elapsed: 0, running: false, since: 0 }; }
+  function swMs() { return sw.elapsed + (sw.running ? Date.now() - sw.since : 0); }
+  function swStop() { if (sw.running) { sw.elapsed = swMs(); sw.running = false; } }
+  function swToggle(q) { swSync(q.id); if (sw.running) swStop(); else { sw.since = Date.now(); sw.running = true; } render(true); }
+  function swReset(q) { sw = { qid: q.id, elapsed: 0, running: false, since: 0 }; render(true); }
+  const swTarget = (q) => (Array.isArray(q.targetSeconds) ? q.targetSeconds : [60, 90]);
+  function swClass(q, ms) { const s = ms / 1000; const t = swTarget(q); return s < t[0] ? '' : s <= t[1] ? 'ok' : 'over'; }
+  function updateStopwatch() {
+    const el = $('swText');
+    if (!el || !attempt) return;
+    const q = C.currentQuestion(attempt);
+    if (sw.qid !== q.id) return;
+    el.textContent = C.formatDuration(swMs());
+    el.className = 'swtime ' + swClass(q, swMs());
+  }
+  function stopwatchBlock(q) {
+    swSync(q.id);
+    const t = swTarget(q);
+    return h('div', { class: 'stopwatch', id: 'stopwatch' },
+      h('span', { id: 'swText', class: 'swtime ' + swClass(q, swMs()), 'aria-label': 'stopwatch' }, C.formatDuration(swMs())),
+      h('button', { id: 'swBtn', onclick: () => swToggle(q) }, sw.running ? 'Stop (S)' : 'Start stopwatch (S)'),
+      h('button', { id: 'swReset', disabled: !sw.elapsed && !sw.running, onclick: () => swReset(q) }, 'Reset'),
+      h('span', { class: 'small muted' }, 'Aim for ' + t[0] + ' to ' + t[1] + ' seconds.'));
+  }
+
+  // ---------- taking ----------
+  function suggestText(a, q) {
+    const list = C.checklistOf(q);
+    if (!list.length) return '';
+    const n = ((a.ticks && a.ticks[q.id]) || []).length;
+    return 'You ticked ' + n + ' of ' + list.length + '. That suggests: ' + C.RATING_LABEL[C.suggestedRating(a, q)] + '. You decide.';
+  }
+  function updateSuggestion(q) { const el = $('suggest'); if (el && attempt) el.textContent = suggestText(attempt, q); }
+
+  function followUpBlock(q) {
+    if (!Array.isArray(q.followUps) || !q.followUps.length) return null;
+    return h('div', { class: 'followups', id: 'followUps' }, h('h4', { style: 'margin:12px 0 4px' }, 'A real interviewer might ask next:'),
+      q.followUps.map((f) => h('details', null, h('summary', null, f.text),
+        f.keyPoints && f.keyPoints.length ? h('ul', { class: 'small' }, f.keyPoints.map((k) => h('li', null, k))) : h('div', { class: 'small muted' }, 'Say your answer out loud, then check it against the topic.'))));
+  }
+
+  // An answer's text with the "This interview" details filled in (display only; the saved answer is never changed). Filled values and blanks that are
+  // still empty are highlighted; values go in as plain text, never as HTML.
+  function filledNodes(text) {
+    return C.fillParts(text, db.interview).map((x) => (x.kind === 'text' ? x.text : h('span', { class: x.kind === 'filled' ? 'fill' : 'blank' }, x.text)));
+  }
+
+  // The person's own prepared answer (from My answers) for cards that point to one, such as "Tell me about yourself".
+  function prepBlock(q) {
+    if (!q.answerRef) return null;
+    const entry = C.answersList(db).find((x) => x.id === q.answerRef);
+    const text = entry ? entry.text.trim() : '';
+    const box = h('div', { class: 'prepanswer', id: 'prepAnswer' }, h('h4', { style: 'margin:12px 0 4px' }, 'Your prepared answer' + (entry ? ': ' + entry.title : '')));
+    if (text) box.appendChild(h('div', { class: 'explain', style: 'white-space:pre-wrap' }, ...filledNodes(text)));
+    else {
+      box.appendChild(h('p', { class: 'small' }, 'You have not written this one yet. Write it in My answers before the interview.'));
+      box.appendChild(h('button', { id: 'openAnswersBtn', onclick: () => go({ name: 'answers' }) }, 'Open my answers'));
+    }
+    return box;
+  }
+
+  // One story in a list of fits: title and themes on the summary line; tap for the 60-second version. withPickButtons adds Make my pick / Use as backup / Clear.
+  function storyChoiceRow(q, c, withPickButtons, num) {
+    const st = c.story;
+    const text = st.short.trim() ? st.short : [st.situation, st.task, st.action, st.result].filter((t) => t.trim()).join('\n\n');
+    const label = st.short.trim() ? C.spokenLabel(st.short) : '';
+    const home = C.cardHome(attempt, q);
+    const act = (fn) => () => { fn(); save(); render(true); startTimerKeep(); };
+    const buttons = [];
+    if (withPickButtons) {
+      if (c.role === 'pick') buttons.push(h('button', { 'data-act': 'clear-pick', onclick: act(() => C.clearPick(db, home.trackId, home.setId, home.qid, 'story')) }, 'Clear my pick'));
+      else {
+        buttons.push(h('button', { 'data-act': 'make-pick', onclick: act(() => C.setPick(db, home.trackId, home.setId, home.qid, 'story', st.id)) }, 'Make this my pick'));
+        if (c.role === 'backup') buttons.push(h('button', { 'data-act': 'clear-backup', onclick: act(() => C.clearPick(db, home.trackId, home.setId, home.qid, 'backup')) }, 'Clear backup'));
+        else if (C.getPick(db, home.trackId, home.setId, home.qid)) buttons.push(h('button', { 'data-act': 'make-backup', onclick: act(() => C.setPick(db, home.trackId, home.setId, home.qid, 'backup', st.id)) }, 'Use as backup'));
+      }
+    }
+    // Already your pick for another question? (only on rows that are not this question's own pick)
+    const also = c.role === 'pick' ? [] : C.pickedFor(db, st.id, home);
+    const alsoLine = also.length ? h('span', { class: 'also small muted', 'data-also': st.id }, 'Also your pick for: ' + also.map((x) => x.label).join(', ')) : null;
+    return h('details', { class: 'story-choice', 'data-story': st.id, 'data-role': c.role },
+      h('summary', null, num ? h('span', { class: 'rownum' }, num + '. ') : null,
+        c.role === 'pick' ? h('span', { class: 'pill good' }, 'My pick') : null, c.role === 'backup' ? h('span', { class: 'pill' }, 'Backup') : null,
+        (c.role ? ' ' : '') + st.title, ...c.shared.map((t) => h('span', { class: 'pill theme' }, themeName(t))),
+        alsoLine),
+      h('div', { class: 'explain' }, label ? h('div', { class: 'small muted' }, '60-second version, ' + label) : null, text || '(This story has no text yet.)'),
+      buttons.length ? h('div', { class: 'row', style: 'margin-top:6px' }, buttons) : null);
+  }
+
+  // The numbered list of stories for a question: a caption, the rows (1, 2, 3 in rank order), and "Showing 3 of N" with Show all when there are more.
+  // The number is the order, not a score. `idPrefix` keeps ids unique when two lists could be on screen.
+  function storyList(q, withPickButtons, idPrefix) {
+    const home = C.cardHome(attempt, q);
+    const all = C.storyChoices(db, home.trackId, home.setId, home.qid, q.themes, Infinity);
+    const key = attempt.id + ':' + q.id;
+    const expanded = showAllFor === key;
+    const shown = expanded ? all : all.slice(0, STORY_ROWS_SHOWN);
+    const out = [];
+    out.push(h('div', { class: 'small muted storycaption', id: idPrefix + 'Caption' }, all.some((x) => x.role) ? 'Your pick first, then your backup, then best fits.' : 'Best fit first.'));
+    shown.forEach((x, i) => out.push(storyChoiceRow(q, x, withPickButtons, i + 1)));
+    if (all.length > STORY_ROWS_SHOWN) {
+      out.push(h('div', { class: 'row storycount', style: 'margin-top:6px' },
+        h('span', { class: 'small muted', id: idPrefix + 'Count' }, expanded ? 'Showing all ' + all.length + ' stories.' : 'Showing ' + shown.length + ' of ' + all.length + ' stories.'),
+        h('button', { id: idPrefix + 'More', 'aria-expanded': expanded ? 'true' : 'false', onclick: () => { showAllFor = expanded ? '' : key; render(true); startTimerKeep(); } }, expanded ? 'Show fewer' : 'Show all')));
+    }
+    return out;
+  }
+
+  function noStoryBlock(q, id) {
+    const box = h('div', { id }, h('p', { class: 'small' }, ML.needsImport(C, db) ? 'Your stories are not on this phone yet. Restore your backup file (Import) to bring them over.' : 'You have no story tagged with these themes yet. Write one in your story bank before the interview.'),
+      h('button', { id: 'openStoriesBtn', onclick: () => go({ name: 'stories' }) }, 'Open my story bank'));
+    return box;
+  }
+
+  function storyBlock(q) {
+    if (!Array.isArray(q.themes) || !q.themes.length) return null;
+    const home = C.cardHome(attempt, q);
+    const has = C.storyChoices(db, home.trackId, home.setId, home.qid, q.themes, 1).length > 0;
+    const box = h('div', { class: 'storymatch', id: 'storyMatch' }, h('h4', { style: 'margin:12px 0 4px' }, 'Stories that fit this question'),
+      h('div', { class: 'small muted' }, 'Themes: ' + q.themes.map(themeName).join(', ')));
+    if (!has) box.appendChild(noStoryBlock(q, 'noStoryHere'));
+    else storyList(q, true, 'story').forEach((n) => box.appendChild(n));
+    return box;
+  }
+
+  // Before the answer is revealed: a tap-to-show hint of which story to tell (titles and themes only; tap one for its 60-second version).
+  function hintBlock(q) {
+    if (!Array.isArray(q.themes) || !q.themes.length) return null;
+    const hk = attempt.id + ':' + q.id;
+    const open = hintFor === hk;
+    const box = h('div', { class: 'hintbox', id: 'hintBox' },
+      h('button', { id: 'hintBtn', 'aria-expanded': open ? 'true' : 'false', onclick: () => { hintFor = open ? '' : hk; render(true); startTimerKeep(); } }, (open ? 'Hide hint' : 'Hint: which story?') + kbd(' (H)')));
+    if (open) {
+      const home = C.cardHome(attempt, q);
+      const has = C.storyChoices(db, home.trackId, home.setId, home.qid, q.themes, 1).length > 0;
+      box.appendChild(h('div', { class: 'small muted', style: 'margin-top:6px' }, 'Themes: ' + q.themes.map(themeName).join(', ')));
+      if (!has) box.appendChild(noStoryBlock(q, 'noStoryHint'));
+      else storyList(q, false, 'hint').forEach((n) => box.appendChild(n));
+    }
+    return box;
+  }
+
+  VIEWS.take = function renderTake() {
+    const a = attempt;
+    const p = db.tracks[a.trackId];
+    $('crumb').textContent = '/ ' + p.name + ' / ' + a.setTitle + ' (' + a.mode + ' mode)';
+    const q = C.currentQuestion(a);
+    if (hintFor && hintFor !== a.id + ':' + q.id) hintFor = ''; // the hint belongs to one visit to one card
+    if (showAllFor && showAllFor !== a.id + ':' + q.id) showAllFor = ''; // so does "Show all"
+    const kind = C.kindOf(q);
+    const checked = !!a.checked[q.id];
+    const sel = a.answers[q.id] || [];
+    const c = C.progressCounts(a);
+    const paused = !a.clock.running;
+    const root = h('div');
+
+    const head = h('div', { class: 'take-head' },
+      (a.limitMs != null || a.showTimer) ? h('span', { id: 'timerText', class: 'timer', 'aria-label': 'time' }, '') : null,
+      h('span', { class: 'muted' }, 'Card ' + (a.currentIndex + 1) + ' of ' + c.total),
+      h('span', { class: 'pill' }, c.answered + ' answered'),
+      h('span', { class: 'pill ' + (c.unanswered ? 'warn' : 'good') }, c.unanswered + ' unanswered'),
+      h('span', { class: 'pill' }, c.flagged + ' flagged'),
+      h('span', { style: 'flex:1' }),
+      a.pauseAllowed ? h('button', { onclick: doPause }, 'Pause' + kbd(' (P)')) : null,
+      h('button', { class: 'primary', onclick: () => finishFlow() }, 'Finish'));
+    root.appendChild(head);
+
+    const left = h('div', { class: 'card' });
+    left.appendChild(h('div', { class: 'row small muted' }, kindPill(kind), C.phaseOf(q) !== 'technical' ? h('span', { class: 'pill', id: 'stagePill' }, C.PHASE_LABEL[C.phaseOf(q)]) : null, h('span', null, areaName(p, q.area)), q.topic && q.topic !== areaName(p, q.area) ? h('span', null, '/ ' + q.topic) : null));
+    left.appendChild(h('div', { class: 'qtext', id: 'qtext' }, q.text));
+
+    if (kind === 'mc') {
+      const n = q.selectCount || q.correct.length;
+      if (n > 1) left.appendChild(h('div', { class: 'note' }, 'Select ' + n + ' answers.'));
+      q.options.forEach((o, i) => {
+        let cls = 'opt';
+        if (sel.includes(o.id)) cls += ' sel';
+        if (checked) {
+          if (q.correct.includes(o.id)) cls = 'opt good';
+          else if (sel.includes(o.id)) cls = 'opt bad';
+        }
+        left.appendChild(h('button', { class: cls, disabled: checked, 'aria-pressed': sel.includes(o.id) ? 'true' : 'false', onclick: () => pick(q, o.id) },
+          h('span', { class: 'key' }, C.optionLabel(i) + '.'), h('span', null, o.text)));
+      });
+      if (checked) {
+        const g = C.gradeQuestion(q, sel);
+        left.appendChild(h('div', { class: 'note', style: g.correct ? 'background:var(--good-bg);color:var(--good)' : 'background:var(--bad-bg);color:var(--bad)' },
+          g.correct ? 'Correct.' : 'Incorrect. Correct answer: ' + C.correctLabels(q).join(', ') + '.'));
+        left.appendChild(explainBlock(q));
+      }
+    } else if (!checked) {
+      left.appendChild(stopwatchBlock(q));
+      left.appendChild(h('div', { class: 'note soft' }, kind === 'walkthrough' ? 'Say your steps out loud, in order. Then reveal the checklist.' : 'Say your answer out loud first. Then reveal the model answer.'));
+      left.appendChild(h('button', { class: 'primary', id: 'revealBtn', onclick: () => reveal(q) }, (kind === 'walkthrough' ? 'Reveal checklist' : 'Reveal answer') + kbd(' (Enter)')));
+      const hb = hintBlock(q); if (hb) left.appendChild(hb);
+    } else {
+      if (sw.qid === q.id && sw.elapsed) left.appendChild(h('div', { class: 'small muted', id: 'spoke' }, 'You spoke for ' + C.formatDuration(sw.elapsed) + ' (aim: ' + swTarget(q)[0] + ' to ' + swTarget(q)[1] + ' seconds).'));
+      const list = C.checklistOf(q);
+      const ticks = (a.ticks && a.ticks[q.id]) || [];
+      const listEl = list.length ? h('div', { class: 'checkbox-list', id: 'checklist' },
+        h('h4', { style: 'margin:10px 0 4px' }, kind === 'walkthrough' ? 'Steps, in order. Tick the ones you named.' : 'Key points. Tick the ones you covered.'),
+        h(kind === 'walkthrough' ? 'ol' : 'ul', { class: 'checklist' }, list.map((t, i) => h('li', null, h('label', null,
+          h('input', { type: 'checkbox', 'data-i': String(i), checked: ticks.indexOf(i) >= 0, onchange: () => { C.toggleTick(a, q, i); persist(); updateSuggestion(q); } }), ' ' + t)))),
+        h('div', { class: 'small muted', id: 'suggest' }, suggestText(a, q))) : null;
+      if (kind === 'walkthrough') { left.appendChild(listEl); if (q.answer) left.appendChild(h('div', { class: 'explain', id: 'answerText' }, q.answer)); }
+      else { left.appendChild(h('div', { class: 'explain', id: 'answerText' }, q.answer)); if (listEl) left.appendChild(listEl); }
+      const pb = prepBlock(q); if (pb) left.appendChild(pb);
+      const fu = followUpBlock(q); if (fu) left.appendChild(fu);
+      const sb = storyBlock(q); if (sb) left.appendChild(sb);
+      const cur = sel[0];
+      left.appendChild(h('div', { class: 'ratebox' }, h('div', { class: 'small muted' }, 'How did you do? Be honest: partly counts as missed in your review loop.'),
+        h('div', { class: 'row', id: 'ratingRow' }, C.RATINGS.map((r, i) => h('button', { class: 'rate ' + r + (cur === r ? ' on' : ''), 'data-rating': r, 'aria-pressed': cur === r ? 'true' : 'false', onclick: () => rate(q, r) }, (i + 1) + '. ' + C.RATING_LABEL[r])))));
+    }
+
+    const nav = h('div', { class: 'row takenav', style: 'margin-top:14px' },
+      h('button', { disabled: a.currentIndex === 0, onclick: () => move(-1) }, 'Previous'),
+      h('button', { disabled: a.currentIndex === c.total - 1, onclick: () => move(1) }, 'Next'),
+      h('button', { onclick: () => { C.toggleFlag(a, q); persist(); render(true); startTimerKeep(); } }, a.flagged[q.id] ? 'Unflag' + kbd(' (F)') : 'Flag for review' + kbd(' (F)')),
+      kind === 'mc' && !checked ? h('button', { onclick: () => { C.clearAnswer(a, q); persist(); render(true); startTimerKeep(); } }, 'Clear answer') : null,
+      kind !== 'mc' && sel.length ? h('button', { id: 'clearRatingBtn', onclick: () => { C.clearAnswer(a, q); persist(); render(true); startTimerKeep(); } }, 'Clear rating') : null,
+      a.mode === 'study' && kind === 'mc' && !checked ? h('button', { class: 'primary', disabled: !sel.length, onclick: () => { C.checkQuestion(a, q); persist(); render(true); startTimerKeep(); } }, 'Check answer' + kbd(' (Enter)')) : null);
+    left.appendChild(nav);
+
+    const right = h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Cards'));
+    const grid = h('div', { class: 'navgrid' });
+    a.questions.forEach((qq, i) => {
+      let cls = '';
+      if (i === a.currentIndex) cls += ' cur';
+      if (a.answers[qq.id] && a.answers[qq.id].length) cls += ' ans';
+      if (a.flagged[qq.id]) cls += ' flg';
+      grid.appendChild(h('button', { class: cls.trim(), 'aria-label': 'Go to card ' + (i + 1), onclick: () => jump(i) }, String(i + 1)));
+    });
+    right.appendChild(grid);
+    right.appendChild(h('div', { class: 'small muted legend', style: 'margin-top:10px' }, 'Blue = answered or rated. Flag mark = flagged.'));
+    if (!TOUCH) right.appendChild(h('div', { class: 'small muted', style: 'margin-top:8px' }, (kind === 'mc' ? 'Keys: A-H or 1-8 choose, Enter checks (study), ' : 'Keys: Enter reveals, 1 2 3 rate, S stopwatch, ') + '← → move, F flag' + (a.pauseAllowed ? ', P pause' : '') + '.'));
+
+    root.appendChild(h('div', { class: 'take' }, left, right));
+
+    if (paused) {
+      root.appendChild(h('div', { class: 'overlay', id: 'pauseOverlay' }, h('div', { class: 'card', style: 'text-align:center;min-width:300px' },
+        h('h2', { style: 'margin-top:0' }, a.clock.pausedMs > 0 || a.pauseAllowed ? 'Paused' : 'Ready to continue'),
+        h('p', { class: 'muted' }, 'The clock is stopped. Cards are hidden while paused.'),
+        h('button', { class: 'primary', id: 'resumeBtn', onclick: doResume }, 'Continue'))));
+      setTimeout(() => { const b = $('resumeBtn'); if (b) b.focus(); }, 0);
+    }
+    return root;
+  };
+
+  // keep the interval running after a re-render (render does not stop it, so this is a no-op guard)
+  function startTimerKeep() { if (!timerHandle && attempt && attempt.status === 'in-progress') startTimer(); }
+
+  function explainBlock(q) {
+    const box = h('div');
+    if (q.explanation) box.appendChild(h('div', { class: 'explain' }, q.explanation));
+    if (q.optionNotes) {
+      const items = [];
+      q.options.forEach((o, oi) => {
+        if (q.optionNotes[o.id]) items.push(h('li', null, h('strong', null, C.optionLabel(oi) + '. ' + (o.text.length > 60 ? o.text.slice(0, 60) + '...' : o.text) + ': '), q.optionNotes[o.id]));
+      });
+      if (items.length) box.appendChild(h('ul', { class: 'small' }, items));
+    }
+    return box;
+  }
+
+  function persist() { if (attempt) { C.tick(attempt, Date.now()); C.saveAttempt(db, attempt); save(); } }
+  function pick(q, id) {
+    if (!attempt.clock.running) return;
+    C.toggleOption(attempt, q, id);
+    persist();
+    render(true);
+  }
+  function reveal(q) {
+    if (!attempt.clock.running) return;
+    swSync(q.id);
+    swStop();
+    if (C.revealCard(attempt, q)) { persist(); render(true); startTimerKeep(); }
+  }
+  function rate(q, r) {
+    if (!attempt.clock.running) return;
+    if (C.rateCard(attempt, q, r)) { persist(); render(true); startTimerKeep(); }
+  }
+  function move(d) { if (!attempt.clock.running) return; C.goTo(attempt, attempt.currentIndex + d); persist(); render(); }
+  function jump(i) { if (!attempt.clock.running) return; C.goTo(attempt, i); persist(); render(); }
+  function doPause() { swStop(); if (C.pauseAttempt(attempt, Date.now())) { persist(); render(true); } }
+  function doResume() { if (C.resumeAttempt(attempt, Date.now())) { persist(); render(true); startTimerKeep(); } }
+
+  async function finishFlow() {
+    if (!attempt.clock.running) return;
+    swStop();
+    const c = C.progressCounts(attempt);
+    const body = h('div', null,
+      h('p', null, 'You answered or rated ' + c.answered + ' of ' + c.total + ' cards.'),
+      c.unanswered ? h('p', { class: 'note' }, c.unanswered + ' card(s) are unanswered and will count as missed.') : null,
+      c.flagged ? h('p', { class: 'note' }, c.flagged + ' card(s) are flagged for review.') : null,
+      h('p', null, attempt.mode === 'mock' ? 'You cannot change your answers after finishing.' : 'Finish and see your results?'));
+    const ok = await modal('Finish attempt?', body, [{ label: 'Keep working', value: false }, { label: 'Finish and see results', value: true, kind: 'primary' }]);
+    if (ok && attempt && attempt.status === 'in-progress') finish(false);
+  }
+
+  function finish(timedOut) {
+    if (!attempt || attempt.status !== 'in-progress') return;
+    stopTimer();
+    swStop();
+    C.finishAttempt(attempt, Date.now(), timedOut);
+    C.saveAttempt(db, attempt);
+    saveNow();
+    const id = attempt.id;
+    attempt = null;
+    document.querySelectorAll('.modal-back').forEach((m) => m.remove());
+    view = { name: 'results', attemptId: id, filter: 'all', fresh: true }; // fresh: Back goes to the track page, not into the attempt
+    render();
+    if (timedOut) toast('Time is up. Your attempt was submitted.');
+  }
+
+  // ---------- results ----------
+  VIEWS.results = function renderResults() {
+    const a = db.attempts[view.attemptId];
+    if (!a) return h('p', null, 'This result no longer exists.');
+    const p = db.tracks[a.trackId];
+    if (!p) return h('p', null, 'The track for this result was removed.');
+    $('crumb').textContent = '/ ' + p.name + ' / results';
+    const s = C.summarize(a, p, allAreas());
+    const root = h('div');
+    root.appendChild(h('div', { class: 'row between' }, h('h1', null, 'Results'),
+      h('button', { onclick: () => go({ name: 'track', trackId: p.id }) }, 'Back to ' + p.name)));
+    root.appendChild(h('div', { class: 'card' },
+      h('div', { class: 'row', style: 'gap:30px' },
+        h('div', null, h('div', { class: 'big', id: 'gotPct' }, pctText(s.percent)), h('div', { class: 'muted small' }, s.correctCount + ' of ' + s.total + ' got it')),
+        h('div', { class: 'row' },
+          h('span', { class: 'pill good', id: 'cntGot' }, s.correctCount + ' got it'),
+          h('span', { class: 'pill warn', id: 'cntPartly' }, s.partlyCount + ' partly'),
+          h('span', { class: 'pill bad', id: 'cntMissed' }, s.incorrectCount + ' missed'),
+          h('span', { class: 'pill', id: 'cntUnanswered' }, s.unansweredCount + ' unanswered'))),
+      h('div', { class: 'small muted', style: 'margin-top:10px' },
+        attemptLabel(a) + ' (' + a.mode + ' mode). Time used: ' + C.formatDuration(s.timeUsedMs) + (a.limitMs ? ' of ' + C.formatDuration(a.limitMs) : '') +
+        '. Paused: ' + C.formatDuration(s.pausedMs) + '. ' + s.flaggedCount + ' flagged.' + (s.timedOut ? ' Submitted automatically when time ran out.' : '') +
+        ' Partly counts as missed when the app picks cards for you to review.' +
+        (a.shuffle && ((a.shuffle.questions) || (a.shuffle.options && a.questions.some((q) => C.kindOf(q) === 'mc'))) ? ' Order was shuffled (' + [a.shuffle.questions ? 'cards' : null, (a.shuffle.options && a.questions.some((q) => C.kindOf(q) === 'mc')) ? 'multiple-choice answers' : null].filter(Boolean).join(' and ') + ').' : ''))));
+
+    if (s.perKind.length > 1) {
+      root.appendChild(h('h2', null, 'By type'));
+      root.appendChild(h('div', { class: 'card' }, h('table', null, h('thead', null, h('tr', null, ['Type', 'Got it', 'Partly', 'Cards'].map((x) => h('th', null, x)))),
+        h('tbody', null, s.perKind.map((k) => h('tr', null, h('td', null, KIND_LABEL[k.kind] || k.kind), h('td', null, k.correct + ' (' + pctText(k.percent) + ')'), h('td', null, String(k.partly)), h('td', null, String(k.total))))))));
+    }
+    if (s.perPhase.length > 1) {
+      root.appendChild(h('h2', null, 'By stage'));
+      root.appendChild(h('div', { class: 'card', id: 'stageTable' }, h('table', null, h('thead', null, h('tr', null, ['Stage', 'Got it', 'Partly', 'Cards'].map((x) => h('th', null, x)))),
+        h('tbody', null, s.perPhase.map((k) => h('tr', null, h('td', null, k.name), h('td', null, k.correct + ' (' + pctText(k.percent) + ')'), h('td', null, String(k.partly)), h('td', null, String(k.total))))))));
+    }
+    root.appendChild(h('h2', null, 'By area'));
+    root.appendChild(h('div', { class: 'card' }, h('table', null, h('thead', null, h('tr', null, ['Area', 'Got it', 'Partly', ''].map((x) => h('th', null, x)))),
+      h('tbody', null, s.perArea.map((d) => h('tr', null, h('td', null, d.name),
+        h('td', null, d.total ? d.correct + '/' + d.total + ' (' + pctText(d.percent) + ')' : 'no cards'), h('td', null, d.total ? String(d.partly) : ''), h('td', { style: 'width:160px' }, d.total ? bar(d.percent) : null)))))));
+    root.appendChild(h('h2', null, 'By topic'));
+    root.appendChild(h('div', { class: 'card' }, h('table', null, h('thead', null, h('tr', null, ['Topic (weakest first)', 'Got it', 'Partly', ''].map((x) => h('th', null, x)))),
+      h('tbody', null, s.perTopic.map((t) => h('tr', null, h('td', null, t.topic), h('td', null, t.correct + '/' + t.total + ' (' + pctText(t.percent) + ')'), h('td', null, String(t.partly)), h('td', { style: 'width:160px' }, bar(t.percent))))))));
+
+    const missed = C.missedQuestionIds(s);
+    root.appendChild(h('div', { class: 'row', style: 'margin:14px 0' },
+      h('button', { class: 'primary', id: 'retakeBtn', disabled: !missed.length, onclick: () => retake(a, p, missed) }, 'Practice the cards I missed or got partly (' + missed.length + ')'),
+      h('button', { disabled: !missed.length, onclick: () => download('missed-' + p.id + '-' + stamp() + '.md', C.exportMissedMarkdown(a, p, Date.now()), 'text/markdown') }, 'Export missed cards'),
+      h('button', { onclick: () => download('result-' + p.id + '-' + stamp() + '.json', JSON.stringify({ track: p.id, set: a.setId, mode: a.mode, startedAt: new Date(a.startedAt).toISOString(), summary: Object.assign({}, s, { items: undefined }) }, null, 2), 'application/json') }, 'Export result summary')));
+
+    if (a.kind === 'mock') root.appendChild(feedbackCard(p, a));
+
+    const filter = view.filter || 'all';
+    const sel = h('select', { 'aria-label': 'Filter', onchange: (e) => { view.filter = e.target.value; render(true); } },
+      [['all', 'All cards'], ['missed', 'Missed, partly or unanswered'], ['incorrect', 'Missed or wrong only'], ['partly', 'Partly only'], ['unanswered', 'Unanswered'], ['flagged', 'Flagged']].map(([v, t]) => h('option', { value: v, selected: v === filter }, t)));
+    sel.value = filter;
+    root.appendChild(h('h2', null, 'Review'));
+    root.appendChild(h('div', { class: 'row', style: 'margin-bottom:10px' }, sel));
+    const items = C.filterItems(s.items, filter);
+    if (!items.length) root.appendChild(h('p', { class: 'muted' }, 'Nothing in this filter.'));
+    items.forEach((it) => {
+      const q = a.questions[it.index];
+      const card = h('div', { class: 'card' },
+        h('div', { class: 'row' }, h('strong', null, 'Card ' + (it.index + 1)), kindPill(it.kind),
+          h('span', { class: 'pill ' + statusClass(it) }, statusText(it)),
+          it.flagged ? h('span', { class: 'pill' }, 'flagged') : null,
+          h('span', { class: 'muted small' }, areaName(p, q.area) + (q.topic && q.topic !== areaName(p, q.area) ? ' / ' + q.topic : ''))),
+        h('div', { class: 'qtext' }, q.text));
+      if (it.kind === 'mc') {
+        q.options.forEach((o, oi) => {
+          const isC = q.correct.includes(o.id);
+          const isS = it.selected.includes(o.id);
+          card.appendChild(h('div', { class: 'opt ' + (isC ? 'good' : isS ? 'bad' : '') },
+            h('span', { class: 'key' }, C.optionLabel(oi) + '.'), h('span', null, o.text + (isS ? '   (your answer)' : '') + (isC ? '   (correct)' : ''))));
+        });
+        card.appendChild(explainBlock(q));
+      } else {
+        const list = C.checklistOf(q);
+        const walk = it.kind === 'walkthrough';
+        if (!walk && q.answer) card.appendChild(h('div', { class: 'explain' }, q.answer));
+        if (list.length) card.appendChild(h(walk ? 'ol' : 'ul', { class: 'checklist small' }, list.map((t, i) => h('li', { class: it.ticks.indexOf(i) >= 0 ? 'ticked' : '' }, (it.ticks.indexOf(i) >= 0 ? '[x] ' : '[ ] ') + t))));
+        if (walk && q.answer) card.appendChild(h('div', { class: 'explain' }, q.answer));
+      }
+      root.appendChild(card);
+    });
+    return root;
+  };
+
+  // Optional feedback pasted back from a chat with Claude, kept with a mock interview.
+  function feedbackCard(p, a) {
+    const logged = Object.values(db.sessions).filter((x) => x.attemptId === a.id).sort((x, y) => y.createdAt - x.createdAt);
+    const card = h('div', { class: 'card', id: 'feedbackCard' }, h('h3', { style: 'margin-top:0' }, 'Feedback from Claude (optional)'),
+      h('p', { class: 'small muted' }, 'If you also practiced this in a chat with Claude, paste its feedback summary here to keep it with this mock interview. The app stores it as a note and does not read it. Use "Practice with Claude" on the track page to get a prompt.'));
+    logged.forEach((x) => card.appendChild(h('div', { class: 'explain', style: 'margin-bottom:8px' }, h('div', { class: 'small muted' }, dateText(x.createdAt)), x.feedback)));
+    const ta = h('textarea', { id: 'resultFeedback', 'aria-label': 'Feedback from Claude', placeholder: 'Paste the feedback summary here.', style: 'min-height:90px' });
+    card.appendChild(ta);
+    card.appendChild(h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { id: 'resultLogBtn', onclick: () => {
+      const r = C.addSession(db, { trackId: p.id, feedback: ta.value, attemptId: a.id }, Date.now());
+      if (!r.ok) return toast(r.errors[0]);
+      saveNow(); render(true);
+    } }, 'Save feedback')));
+    return card;
+  }
+
+  function retake(a, p, ids) {
+    const set = { id: a.setId, title: a.setTitle + ' (missed)', questions: a.questions };
+    start(p, set, a.mode, { questionIds: ids, retakeOf: a.id });
+  }
+
+  // ---------- banner ----------
+  function readOnlyBanner() {
+    return h('div', { class: 'card', style: 'border-color:var(--bad)' },
+      h('strong', null, 'Saving is off.'), h('p', null, 'Your saved data could not be read (or was made by a newer app), so Interview Prep will not write over it. You can restore a backup file, or start fresh (this replaces the unreadable data).'),
+      h('div', { class: 'row' },
+        h('button', { onclick: openImport }, 'Restore from backup file...'),
+        h('button', { class: 'danger', onclick: async () => {
+          if (!(await confirmBox('Start fresh?', 'This replaces the saved data that could not be read. Automatic snapshots kept on this phone are not deleted.', 'Start fresh', 'danger'))) return;
+          readOnly = false; db = C.createEmptyDb(); C.seedFresh(db, window.SEED || { tracks: [], sets: [] }, window.MINE);
+          saveNow(); go({ name: 'home' });
+        } }, 'Start fresh')));
+  }
+
+  // ---------- charts (plain SVG) ----------
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs, ...kids) {
+    const el = document.createElementNS(SVGNS, tag);
+    Object.keys(attrs || {}).forEach((k) => el.setAttribute(k, String(attrs[k])));
+    kids.forEach((k) => { if (k != null) el.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); });
+    return el;
+  }
+
+  function scoreChart(points) {
+    const W = 680, H = 250, L = 40, R = 14, T = 14, B = 30;
+    const y = (v) => T + (1 - v / 100) * (H - T - B);
+    const x = (i) => (points.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (points.length - 1));
+    const svg = svgEl('svg', { class: 'chart', viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img' });
+    svg.appendChild(svgEl('title', {}, 'Share of cards you got, by attempt, oldest to newest. ' + points.map((p) => p.percent.toFixed(0) + '%').join(', ') + '.'));
+    [0, 25, 50, 75, 100].forEach((v) => {
+      svg.appendChild(svgEl('line', { class: 'grid', x1: L, x2: W - R, y1: y(v), y2: y(v) }));
+      svg.appendChild(svgEl('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end' }, v + '%'));
+    });
+    if (points.length > 1) svg.appendChild(svgEl('polyline', { class: 'line', points: points.map((p, i) => x(i) + ',' + y(p.percent)).join(' ') }));
+    points.forEach((p, i) => {
+      svg.appendChild(svgEl('circle', { class: 'pt', cx: x(i), cy: y(p.percent), r: 5 },
+        svgEl('title', {}, dateText(p.startedAt) + ' - ' + p.setTitle + ': ' + p.percent.toFixed(1) + '% got it')));
+      if (points.length <= 14 || i % Math.ceil(points.length / 14) === 0) svg.appendChild(svgEl('text', { x: x(i), y: H - 10, 'text-anchor': 'middle' }, String(i + 1)));
+    });
+    return svg;
+  }
+
+  function sparkline(series) {
+    const W = 120, Hh = 28;
+    const vals = series.filter((v) => v != null);
+    const svg = svgEl('svg', { class: 'spark', viewBox: '0 0 ' + W + ' ' + Hh, width: W, height: Hh, role: 'img' },
+      svgEl('title', {}, vals.length ? 'Trend: ' + vals.map((v) => v.toFixed(0) + '%').join(', ') : 'No data'));
+    const n = series.length;
+    const x = (i) => (n === 1 ? W / 2 : 3 + (i * (W - 6)) / (n - 1));
+    const y = (v) => 3 + (1 - v / 100) * (Hh - 6);
+    let seg = [];
+    const flush = () => { if (seg.length > 1) svg.appendChild(svgEl('polyline', { class: 'line', points: seg.join(' ') })); seg = []; };
+    series.forEach((v, i) => { if (v == null) flush(); else seg.push(x(i) + ',' + y(v)); });
+    flush();
+    for (let i = n - 1; i >= 0; i--) if (series[i] != null) { svg.appendChild(svgEl('circle', { class: 'pt', cx: x(i), cy: y(series[i]), r: 3 })); break; }
+    return svg;
+  }
+
+  // ---------- history and trends ----------
+  VIEWS.history = function renderHistory() {
+    const p = db.tracks[view.trackId];
+    if (!p) return h('p', null, 'This track no longer exists.');
+    $('crumb').textContent = '/ ' + p.name + ' / history';
+    const prefs = C.getTrackPrefs(db, p.id);
+    const root = h('div');
+    root.appendChild(h('div', { class: 'row between' }, h('h1', null, 'History and trends'),
+      h('button', { onclick: () => go({ name: 'track', trackId: p.id }) }, 'Back to ' + p.name)));
+
+    const finished = C.attemptsForTrack(db, p.id).filter((a) => a.status === 'finished' && (a.kind || (a.retakeOf ? 'retake' : 'normal')) === 'normal');
+    const setMap = {};
+    finished.forEach((a) => { setMap[a.setId] = a.setTitle; });
+    const setSel = h('select', { 'aria-label': 'Set', onchange: (e) => { view.setId = e.target.value; render(true); } },
+      [h('option', { value: 'all' }, 'All sets')].concat(Object.keys(setMap).map((id) => h('option', { value: id }, setMap[id]))));
+    setSel.value = setMap[view.setId] ? view.setId : 'all';
+    if (setSel.value === 'all') view.setId = 'all';
+    root.appendChild(h('div', { class: 'row', style: 'margin:8px 0' }, setSel,
+      h('span', { class: 'muted small' }, 'The trend counts full set runs only. Quick, topic, retake, "keep missing" and mock runs are left out so they do not inflate it. Mock interviews are listed below.')));
+
+    const st = C.historyStats(db, p.id, { setId: view.setId || 'all' });
+    const tile = (label, value) => h('div', { class: 'card tile' }, h('div', { class: 'muted small' }, label), h('div', { class: 'big', style: 'font-size:24px' }, value));
+    root.appendChild(h('div', { class: 'tiles' },
+      tile('Attempts', String(st.count)),
+      tile('Latest', st.count ? pctText(st.latestPercent) : '-'),
+      tile('Average', st.count ? pctText(st.averagePercent) : '-'),
+      tile('Best', st.count ? pctText(st.bestPercent) : '-'),
+      tile('Avg time used', st.count ? C.formatDuration(st.averageTimeMs) : '-')));
+
+    root.appendChild(h('h2', null, 'Share of cards you got, over time'));
+    if (!st.count) root.appendChild(h('p', { class: 'muted' }, 'No finished set runs match these filters yet.'));
+    else {
+      root.appendChild(h('div', { class: 'card' }, scoreChart(st.points), h('div', { class: 'small muted' }, 'Numbers along the bottom are attempt numbers (oldest first). Partly counts as not got.')));
+      const tb = h('tbody');
+      st.points.slice().reverse().forEach((pt, i) => tb.appendChild(h('tr', null,
+        h('td', null, String(st.points.length - i)), h('td', null, dateText(pt.startedAt)), h('td', null, pt.setTitle),
+        h('td', null, pctText(pt.percent) + ' (' + pt.correct + '/' + pt.total + ')'), h('td', null, String(pt.partly)),
+        h('td', null, C.formatDuration(pt.timeUsedMs)), h('td', null, h('button', { onclick: () => go({ name: 'results', attemptId: pt.id }) }, 'View')))));
+      root.appendChild(h('table', null, h('thead', null, h('tr', null, ['#', 'Date', 'Set', 'Got it', 'Partly', 'Time', ''].map((x) => h('th', null, x)))), tb));
+
+      root.appendChild(h('h2', null, 'Areas'));
+      root.appendChild(h('div', { class: 'card' }, h('table', null,
+        h('thead', null, h('tr', null, ['Area', 'Latest', 'Average', 'Trend'].map((x) => h('th', null, x)))),
+        h('tbody', null, st.areas.map((d) => {
+          const vals = d.series.filter((v) => v != null);
+          return h('tr', null, h('td', null, d.name),
+            h('td', null, vals.length ? pctText(vals[vals.length - 1]) : '-'),
+            h('td', null, vals.length ? pctText(vals.reduce((x, y) => x + y, 0) / vals.length) : '-'),
+            h('td', null, sparkline(d.series)));
+        })))));
+
+      root.appendChild(h('h2', null, 'Weakest topics (all these attempts combined)'));
+      root.appendChild(h('div', { class: 'card' }, h('table', null,
+        h('thead', null, h('tr', null, ['Topic', 'Got it', ''].map((x) => h('th', null, x)))),
+        h('tbody', null, st.topics.slice(0, 15).map((t) => h('tr', null, h('td', null, t.topic), h('td', null, t.correct + '/' + t.total + ' (' + pctText(t.percent) + ')'), h('td', { style: 'width:160px' }, bar(t.percent))))))));
+    }
+
+    // mock interviews and logged Claude sessions
+    root.appendChild(h('h2', null, 'Mock interviews'));
+    const mocks = C.mockHistory(db, p.id);
+    if (!mocks.length) root.appendChild(h('p', { class: 'muted' }, 'No finished mock interviews yet.'));
+    else root.appendChild(h('table', { id: 'mockTable' }, h('thead', null, h('tr', null, ['Date', 'Cards', 'Got it', 'Partly', 'Time', 'Claude feedback', ''].map((x) => h('th', null, x)))),
+      h('tbody', null, mocks.map((m) => h('tr', null, h('td', null, dateText(m.startedAt)), h('td', null, String(m.total)), h('td', null, m.correct + ' (' + pctText(m.percent) + ')'), h('td', null, String(m.partly)),
+        h('td', null, C.formatDuration(m.timeUsedMs) + (m.timedOut ? ' (timed out)' : '')), h('td', null, m.hasFeedback ? 'saved' : '-'), h('td', null, h('button', { onclick: () => go({ name: 'results', attemptId: m.id }) }, 'View')))))));
+    root.appendChild(h('h2', null, 'Saved feedback from Claude'));
+    const sessions = C.sessionsForTrack(db, p.id);
+    if (!sessions.length) root.appendChild(h('p', { class: 'muted' }, 'Nothing saved. This is optional: it is for feedback you paste back after practicing in a chat with Claude.'));
+    sessions.forEach((x) => root.appendChild(h('div', { class: 'card' },
+      h('div', { class: 'row between' }, h('span', { class: 'small muted' }, dateText(x.createdAt) + (x.attemptId ? ' (from a mock interview)' : '')),
+        h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Delete this feedback?', 'It will be removed from your history.', 'Delete', 'danger')) { C.deleteSession(db, x.id); save(); render(true); } } }, 'Delete')),
+      h('div', { class: 'qtext' }, x.feedback))));
+    root.appendChild(h('div', { class: 'row', style: 'margin-bottom:8px' }, h('button', { onclick: () => openPromptPack(p) }, 'Practice with Claude (optional)')));
+
+    // keep missing (uses every finished attempt, including retakes)
+    const minSel = h('select', { 'aria-label': 'Minimum misses', onchange: (e) => { C.setTrackPref(db, p.id, 'keepMissingMinMisses', Number(e.target.value)); save(); render(true); } },
+      [1, 2, 3].map((n) => h('option', { value: String(n) }, 'missed at least ' + n + ' of the last 3 times')));
+    minSel.value = String(prefs.keepMissingMinMisses);
+    const km = C.keepMissing(db, p.id, { minMisses: prefs.keepMissingMinMisses });
+    const kmSection = h('div', { id: 'keepSection' }, h('h2', null, 'Cards I keep missing'),
+      h('div', { class: 'row', style: 'margin-bottom:8px' }, minSel, h('span', { class: 'muted small' }, 'Wrong, partly, missed or unanswered all count as a miss.')));
+    if (!km.length) kmSection.appendChild(h('p', { class: 'muted' }, 'Nothing right now. Cards show up here when you miss them repeatedly.'));
+    else {
+      const countInput = h('input', { type: 'number', min: '1', max: String(km.length), value: String(Math.min(20, km.length)), 'aria-label': 'How many', style: 'width:70px' });
+      const go2 = (mode) => {
+        const n = Math.max(1, Math.min(km.length, Math.floor(Number(countInput.value)) || 1));
+        start(p, C.buildKeepMissingSet(km.slice(0, n)), mode, { kind: 'keep-missing' });
+      };
+      kmSection.appendChild(h('div', { class: 'row', style: 'margin-bottom:8px' }, h('span', null, 'Practice the top'), countInput, h('span', null, 'of ' + km.length + ':'),
+        h('button', { class: 'primary', id: 'kmStudyBtn', onclick: () => go2('study') }, 'Study mode'), h('button', { onclick: () => go2('mock') }, 'Mock mode')));
+      kmSection.appendChild(h('table', null, h('thead', null, h('tr', null, ['Card', 'Type', 'Area', 'Topic', 'Missed'].map((x) => h('th', null, x)))),
+        h('tbody', null, km.slice(0, 50).map((r) => h('tr', null, h('td', null, r.question.text.length > 120 ? r.question.text.slice(0, 120) + '...' : r.question.text), h('td', null, KIND_LABEL[C.kindOf(r.question)]), h('td', null, areaName(p, r.area)), h('td', null, r.topic || '-'), h('td', null, r.misses + ' of ' + r.seen))))));
+      if (km.length > 50) kmSection.appendChild(h('p', { class: 'muted small' }, 'Showing 50 of ' + km.length + '.'));
+    }
+    root.appendChild(kmSection);
+    if (view.focus === 'keep') { view.focus = null; setTimeout(() => { if (kmSection.scrollIntoView) kmSection.scrollIntoView(); }, 0); }
+    return root;
+  };
+
+  // ---------- story bank ----------
+  const storyText = (s) => (s.short.trim() ? s.short : [s.situation, s.task, s.action, s.result].filter((t) => t.trim()).join('\n\n'));
+
+  function storyEditor(draft) {
+    const isNew = !db.stories[draft.id];
+    const title = h('input', { type: 'text', id: 'storyTitle', value: draft.title, 'aria-label': 'Story title', style: 'width:100%', placeholder: 'A short name you will recognize, for example "Database cutover"' });
+    const parts = [['situation', 'Situation', 'Where and when? What was going on?'], ['task', 'Task', 'What were you responsible for?'], ['action', 'Action', 'What did you do yourself, step by step? Say "I".'], ['result', 'Result', 'What happened? Add a number if you can.'], ['short', 'The 60-second version', 'How you would actually say it out loud (about 150 words at most).']];
+    const areas = {};
+    parts.forEach(([k, label, hint]) => { areas[k] = h('textarea', { id: 'story_' + k, 'aria-label': label, placeholder: hint, style: 'min-height:' + (k === 'short' ? 100 : 70) + 'px;font:inherit' }); areas[k].value = draft[k]; });
+    const themeBoxes = C.STORY_THEMES.map((t) => ({ id: t.id, box: h('input', { type: 'checkbox', 'data-theme': t.id, checked: draft.themes.indexOf(t.id) >= 0 }) }));
+    const cue = h('input', { type: 'text', id: 'storyCue', value: draft.cue || '', maxlength: String(C.CUE_MAX), 'aria-label': 'Cue line', style: 'width:100%', placeholder: 'Three to six words that bring the story back, for example "Calm under pressure, fixed it fast"' });
+    const star = h('input', { type: 'checkbox', id: 'storyStar', checked: !!draft.top });
+    const checksEl = h('ul', { id: 'storyChecks', class: 'checks' });
+    const sync = () => {
+      draft.title = title.value;
+      parts.forEach(([k]) => { draft[k] = areas[k].value; });
+      draft.themes = themeBoxes.filter((x) => x.box.checked).map((x) => x.id);
+      draft.top = star.checked;
+      draft.cue = cue.value;
+      const r = C.storyCompleteness(draft);
+      checksEl.replaceChildren(...r.checks.map((c) => h('li', { class: c.ok ? 'ok' : 'flag' }, (c.ok ? 'OK: ' : 'Look at: ') + c.message)));
+    };
+    title.addEventListener('input', sync);
+    cue.addEventListener('input', sync);
+    parts.forEach(([k]) => areas[k].addEventListener('input', sync));
+    themeBoxes.forEach((x) => x.box.addEventListener('change', sync));
+    star.addEventListener('change', sync);
+    sync();
+    const card = h('div', { class: 'card', id: 'storyEditor' },
+      h('h3', { style: 'margin-top:0' }, isNew ? 'New story' : 'Edit story'),
+      h('p', { class: 'small muted' }, 'Write it from your real experience. The app cannot make up stories for you, and the checks below are quick prompts, not a grade.'),
+      h('label', null, 'Title', title),
+      h('label', { style: 'display:block;margin-top:8px' }, 'Cue line (shown on the Live interview page)', cue),
+      h('div', { class: 'row', style: 'margin:8px 0' }, h('span', null, 'Themes:'), themeBoxes.map((x, i) => h('label', { class: 'chip' }, x.box, ' ' + C.STORY_THEMES[i].name))),
+      parts.map(([k, label]) => h('div', { style: 'margin:8px 0' }, h('label', null, label, areas[k]))),
+      h('div', null, h('label', null, star, ' Star this story (listed first, and shown in the night-before review)')),
+      h('h4', { style: 'margin:12px 0 4px' }, 'Quick checks'), checksEl,
+      h('div', { class: 'row', style: 'margin-top:10px' },
+        h('button', { class: 'primary', id: 'saveStoryBtn', onclick: () => {
+          sync();
+          const r = C.saveStory(db, draft, Date.now());
+          if (!r.ok) return toast(r.errors[0]);
+          storyDraft = null; saveNow(); toast('Story saved.'); render(true);
+        } }, 'Save story'),
+        h('button', { id: 'cancelStoryBtn', onclick: () => { storyDraft = null; render(true); } }, 'Cancel')));
+    return card;
+  }
+
+  VIEWS.stories = function renderStories() {
+    const root = h('div');
+    root.appendChild(h('div', { class: 'row between' }, h('h1', null, 'My story bank'),
+      h('button', { class: 'primary', id: 'newStoryBtn', onclick: () => { storyDraft = C.newStory(Date.now()); render(true); } }, 'New story')));
+    root.appendChild(h('p', { class: 'muted' }, 'Behavioral questions ("Tell me about a time...") are answered with real stories from your own experience. Write each one in four parts (Situation, Task, Action, Result), then a version you can say in about 60 seconds. Tag the themes it fits so the app can suggest it when a matching question comes up.'));
+    if (storyDraft) root.appendChild(storyEditor(storyDraft));
+    const list = C.storiesList(db);
+    const usage = C.pickUsage(db);
+    const useOf = (id) => usage[id] || { pick: 0, backup: 0 };
+    if (!list.length && !storyDraft && ML.needsImport(C, db)) root.appendChild(importNeededNote('storiesImportNote'));
+    if (!list.length && !storyDraft) root.appendChild(h('p', { class: 'muted', id: 'noStories' }, 'No stories yet. Two or three good ones cover most behavioral questions.'));
+    list.forEach((s) => {
+      if (storyDraft && storyDraft.id === s.id) return; // being edited above
+      const r = C.storyCompleteness(s);
+      root.appendChild(h('div', { class: 'card story', 'data-story': s.id },
+        h('div', { class: 'row between' },
+          h('div', null, h('strong', null, (s.top ? '★ ' : '') + s.title), s.cue ? h('div', { class: 'small muted', 'data-cue': s.id }, 'Cue: ' + s.cue) : null,
+            useOf(s.id).pick || useOf(s.id).backup ? h('div', { class: 'small muted', 'data-uses': s.id }, [useOf(s.id).pick ? 'Your pick for ' + useOf(s.id).pick + ' question' + (useOf(s.id).pick === 1 ? '' : 's') : '', useOf(s.id).backup ? 'backup for ' + useOf(s.id).backup : ''].filter(Boolean).join(', ')) : null,
+            h('div', { class: 'row', style: 'margin-top:4px' }, s.themes.map((t) => h('span', { class: 'pill' }, themeName(t))), h('span', { class: 'pill ' + (r.flags ? 'warn' : 'good') }, r.flags ? r.flags + ' to look at' : 'checks pass'), h('span', { class: 'small muted' }, 'about ' + r.seconds + ' seconds spoken'))),
+          h('div', { class: 'row' },
+            h('button', { 'data-act': 'star', onclick: () => { s.top = !s.top; s.updatedAt = Date.now(); save(); render(true); } }, s.top ? 'Unstar' : 'Star'),
+            h('button', { 'data-act': 'edit', onclick: () => { storyDraft = JSON.parse(JSON.stringify(s)); render(true); } }, 'Edit'),
+            h('button', { class: 'danger', 'data-act': 'delete', onclick: async () => { if (await confirmBox('Delete story?', 'Delete "' + s.title + '"? ' + ((useOf(s.id).pick || useOf(s.id).backup) ? 'It is your pick for ' + useOf(s.id).pick + ' and your backup for ' + useOf(s.id).backup + ' question(s); those picks will be cleared (a backup becomes the pick). ' : '') + 'This cannot be undone (a backup file can restore it).', 'Delete', 'danger')) { C.deleteStory(db, s.id); save(); render(true); } } }, 'Delete'))),
+        h('details', { style: 'margin-top:6px' }, h('summary', null, 'Read it'),
+          h('div', { class: 'explain' }, [['Situation', s.situation], ['Task', s.task], ['Action', s.action], ['Result', s.result], ['60-second version', s.short]].filter(([, t]) => t.trim()).map(([k, t]) => h('p', null, h('strong', null, k + ': '), t))))));
+    });
+
+    // which story fits this question?
+    const bq = C.behavioralQuestions(db);
+    const out = h('div', { id: 'fitResult' });
+    const qSel = h('select', { id: 'fitQuestion', 'aria-label': 'A question from your tracks' }, h('option', { value: '' }, bq.length ? 'Pick a question...' : '(no behavioral questions imported yet)'),
+      bq.map((x, i) => h('option', { value: String(i) }, x.text.length > 90 ? x.text.slice(0, 90) + '...' : x.text)));
+    const tSel = h('select', { id: 'fitTheme', 'aria-label': 'A theme' }, h('option', { value: '' }, 'Pick a theme...'), C.STORY_THEMES.map((t) => h('option', { value: t.id }, t.name)));
+    const showFit = (themes) => {
+      if (!themes.length) { out.replaceChildren(); return; }
+      const m = C.matchStories(db, themes);
+      out.replaceChildren(h('div', { class: 'small muted' }, 'Themes: ' + themes.map(themeName).join(', ')),
+        ...(m.length ? [h('div', { class: 'small muted storycaption' }, 'Best fit first.'),
+          h('ol', { id: 'fitList' }, m.map((x) => h('li', { 'data-story': x.story.id }, h('strong', null, x.story.title), ' ', ...x.shared.map((t) => h('span', { class: 'pill theme' }, themeName(t))), x.story.top ? ' starred' : '')))]
+          : [h('p', { class: 'small' }, 'None of your stories has these themes yet.')]));
+    };
+    qSel.addEventListener('change', () => { tSel.value = ''; showFit(qSel.value === '' ? [] : bq[Number(qSel.value)].themes); });
+    tSel.addEventListener('change', () => { qSel.value = ''; showFit(tSel.value ? [tSel.value] : []); });
+    root.appendChild(h('h2', null, 'Find a story: by question or by theme'));
+    root.appendChild(h('div', { class: 'card' }, h('p', { class: 'small muted', id: 'fitHint', style: 'margin-top:0' }, 'Pick a question or a theme, not both. Choosing one clears the other.'),
+      h('div', { class: 'row' }, qSel, h('span', { class: 'muted' }, 'or, instead,'), tSel), out));
+    return root;
+  };
+
+  // ---------- my answers ----------
+  function answerCard(item) {
+    const ta = h('textarea', { id: 'answer_' + item.id, 'aria-label': item.title, style: 'min-height:110px;font:inherit' });
+    ta.value = item.text;
+    const meta = h('span', { class: 'small muted', 'data-meta': item.id });
+    const saved = h('span', { class: 'small muted', 'data-saved': item.id });
+    const refreshMeta = () => { const w = C.wordCount(ta.value); meta.textContent = w ? w + ' words, about ' + C.spokenSeconds(w) + ' seconds spoken' : 'Not written yet'; };
+    const saveIt = () => { const r = C.saveAnswer(db, { id: item.id, title: item.title, text: ta.value }, Date.now()); if (r.ok) { save(); saved.textContent = 'Saved.'; } };
+    ta.addEventListener('input', () => { refreshMeta(); saved.textContent = ''; });
+    ta.addEventListener('change', saveIt);
+    refreshMeta();
+    const card = h('div', { class: 'card', 'data-answer': item.id },
+      h('div', { class: 'row between' }, h('strong', null, item.title),
+        item.custom ? h('button', { class: 'danger', 'data-act': 'delete', onclick: async () => { if (await confirmBox('Delete this answer?', 'Delete "' + item.title + '"?', 'Delete', 'danger')) { C.deleteAnswer(db, item.id); save(); render(true); } } }, 'Delete') : null),
+      item.template ? h('details', null, h('summary', null, 'A guide for this answer'), h('ul', { class: 'small' }, item.template.guide.map((g) => h('li', null, g)))) : null,
+      ta,
+      h('div', { class: 'row', style: 'margin-top:6px' }, meta, saved,
+        item.template ? h('button', { 'data-act': 'template', onclick: async () => {
+          if (ta.value.trim() && !(await confirmBox('Replace your text?', 'Your current text will be replaced by the fill-in starter. You cannot undo this.', 'Replace', 'danger'))) return;
+          ta.value = item.template.template; refreshMeta(); saveIt(); ta.focus();
+        } }, 'Start from a fill-in template') : null,
+        h('button', { 'data-act': 'save', onclick: saveIt }, 'Save')));
+    return card;
+  }
+
+  VIEWS.answers = function renderAnswers() {
+    const root = h('div');
+    root.appendChild(h('h1', null, 'My answers'));
+    root.appendChild(h('p', { class: 'muted' }, 'Your own words for the questions you can predict. The guides and fill-in starters only help you begin; they are not answers, and they do not know your situation. Say each one out loud and check how long it takes. Changes save when you click away.'));
+    if (ML.needsImport(C, db)) root.appendChild(importNeededNote('answersImportNote'));
+    C.answersList(db).forEach((item) => root.appendChild(answerCard(item)));
+    const title = h('input', { type: 'text', id: 'newAnswerTitle', 'aria-label': 'Title for a new answer', placeholder: 'For example: Why are you leaving your current job?', style: 'flex:1 1 220px;min-width:0' });
+    root.appendChild(h('h2', null, 'Add your own'));
+    root.appendChild(h('div', { class: 'row' }, title, h('button', { id: 'addAnswerBtn', onclick: () => {
+      if (!title.value.trim()) return toast('Give it a title first.');
+      const r = C.saveAnswer(db, { id: 'custom-' + Date.now().toString(36), title: title.value, text: '' }, Date.now());
+      if (r.ok) { save(); render(true); }
+    } }, 'Add')));
+    return root;
+  };
+
+  // ---------- night-before review ----------
+  function cardAnswerBlock(q) {
+    const kind = C.kindOf(q);
+    const box = h('div');
+    if (kind === 'mc') {
+      box.appendChild(h('p', null, h('strong', null, 'Correct: '), q.options.filter((o) => q.correct.includes(o.id)).map((o) => o.text).join('; ')));
+      if (q.explanation) box.appendChild(h('div', { class: 'explain' }, q.explanation));
+    } else {
+      const list = C.checklistOf(q);
+      if (kind === 'recall') box.appendChild(h('div', { class: 'explain' }, q.answer));
+      if (list.length) box.appendChild(h(kind === 'walkthrough' ? 'ol' : 'ul', { class: 'small' }, list.map((t) => h('li', null, t))));
+      if (kind === 'walkthrough' && q.answer) box.appendChild(h('div', { class: 'explain' }, q.answer));
+    }
+    return box;
+  }
+
+  VIEWS.review = function renderReview() {
+    const p = db.tracks[view.trackId];
+    if (!p) return h('p', null, 'This track no longer exists.');
+    $('crumb').textContent = '/ night-before review';
+    const root = h('div');
+    const ids = Object.keys(db.tracks);
+    const trackSel = ids.length > 1 ? h('select', { id: 'reviewTrack', 'aria-label': 'Track', onchange: (e) => { view.trackId = e.target.value; render(); } }, ids.map((id) => h('option', { value: id }, db.tracks[id].name))) : null;
+    if (trackSel) trackSel.value = p.id;
+    root.appendChild(h('div', { class: 'row between' }, h('h1', null, 'Night-before review'), trackSel));
+    root.appendChild(h('p', { class: 'muted' }, 'One quiet read-through: your top stories, your prepared answers and the cards you miss most. Read them out loud once, then stop and sleep.'));
+    const d = C.reviewData(db, p.id);
+
+    root.appendChild(h('h2', null, d.usedStars ? 'Your starred stories' : 'Your stories'));
+    if (!d.stories.length) root.appendChild(h('p', { class: 'muted' }, 'No stories yet. Add them in your story bank.'));
+    d.stories.forEach((s) => root.appendChild(h('div', { class: 'card', 'data-story': s.id },
+      h('strong', null, s.title), h('div', { class: 'row', style: 'margin:4px 0' }, s.themes.map((t) => h('span', { class: 'pill' }, themeName(t)))),
+      h('div', { class: 'qtext' }, storyText(s) || '(This story has no text yet.)'))));
+    if (!d.usedStars && d.stories.length) root.appendChild(h('p', { class: 'small muted' }, 'Star a story in your story bank to choose which ones appear here.'));
+
+    root.appendChild(h('h2', null, 'Your prepared answers'));
+    if (!d.answers.length) root.appendChild(h('p', { class: 'muted' }, 'You have not written any answers yet.'));
+    d.answers.forEach((a) => root.appendChild(h('div', { class: 'card', 'data-answer': a.id }, h('strong', null, a.title), h('div', { class: 'qtext' }, ...filledNodes(a.text)))));
+
+    root.appendChild(h('h2', null, 'Cards you miss most'));
+    const weak = C.keepMissing(db, p.id, { window: 3, minMisses: 1 }).slice(0, 10);
+    if (!weak.length) root.appendChild(h('p', { class: 'muted' }, 'Nothing yet. Cards you miss, or get only partly, will show up here.'));
+    else {
+      weak.forEach((w) => root.appendChild(h('details', { class: 'card', 'data-weak': '1' }, h('summary', null, w.question.text.replace(/\s+/g, ' ').slice(0, 140) + '  (' + w.misses + ' of ' + w.seen + ' missed)'), cardAnswerBlock(w.question))));
+      root.appendChild(h('button', { class: 'primary', id: 'practiceWeakBtn', onclick: () => start(p, C.buildKeepMissingSet(weak), 'study', { kind: 'keep-missing' }) }, 'Practice these ' + weak.length + ' cards'));
+    }
+    return root;
+  };
+
+  // ---------- this interview ----------
+  // The details you type once; your written answers fill them in wherever they are shown (card, Live, night-before review). Nothing saved in My answers is changed.
+  VIEWS.interview = function renderInterview() {
+    $('crumb').textContent = '/ this interview';
+    const root = h('div');
+    const cur = C.getInterview(db);
+    root.appendChild(h('h1', null, 'This interview'));
+    root.appendChild(h('p', { class: 'muted' }, 'Type the details once. Your written answers fill them in wherever they show: on the card after you reveal it, on the Live page and in the night-before review. Your saved answers are never changed, and you can change a detail here at any time.'));
+
+    const fields = {};
+    const mk = (key, label, hint, ph) => {
+      const input = h('input', { type: 'text', id: 'itv_' + key, 'aria-label': label, maxlength: String(C.INTERVIEW_MAX_LEN), placeholder: ph || '', autocomplete: 'off', style: 'width:100%;max-width:520px' });
+      input.value = cur[key];
+      fields[key] = input;
+      return h('div', { class: 'card' }, h('label', { for: 'itv_' + key }, h('strong', null, label)), hint ? h('div', { class: 'small muted', style: 'margin:2px 0 6px' }, hint) : null, input);
+    };
+    const typeSel = h('select', { id: 'itv_roleType', 'aria-label': 'Role type' },
+      h('option', { value: '' }, 'Not chosen'), C.ROLE_TYPES.map((r) => h('option', { value: r.id }, r.name)));
+    typeSel.value = cur.roleType;
+    const offerRows = h('div', { id: 'itvOffers' });
+    const status = h('p', { class: 'small', id: 'itvBlanks' });
+
+    // What the page holds now, read from the screen.
+    const read = () => {
+      const o = {};
+      ['company', 'role', 'want', 'reason', 'needs'].forEach((k) => { o[k] = fields[k].value; });
+      o.roleType = typeSel.value;
+      o.offers = Array.from(offerRows.querySelectorAll('.itv-offer')).map((row) => ({ company: row.querySelector('.itv-ocompany').value, by: row.querySelector('.itv-oby').value }));
+      const pick = offerRows.querySelector('input[type=radio]:checked');
+      o.offerPick = pick ? Number(pick.value) : 0;
+      return o;
+    };
+    // Blanks in your answers that this page has not filled yet (a reminder of what is still missing).
+    const refreshBlanks = () => {
+      const names = [];
+      C.answersList(db).filter((a) => a.text.trim()).forEach((a) => C.fillParts(a.text, db.interview).forEach((x) => { if (x.kind === 'blank' && names.indexOf(x.text) < 0) names.push(x.text); }));
+      status.textContent = names.length ? 'Not filled yet in your answers: ' + names.join(' ') : 'Every blank in your written answers is filled in.';
+    };
+    const commit = (now) => { C.saveInterview(db, read()); if (now) saveNow(); else save(); refreshBlanks(); };
+    const wire = (el) => { el.addEventListener('input', () => commit(false)); el.addEventListener('change', () => commit(true)); };
+
+    root.appendChild(h('h2', null, 'About this interview'));
+    root.appendChild(mk('company', 'Company', 'The company you are interviewing with.'));
+    root.appendChild(mk('role', 'Role', 'The job title.'));
+    root.appendChild(h('div', { class: 'card' }, h('label', { for: 'itv_roleType' }, h('strong', null, 'Role type')), h('div', { class: 'small muted', style: 'margin:2px 0 6px' }, 'Picks the certification line in "Why should we hire you?".'), typeSel));
+    root.appendChild(mk('want', 'What I want to do in this role', 'It finishes the sentence "... where I can ___". Start with a verb.'));
+    root.appendChild(mk('reason', 'My reason for this role', 'It finishes "... because ___". Use your real reason for this role.'));
+    root.appendChild(mk('needs', 'What this role needs', 'It starts the sentence "___ is what I have done for years". Use a noun phrase.'));
+    Object.keys(fields).forEach((k) => wire(fields[k]));
+    wire(typeSel);
+
+    const drawOffers = () => {
+      const offers = C.getInterview(db).offers;
+      const pick = C.getInterview(db).offerPick;
+      offerRows.replaceChildren(...(offers.length ? offers.map((o, i) => {
+        const radio = h('input', { type: 'radio', name: 'offerPick', value: String(i), id: 'itv_opick' + i, 'aria-label': 'Mention offer ' + (i + 1) + ' in my answers' });
+        radio.checked = i === pick;
+        const company = h('input', { type: 'text', class: 'itv-ocompany', 'aria-label': 'Offer ' + (i + 1) + ' company', placeholder: 'Company', maxlength: String(C.INTERVIEW_MAX_LEN), autocomplete: 'off' });
+        company.value = o.company;
+        const by = h('input', { type: 'text', class: 'itv-oby', 'aria-label': 'Offer ' + (i + 1) + ' answer-by date', placeholder: 'Answer by (for example: Friday)', maxlength: String(C.INTERVIEW_MAX_LEN), autocomplete: 'off' });
+        by.value = o.by;
+        [company, by].forEach(wire);
+        radio.addEventListener('change', () => commit(true));
+        return h('div', { class: 'row itv-offer', 'data-offer': String(i) }, h('label', { class: 'small', for: 'itv_opick' + i }, radio, ' Mention this one'), company, by,
+          h('button', { class: 'danger', 'data-act': 'remove-offer', 'aria-label': 'Remove offer ' + (i + 1), onclick: () => {
+            C.saveInterview(db, read());
+            const all = C.getInterview(db); all.offers.splice(i, 1);
+            all.offerPick = all.offerPick > i ? all.offerPick - 1 : all.offerPick;
+            C.saveInterview(db, all); saveNow(); drawOffers(); refreshBlanks();
+          } }, 'Remove'));
+      }) : [h('p', { class: 'small muted', id: 'itvNoOffers' }, 'No offers listed. If you have none, the answer "Another offer" uses its "no other offer" version.')]));
+    };
+    root.appendChild(h('h2', null, 'Offers I already have'));
+    root.appendChild(h('p', { class: 'small muted' }, 'These stay when you start a new interview, because an offer you hold applies to every interview until you decide. Your answers use the one marked "Mention this one".'));
+    root.appendChild(offerRows);
+    root.appendChild(h('div', { class: 'row' }, h('button', { id: 'addOfferBtn', onclick: () => {
+      C.saveInterview(db, read());
+      const all = C.getInterview(db);
+      if (all.offers.length >= C.MAX_OFFERS) return toast('You can list up to ' + C.MAX_OFFERS + ' offers.');
+      all.offers.push({ company: '', by: '' });
+      C.saveInterview(db, all); saveNow(); drawOffers(); refreshBlanks();
+      const rows = offerRows.querySelectorAll('.itv-ocompany'); if (rows.length) rows[rows.length - 1].focus();
+    } }, 'Add an offer')));
+    drawOffers();
+
+    root.appendChild(h('h2', null, 'Check'));
+    root.appendChild(status);
+    refreshBlanks();
+    root.appendChild(h('div', { class: 'row' },
+      h('button', { id: 'newInterviewBtn', class: 'danger', onclick: async () => {
+        if (!(await confirmBox('Start a new interview?', 'This clears the company, role, reason and the other details above. The offers you listed stay. Your saved answers are not changed.', 'Start new', 'danger'))) return;
+        C.clearInterview(db); saveNow(); render(true);
+      } }, 'Start a new interview'),
+      h('button', { id: 'itvHomeBtn', onclick: () => go({ name: 'home' }) }, 'Done')));
+    return root;
+  };
+
+  // ---------- live interview ----------
+  // A read-only page to glance at during a live video or phone interview: your answers, your stories (cue line first) and the likely
+  // questions, with search, theme chips and tap-to-open rows. Nothing here is saved or edited. Keys: / search, Esc close, B blank the screen.
+  VIEWS.live = function renderLive() {
+    $('crumb').textContent = '/ live interview';
+    const root = h('div', { class: 'live' });
+    if (ML.needsImport(C, db)) root.appendChild(importNeededNote('liveImportNote'));
+    const search = h('input', { type: 'text', id: 'liveSearch', 'aria-label': 'Search everything', placeholder: 'Search everything' + kbd(' (press /)'), value: liveState.query, autocomplete: 'off' });
+    const chips = h('div', { class: 'row live-chips', id: 'liveChips' });
+    const results = h('div', { id: 'liveResults' });
+    const pickPrint = h('div', { class: 'live-pickprint', id: 'livePickPrint' });
+    const storyBody = (st) => (st.short.trim() ? st.short : [st.situation, st.task, st.action, st.result].filter((t) => t.trim()).join('\n\n')) || '(This story has no text yet.)';
+    const item = (key, head, panel, cls) => {
+      const open = liveState.open === key;
+      return h('div', { class: 'live-item' + (cls ? ' ' + cls : '') + (open ? ' open' : ''), 'data-key': key },
+        h('button', { class: 'live-row', 'aria-expanded': open ? 'true' : 'false', onclick: () => { liveState.open = liveState.open === key ? '' : key; renderResults(); } }, head),
+        h('div', { class: 'live-panel' }, panel));
+    };
+    function renderChips() {
+      chips.replaceChildren(h('span', { class: 'small muted' }, 'Themes:'),
+        ...C.STORY_THEMES.map((t) => h('button', { class: 'chipbtn' + (liveState.theme === t.id ? ' on' : ''), 'data-theme': t.id, 'aria-pressed': liveState.theme === t.id ? 'true' : 'false',
+          onclick: () => { liveState.theme = liveState.theme === t.id ? '' : t.id; liveState.open = ''; renderChips(); renderResults(); } }, t.name)),
+        ...(liveState.theme || liveState.query ? [h('button', { class: 'link', id: 'liveClear', onclick: () => { liveState.theme = ''; liveState.query = ''; search.value = ''; liveState.open = ''; renderChips(); renderResults(); } }, 'Clear')] : []));
+    }
+    function renderResults() {
+      const d = C.liveData(db, { query: liveState.query, theme: liveState.theme });
+      const out = [];
+      if (!d.counts.openers && !d.counts.stories && !d.counts.questions) {
+        out.push(h('p', { class: 'muted', id: 'liveNone' }, liveState.query || liveState.theme ? 'Nothing matches. Clear the search or the theme.' : 'Nothing here yet. Write your answers in My answers and your stories in My story bank, and they will show up on this page.'));
+      }
+      if (d.openers.length) {
+        out.push(h('h2', null, 'Openers and facts'));
+        d.openers.forEach((a) => out.push(item('o:' + a.id, [h('strong', null, a.title), h('span', { class: 'live-first' }, ...filledNodes(a.first))], h('div', { class: 'qtext live-text' }, ...filledNodes(a.text)), 'live-opener')));
+      }
+      if (d.stories.length) {
+        out.push(h('h2', null, 'Stories'));
+        d.stories.forEach((st) => {
+          const full = !!liveState.full[st.id];
+          const fullParts = [['Situation', st.situation], ['Task', st.task], ['Action', st.action], ['Result', st.result]].filter(([, t]) => t.trim());
+          out.push(item('s:' + st.id, [h('strong', null, (st.top ? '★ ' : '') + (st.cue || st.title)), st.cue ? h('span', { class: 'live-first' }, st.title) : null,
+            h('span', { class: 'row live-pills' }, st.themeNames.map((n) => h('span', { class: 'pill' }, n)))],
+          [h('div', { class: 'small muted live-title' }, st.title + (st.short.trim() && st.seconds ? '  (60-second version, ' + st.seconds + ')' : '')), h('div', { class: 'qtext live-short' }, storyBody(st)),
+            fullParts.length ? h('button', { class: 'link live-fullbtn', 'data-full': st.id, onclick: () => { liveState.full[st.id] = !full; renderResults(); } }, full ? 'Hide the full story' : 'Full story (Situation, Task, Action, Result)') : null,
+            full ? h('div', { class: 'explain live-full' }, fullParts.map(([k, t]) => h('p', { style: 'margin:0 0 8px' }, h('strong', null, k + ': '), t))) : null], 'live-story'));
+        });
+      }
+      if (d.questions.length) {
+        out.push(h('h2', { class: 'live-questions' }, 'Likely questions'));
+        d.questions.forEach((q) => {
+          const panel = [];
+          if (q.answer) panel.push(h('div', { class: 'small muted' }, 'Your answer: ' + q.answer.title), h('div', { class: 'qtext live-text' }, ...filledNodes(q.answer.text)));
+          else if (q.stories.length) {
+            const qkey = 'q:' + q.trackId + '/' + q.setId + '/' + q.id;
+            const expanded = !!liveState.all[qkey];
+            const shown = expanded ? q.stories : q.stories.slice(0, STORY_ROWS_SHOWN);
+            panel.push(h('div', { class: 'small muted storycaption' }, q.stories.some((x) => x.role) ? 'Your pick first, then your backup, then best fits.' : 'Best fit first.'),
+              shown.map((x, i) => h('details', { class: 'live-fit', 'data-role': x.role, 'data-story': x.id },
+                h('summary', null, h('span', { class: 'rownum' }, (i + 1) + '. '), x.role === 'pick' ? h('span', { class: 'pill good' }, 'My pick') : null, x.role === 'backup' ? h('span', { class: 'pill' }, 'Backup') : null,
+                  (x.role ? ' ' : '') + (x.cue || x.title), x.cue ? h('span', { class: 'small muted' }, '  (' + x.title + ')') : null, ...x.themeNames.map((n) => h('span', { class: 'pill theme' }, n))),
+                h('div', { class: 'explain' }, x.seconds ? h('div', { class: 'small muted' }, '60-second version, ' + x.seconds) : null, x.short.trim() || '(No 60-second version yet. Open the story in My story bank.)'))));
+            if (q.stories.length > STORY_ROWS_SHOWN) panel.push(h('div', { class: 'row storycount', style: 'margin-top:6px' },
+              h('span', { class: 'small muted live-count' }, expanded ? 'Showing all ' + q.stories.length + ' stories.' : 'Showing ' + shown.length + ' of ' + q.stories.length + ' stories.'),
+              h('button', { class: 'live-more', 'data-q': q.id, 'aria-expanded': expanded ? 'true' : 'false', onclick: () => { liveState.all[qkey] = !expanded; renderResults(); } }, expanded ? 'Show fewer' : 'Show all')));
+          }
+          else if (q.themes.length) panel.push(h('p', { class: 'small muted' }, 'No story of yours has these themes yet. Tick the themes on a story in My story bank.'));
+          else if (q.answerRef) panel.push(h('p', { class: 'small muted' }, 'You have not written your answer to this one yet. Write it in My answers.'));
+          if (q.keyPoints.length) panel.push(h('div', { class: 'small muted' }, 'Key points:'), h('ul', { class: 'small' }, q.keyPoints.map((t) => h('li', null, t))));
+          out.push(item('q:' + q.trackId + '/' + q.setId + '/' + q.id, [h('strong', null, q.text), h('span', { class: 'live-first' }, (C.PHASE_LABEL[q.phase] || q.phase) + (q.group ? ', ' + q.group : ''))], panel, 'live-question'));
+        });
+      }
+      results.replaceChildren(...out);
+      const pp = pickPrint;
+      const picked = d.questions.filter((q) => q.pick);
+      if (pp) pp.replaceChildren(...(picked.length ? [h('h2', null, 'Question to story'),
+        h('table', { class: 'pickprint' }, picked.map((q) => { const st = q.stories.find((x) => x.role === 'pick'); const bk = q.stories.find((x) => x.role === 'backup');
+          return h('tr', null, h('td', null, q.text), h('td', null, h('strong', null, st.cue || st.title), bk ? '  (backup: ' + (bk.cue || bk.title) + ')' : '')); }))] : []));
+    }
+    search.addEventListener('input', () => { liveState.query = search.value; liveState.open = ''; renderChips(); renderResults(); });
+    root.appendChild(h('div', { class: 'row between live-tools' }, h('h1', { style: 'margin:0' }, 'Live interview'),
+      h('div', { class: 'row' },
+        h('button', { id: 'liveBlankBtn', title: 'Cover the screen. Tap it to bring it back.', onclick: () => { liveState.blank = true; render(true); } }, 'Blank screen' + kbd(' (B)')))));
+    const liveItv = C.getInterview(db);
+    if (liveItv.company || liveItv.role) root.appendChild(h('p', { class: 'small live-interview', id: 'liveInterview' }, 'Interviewing: ' + [liveItv.role, liveItv.company].filter(Boolean).join(' at ') + '. ',
+      h('button', { class: 'link', id: 'liveInterviewBtn', onclick: () => go({ name: 'interview' }) }, 'Change')));
+    root.appendChild(h('p', { class: 'small muted live-note', id: 'liveNote' }, 'Check whether the interviewer allows notes. If you share your screen, share only the call window, or look at this on a second screen or on paper.' + kbd(' Keys: / search, Esc close, B blank the screen.')));
+    root.appendChild(h('div', { class: 'live-tools' }, search));
+    root.appendChild(chips);
+    root.appendChild(results);
+    root.appendChild(pickPrint);
+    renderChips();
+    renderResults();
+    if (liveState.blank) {
+      const cover = h('div', { class: 'live-blank', id: 'liveBlank', role: 'button', tabindex: '0', 'aria-label': 'Screen covered. Tap to bring it back.', onclick: () => { liveState.blank = false; render(true); } }, h('span', null, TOUCH ? 'Tap to bring it back' : 'Press any key'));
+      root.appendChild(cover);
+    }
+    return root;
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (view.name !== 'live' || document.querySelector('.modal-back')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (liveState.blank) {
+      if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].indexOf(e.key) >= 0) return;
+      liveState.blank = false; e.preventDefault(); render(true); return;
+    }
+    const tag = (e.target && e.target.tagName) || '';
+    const typing = tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT';
+    if (e.key === 'Escape') {
+      if (typing && e.target.blur) e.target.blur();
+      if (liveState.open) { liveState.open = ''; render(true); }
+      return;
+    }
+    if (typing) return;
+    if (e.key === '/') { e.preventDefault(); const f = $('liveSearch'); if (f) f.focus(); }
+    else if (e.key === 'b' || e.key === 'B') { liveState.blank = true; render(true); }
+  });
+
+  // ---------- story picks ----------
+  // For each question that has themes: the one story you will tell (and an optional backup). Suggestions are only a proposal until you apply them.
+  VIEWS.picks = function renderPicks() {
+    $('crumb').textContent = '/ story picks';
+    const root = h('div', { id: 'picksPage' });
+    const qs = C.themedQuestions(db);
+    const stories = C.storiesList(db);
+    const usage = C.pickUsage(db);
+    const proposal = C.suggestPicks(db);
+    const without = C.questionsWithoutStory(db);
+    root.appendChild(h('h1', null, 'Story picks'));
+    root.appendChild(h('p', { class: 'muted' }, 'For each behavioral question, choose the one story you will tell, and a backup for when the interviewer has already heard it. Your pick shows first in the Hint during practice, on the card after you reveal it, and on the Live interview page.'));
+    const suggest = async () => {
+      const list = h('ul', { id: 'suggestList' }, proposal.map((x) => h('li', { 'data-q': x.id }, h('strong', null, x.text.length > 80 ? x.text.slice(0, 80) + '...' : x.text), ' \u2192 ' + x.title + ' (' + x.sharedNames.join(', ') + ')' + (x.over ? ' (also your pick for another question)' : ''))));
+      const ok = await modal('Suggested picks', h('div', null, h('p', { class: 'small muted' }, 'These are only suggestions, spread so one story is not used for everything. Nothing changes until you apply them, and you can change any pick afterwards. Questions that already have a pick are not touched.'), list),
+        [{ label: 'Cancel', value: false }, { label: 'Apply these picks', value: true, kind: 'primary' }]);
+      if (!ok) return;
+      const n = C.applyPicks(db, proposal);
+      save(); toast(n + ' pick' + (n === 1 ? '' : 's') + ' set.'); render(true);
+    };
+    root.appendChild(h('div', { class: 'row' },
+      h('button', { class: 'primary', id: 'suggestBtn', disabled: !proposal.length, onclick: suggest }, 'Suggest picks for me' + (proposal.length ? ' (' + proposal.length + ')' : '')),
+      h('button', { id: 'picksStoriesBtn', onclick: () => go({ name: 'stories' }) }, 'My story bank')));
+    if (!stories.length) root.appendChild(h('p', { class: 'muted', id: 'picksNoStories' }, 'You have no stories yet. Write them in My story bank first, then come back to choose which one to tell for each question.'));
+
+    root.appendChild(h('h2', null, 'Your pick for each question'));
+    if (!qs.length) root.appendChild(h('p', { class: 'muted' }, 'No questions with themes are in your library.'));
+    qs.forEach((q) => {
+      const cur = C.getPick(db, q.trackId, q.setId, q.id) || { story: '', backup: '' };
+      const fits = C.matchStories(db, q.themes).map((m) => m.story);
+      const others = stories.filter((st) => !fits.some((f) => f.id === st.id));
+      const sel = (role, label) => {
+        const el = h('select', { 'data-role': role, 'aria-label': label + ' for: ' + q.text, disabled: role === 'backup' && !cur.story },
+          h('option', { value: '' }, '(none)'),
+          fits.length ? h('optgroup', { label: 'Fits this question' }, fits.map((st, i) => h('option', { value: st.id }, (i + 1) + '. ' + st.title))) : null,
+          others.length ? h('optgroup', { label: 'Other stories' }, others.map((st) => h('option', { value: st.id }, st.title))) : null);
+        el.value = (role === 'story' ? cur.story : cur.backup) || '';
+        el.addEventListener('change', () => {
+          if (el.value) C.setPick(db, q.trackId, q.setId, q.id, role, el.value); else C.clearPick(db, q.trackId, q.setId, q.id, role);
+          save(); render(true);
+        });
+        return h('label', { class: 'pickfield' }, label, el);
+      };
+      const off = cur.story && fits.every((f) => f.id !== cur.story);
+      root.appendChild(h('div', { class: 'card pickcard', 'data-q': q.id },
+        h('div', null, h('strong', null, q.text)),
+        h('div', { class: 'row', style: 'margin:4px 0' }, q.themes.map((t) => h('span', { class: 'pill' }, themeName(t)))),
+        h('div', { class: 'row' }, sel('story', 'My pick'), sel('backup', 'Backup')),
+        off ? h('div', { class: 'small muted' }, 'Your pick does not have this question\'s themes. That is fine if you chose it on purpose.') : null));
+    });
+
+    if (stories.length) {
+      root.appendChild(h('h2', null, 'How often each story is your pick'));
+      const rows = stories.slice().sort((a, b) => usage[b.id].pick - usage[a.id].pick || a.title.localeCompare(b.title));
+      root.appendChild(h('div', { class: 'card', id: 'usageList' }, rows.map((st) => {
+        const u = usage[st.id];
+        return h('div', { class: 'row between usage-row', 'data-story': st.id }, h('span', null, st.title, st.cue ? h('span', { class: 'small muted' }, '  (' + st.cue + ')') : null),
+          h('span', { class: 'row' }, h('span', { class: 'pill ' + (u.pick >= 3 ? 'warn' : '') }, u.pick + ' pick' + (u.pick === 1 ? '' : 's')), u.backup ? h('span', { class: 'pill' }, u.backup + ' backup') : null,
+            u.pick >= 3 ? h('span', { class: 'small muted' }, 'Used a lot. Consider another story for one.') : null));
+      })));
+    }
+
+    root.appendChild(h('h2', null, 'Questions with no story yet'));
+    root.appendChild(without.length
+      ? h('div', { class: 'card', id: 'noStoryList' }, h('p', { class: 'small muted', style: 'margin-top:0' }, 'None of your stories has these themes. Tick a theme on a story that fits, or write a new story.'),
+        h('ul', null, without.map((q) => h('li', { 'data-q': q.id }, q.text + ' (' + q.themeNames.join(', ') + ')'))))
+      : h('p', { class: 'muted', id: 'noStoryNone' }, stories.length ? 'Every question has at least one story that fits.' : 'None yet.'));
+
+    return root;
+  };
+
+  // ---------- import ----------
+  function openImport(initialFiles) {
+    const ta = h('textarea', { placeholder: 'Paste JSON here, or choose files below.', 'aria-label': 'Paste JSON' });
+    const out = h('div');
+    const file = h('input', { type: 'file', accept: '.txt,.json,application/json,text/plain', multiple: true, 'aria-label': 'Choose files' });
+    const drop = h('div', { class: 'dropzone nodrop', id: 'dropzone' }, 'You can choose several files at once with the button above. Files are imported in name order (part2 before part10), tracks first.');
+    const body = h('div', null,
+      h('p', { class: 'muted small' }, 'Import tracks, interview sets, or a backup (.txt or .json). You can import many files at once.'),
+      h('div', { class: 'row' }, file), drop, h('p', { class: 'muted small' }, 'or paste:'), ta, out);
+    file.addEventListener('change', async () => {
+      const files = Array.from(file.files);
+      file.value = '';
+      await importFiles(files, out);
+    });
+    ['dragenter', 'dragover'].forEach((ev) => body.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+    body.addEventListener('dragleave', (e) => { if (!e.relatedTarget || !body.contains(e.relatedTarget)) drop.classList.remove('over'); });
+    body.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.classList.remove('over');
+      const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+      if (files.length) await importFiles(files, out);
+    });
+    const pasteBtn = h('button', { class: 'primary', onclick: async () => { out.replaceChildren(); await importTexts([{ name: 'pasted text', text: ta.value }], out); } }, 'Import pasted text');
+    body.insertBefore(pasteBtn, out);
+    const shown = modal('Import', body, [{ label: 'Close', value: true }]);
+    if (initialFiles && initialFiles.length) importFiles(initialFiles, out);
+    return shown;
+  }
+
+  // Read the chosen files (in natural name order), then import them as one batch.
+  async function importFiles(files, out) {
+    out.replaceChildren();
+    const sorted = files.slice().sort((x, y) => C.naturalCompare(x.name, y.name));
+    const items = [];
+    for (const f of sorted) {
+      try { items.push({ name: f.name, text: await f.text() }); }
+      catch (e) { items.push({ name: f.name, text: null, readError: true }); }
+    }
+    await importTexts(items, out);
+  }
+
+  // What kind of thing is this text, without importing it? Used to order a batch and to find duplicates.
+  function peekImport(text) {
+    try {
+      const d = JSON.parse(String(text).replace(/^﻿/, ''));
+      if (d && d.format === 'track') return { kind: 'track', key: d.id };
+      if (d && d.format === 'interview-set') return { kind: 'questions', key: C.setKey(d.trackId, d.id), id: d.id };
+      if (d && d.format === 'interview-backup') return { kind: 'backup' };
+    } catch (e) { /* handleText shows the real error */ }
+    return { kind: 'unknown' };
+  }
+
+  // Import several texts: tracks first, then everything else in the order given.
+  async function importTexts(items, out) {
+    const rank = { track: 0, questions: 1, unknown: 1, backup: 2 };
+    const list = items.map((it, i) => Object.assign({ i, peek: it.text == null ? { kind: 'unknown' } : peekImport(it.text) }, it))
+      .sort((x, y) => (rank[x.peek.kind] - rank[y.peek.kind]) || (x.i - y.i));
+    let policy = 'ask';
+    if (list.length > 1) {
+      const dup = list.filter((it) => (it.peek.kind === 'track' && db.tracks[it.peek.key]) || (it.peek.kind === 'questions' && db.sets[it.peek.key]));
+      if (dup.length) {
+        const names = dup.slice(0, 8).map((it) => h('li', null, it.name));
+        const choice = await modal('Some of these already exist', h('div', null,
+          h('p', null, dup.length + ' of ' + list.length + ' files have an id that is already in your library:'), h('ul', null, names), dup.length > 8 ? h('p', { class: 'small muted' }, 'and ' + (dup.length - 8) + ' more.') : null,
+          h('p', null, 'Replacing keeps your past results.')),
+          [{ label: 'Cancel import', value: null }, { label: 'Skip those', value: 'skip' }, { label: 'Decide one by one', value: 'ask' }, { label: 'Replace all', value: 'replace', kind: 'primary' }]);
+        if (!choice) { out.appendChild(h('p', { class: 'note' }, 'Import cancelled. Nothing was changed.')); return; }
+        policy = choice;
+      }
+    }
+    const results = [];
+    const addedKeys = {};
+    const holder = h('div');
+    out.appendChild(holder);
+    for (const it of list) {
+      if (it.text == null) { const r = { label: it.name, status: 'failed' }; out.appendChild(h('p', { class: 'note' }, it.name + ': could not be read.')); results.push(r); continue; }
+      const r = await handleText(it.text, it.name, out, policy);
+      results.push(r);
+      if (r.setKey) addedKeys[r.trackId] = (addedKeys[r.trackId] || []).concat(r.setKey);
+    }
+    if (list.length > 1) holder.replaceChildren(importSummary(results));
+    Object.keys(addedKeys).forEach((trackId) => offerMerges(trackId, addedKeys[trackId], out));
+  }
+
+  function importSummary(results) {
+    const n = (st) => results.filter((r) => r.status === st).length;
+    const bits = [n('added') + ' added', n('replaced') + ' replaced', n('skipped') + ' skipped', n('failed') + ' failed'];
+    const failed = results.filter((r) => r.status === 'failed');
+    return h('div', { class: 'card', id: 'importSummary' },
+      h('strong', null, results.length + ' files: ' + bits.join(', ')),
+      failed.length ? h('div', { class: 'small' }, 'Failed: ' + failed.map((r) => r.label).join(', ') + '. Details are below.') : null);
+  }
+
+  // After an import, if some of the new sets look like parts of one set, offer to merge them.
+  function offerMerges(trackId, keys, out) {
+    C.findPartGroups(db, trackId, keys).forEach((g) => {
+      const nums = g.parts.join(', ');
+      const problems = []
+        .concat(g.missing.length ? ['Part ' + g.missing.join(', ') + ' is missing.'] : [])
+        .concat(g.duplicates.length ? ['Two files have part number ' + g.duplicates.join(', ') + '.'] : []);
+      const card = h('div', { class: 'card mergecard' },
+        h('strong', null, 'These look like parts of one set: ' + g.base),
+        h('div', { class: 'small muted' }, g.sets.length + ' parts (' + nums + '), ' + g.questionCount + ' cards in total. Merging makes one set; history of the old parts stays, but the merged cards start fresh in "keep missing".'),
+        problems.length ? h('div', { class: 'small', style: 'color:var(--warn)' }, problems.join(' ')) : null);
+      const status = h('p', { class: 'small' });
+      const run = async (removeParts) => {
+        let res = C.mergePartGroup(db, g, { removeParts });
+        if (res.conflict) {
+          if (await confirmBox('Replace merged set?', 'A set with id "' + g.base + '" already exists. Replace it with the merged set?', 'Replace')) res = C.mergePartGroup(db, g, { removeParts, overwrite: true });
+          else res = { ok: false, message: 'Skipped.' };
+        }
+        if (res.ok) { saveNow(); renderKeepModal(); }
+        status.textContent = res.message;
+        status.className = res.ok ? 'pill good' : 'note';
+        if (res.ok) card.querySelectorAll('button').forEach((b) => b.remove());
+      };
+      card.appendChild(h('div', { class: 'row' },
+        h('button', { class: 'primary', disabled: g.duplicates.length > 0, onclick: () => run(false) }, 'Merge and keep the parts'),
+        h('button', { disabled: g.duplicates.length > 0, onclick: () => run(true) }, 'Merge and remove the parts'),
+        h('button', { onclick: () => card.remove() }, 'Keep separate')));
+      card.appendChild(status);
+      out.appendChild(card);
+    });
+  }
+
+  // Import one text. policy for a duplicate id: 'ask' (default), 'replace' or 'skip'.
+  // Returns { label, status: 'added'|'replaced'|'skipped'|'failed', kind, trackId, setKey }.
+  async function handleText(text, label, out, policy) {
+    const pol = policy || 'ask';
+    const r = C.parseImport(text, db);
+    if (!r.ok) {
+      out.appendChild(h('div', { class: 'card' }, h('strong', null, label + ': cannot import'), h('ul', { class: 'errs' }, r.errors.map((e) => h('li', null, e)))));
+      return { label, status: 'failed' };
+    }
+    if (r.warnings && r.warnings.length) out.appendChild(h('ul', { class: 'warns' }, r.warnings.map((w) => h('li', null, label + ': ' + w))));
+    let res;
+    const decide = async (title, msg) => (pol === 'replace' ? true : pol === 'skip' ? false : await confirmBox(title, msg, 'Replace'));
+    if (r.kind === 'track') {
+      res = C.addTrack(db, r.data);
+      if (res.conflict) {
+        if (await decide('Replace track?', 'A track with id "' + r.data.id + '" already exists. Replace its settings? Sets and history are kept.')) res = C.addTrack(db, r.data, { overwrite: true });
+        else res = { ok: false, skipped: true, message: 'Skipped.' };
+      }
+    } else if (r.kind === 'questions') {
+      res = C.addQuestionSet(db, r.data);
+      if (res.conflict) {
+        if (await decide('Replace set?', 'A set with id "' + r.data.id + '" already exists. Replace it? Past results stay.')) res = C.addQuestionSet(db, r.data, { overwrite: true });
+        else res = { ok: false, skipped: true, message: 'Skipped.' };
+      }
+    } else {
+      const adv = ML.restoreAdvice(C, db);
+      const mode = await modal('Restore backup', h('div', null,
+        h('p', null, adv.firstRestore ? 'This phone has none of your own stories, answers or practice yet, so Replace is the right choice: your library becomes exactly the backup.' : 'Choose how to bring the backup in.'),
+        h('ul', { class: 'small' },
+          h('li', null, 'Replace: your library on this phone becomes exactly the backup. Practice on this phone that is not in the backup is lost, so save a backup of this phone first if you want to keep it.'),
+          h('li', null, 'Merge: adds the backup. Items with the same id (stories, answers, sets, results) are overwritten by the backup, items only on this phone stay, and deleted items are not removed. Your story picks and This interview details stay as they are on this phone unless empty.'))),
+        [{ label: 'Cancel', value: null }, { label: 'Merge', value: 'merge', kind: adv.recommended === 'merge' ? 'primary' : '' }, { label: 'Replace', value: 'replace', kind: adv.recommended === 'replace' ? 'primary' : 'danger' }]);
+      if (!mode) return { label, status: 'skipped', kind: 'backup' };
+      const rb = C.restoreBackup(db, r.data, mode);
+      if (rb.ok) { db = rb.db; if (!ML.needsImport(C, db)) setMeta({ importBannerOff: false }); noteSeedUpdate(C.applySeedUpdates(db, window.SEED || { tracks: [], sets: [] }, window.MINE)); res = { ok: true, message: 'Backup restored.' + (rb.warnings.length ? ' ' + rb.warnings.length + ' item(s) skipped.' : '') }; rb.warnings.forEach((w) => out.appendChild(h('p', { class: 'note' }, w))); }
+      else res = { ok: false, message: rb.errors.join(' ') };
+    }
+    if (res.ok) saveNow();
+    out.appendChild(h('p', { class: res.ok ? 'pill good' : 'note' }, label + ': ' + res.message));
+    if (res.ok) renderKeepModal();
+    const out2 = { label, kind: r.kind, status: res.ok ? (res.replaced ? 'replaced' : 'added') : res.skipped ? 'skipped' : 'failed' };
+    if (res.ok && r.kind === 'questions') { out2.trackId = r.data.trackId; out2.setKey = C.setKey(r.data.trackId, r.data.id); }
+    return out2;
+  }
+
+  function renderKeepModal() {
+    // Re-render the page behind the dialog without touching an attempt in progress.
+    if (view.name !== 'take') { const main = $('main'); main.replaceChildren(); main.appendChild(VIEWS[view.name]()); }
+  }
+
+  // ---------- backup / restore ----------
+  function textSizeBox() {
+    const current = QL.cleanTextSize(getSettings().textSize);
+    const row = h('div', { class: 'row', id: 'textSizeRow' });
+    QL.TEXT_SIZES.forEach((t) => row.appendChild(h('button', { 'data-size': t.id, 'aria-pressed': t.id === current ? 'true' : 'false', class: t.id === current ? 'primary' : '', onclick: () => {
+      applyTextSize(t.id); setSettings({ textSize: t.id });
+      row.querySelectorAll('button').forEach((b) => { const on = b.getAttribute('data-size') === t.id; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.className = on ? 'primary' : ''; });
+    } }, t.label)));
+    return h('div', null, h('h3', null, 'Text size'), row, h('p', { class: 'small muted' }, 'Changes the size of everything in the app. Saved on this phone only, not in backups.'));
+  }
+
+  function openData() {
+    const body = h('div', null,
+      h('p', null, 'Everything (tracks, interview sets, results, unfinished attempts, your stories, your answers and any saved Claude feedback) is stored on this phone by the app. Save a backup file now and then.'),
+      h('div', { class: 'row' },
+        h('button', { class: 'primary', id: 'saveBackupBtn', onclick: () => { download('interview-prep-backup-' + stamp() + '.json', JSON.stringify(C.makeBackup(db, Date.now()), null, 1), 'application/json', () => { setMeta({ lastBackupAt: Date.now() }); const l = $('lastBackupLine'); if (l) l.textContent = 'Last backup: ' + dateText(Date.now()) + '.'; }); } }, 'Save backup file'),
+        h('button', { onclick: () => { document.querySelectorAll('.modal-back').forEach((m) => m.remove()); openImport(); } }, 'Restore from file...')),
+      h('p', { class: 'small', id: 'lastBackupLine' }, getMeta().lastBackupAt ? 'Last backup: ' + dateText(getMeta().lastBackupAt) + '.' : 'No backup saved yet.'),
+      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.3 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
+      textSizeBox(),
+      h('p', { class: 'small ' + (storageOk && !readOnly ? 'muted' : ''), style: storageOk && !readOnly ? '' : 'color:var(--bad)' }, readOnly ? 'Saving is OFF because your saved data could not be used. Choose Start fresh or restore a backup.' : storageOk ? 'Storage: working.' : 'Storage: NOT working. Progress may be lost when the app closes. Save a backup.'));
+    modal('Backup / Restore', body, [{ label: 'Close', value: true }]);
+  }
+
+  // ---------- drag and drop ----------
+  // Never let the window navigate to a dropped file. Files dropped outside the Import dialog open it and import them.
+  ['dragover', 'dragenter'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0) e.preventDefault(); }));
+  document.addEventListener('drop', (e) => {
+    if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+    e.preventDefault();
+    if (e.target && e.target.closest && e.target.closest('.modal')) return; // the Import dialog handles its own drops
+    if (view.name === 'take') return toast('Finish or pause the attempt before importing.');
+    if (readOnly) return toast('Saving is OFF. Restore a backup first.');
+    document.querySelectorAll('.modal-back').forEach((m) => m.remove());
+    openImport(Array.from(e.dataTransfer.files));
+  });
+
+  // ---------- keyboard ----------
+  document.addEventListener('keydown', (e) => {
+    if (view.name !== 'take' || !attempt || document.querySelector('.modal-back')) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (!attempt.clock.running) { if (k === 'enter' || k === ' ') { doResume(); e.preventDefault(); } return; }
+    const q = C.currentQuestion(attempt);
+    const kind = C.kindOf(q);
+    if (k === 'arrowright') { move(1); e.preventDefault(); }
+    else if (k === 'arrowleft') { move(-1); e.preventDefault(); }
+    else if (k === 'f') { C.toggleFlag(attempt, q); persist(); render(true); }
+    else if (k === 'p' && attempt.pauseAllowed) doPause();
+    else if (k === 's' && kind !== 'mc' && !attempt.checked[q.id]) swToggle(q);
+    else if (k === 'h' && kind !== 'mc' && !attempt.checked[q.id] && Array.isArray(q.themes) && q.themes.length) { const hk = attempt.id + ':' + q.id; hintFor = hintFor === hk ? '' : hk; render(true); startTimerKeep(); }
+    else if (k === 'enter') {
+      if (kind === 'mc') { if (attempt.mode === 'study' && !attempt.checked[q.id] && C.checkQuestion(attempt, q)) { persist(); render(true); } }
+      else if (!attempt.checked[q.id]) { e.preventDefault(); reveal(q); }
+    } else if (kind !== 'mc' && attempt.checked[q.id] && /^[1-3]$/.test(k)) rate(q, C.RATINGS[Number(k) - 1]);
+    else if (kind === 'mc' && k.length === 1) {
+      let idx = -1;
+      if (/[a-h]/.test(k)) idx = k.charCodeAt(0) - 97;
+      else if (/[1-8]/.test(k)) idx = Number(k) - 1;
+      const opt = q.options[idx];
+      if (opt) pick(q, opt.id);
+    }
+  });
+
+  function flushAll() { if (attempt && attempt.status === 'in-progress') { C.tick(attempt, Date.now()); C.saveAttempt(db, attempt); } saveNow(); }
+  window.addEventListener('beforeunload', flushAll);
+  window.addEventListener('pagehide', flushAll);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
+
+  $('homeBtn').addEventListener('click', async () => {
+    if (view.name === 'take' && attempt && attempt.status === 'in-progress') {
+      if (!(await confirmBox('Leave this attempt?', 'Your progress is saved and you can resume it from the home screen. The clock stays stopped while you are away.', 'Leave'))) return;
+    }
+    go({ name: 'home' });
+  });
+  $('backBtn').addEventListener('click', goBack);
+  $('importBtn').addEventListener('click', openImport);
+  $('dataBtn').addEventListener('click', openData);
+
+  load();
+  render();
+
+  // test hook
+  window.__app = { get db() { return db; }, get attempt() { return attempt; }, get view() { return view; }, get readOnly() { return readOnly; }, go, start, finish, resume, reveal, rate, handleText, importTexts, importFiles, openImport, openTopicStudy, openQuickStudy, openMock, openPromptPack, practiceArea, goBack, applyTextSize, getSettings, save, saveNow, load };
+})();

@@ -1,0 +1,2113 @@
+'use strict';
+/*
+ * Interview Prep core logic. Pure functions only (no DOM, no Electron), so it runs in the
+ * app and in Node tests. Every time-dependent function takes `now` (ms) as an argument.
+ *
+ * Vocabulary: a TRACK is what you prepare for (for example "AWS Cloud Engineer"). A track has AREAS (topic groups).
+ * An interview SET is a group of cards. A card (also called a question) has a KIND:
+ *   mc           multiple choice (graded automatically)
+ *   recall       "say it, then reveal": you answer out loud, reveal the model answer, and rate yourself
+ *   walkthrough  an ordered troubleshooting checklist: you say your steps, reveal the list, tick what you named, rate yourself
+ * Outcomes are "got it", "partly" and "missed". Partly counts as missed for the "keep missing" loop but is shown separately.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Core = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  const APP_VERSION = '1.3.0';
+  const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
+  const DB_VERSION = 1; // format of the saved library (data.json)
+  const SEED_LEVEL = 7; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
+  // Cards added to a starter set after the first release. Existing libraries get each one once, when their seedLevel is below `since`.
+  const SEED_ADDED_CARDS = [
+    { since: 2, trackId: 'general', setId: 'general-interview', id: 'gen-why-hire' },
+    { since: 4, trackId: 'general', setId: 'general-interview', id: 'beh-teamwork' },
+    { since: 5, trackId: 'general', setId: 'general-interview', id: 'beh-leadership' }
+  ];
+  // Links added to cards that already exist in an installed library (the seed otherwise only adds cards). A link is set once, only if the card has none.
+  const SEED_CARD_LINKS = [
+    { since: 7, trackId: 'general', setId: 'general-salary', id: 'sal-other-offer', answerRef: 'other-offer' }
+  ];
+  const MAX_ERRORS = 40;
+  const KINDS = ['mc', 'recall', 'walkthrough'];
+  // Stages of a real interview, in order. A card's stage is its "phase"; without one, cards with story themes are behavioral
+  // and everything else is technical. "screen" cards (group "gap" or "salary") appear in phone screens and, when chosen, full loops.
+  const PHASES = ['opening', 'screen', 'behavioral', 'technical', 'closing'];
+  const PHASE_LABEL = { opening: 'Opening', screen: 'Screening questions', behavioral: 'Behavioral', technical: 'Technical', closing: 'Closing' };
+  const MOCK_FORMATS = [
+    { id: 'full', name: 'Full loop (opening, behavioral, technical, closing)' },
+    { id: 'phone', name: 'Phone screen (opening, screening questions, technical)' },
+    { id: 'behavioral', name: 'Behavioral round' },
+    { id: 'technical', name: 'Technical round' },
+    { id: 'random', name: 'Random order' }
+  ];
+  const RATINGS = ['got', 'partly', 'missed'];
+  const RATING_LABEL = { got: 'Got it', partly: 'Partly', missed: 'Missed' };
+  const WORDS_PER_SECOND = 2.5; // about 150 spoken words a minute
+
+  const STORY_THEMES = [
+    { id: 'leadership', name: 'Leadership' },
+    { id: 'teamwork', name: 'Teamwork' },
+    { id: 'conflict', name: 'Conflict or disagreement' },
+    { id: 'failure', name: 'Failure or mistake' },
+    { id: 'ownership', name: 'Ownership' },
+    { id: 'ambiguity', name: 'Ambiguity' },
+    { id: 'deadline', name: 'Deadline pressure' },
+    { id: 'customer', name: 'Customer focus' },
+    { id: 'learning', name: 'Learning something new' },
+    { id: 'improvement', name: 'Improving a process' }
+  ];
+
+  // Prepared-answer prompts. The app never writes your answers for you; these are guides and fill-in starters only.
+  const ANSWER_TEMPLATES = [
+    {
+      id: 'tell-me', title: 'Tell me about yourself',
+      guide: ['Present: what you do now, in one or two sentences.', 'Past: the one or two experiences that matter most for this role.', 'Future: why this role is the next step.', 'Keep it to about 60 to 90 seconds. It is a pitch, not your life story.'],
+      template: 'Right now I am ___.\nBefore that, I ___. The part that matters most for this role is ___.\nI am looking for ___, which is why this role interests me.'
+    },
+    {
+      id: 'why-role', title: 'Why this role and this company',
+      guide: ['One specific thing about the company (its product, customers or technology). Research it; do not guess.', 'One thing from your experience that fits what the role needs.', 'Avoid answers that would fit any company.'],
+      template: 'What interests me about ___ is ___.\nThe role needs ___, and I have done ___ that is relevant.\nI would also like to ___.'
+    },
+    {
+      id: 'strengths-weaknesses', title: 'Strengths and weaknesses',
+      guide: ['Pick 2 or 3 strengths and give a short real example for each.', 'Pick a real weakness that is not central to the job, and say what you are doing about it.', 'Avoid a fake weakness such as "I work too hard".'],
+      template: 'Strengths:\n1. ___ (example: ___)\n2. ___ (example: ___)\nA weakness I am working on: ___. What I am doing about it: ___.'
+    },
+    {
+      id: 'why-hire', title: 'Why should we hire you?',
+      guide: ['Match what you have really done to what this role needs. Read the posting first and use its words.', 'Give one short proof from your own experience, not a list of adjectives.', 'Name the role and the company, so it does not sound like a general speech.', 'Keep it to about 60 seconds, and only say what is true.'],
+      template: 'The role needs ___, and I have done ___ for ___.\nOne example: ___.\nWhat I would bring to ___ is ___.'
+    },
+    {
+      id: 'why-left', title: 'Why I left my last job',
+      guide: ['Give the real reason in one or two neutral sentences. Do not blame the company or the people.', 'If it was your own decision, say so, and say what you were looking for.', 'Then move forward to what you want next. Do not over-explain or apologize.', 'Practice saying it calmly. A short, steady answer sounds confident.'],
+      template: 'I decided to leave ___ because ___ (one neutral reason).\nI was looking for ___.\nWhat I want next is ___, which is why this role interests me.'
+    },
+    {
+      id: 'gap-since', title: 'What I have done since (my gap)',
+      guide: ['Be matter-of-fact: say how long you have been out of work, in one sentence.', 'Name only things you actually did, such as study, certifications, labs, projects, volunteering, caring for family, rest or travel. Do not invent or inflate anything.', 'Connect what you did to the role only if it honestly connects.', 'End with why you are ready to come back now.'],
+      template: 'I have been out of work for about ___. Since leaving my last role I have ___.\nSomething real I did that is relevant: ___.\nI am ready to come back because ___.'
+    },
+    {
+      id: 'salary', title: 'Salary expectations',
+      guide: ['Research the range for the role, level and location before the interview. This app does not know market rates, so check current salary data yourself.', 'Say a range rather than one number, and say it depends on the whole package.', 'If asked first, you can ask what range the company has budgeted.'],
+      template: 'Based on my research for this kind of role in ___, I am looking at ___ to ___, depending on the full package. What range have you budgeted for the role?'
+    },
+    {
+      id: 'questions-to-ask', title: 'Questions to ask them',
+      guide: ['Prepare 4 to 6. You may only get time for 2 or 3.', 'Ask about the work (the first 90 days), the team, how success is measured, and next steps.', 'Do not ask what the job posting already answers.'],
+      template: '1. What does success look like in the first 90 days?\n2. How is the team organized, and who would I work with most?\n3. What are the biggest technical challenges right now?\n4. What are the next steps in the process?'
+    },
+    {
+      id: 'other-offer', title: 'Another offer',
+      guide: ['Only mention an offer you really have, and say it factually. Never bluff.', 'Say you are very interested in this role and why, then be clear about your timeline.', 'Ask where they are in their process and whether there is any flexibility in the package.', 'If you have no other offer, say so plainly and ask about their timeline.'],
+      template: 'If I have another offer: I do have another offer, from ___. I am very interested in this role because ___. I need to answer them by ___. Where are you in your process, and is there any flexibility in the package?\n\nIf I do not have another offer: I do not have another offer right now. I am very interested in this role because ___. What does your timeline look like?'
+    }
+  ];
+
+  // ---------- small helpers ----------
+  const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+  const nonEmpty = (s) => typeof s === 'string' && s.trim().length > 0;
+  const isId = (s) => typeof s === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(s);
+  const isPosInt = (n) => Number.isInteger(n) && n > 0;
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const uniq = (arr) => Array.from(new Set(arr));
+  const kindOf = (q) => (q && q.kind) || 'mc';
+  function phaseOf(q) {
+    if (q && PHASES.indexOf(q.phase) >= 0) return q.phase;
+    return q && Array.isArray(q.themes) && q.themes.length ? 'behavioral' : 'technical';
+  }
+  const themeIds = STORY_THEMES.map((t) => t.id);
+  const CUE_MAX = 60;
+
+  function pushErr(errors, msg) {
+    if (errors.length < MAX_ERRORS) errors.push(msg);
+    else if (errors.length === MAX_ERRORS) errors.push('More errors were found but are not shown. Fix these first and import again.');
+  }
+
+  function checkVersion(obj, errors) {
+    if (typeof obj.formatVersion !== 'number' || !Number.isInteger(obj.formatVersion)) {
+      pushErr(errors, '"formatVersion" is required and must be a whole number (use ' + FORMAT_VERSION + ').');
+    } else if (obj.formatVersion > FORMAT_VERSION) {
+      pushErr(errors, 'This file uses format version ' + obj.formatVersion + ', which is newer than this app supports (' + FORMAT_VERSION + '). Update the app.');
+    } else if (obj.formatVersion < 1) {
+      pushErr(errors, '"formatVersion" must be 1 or higher.');
+    }
+  }
+
+  // ---------- validation ----------
+  function validateTrack(p) {
+    const errors = [];
+    const warnings = [];
+    if (!isObj(p)) return { ok: false, errors: ['The track must be a JSON object.'], warnings };
+    if (p.format !== 'track') pushErr(errors, '"format" must be "track".');
+    checkVersion(p, errors);
+    if (!isId(p.id)) pushErr(errors, '"id" is required and may use letters, numbers, dots, dashes and underscores only (for example "cloud-engineer").');
+    if (!nonEmpty(p.name)) pushErr(errors, '"name" is required.');
+    if (p.shortName !== undefined && typeof p.shortName !== 'string') pushErr(errors, '"shortName" must be text.');
+    if (p.description !== undefined && typeof p.description !== 'string') pushErr(errors, '"description" must be text.');
+    if (p.shared !== undefined && typeof p.shared !== 'boolean') pushErr(errors, '"shared" must be true or false (true marks a track that applies to every role, such as general and behavioral questions).');
+    if (!Array.isArray(p.areas) || p.areas.length === 0) {
+      pushErr(errors, '"areas" must be a list with at least one area (a topic group such as "Networking").');
+    } else if (p.areas.length > 40) {
+      pushErr(errors, '"areas" can have at most 40 entries.');
+    } else {
+      const seen = new Set();
+      p.areas.forEach((d, i) => {
+        const label = 'Area ' + (i + 1);
+        if (!isObj(d)) return pushErr(errors, label + ': must be an object.');
+        if (!isId(d.id)) pushErr(errors, label + ': "id" is required (letters, numbers, dots, dashes, underscores).');
+        else if (seen.has(d.id)) pushErr(errors, label + ': duplicate id "' + d.id + '".');
+        else seen.add(d.id);
+        if (!nonEmpty(d.name)) pushErr(errors, label + ': "name" is required.');
+      });
+    }
+    return { ok: errors.length === 0, errors, warnings };
+  }
+
+  function validateFollowUps(q, label, errors) {
+    if (q.followUps === undefined) return;
+    if (!Array.isArray(q.followUps) || q.followUps.length > 6) return pushErr(errors, label + ': "followUps" must be a list of at most 6 follow-up questions.');
+    q.followUps.forEach((f, i) => {
+      if (!isObj(f) || !nonEmpty(f.text)) return pushErr(errors, label + ': follow-up ' + (i + 1) + ' needs non-empty "text".');
+      if (f.keyPoints !== undefined && (!Array.isArray(f.keyPoints) || f.keyPoints.some((k) => !nonEmpty(k)))) pushErr(errors, label + ': follow-up ' + (i + 1) + ': "keyPoints" must be a list of non-empty text.');
+    });
+  }
+
+  function validateQuestionSet(s, track) {
+    const errors = [];
+    const warnings = [];
+    if (!isObj(s)) return { ok: false, errors: ['The interview set must be a JSON object.'], warnings };
+    if (s.format !== 'interview-set') pushErr(errors, '"format" must be "interview-set".');
+    checkVersion(s, errors);
+    if (!isId(s.trackId)) pushErr(errors, '"trackId" is required and must match the id of a track.');
+    if (!isId(s.id)) pushErr(errors, '"id" is required (letters, numbers, dots, dashes, underscores).');
+    if (!nonEmpty(s.title)) pushErr(errors, '"title" is required.');
+    if (!Array.isArray(s.questions) || s.questions.length === 0) {
+      pushErr(errors, '"questions" must be a list with at least one question.');
+      return { ok: false, errors, warnings };
+    }
+    const areaIds = track ? new Set(track.areas.map((d) => d.id)) : null;
+    const seenIds = new Set();
+    const seenText = new Set();
+    s.questions.forEach((q, i) => {
+      const label = 'Question ' + (i + 1) + (isObj(q) && q.id ? ' ("' + q.id + '")' : '');
+      if (!isObj(q)) return pushErr(errors, label + ': must be an object.');
+      if (!isId(q.id)) pushErr(errors, label + ': "id" is required (letters, numbers, dots, dashes, underscores).');
+      else if (seenIds.has(q.id)) pushErr(errors, label + ': duplicate question id "' + q.id + '".');
+      else seenIds.add(q.id);
+      if (q.kind !== undefined && KINDS.indexOf(q.kind) < 0) pushErr(errors, label + ': "kind" must be "mc", "recall" or "walkthrough".');
+      const kind = KINDS.indexOf(q.kind) >= 0 ? q.kind : 'mc';
+      if (!nonEmpty(q.text)) pushErr(errors, label + ': "text" is required.');
+      else {
+        const key = q.text.trim().toLowerCase();
+        if (seenText.has(key)) warnings.push(label + ': same text as an earlier question.');
+        seenText.add(key);
+      }
+      if (!nonEmpty(q.area)) pushErr(errors, label + ': "area" is required.');
+      else if (areaIds && !areaIds.has(q.area)) {
+        pushErr(errors, label + ': area "' + q.area + '" is not in the track (' + Array.from(areaIds).join(', ') + ').');
+      }
+      if (q.topic !== undefined && typeof q.topic !== 'string') pushErr(errors, label + ': "topic" must be text.');
+      if (q.difficulty !== undefined && !['easy', 'medium', 'hard'].includes(q.difficulty)) {
+        pushErr(errors, label + ': "difficulty" must be "easy", "medium" or "hard".');
+      }
+      if (q.themes !== undefined) {
+        if (!Array.isArray(q.themes) || q.themes.some((t) => themeIds.indexOf(t) < 0)) pushErr(errors, label + ': "themes" must be a list of story themes (' + themeIds.join(', ') + ').');
+      }
+      if (q.phase !== undefined && PHASES.indexOf(q.phase) < 0) pushErr(errors, label + ': "phase" must be one of ' + PHASES.join(', ') + '.');
+      if (q.group !== undefined && (typeof q.group !== 'string' || !q.group.trim() || q.group.length > 40)) pushErr(errors, label + ': "group" must be short text (use "gap" or "salary" for screening questions).');
+      if (q.phase === 'screen' && q.group !== 'gap' && q.group !== 'salary') warnings.push(label + ': screening cards need "group" set to "gap" or "salary" to be used in a mock interview.');
+      if (q.answerRef !== undefined && !isId(q.answerRef)) pushErr(errors, label + ': "answerRef" must be the id of one of your prepared answers (for example "tell-me").');
+      if (q.targetSeconds !== undefined) {
+        const t = q.targetSeconds;
+        if (!Array.isArray(t) || t.length !== 2 || t.some((n) => typeof n !== 'number' || !isFinite(n) || n < 5 || n > 600) || t[0] > t[1]) pushErr(errors, label + ': "targetSeconds" must be [min, max] in seconds, from 5 to 600 (for example [60, 90]).');
+      }
+      validateFollowUps(q, label, errors);
+
+      if (kind === 'mc') {
+        if (q.fixedOrder !== undefined && typeof q.fixedOrder !== 'boolean') pushErr(errors, label + ': "fixedOrder" must be true or false.');
+        if (q.explanation !== undefined && typeof q.explanation !== 'string') pushErr(errors, label + ': "explanation" must be text.');
+        else if (!nonEmpty(q.explanation)) warnings.push(label + ': has no explanation.');
+        const optIds = [];
+        if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 8) {
+          pushErr(errors, label + ': "options" must be a list of 2 to 8 options.');
+        } else {
+          q.options.forEach((o, j) => {
+            if (!isObj(o) || !isId(o.id) || !nonEmpty(o.text)) {
+              pushErr(errors, label + ': option ' + (j + 1) + ' needs an "id" and non-empty "text".');
+            } else if (optIds.includes(o.id)) {
+              pushErr(errors, label + ': duplicate option id "' + o.id + '".');
+            } else optIds.push(o.id);
+          });
+        }
+        if (!Array.isArray(q.correct) || q.correct.length === 0) {
+          pushErr(errors, label + ': "correct" must list at least one correct option id.');
+        } else {
+          const bad = q.correct.filter((c) => !optIds.includes(c));
+          if (bad.length) pushErr(errors, label + ': correct answer "' + bad.join('", "') + '" is not one of the option ids.');
+          else if (uniq(q.correct).length !== q.correct.length) pushErr(errors, label + ': "correct" lists the same option twice.');
+          else if (q.correct.length >= optIds.length) pushErr(errors, label + ': every option is marked correct.');
+          if (q.selectCount !== undefined && q.selectCount !== q.correct.length) {
+            pushErr(errors, label + ': "selectCount" (' + q.selectCount + ') does not match the number of correct answers (' + q.correct.length + ').');
+          }
+        }
+        if (q.optionNotes !== undefined) {
+          if (!isObj(q.optionNotes)) pushErr(errors, label + ': "optionNotes" must be an object keyed by option id.');
+          else {
+            const badKeys = Object.keys(q.optionNotes).filter((k) => !optIds.includes(k));
+            if (badKeys.length) warnings.push(label + ': optionNotes has keys that are not option ids (' + badKeys.join(', ') + ').');
+          }
+        }
+      } else {
+        if (q.options !== undefined || q.correct !== undefined) warnings.push(label + ': ' + kind + ' cards do not use "options" or "correct"; they are ignored.');
+        if (!nonEmpty(q.answer)) pushErr(errors, label + ': "answer" is required for ' + kind + ' cards (the model answer, or what a strong answer covers).');
+        if (kind === 'recall') {
+          if (q.keyPoints === undefined) warnings.push(label + ': has no "keyPoints", so there is no checklist to tick.');
+          else if (!Array.isArray(q.keyPoints) || q.keyPoints.length === 0 || q.keyPoints.length > 12 || q.keyPoints.some((k) => !nonEmpty(k))) pushErr(errors, label + ': "keyPoints" must be a list of 1 to 12 non-empty texts.');
+        } else {
+          if (!Array.isArray(q.steps) || q.steps.length < 2 || q.steps.length > 16 || q.steps.some((k) => !nonEmpty(k))) pushErr(errors, label + ': "steps" must be a list of 2 to 16 non-empty texts, in the order you would check them.');
+        }
+      }
+    });
+    if (!errors.length) {
+      s.questions.forEach((q, i) => {
+        if (kindOf(q) !== 'mc') return;
+        const why = fixedOrderReason(q);
+        if (why && q.fixedOrder !== true) warnings.push('Question ' + (i + 1) + ' ("' + q.id + '"): answer order will stay fixed (' + why + '). Add "fixedOrder": false to shuffle it anyway.');
+      });
+    }
+    return { ok: errors.length === 0, errors, warnings };
+  }
+
+  // Decide what kind of file the text is, then validate it. `db` is optional and is used to find the track.
+  function parseImport(text, db) {
+    if (typeof text !== 'string' || !text.trim()) return { ok: false, errors: ['The file is empty.'], warnings: [] };
+    let obj;
+    try {
+      obj = JSON.parse(text.replace(/^﻿/, ''));
+    } catch (e) {
+      return { ok: false, errors: ['The file is not valid JSON: ' + e.message], warnings: [] };
+    }
+    if (!isObj(obj)) return { ok: false, errors: ['The file must contain one JSON object.'], warnings: [] };
+    if (obj.format === 'track') {
+      const v = validateTrack(obj);
+      return { ok: v.ok, kind: 'track', data: obj, errors: v.errors, warnings: v.warnings };
+    }
+    if (obj.format === 'interview-set') {
+      const track = db && db.tracks ? db.tracks[obj.trackId] : null;
+      if (!track) {
+        const known = db && db.tracks ? Object.keys(db.tracks) : [];
+        return {
+          ok: false,
+          kind: 'questions',
+          errors: [
+            'This interview set is for track "' + obj.trackId + '", which is not in your library. Import its track file first.' +
+              (known.length ? ' Tracks in your library: ' + known.join(', ') + '.' : '')
+          ],
+          warnings: []
+        };
+      }
+      const v = validateQuestionSet(obj, track);
+      return { ok: v.ok, kind: 'questions', data: obj, errors: v.errors, warnings: v.warnings };
+    }
+    if (obj.format === 'interview-backup') {
+      const v = validateBackup(obj);
+      return { ok: v.ok, kind: 'backup', data: obj, errors: v.errors, warnings: [] };
+    }
+    if (obj.format === 'exam-profile' || obj.format === 'question-set' || obj.format === 'backup') {
+      return { ok: false, errors: ['This is an Exam Prep file ("' + obj.format + '"). Interview Prep uses its own file types ("track", "interview-set" and "interview-backup") and a separate library, so it cannot import Exam Prep files.'], warnings: [] };
+    }
+    return {
+      ok: false,
+      errors: ['Unrecognized file. The top level needs "format" set to "track", "interview-set" or "interview-backup".'],
+      warnings: []
+    };
+  }
+
+  // ---------- shuffling ----------
+  // Why a multiple-choice question's answer order must not be shuffled (or null). Explicit "fixedOrder" wins either way.
+  function fixedOrderReason(q) {
+    if (kindOf(q) !== 'mc') return null;
+    if (q.fixedOrder === true) return 'marked fixedOrder';
+    if (q.fixedOrder === false) return null;
+    const opts = Array.isArray(q.options) ? q.options : [];
+    for (const o of opts) {
+      const t = String((o && o.text) || '').trim();
+      if (/^(all|none|both|neither) of (the above|these|them)\b/i.test(t) || /^(all|none) of the (above|options|answers)\b/i.test(t)) return 'an option says "' + t.slice(0, 30) + '"';
+      if (/\b(both|either|neither)\s+(option\s+)?[A-H]\s+(and|or|nor)\s+[A-H]\b/i.test(t)) return 'an option refers to other options by letter';
+      if (/^(options?\s+)?[A-H](\s*(,|and|&|or)\s*[A-H])+\.?$/i.test(t)) return 'an option is a combination of letters';
+      if (/\b(option|answer|choice)s?\s+[A-H]\b/i.test(t)) return 'an option refers to another option by letter';
+    }
+    if (/\b(option|answer|choice)s?\s+[A-H]\b/i.test(String(q.explanation || ''))) return 'the explanation refers to options by letter';
+    return null;
+  }
+
+  // Fisher-Yates. rng returns a number in [0,1).
+  function shuffleCopy(arr, rng) {
+    const a = arr.slice();
+    const r = rng || Math.random;
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.min(i, Math.floor(r() * (i + 1)));
+      const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // Small stable hash (FNV-1a) of what the card asks, so edited cards do not inherit old history.
+  function fingerprint(q) {
+    const parts = [kindOf(q), String(q.text || '').trim(), (q.options || []).slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map((o) => o.id + '=' + String(o.text || '').trim()).join('|'), (q.correct || []).slice().sort().join(','), (q.steps || []).map((s) => String(s).trim()).join('|')];
+    const str = parts.join('\u0001');
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, '0');
+  }
+
+  const optionLabel = (i) => String.fromCharCode(65 + i);
+  const correctLabels = (q) => (q.options || []).map((o, i) => (q.correct.includes(o.id) ? optionLabel(i) : null)).filter(Boolean);
+
+  // History key of a question inside an attempt (stable across shuffles and across sets that reuse ids).
+  // The track a card really belongs to. A mock interview can mix cards from a role track and a shared track.
+  function cardTrackId(attempt, q) {
+    return (q && q.origin && q.origin.trackId) || attempt.trackId;
+  }
+
+  function questionKey(attempt, q) {
+    const setId = q.origin ? q.origin.setId : attempt.setId;
+    const qid = q.origin ? q.origin.qid : q.id;
+    return cardTrackId(attempt, q) + '::' + setId + '::' + qid + '::' + (q.fp || fingerprint(q));
+  }
+
+  // ---------- scoring ----------
+  function sameSet(a, b) {
+    if (a.length !== b.length) return false;
+    const s = new Set(a);
+    return b.every((x) => s.has(x));
+  }
+
+  // outcome: 'got' | 'partly' | 'missed' | 'unanswered'. `correct` is true only for "got". Partly is not correct.
+  function gradeQuestion(q, selected) {
+    const sel = Array.isArray(selected) ? selected : [];
+    if (kindOf(q) === 'mc') {
+      const answered = sel.length > 0;
+      const correct = answered && sameSet(sel, q.correct || []);
+      return { answered, correct, partly: false, outcome: !answered ? 'unanswered' : correct ? 'got' : 'missed' };
+    }
+    const r = sel[0];
+    if (RATINGS.indexOf(r) < 0) return { answered: false, correct: false, partly: false, outcome: 'unanswered' };
+    return { answered: true, correct: r === 'got', partly: r === 'partly', outcome: r };
+  }
+
+  // ---------- attempts and the clock ----------
+  function makeId(prefix, now) {
+    return prefix + '_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  // mode "study": feedback after each multiple-choice question. mode "mock": no feedback on multiple choice until the end,
+  // optional countdown (opts.secondsPerQuestion; 0 or missing means no limit).
+  function createAttempt(opts) {
+    const { track, set, mode, now } = opts;
+    if (mode !== 'mock' && mode !== 'study') throw new Error('mode must be "mock" or "study"');
+    const byId = {};
+    set.questions.forEach((q) => (byId[q.id] = q));
+    const ids = opts.questionIds && opts.questionIds.length ? opts.questionIds : set.questions.map((q) => q.id);
+    let questions = ids.map((id) => byId[id]).filter(Boolean).map(clone);
+    if (!questions.length) throw new Error('No questions selected.');
+    const rng = opts.rng || Math.random;
+    const shuffleQuestions = !!opts.shuffleQuestions;
+    const shuffleOptions = !!opts.shuffleOptions;
+    questions.forEach((q) => {
+      if (!q.fp) q.fp = fingerprint(q); // computed before any shuffle
+      if (shuffleOptions && kindOf(q) === 'mc' && !fixedOrderReason(q)) q.options = shuffleCopy(q.options, rng);
+    });
+    if (shuffleQuestions) questions = shuffleCopy(questions, rng);
+    const spq = Number(opts.secondsPerQuestion);
+    const limitMs = mode === 'mock' && spq > 0 ? Math.round(spq * 1000 * questions.length) : null;
+    const kind = opts.kind || (opts.retakeOf ? 'retake' : 'normal');
+    return {
+      id: opts.id || makeId('a', now),
+      appVersion: APP_VERSION,
+      kind,
+      trackId: track.id,
+      setId: set.id,
+      setTitle: set.title || set.id,
+      mode,
+      status: 'in-progress',
+      questions,
+      shuffle: { questions: shuffleQuestions, options: shuffleOptions },
+      answers: {},
+      flagged: {},
+      checked: {},
+      ticks: {},
+      currentIndex: 0,
+      startedAt: now,
+      finishedAt: null,
+      limitMs,
+      pauseAllowed: mode === 'mock' ? !!opts.pauseAllowed : true,
+      showTimer: mode === 'study' ? !!opts.showTimer : true,
+      clock: { activeMs: 0, pausedMs: 0, lastTick: now, running: true },
+      timedOut: false,
+      retakeOf: opts.retakeOf || null
+    };
+  }
+
+  function tick(attempt, now) {
+    const c = attempt.clock;
+    const dt = Math.max(0, now - c.lastTick);
+    if (attempt.status === 'in-progress') {
+      if (c.running) c.activeMs += dt;
+      else c.pausedMs += dt;
+    }
+    c.lastTick = now;
+    return attempt;
+  }
+
+  function pauseAttempt(attempt, now) {
+    if (attempt.status !== 'in-progress' || !attempt.pauseAllowed || !attempt.clock.running) return false;
+    tick(attempt, now);
+    attempt.clock.running = false;
+    return true;
+  }
+
+  function resumeAttempt(attempt, now) {
+    if (attempt.status !== 'in-progress' || attempt.clock.running) return false;
+    tick(attempt, now);
+    attempt.clock.running = true;
+    return true;
+  }
+
+  function activeMs(attempt, now) {
+    const c = attempt.clock;
+    return c.activeMs + (c.running && attempt.status === 'in-progress' ? Math.max(0, now - c.lastTick) : 0);
+  }
+
+  function remainingMs(attempt, now) {
+    if (attempt.limitMs == null) return null;
+    return Math.max(0, attempt.limitMs - activeMs(attempt, now));
+  }
+
+  function isExpired(attempt, now) {
+    return attempt.status === 'in-progress' && attempt.limitMs != null && remainingMs(attempt, now) <= 0;
+  }
+
+  function finishAttempt(attempt, now, timedOut) {
+    if (attempt.status === 'finished') return attempt;
+    tick(attempt, now);
+    attempt.status = 'finished';
+    attempt.finishedAt = now;
+    attempt.timedOut = !!timedOut;
+    attempt.clock.running = false;
+    return attempt;
+  }
+
+  // Called when an unfinished attempt is loaded from storage: closed-app time is not counted.
+  function restoreAttempt(attempt, now) {
+    if (attempt.status === 'in-progress') {
+      attempt.clock.running = false;
+      attempt.clock.lastTick = now;
+    }
+    return attempt;
+  }
+
+  function currentQuestion(attempt) {
+    return attempt.questions[attempt.currentIndex];
+  }
+
+  function goTo(attempt, index) {
+    if (index < 0 || index >= attempt.questions.length) return false;
+    attempt.currentIndex = index;
+    return true;
+  }
+
+  // Multiple choice only.
+  function toggleOption(attempt, q, optionId) {
+    if (attempt.status !== 'in-progress' || attempt.checked[q.id] || kindOf(q) !== 'mc') return false;
+    if (!q.options.some((o) => o.id === optionId)) return false;
+    const n = q.selectCount || q.correct.length;
+    if (n === 1) {
+      attempt.answers[q.id] = [optionId];
+      return true;
+    }
+    const cur = (attempt.answers[q.id] || []).slice();
+    const i = cur.indexOf(optionId);
+    if (i >= 0) cur.splice(i, 1);
+    else {
+      if (cur.length >= n) return false;
+      cur.push(optionId);
+    }
+    const order = q.options.map((o) => o.id);
+    cur.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    if (cur.length) attempt.answers[q.id] = cur;
+    else delete attempt.answers[q.id];
+    return true;
+  }
+
+  // Multiple choice: clears the chosen options (not after the answer was checked). Other kinds: clears the self-rating.
+  function clearAnswer(attempt, q) {
+    if (attempt.status !== 'in-progress') return false;
+    if (kindOf(q) === 'mc' && attempt.checked[q.id]) return false;
+    delete attempt.answers[q.id];
+    return true;
+  }
+
+  function toggleFlag(attempt, q) {
+    if (attempt.status !== 'in-progress') return false;
+    if (attempt.flagged[q.id]) delete attempt.flagged[q.id];
+    else attempt.flagged[q.id] = true;
+    return true;
+  }
+
+  // Study mode, multiple choice: lock in the answer and reveal the explanation.
+  function checkQuestion(attempt, q) {
+    if (attempt.status !== 'in-progress' || attempt.mode !== 'study' || kindOf(q) !== 'mc') return false;
+    if (!attempt.answers[q.id] || !attempt.answers[q.id].length) return false;
+    attempt.checked[q.id] = true;
+    return true;
+  }
+
+  // Recall and walkthrough cards: show the answer (and checklist). Needed before rating.
+  function revealCard(attempt, q) {
+    if (attempt.status !== 'in-progress' || kindOf(q) === 'mc') return false;
+    attempt.checked[q.id] = true;
+    return true;
+  }
+
+  function rateCard(attempt, q, rating) {
+    if (attempt.status !== 'in-progress' || kindOf(q) === 'mc' || RATINGS.indexOf(rating) < 0 || !attempt.checked[q.id]) return false;
+    attempt.answers[q.id] = [rating];
+    return true;
+  }
+
+  // The checklist of a card: key points (recall) or ordered steps (walkthrough).
+  function checklistOf(q) {
+    const k = kindOf(q);
+    if (k === 'recall') return Array.isArray(q.keyPoints) ? q.keyPoints : [];
+    if (k === 'walkthrough') return Array.isArray(q.steps) ? q.steps : [];
+    return [];
+  }
+
+  function toggleTick(attempt, q, index) {
+    if (attempt.status !== 'in-progress' || !attempt.checked[q.id]) return false;
+    const n = checklistOf(q).length;
+    if (!Number.isInteger(index) || index < 0 || index >= n) return false;
+    if (!attempt.ticks) attempt.ticks = {};
+    const cur = (attempt.ticks[q.id] || []).slice();
+    const at = cur.indexOf(index);
+    if (at >= 0) cur.splice(at, 1);
+    else cur.push(index);
+    cur.sort((a, b) => a - b);
+    if (cur.length) attempt.ticks[q.id] = cur;
+    else delete attempt.ticks[q.id];
+    return true;
+  }
+
+  // A hint for the self-rating from the ticks: 80% or more "got", 50% or more "partly", else "missed". null when there is no checklist.
+  function suggestedRating(attempt, q) {
+    const n = checklistOf(q).length;
+    if (!n) return null;
+    const ticked = ((attempt.ticks && attempt.ticks[q.id]) || []).length;
+    const r = ticked / n;
+    return r >= 0.8 ? 'got' : r >= 0.5 ? 'partly' : 'missed';
+  }
+
+  function progressCounts(attempt) {
+    let answered = 0;
+    let flagged = 0;
+    attempt.questions.forEach((q) => {
+      if (attempt.answers[q.id] && attempt.answers[q.id].length) answered++;
+      if (attempt.flagged[q.id]) flagged++;
+    });
+    return { total: attempt.questions.length, answered, unanswered: attempt.questions.length - answered, flagged };
+  }
+
+  // ---------- results ----------
+  // status of an item: 'correct' (got it), 'partly', 'incorrect' (wrong, or rated missed), 'unanswered'.
+  function summarize(attempt, track, moreAreas) {
+    const total = attempt.questions.length;
+    let correctCount = 0;
+    let partlyCount = 0;
+    let answeredCount = 0;
+    let flaggedCount = 0;
+    const areaMap = {};
+    const topicMap = {};
+    const kindMap = {};
+    const phaseMap = {};
+    const bump = (m, key, init, g) => {
+      m[key] = m[key] || Object.assign({ total: 0, correct: 0, partly: 0 }, init);
+      m[key].total++;
+      if (g.correct) m[key].correct++;
+      if (g.partly) m[key].partly++;
+    };
+    const items = attempt.questions.map((q, index) => {
+      const selected = attempt.answers[q.id] || [];
+      const g = gradeQuestion(q, selected);
+      const status = g.correct ? 'correct' : g.partly ? 'partly' : g.answered ? 'incorrect' : 'unanswered';
+      if (g.correct) correctCount++;
+      if (g.partly) partlyCount++;
+      if (g.answered) answeredCount++;
+      const flagged = !!attempt.flagged[q.id];
+      if (flagged) flaggedCount++;
+      bump(areaMap, q.area, { id: q.area }, g);
+      const tKey = q.topic && q.topic.trim() ? q.topic.trim() : '(no topic)';
+      bump(topicMap, tKey, { topic: tKey }, g);
+      bump(kindMap, kindOf(q), { kind: kindOf(q) }, g);
+      bump(phaseMap, phaseOf(q), { phase: phaseOf(q) }, g);
+      return { id: q.id, index, kind: kindOf(q), status, flagged, selected, correct: q.correct, ticks: (attempt.ticks && attempt.ticks[q.id]) || [] };
+    });
+    const pct = (c, t) => (t ? (c / t) * 100 : null);
+    const perArea = track.areas.map((d) => {
+      const m = areaMap[d.id] || { total: 0, correct: 0, partly: 0 };
+      return { id: d.id, name: d.name, total: m.total, correct: m.correct, partly: m.partly, percent: pct(m.correct, m.total) };
+    });
+    Object.keys(areaMap).forEach((k) => {
+      if (!track.areas.some((d) => d.id === k)) {
+        const m = areaMap[k];
+        const known = (moreAreas || []).find((d) => d.id === k);
+        perArea.push({ id: k, name: known ? known.name : k, total: m.total, correct: m.correct, partly: m.partly, percent: pct(m.correct, m.total) });
+      }
+    });
+    const perTopic = Object.values(topicMap)
+      .map((t) => ({ topic: t.topic, total: t.total, correct: t.correct, partly: t.partly, percent: pct(t.correct, t.total) }))
+      .sort((a, b) => a.percent - b.percent || b.total - a.total || a.topic.localeCompare(b.topic));
+    const perPhase = PHASES.filter((ph) => phaseMap[ph]).map((ph) => ({ phase: ph, name: PHASE_LABEL[ph], total: phaseMap[ph].total, correct: phaseMap[ph].correct, partly: phaseMap[ph].partly, percent: pct(phaseMap[ph].correct, phaseMap[ph].total) }));
+    const perKind = Object.values(kindMap).map((k) => ({ kind: k.kind, total: k.total, correct: k.correct, partly: k.partly, percent: pct(k.correct, k.total) }));
+    return {
+      total,
+      answeredCount,
+      unansweredCount: total - answeredCount,
+      correctCount,
+      partlyCount,
+      incorrectCount: answeredCount - correctCount - partlyCount,
+      missedCount: total - correctCount,
+      flaggedCount,
+      percent: pct(correctCount, total),
+      percentWithPartly: pct(correctCount + partlyCount, total),
+      perArea,
+      perTopic,
+      perKind,
+      perPhase,
+      items,
+      timeUsedMs: attempt.clock.activeMs,
+      pausedMs: attempt.clock.pausedMs,
+      timedOut: !!attempt.timedOut
+    };
+  }
+
+  // "missed" means anything that is not "got it": wrong, rated missed, rated partly, or unanswered.
+  function filterItems(items, filter) {
+    switch (filter) {
+      case 'missed': return items.filter((i) => i.status !== 'correct');
+      case 'incorrect': return items.filter((i) => i.status === 'incorrect');
+      case 'partly': return items.filter((i) => i.status === 'partly');
+      case 'unanswered': return items.filter((i) => i.status === 'unanswered');
+      case 'flagged': return items.filter((i) => i.flagged);
+      default: return items.slice();
+    }
+  }
+
+  function missedQuestionIds(summary) {
+    return summary.items.filter((i) => i.status !== 'correct').map((i) => i.id);
+  }
+
+  function formatDuration(ms) {
+    const total = Math.max(0, Math.round(ms / 1000));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    return h > 0 ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s);
+  }
+
+  const statusWord = (item) => {
+    if (item.kind === 'mc') return item.status === 'correct' ? 'correct' : item.status === 'incorrect' ? 'wrong' : item.status;
+    return item.status === 'correct' ? 'got it' : item.status === 'incorrect' ? 'missed' : item.status;
+  };
+
+  function exportMissedMarkdown(attempt, track, now) {
+    const sum = summarize(attempt, track);
+    const missed = sum.items.filter((i) => i.status !== 'correct');
+    const lines = [];
+    lines.push('# Missed cards: ' + track.name);
+    lines.push('');
+    lines.push('Set: ' + attempt.setTitle + ' (' + attempt.mode + ' mode)');
+    lines.push('Exported: ' + new Date(now).toISOString().slice(0, 10));
+    lines.push('Got it: ' + sum.correctCount + ' of ' + sum.total + ' (' + (sum.percent == null ? 0 : sum.percent).toFixed(1) + '%), partly: ' + sum.partlyCount);
+    lines.push('');
+    if (!missed.length) {
+      lines.push('No missed cards.');
+      return lines.join('\n') + '\n';
+    }
+    const areaName = (id) => (track.areas.find((d) => d.id === id) || { name: id }).name;
+    missed.forEach((item, n) => {
+      const q = attempt.questions[item.index];
+      lines.push('## ' + (n + 1) + '. ' + areaName(q.area) + (q.topic ? ' / ' + q.topic : '') + ' (card ' + (item.index + 1) + ', ' + statusWord(item) + ')');
+      lines.push('');
+      lines.push(q.text);
+      lines.push('');
+      if (kindOf(q) === 'mc') {
+        q.options.forEach((o, oi) => {
+          const marks = [];
+          if (item.selected.includes(o.id)) marks.push('your answer');
+          if (q.correct.includes(o.id)) marks.push('correct');
+          lines.push('- ' + optionLabel(oi) + '. ' + o.text + (marks.length ? '  [' + marks.join(', ') + ']' : ''));
+        });
+        lines.push('');
+        if (q.explanation) lines.push('Explanation: ' + q.explanation);
+        if (q.optionNotes) {
+          Object.keys(q.optionNotes).forEach((k) => {
+            const oi = q.options.findIndex((o) => o.id === k);
+            if (oi >= 0) lines.push('- Note on "' + q.options[oi].text.slice(0, 50) + (q.options[oi].text.length > 50 ? '...' : '') + '" (' + optionLabel(oi) + '): ' + q.optionNotes[k]);
+          });
+        }
+      } else {
+        if (q.answer) lines.push('Answer: ' + q.answer);
+        const list = checklistOf(q);
+        if (list.length) {
+          lines.push('');
+          lines.push(kindOf(q) === 'walkthrough' ? 'Steps:' : 'Key points:');
+          list.forEach((k, i) => lines.push((kindOf(q) === 'walkthrough' ? (i + 1) + '. ' : '- ') + k));
+        }
+      }
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+
+  // ---------- library (db) ----------
+  const DEFAULT_TRACK_PREFS = { pauseAllowed: true, showStudyTimer: false, shuffleQuestions: true, shuffleOptions: true, keepMissingMinMisses: 2 };
+
+  function createEmptyDb() {
+    return { dbVersion: DB_VERSION, appVersion: APP_VERSION, seeded: false, seedLevel: 0, tracks: {}, sets: {}, attempts: {}, prefs: {}, trackPrefs: {}, stories: {}, answers: {}, sessions: {}, picks: {}, interview: emptyInterview() };
+  }
+
+  function normalizeDb(db) {
+    const base = createEmptyDb();
+    if (!isObj(db)) return base;
+    base.dbVersion = typeof db.dbVersion === 'number' ? db.dbVersion : 1;
+    base.seeded = !!db.seeded;
+    base.seedLevel = typeof db.seedLevel === 'number' ? db.seedLevel : 0;
+    ['tracks', 'sets', 'attempts', 'prefs', 'trackPrefs', 'stories', 'answers', 'sessions', 'picks'].forEach((k) => { if (isObj(db[k])) base[k] = db[k]; });
+    pruneStoryPicks(base);
+    base.interview = cleanInterview(db.interview);
+    return base;
+  }
+
+  // Upgrades older data in place to the current version. Safe to run more than once. (Version 1 is the first version.)
+  function migrateDb(db) {
+    return false;
+  }
+
+  function getTrackPrefs(db, trackId) {
+    return Object.assign({}, DEFAULT_TRACK_PREFS, (db.trackPrefs && db.trackPrefs[trackId]) || {});
+  }
+
+  function setTrackPref(db, trackId, key, value) {
+    if (!(key in DEFAULT_TRACK_PREFS)) return false;
+    db.trackPrefs[trackId] = Object.assign(getTrackPrefs(db, trackId), { [key]: value });
+    return true;
+  }
+
+  function seedDb(db, seedTracks) {
+    if (db.seeded) return db;
+    seedTracks.forEach((p) => {
+      if (!db.tracks[p.id]) db.tracks[p.id] = clone(p);
+    });
+    db.seeded = true;
+    return db;
+  }
+
+  // First run: add the starter tracks and sets and mark the library as up to date.
+  function seedFresh(db, seed, mine, now) {
+    seedDb(db, (seed && seed.tracks) || []);
+    ((seed && seed.sets) || []).forEach((x) => { if (db.tracks[x.trackId]) addQuestionSet(db, x); });
+    applyPersonalSeed(db, mine, now);
+    db.seedLevel = SEED_LEVEL;
+    return db;
+  }
+
+  // The person's own stories and prepared answers that ship with the app (from app/mine.js). Adds only what is missing:
+  // a story that is already there is left alone, and an answer that already has text is never overwritten.
+  // opts.cuesOnly: for a library that already received the stories and answers (seedLevel 2 or more), only fill missing cue lines, so nothing the person deleted comes back.
+  // The one exception: a story marked `since: N` (the seed level that first delivers it) is added once to a library whose seedLevel (opts.level) is below N, if it is missing.
+  function applyPersonalSeed(db, mine, now, opts) {
+    const notes = [];
+    if (!isObj(mine)) return notes;
+    const t = typeof now === 'number' ? now : Date.now();
+    let ns = 0;
+    let na = 0;
+    let nc = 0;
+    const kept = [];
+    const addedTitles = [];
+    (Array.isArray(mine.stories) ? mine.stories : []).forEach((s) => {
+      if (!isObj(s)) return;
+      const cur = db.stories[s.id];
+      if (!cur) {
+        const newer = typeof s.since === 'number' && opts && typeof opts.level === 'number' && s.since > opts.level;
+        if ((!(opts && opts.cuesOnly) || newer) && saveStory(db, Object.assign({}, s, { createdAt: t, updatedAt: t }), t).ok) { ns += 1; addedTitles.push(s.title); }
+        return;
+      }
+      // An existing story is left alone, except that a missing cue line is filled in (never replaced).
+      const cue = typeof s.cue === 'string' ? s.cue.replace(/\s+/g, ' ').trim().slice(0, CUE_MAX) : '';
+      if (cue && !(typeof cur.cue === 'string' && cur.cue.trim())) { cur.cue = cue; nc += 1; }
+    });
+    const addedAnswers = [];
+    (Array.isArray(mine.answers) ? mine.answers : []).forEach((a) => {
+      if (!isObj(a)) return;
+      // Same rule as for stories: a library that already received the answers (cuesOnly) only gets an answer marked `since: N` (N above the library's level), once.
+      const newer = typeof a.since === 'number' && opts && typeof opts.level === 'number' && a.since > opts.level;
+      if (opts && opts.cuesOnly && !newer) return;
+      const cur = db.answers[a.id];
+      if (cur && typeof cur.text === 'string' && cur.text.trim()) { if (cur.text.trim() !== String(a.text || '').trim()) kept.push(cur.title); return; }
+      if (saveAnswer(db, { id: a.id, title: a.title, text: a.text }, t).ok) { na += 1; addedAnswers.push(a.title); }
+    });
+    const storiesNote = 'Added ' + ns + ' new ' + (ns === 1 ? 'story' : 'stories') + ' to My story bank: ' + addedTitles.join('; ') + '.';
+    const answersNote = 'Added ' + na + ' new prepared ' + (na === 1 ? 'answer' : 'answers') + ' to My answers: ' + addedAnswers.join('; ') + '.';
+    if (opts && opts.cuesOnly) { // an update to a library that already has the rest: say exactly what arrived
+      if (ns) notes.push(storiesNote);
+      if (na) notes.push(answersNote);
+    } else if (ns && na) notes.push('Added your ' + ns + ' ' + (ns === 1 ? 'story' : 'stories') + ' and ' + na + ' prepared ' + (na === 1 ? 'answer' : 'answers') + ' (see My story bank and My answers).');
+    else if (ns) notes.push(storiesNote);
+    else if (na) notes.push(answersNote);
+    if (nc) notes.push('Added a short cue line to ' + nc + ' ' + (nc === 1 ? 'story' : 'stories') + ' (shown on the new Live interview page).');
+    if (kept.length) notes.push('Kept your own wording for: ' + kept.join('; ') + '.');
+    return notes;
+  }
+
+  function applySeedUpdates(db, seed, mine, now) {
+    const notes = [];
+    if (!db.seeded || (db.seedLevel || 0) >= SEED_LEVEL) return { changed: false, notes };
+    const level = db.seedLevel || 0;
+    // Level 1 (v1.1.0): the rename, the General track and its sets. Only for libraries older than that, so nothing the person deleted comes back.
+    if (level < 1) {
+      const find = (id) => ((seed && seed.tracks) || []).find((t) => t.id === id);
+      const newCloud = find('cloud-engineer');
+      const cloud = db.tracks['cloud-engineer'];
+      if (cloud && newCloud && cloud.name === 'Cloud Engineer') {
+        const oldKey = setKey('cloud-engineer', 'cloud-behavioral');
+        const areas = clone(newCloud.areas);
+        if (db.sets[oldKey]) {
+          const used = Object.values(db.attempts).some((a) => a.trackId === 'cloud-engineer' && (a.setId === 'cloud-behavioral' ||
+            (Array.isArray(a.questions) && a.questions.some((q) => q.origin && q.origin.setId === 'cloud-behavioral' && (!q.origin.trackId || q.origin.trackId === 'cloud-engineer')))));
+          if (used) {
+            const old = (cloud.areas || []).find((d) => d.id === 'behavioral');
+            areas.push({ id: 'behavioral', name: old ? old.name : 'Behavioral' });
+            notes.push('Your old "Behavioral questions" set was kept because it has history. The same questions are now in the General interview track, so you can delete the old set from the track page.');
+          } else {
+            delete db.sets[oldKey];
+            notes.push('The behavioral questions moved to the new General interview track.');
+          }
+        }
+        db.tracks['cloud-engineer'] = Object.assign(clone(newCloud), { areas });
+        notes.unshift('"Cloud Engineer" is now "' + newCloud.name + '".');
+      }
+      const gen = find('general');
+      if (gen && !db.tracks[gen.id]) { db.tracks[gen.id] = clone(gen); notes.push('Added the "' + gen.name + '" track (opening, behavioral, salary and gap questions).'); }
+      ((seed && seed.sets) || []).filter((x) => gen && x.trackId === gen.id).forEach((x) => {
+        if (db.tracks[x.trackId] && !db.sets[setKey(x.trackId, x.id)]) db.sets[setKey(x.trackId, x.id)] = clone(x);
+      });
+    }
+    SEED_ADDED_CARDS.filter((c) => level < c.since).forEach((c) => {
+      const set = db.sets[setKey(c.trackId, c.setId)];
+      const fromSeed = ((seed && seed.sets) || []).find((x) => x.trackId === c.trackId && x.id === c.setId);
+      const card = fromSeed && fromSeed.questions.find((q) => q.id === c.id);
+      if (!set || !card || set.questions.some((q) => q.id === c.id)) return;
+      const at = set.questions.findIndex((q) => q.phase === 'closing');
+      set.questions.splice(at >= 0 ? at : set.questions.length, 0, clone(card));
+      const label = card.text && card.text.length <= 60 ? card.text : (card.topic || (card.text || c.id).slice(0, 60));
+      notes.push('Added a "' + label + '" card to "' + set.title + '".');
+    });
+    SEED_CARD_LINKS.filter((c) => level < c.since).forEach((c) => {
+      const set = db.sets[setKey(c.trackId, c.setId)];
+      const card = set && Array.isArray(set.questions) ? set.questions.find((q) => q.id === c.id) : null;
+      if (card && !card.answerRef) card.answerRef = c.answerRef;
+    });
+    applyPersonalSeed(db, mine, now, { cuesOnly: level >= 2, level }).forEach((n) => notes.push(n));
+    db.seedLevel = SEED_LEVEL;
+    return { changed: true, notes };
+  }
+
+  function setKey(trackId, setId) {
+    return trackId + '::' + setId;
+  }
+
+  function addTrack(db, track, opts) {
+    const exists = !!db.tracks[track.id];
+    if (exists && !(opts && opts.overwrite)) return { ok: false, conflict: true, message: 'A track with id "' + track.id + '" already exists.' };
+    db.tracks[track.id] = clone(track);
+    return { ok: true, replaced: exists, message: (exists ? 'Replaced track "' : 'Added track "') + track.name + '".' };
+  }
+
+  function addQuestionSet(db, set, opts) {
+    if (!db.tracks[set.trackId]) return { ok: false, message: 'Track "' + set.trackId + '" is not in your library.' };
+    const key = setKey(set.trackId, set.id);
+    const exists = !!db.sets[key];
+    if (exists && !(opts && opts.overwrite)) return { ok: false, conflict: true, message: 'A set with id "' + set.id + '" already exists for this track.' };
+    db.sets[key] = clone(set);
+    return { ok: true, replaced: exists, message: (exists ? 'Replaced "' : 'Added "') + set.title + '" (' + set.questions.length + ' cards).' };
+  }
+
+  function setsForTrack(db, trackId) {
+    return Object.values(db.sets).filter((s) => s.trackId === trackId).sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  function attemptsForTrack(db, trackId) {
+    return Object.values(db.attempts).filter((a) => a.trackId === trackId).sort((a, b) => b.startedAt - a.startedAt);
+  }
+
+  function inProgressAttempts(db) {
+    return Object.values(db.attempts).filter((a) => a.status === 'in-progress').sort((a, b) => b.startedAt - a.startedAt);
+  }
+
+  function saveAttempt(db, attempt) {
+    db.attempts[attempt.id] = attempt;
+  }
+
+  function deleteAttempt(db, id) {
+    delete db.attempts[id];
+  }
+
+  function deleteSet(db, trackId, setId) {
+    delete db.sets[setKey(trackId, setId)];
+    pruneStoryPicks(db);
+  }
+
+  // Removes the track, its sets, attempts and logged sessions. Stories and prepared answers are yours and are kept.
+  function deleteTrack(db, trackId) {
+    delete db.tracks[trackId];
+    delete db.trackPrefs[trackId];
+    Object.keys(db.sets).forEach((k) => db.sets[k].trackId === trackId && delete db.sets[k]);
+    Object.keys(db.attempts).forEach((k) => db.attempts[k].trackId === trackId && delete db.attempts[k]);
+    Object.keys(db.sessions).forEach((k) => db.sessions[k].trackId === trackId && delete db.sessions[k]);
+    pruneStoryPicks(db);
+  }
+
+  // ---------- words and spoken length ----------
+  function wordCount(text) {
+    const m = String(text || '').trim().match(/\S+/g);
+    return m ? m.length : 0;
+  }
+  const spokenSeconds = (words) => Math.round(words / WORDS_PER_SECOND);
+
+  // ---------- story bank ----------
+  const STAR_PARTS = ['situation', 'task', 'action', 'result'];
+
+  function newStory(now) {
+    return { id: makeId('s', now), title: '', themes: [], situation: '', task: '', action: '', result: '', short: '', top: false, createdAt: now, updatedAt: now };
+  }
+
+  // Returns { ok, story } with a cleaned copy, or { ok:false, errors }. Does not touch the db.
+  function cleanStory(s) {
+    const errors = [];
+    if (!isObj(s)) return { ok: false, errors: ['The story must be an object.'] };
+    if (!isId(s.id)) errors.push('The story needs an id.');
+    if (!nonEmpty(s.title)) errors.push('Give the story a title.');
+    if (errors.length) return { ok: false, errors };
+    const str = (v) => (typeof v === 'string' ? v : '');
+    const story = {
+      id: s.id, title: s.title.trim(), themes: uniq((Array.isArray(s.themes) ? s.themes : []).filter((t) => themeIds.indexOf(t) >= 0)),
+      situation: str(s.situation), task: str(s.task), action: str(s.action), result: str(s.result), short: str(s.short),
+      top: !!s.top, createdAt: typeof s.createdAt === 'number' ? s.createdAt : 0, updatedAt: typeof s.updatedAt === 'number' ? s.updatedAt : 0
+    };
+    // Optional short cue line (3 to 6 words) shown on the Live interview page. Kept only when there is one.
+    const cue = str(s.cue).replace(/\s+/g, ' ').trim().slice(0, CUE_MAX);
+    if (cue) story.cue = cue;
+    return { ok: true, story };
+  }
+
+  function saveStory(db, story, now) {
+    const r = cleanStory(story);
+    if (!r.ok) return r;
+    const prev = db.stories[r.story.id];
+    r.story.createdAt = prev ? prev.createdAt : (r.story.createdAt || now);
+    r.story.updatedAt = now;
+    db.stories[r.story.id] = r.story;
+    return { ok: true, story: r.story };
+  }
+
+  function deleteStory(db, id) { delete db.stories[id]; pruneStoryPicks(db); }
+
+  // Starred stories first, then the most recently changed.
+  function storiesList(db) {
+    return Object.values(db.stories).sort((a, b) => (b.top ? 1 : 0) - (a.top ? 1 : 0) || b.updatedAt - a.updatedAt || a.title.localeCompare(b.title));
+  }
+
+  // Quick checks, not a judgment: parts filled, a measurable result, enough "I", a 60-second version, a sensible length, themes.
+  function storyCompleteness(s) {
+    const checks = [];
+    const missing = STAR_PARTS.filter((k) => !nonEmpty(s[k]));
+    checks.push({ id: 'parts', ok: !missing.length, message: missing.length ? 'Not filled in yet: ' + missing.join(', ') + '.' : 'All four parts are filled in.' });
+    const result = String(s.result || '');
+    const hasNumber = /\d|%|\b(twice|half|double|doubled|triple|tripled)\b/i.test(result);
+    checks.push({ id: 'result', ok: nonEmpty(result) && hasNumber, message: !nonEmpty(result) ? 'No result yet.' : hasNumber ? 'The result includes a number.' : 'The result has no number or measurable outcome. Add one if you can (time saved, cost, error rate, people affected).' });
+    const action = String(s.action || '');
+    const iCount = (action.match(/\bI\b/g) || []).length;
+    const weCount = (action.match(/\b(we|our|us)\b/gi) || []).length;
+    let ownMsg = 'The action says what you did yourself.';
+    if (!nonEmpty(action)) ownMsg = 'No action yet.';
+    else if (iCount === 0) ownMsg = 'The action never says "I". Say what you personally did.';
+    else if (iCount < 2) ownMsg = 'The action says "I" only once. Say more about your own part.';
+    else if (weCount > iCount) ownMsg = 'The action says "we" more than "I". Say what you did yourself.';
+    checks.push({ id: 'own', ok: nonEmpty(action) && iCount >= 2 && iCount >= weCount, message: ownMsg });
+    const star = STAR_PARTS.map((k) => String(s[k] || '')).join(' ');
+    const shortWords = wordCount(s.short);
+    checks.push({ id: 'short', ok: shortWords > 0 && shortWords <= 150, message: shortWords === 0 ? 'No 60-second version yet.' : shortWords <= 150 ? 'The 60-second version is about ' + spokenSeconds(shortWords) + ' seconds spoken.' : 'The 60-second version is about ' + spokenSeconds(shortWords) + ' seconds spoken. Trim it toward 60.' });
+    const spoken = shortWords > 0 ? shortWords : wordCount(star);
+    checks.push({ id: 'length', ok: spoken <= 225, message: spoken <= 225 ? 'Spoken length is about ' + spokenSeconds(spoken) + ' seconds.' : 'Spoken length is about ' + spokenSeconds(spoken) + ' seconds. Aim for 90 or less.' });
+    const themes = Array.isArray(s.themes) ? s.themes.length : 0;
+    checks.push({ id: 'themes', ok: themes > 0, message: themes > 0 ? 'Tagged with ' + themes + ' theme' + (themes === 1 ? '' : 's') + '.' : 'Pick at least one theme so the app can match this story to questions.' });
+    return { checks, flags: checks.filter((c) => !c.ok).length, words: spoken, seconds: spokenSeconds(spoken) };
+  }
+
+  // Stories that share a theme with the given list, best match first (more shared themes, then starred, then fewer flags).
+  // Stories that fit a list of themes, best first. The FIRST theme is the main one (a question's main theme, or the one theme chosen in the finder):
+  // 1) a story that has the main theme comes first; 2) the earlier the main theme sits in the story's own list (its first theme is its main one), the better;
+  // 3) more shared themes; 4) a starred story; 5) fewer flags; 6) title.
+  function matchStories(db, themes) {
+    const list = Array.isArray(themes) ? themes : [];
+    const want = new Set(list);
+    if (!want.size) return [];
+    const primary = list[0];
+    return storiesList(db)
+      .map((s) => ({ story: s, shared: s.themes.filter((t) => want.has(t)), flags: storyCompleteness(s).flags, at: s.themes.indexOf(primary) }))
+      .filter((m) => m.shared.length)
+      .sort((a, b) => (a.at < 0 ? 1 : 0) - (b.at < 0 ? 1 : 0) || (a.at < 0 ? 0 : a.at - b.at) || b.shared.length - a.shared.length || (b.story.top ? 1 : 0) - (a.story.top ? 1 : 0) || a.flags - b.flags || a.story.title.localeCompare(b.story.title))
+      .map((m) => ({ story: m.story, shared: m.shared, flags: m.flags }));
+  }
+
+  // Behavioral cards (cards with themes) across a track's sets, for the "which story fits" view.
+  // ---------- Live interview page ----------
+  // Everything the page needs, in one pure function. opts: { query, theme }. Read-only: nothing here changes the library.
+  // openers: the person's written answers; stories: with cue line, themes, 60-second version and STAR parts;
+  // questions: the likely questions from the shared (General) tracks, in interview order, each with the person's own answer or the stories that fit.
+  const LIVE_PHASE_ORDER = ['opening', 'screen', 'behavioral', 'closing'];
+  function firstLine(text, max) {
+    const t = String(text || '').trim();
+    if (!t) return '';
+    const first = t.split(/\n/)[0].split(/(?<=[.!?])\s+/)[0];
+    return first.length > max ? first.slice(0, max - 1).trim() + '...' : first;
+  }
+  function liveData(db, opts) {
+    const o = opts || {};
+    const query = String(o.query || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const theme = themeIds.indexOf(o.theme) >= 0 ? o.theme : '';
+    const themeNames = {};
+    STORY_THEMES.forEach((t) => { themeNames[t.id] = t.name; });
+    const has = (...parts) => !query || parts.some((p) => String(p || '').toLowerCase().includes(query));
+    const stories = storiesList(db).map((st) => ({
+      id: st.id, title: st.title, cue: typeof st.cue === 'string' ? st.cue : '', themes: st.themes.slice(), top: !!st.top,
+      short: st.short, situation: st.situation, task: st.task, action: st.action, result: st.result,
+      themeNames: st.themes.map((t) => themeNames[t] || t), seconds: spokenLabel(st.short)
+    })).filter((st) => (!theme || st.themes.indexOf(theme) >= 0) && has(st.title, st.cue, st.short, st.situation, st.task, st.action, st.result, st.themeNames.join(' ')));
+    const openers = theme ? [] : answersList(db).filter((a) => a.text.trim()).map((a) => ({ id: a.id, title: a.title, text: a.text, first: firstLine(a.text, 140) }))
+      .filter((a) => has(a.title, a.text));
+    const answerById = {};
+    answersList(db).forEach((a) => { answerById[a.id] = a; });
+    const questions = [];
+    Object.keys(db.tracks).filter((id) => db.tracks[id].shared).sort().forEach((tid) => {
+      setsForTrack(db, tid).forEach((set) => {
+        set.questions.forEach((q) => {
+          const ph = phaseOf(q);
+          if (LIVE_PHASE_ORDER.indexOf(ph) < 0) return;
+          if (theme && !(Array.isArray(q.themes) && q.themes.indexOf(theme) >= 0)) return;
+          const ref = q.answerRef && answerById[q.answerRef] && answerById[q.answerRef].text.trim() ? answerById[q.answerRef] : null;
+          const themed = Array.isArray(q.themes) && q.themes.length;
+          const pk = themed ? getPick(db, tid, set.id, q.id) : null;
+          const fit = themed ? storyChoices(db, tid, set.id, q.id, q.themes, Infinity).map((c) => ({ id: c.story.id, title: c.story.title, cue: c.story.cue || '', role: c.role,
+            themeNames: c.shared.map(themeNameOf), short: c.story.short || '', seconds: spokenLabel(c.story.short) })) : [];
+          if (!has(q.text, q.topic, ref && ref.text, fit.map((f) => f.title + ' ' + f.cue).join(' '))) return;
+          questions.push({ trackId: tid, setId: set.id, id: q.id, text: q.text, topic: q.topic || '', phase: ph, group: q.group || '', themes: Array.isArray(q.themes) ? q.themes.slice() : [],
+            keyPoints: checklistOf(q), answerRef: q.answerRef || '', answer: ref ? { id: ref.id, title: ref.title, text: ref.text } : null, stories: fit, pick: pk && pk.story ? pk.story : '', backup: pk && pk.backup ? pk.backup : '', order: LIVE_PHASE_ORDER.indexOf(ph) });
+        });
+      });
+    });
+    questions.sort((a, b) => a.order - b.order);
+    return { query, theme, openers, stories, questions, counts: { openers: openers.length, stories: stories.length, questions: questions.length } };
+  }
+
+  // ---------- story picks (which story you will tell for a question) ----------
+  // db.picks: { "trackId::setId::questionId": { story: storyId, backup?: storyId } }. Ids, not titles, so renaming a story keeps its picks.
+  const PICK_ROLES = ['story', 'backup'];
+  const pickKey = (trackId, setId, qid) => trackId + '::' + setId + '::' + qid;
+
+  // Every question (in any set) that has themes: the only ones that can have a pick, in track, set and question order.
+  function themedQuestions(db) {
+    const out = [];
+    Object.keys(db.tracks).sort((a, b) => (db.tracks[b].shared ? 1 : 0) - (db.tracks[a].shared ? 1 : 0) || a.localeCompare(b)).forEach((tid) => {
+      setsForTrack(db, tid).forEach((set) => {
+        set.questions.forEach((q) => {
+          if (Array.isArray(q.themes) && q.themes.length) out.push({ trackId: tid, setId: set.id, id: q.id, text: q.text, topic: q.topic || '', themes: q.themes.slice(), phase: phaseOf(q) });
+        });
+      });
+    });
+    return out;
+  }
+
+  function findQuestion(db, trackId, setId, qid) {
+    const set = db.sets[setKey(trackId, setId)];
+    return set && Array.isArray(set.questions) ? set.questions.find((q) => q.id === qid) || null : null;
+  }
+
+  // The person's pick and backup for a question: { story, backup } with ids of stories that still exist, or null when there is none.
+  function getPick(db, trackId, setId, qid) {
+    const e = db.picks && db.picks[pickKey(trackId, setId, qid)];
+    if (!isObj(e)) return null;
+    const story = typeof e.story === 'string' && db.stories[e.story] ? e.story : '';
+    const backup = typeof e.backup === 'string' && db.stories[e.backup] && e.backup !== story ? e.backup : '';
+    return story || backup ? { story, backup } : null;
+  }
+
+  // role: 'story' (the pick) or 'backup'. Choosing the same story for both roles moves it. Only questions with themes can have a pick.
+  function setPick(db, trackId, setId, qid, role, storyId) {
+    if (PICK_ROLES.indexOf(role) < 0) return { ok: false, error: 'Unknown role.' };
+    const q = findQuestion(db, trackId, setId, qid);
+    if (!isObj(db.picks)) db.picks = {};
+    if (!q || !Array.isArray(q.themes) || !q.themes.length) return { ok: false, error: 'That question cannot have a story pick.' };
+    if (!db.stories[storyId]) return { ok: false, error: 'That story no longer exists.' };
+    const key = pickKey(trackId, setId, qid);
+    const cur = getPick(db, trackId, setId, qid) || { story: '', backup: '' };
+    if (role === 'backup' && !cur.story) return { ok: false, error: 'Choose your pick first.' };
+    if (role === 'backup' && cur.story === storyId) return { ok: false, error: 'That story is already your pick.' };
+    const next = { story: cur.story, backup: cur.backup };
+    const other = role === 'story' ? 'backup' : 'story';
+    next[role] = storyId;
+    if (next[other] === storyId) next[other] = '';
+    db.picks[key] = next.backup ? { story: next.story, backup: next.backup } : { story: next.story };
+    return { ok: true };
+  }
+
+  // role omitted: clears both. Clearing the pick while a backup exists makes the backup the pick.
+  function clearPick(db, trackId, setId, qid, role) {
+    const key = pickKey(trackId, setId, qid);
+    const cur = getPick(db, trackId, setId, qid);
+    if (!cur) { delete db.picks[key]; return; }
+    if (role === 'backup') cur.backup = '';
+    else if (role === 'story') { cur.story = cur.backup; cur.backup = ''; }
+    else { cur.story = ''; cur.backup = ''; }
+    if (!cur.story) delete db.picks[key];
+    else db.picks[key] = cur.backup ? { story: cur.story, backup: cur.backup } : { story: cur.story };
+  }
+
+  // Removes picks whose set, question or story is gone. If only the pick's story is gone, the backup becomes the pick. Returns how many entries changed or were removed.
+  function pruneStoryPicks(db) {
+    if (!db || !isObj(db.picks)) return 0;
+    let n = 0;
+    Object.keys(db.picks).forEach((key) => {
+      const e = db.picks[key];
+      const parts = key.split('::');
+      const q = parts.length === 3 && isObj(e) ? findQuestion(db, parts[0], parts[1], parts[2]) : null;
+      if (!q) { delete db.picks[key]; n += 1; return; }
+      const story = typeof e.story === 'string' && db.stories[e.story] ? e.story : '';
+      const backup = typeof e.backup === 'string' && db.stories[e.backup] && e.backup !== story ? e.backup : '';
+      const keep = story || backup;
+      if (!keep) { delete db.picks[key]; n += 1; return; }
+      const clean = story && backup ? { story, backup } : { story: keep };
+      if (clean.story !== e.story || (clean.backup || '') !== (e.backup || '') || Object.keys(e).length !== Object.keys(clean).length) { db.picks[key] = clean; n += 1; }
+    });
+    return n;
+  }
+
+  // storyId -> { pick: number of questions it is the pick for, backup: number where it is the backup }
+  function pickUsage(db) {
+    const use = {};
+    Object.keys(db.stories).forEach((id) => { use[id] = { pick: 0, backup: 0 }; });
+    themedQuestions(db).forEach((q) => {
+      const p = getPick(db, q.trackId, q.setId, q.id);
+      if (!p) return;
+      if (p.story) use[p.story].pick += 1;
+      if (p.backup) use[p.backup].backup += 1;
+    });
+    return use;
+  }
+
+  // The questions (other than `except`, a { trackId, setId, qid } home) where this story is the PICK (a backup does not count), in the same order as themedQuestions.
+  // Each: { trackId, setId, id, label } where label is the question's topic, or its text cut short.
+  function pickedFor(db, storyId, except) {
+    const out = [];
+    themedQuestions(db).forEach((q) => {
+      if (except && except.trackId === q.trackId && except.setId === q.setId && except.qid === q.id) return;
+      const p = getPick(db, q.trackId, q.setId, q.id);
+      if (!p || p.story !== storyId) return;
+      const text = String(q.text || '').trim();
+      out.push({ trackId: q.trackId, setId: q.setId, id: q.id, label: q.topic || (text.length > 40 ? text.slice(0, 39).trim() + '...' : text) });
+    });
+    return out;
+  }
+
+  // Themed questions that no story of yours fits yet (a story fits when it shares at least one theme).
+  function questionsWithoutStory(db) {
+    return themedQuestions(db).filter((q) => matchStories(db, q.themes).length === 0)
+      .map((q) => Object.assign({}, q, { themeNames: q.themes.map((t) => themeNameOf(t)) }));
+  }
+
+  function themeNameOf(id) {
+    const t = STORY_THEMES.find((x) => x.id === id);
+    return t ? t.name : id;
+  }
+
+  // Where a card in an attempt really lives: { trackId, setId, qid }. A mock interview mixes cards from several sets.
+  function cardHome(attempt, q) {
+    return { trackId: cardTrackId(attempt, q), setId: q && q.origin ? q.origin.setId : attempt.setId, qid: q && q.origin ? q.origin.qid : q.id };
+  }
+
+  // The stories to show for a question: your pick first, then your backup, then the best fits, at most `limit` (default 3) beyond the pick and backup.
+  // Each: { story, role: 'pick' | 'backup' | '', shared: theme ids both the question and the story have }.
+  function storyChoices(db, trackId, setId, qid, themes, limit) {
+    const list = Array.isArray(themes) ? themes : [];
+    const out = [];
+    const add = (id, role, shared) => {
+      const st = db.stories[id];
+      if (!st || out.some((x) => x.story.id === id)) return;
+      out.push({ story: st, role, shared: shared || (st.themes || []).filter((t) => list.indexOf(t) >= 0) });
+    };
+    const pk = getPick(db, trackId, setId, qid);
+    if (pk && pk.story) add(pk.story, 'pick');
+    if (pk && pk.backup) add(pk.backup, 'backup');
+    const max = Math.max(out.length, typeof limit === 'number' ? limit : 3);
+    matchStories(db, list).forEach((m) => { if (out.length < max) add(m.story.id, '', m.shared); });
+    return out;
+  }
+
+  // A proposal only: for each themed question that has no pick yet, the best story that fits, spread so no story is suggested for more than
+  // `cap` questions where another fits (cap 2). The most constrained questions are placed first. Changes nothing; the person applies it.
+  function suggestPicks(db, cap) {
+    const limit = typeof cap === 'number' && cap > 0 ? cap : 2;
+    const used = {};
+    const todo = [];
+    themedQuestions(db).forEach((q, i) => {
+      const p = getPick(db, q.trackId, q.setId, q.id);
+      if (p && p.story) { used[p.story] = (used[p.story] || 0) + 1; return; }
+      const fits = matchStories(db, q.themes);
+      if (fits.length) todo.push({ q, fits, i });
+    });
+    const chosen = {};
+    todo.slice().sort((a, b) => a.fits.length - b.fits.length || a.i - b.i).forEach(({ q, fits }) => {
+      const free = fits.find((m) => (used[m.story.id] || 0) < limit);
+      const m = free || fits[0];
+      used[m.story.id] = (used[m.story.id] || 0) + 1;
+      chosen[pickKey(q.trackId, q.setId, q.id)] = { storyId: m.story.id, shared: m.shared, over: !free };
+    });
+    return todo.map(({ q }) => {
+      const c = chosen[pickKey(q.trackId, q.setId, q.id)];
+      return { trackId: q.trackId, setId: q.setId, id: q.id, text: q.text, themes: q.themes, storyId: c.storyId, title: db.stories[c.storyId].title, sharedNames: c.shared.map(themeNameOf), over: c.over };
+    });
+  }
+
+  // Applies a proposal from suggestPicks. Never replaces an existing pick. Returns how many picks were set.
+  function applyPicks(db, proposal) {
+    let n = 0;
+    (Array.isArray(proposal) ? proposal : []).forEach((x) => {
+      if (!isObj(x) || getPick(db, x.trackId, x.setId, x.id)) return;
+      if (setPick(db, x.trackId, x.setId, x.id, 'story', x.storyId).ok) n += 1;
+    });
+    return n;
+  }
+
+  // "about 45 seconds" for a piece of text, rounded to 5 seconds, or '' when there is no text.
+  function spokenLabel(text) {
+    const w = wordCount(text);
+    if (!w) return '';
+    return 'about ' + Math.max(5, Math.round(w / WORDS_PER_SECOND / 5) * 5) + ' seconds';
+  }
+
+  function behavioralQuestions(db, trackId) {
+    const out = [];
+    Object.values(db.sets).filter((s) => !trackId || s.trackId === trackId).forEach((s) => {
+      s.questions.forEach((q) => { if (Array.isArray(q.themes) && q.themes.length) out.push({ trackId: s.trackId, setId: s.id, id: q.id, text: q.text, themes: q.themes }); });
+    });
+    return out;
+  }
+
+  // ---------- prepared answers ----------
+  function saveAnswer(db, answer, now) {
+    if (!isObj(answer) || !isId(answer.id) || !nonEmpty(answer.title)) return { ok: false, errors: ['An answer needs an id and a title.'] };
+    const prev = db.answers[answer.id];
+    const a = { id: answer.id, title: answer.title.trim(), text: typeof answer.text === 'string' ? answer.text : '', createdAt: prev ? prev.createdAt : now, updatedAt: now };
+    db.answers[a.id] = a;
+    return { ok: true, answer: a };
+  }
+
+  function deleteAnswer(db, id) { delete db.answers[id]; }
+
+  // The five templated answers first (empty when not written yet), then your own, newest first.
+  function answersList(db) {
+    const list = ANSWER_TEMPLATES.map((t) => {
+      const a = db.answers[t.id];
+      return { id: t.id, title: t.title, text: a ? a.text : '', updatedAt: a ? a.updatedAt : 0, template: t, custom: false };
+    });
+    Object.values(db.answers).filter((a) => !ANSWER_TEMPLATES.some((t) => t.id === a.id)).sort((a, b) => b.updatedAt - a.updatedAt)
+      .forEach((a) => list.push({ id: a.id, title: a.title, text: a.text, updatedAt: a.updatedAt, template: null, custom: true }));
+    return list;
+  }
+
+  // ---------- "This interview": details you type once, and the written answers fill in ----------
+  // db.interview = { company, role, roleType, want, reason, needs, offers: [{ company, by }], offerPick }. It is DISPLAY ONLY: the answers you saved are never rewritten.
+  // A blank in an answer such as [company] is shown filled in; a blank you have not filled in stays visible so you can see what is missing.
+  const INTERVIEW_FIELDS = ['company', 'role', 'want', 'reason', 'needs'];
+  const ROLE_TYPES = [
+    { id: 'cloud', name: 'Cloud', menu: 'Cloud roles' },
+    { id: 'sysadmin', name: 'Sysadmin', menu: 'Sysadmin roles' },
+    { id: 'network', name: 'Network', menu: 'Network roles' },
+    { id: 'other', name: 'Other', menu: '' }
+  ];
+  const INTERVIEW_MAX_LEN = 300;
+  const MAX_OFFERS = 10;
+  // Which blank names mean which field (matching ignores case, extra spaces and a trailing period).
+  const BLANK_FIELDS = {
+    'company': 'company', 'role': 'role', 'what you want to do': 'want', 'your reason': 'reason', 'your reason for this role': 'reason',
+    'what this role needs': 'needs', 'offer company': 'offerCompany', 'answer-by date': 'offerBy',
+    'certification line': 'certLine', 'role ending': 'roleEnding'
+  };
+
+  function emptyInterview() {
+    return { company: '', role: '', roleType: '', want: '', reason: '', needs: '', offers: [], offerPick: 0 };
+  }
+
+  function cleanInterviewText(v) {
+    return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, INTERVIEW_MAX_LEN) : '';
+  }
+
+  // Always returns a complete, safe object; unknown keys are dropped.
+  function cleanInterview(raw) {
+    const out = emptyInterview();
+    if (!isObj(raw)) return out;
+    INTERVIEW_FIELDS.forEach((k) => { out[k] = cleanInterviewText(raw[k]); });
+    out.roleType = ROLE_TYPES.some((r) => r.id === raw.roleType) ? raw.roleType : '';
+    if (Array.isArray(raw.offers)) out.offers = raw.offers.filter(isObj).slice(0, MAX_OFFERS).map((o) => ({ company: cleanInterviewText(o.company), by: cleanInterviewText(o.by) }));
+    out.offerPick = Number.isInteger(raw.offerPick) && raw.offerPick >= 0 && raw.offerPick < out.offers.length ? raw.offerPick : 0;
+    return out;
+  }
+
+  function getInterview(db) {
+    return cleanInterview(db && db.interview);
+  }
+
+  function saveInterview(db, fields) {
+    db.interview = cleanInterview(fields);
+    return db.interview;
+  }
+
+  // Starts a new interview: clears the interview details and keeps the offers you hold (they apply to every interview).
+  function clearInterview(db) {
+    const cur = getInterview(db);
+    db.interview = Object.assign(emptyInterview(), { offers: cur.offers, offerPick: cur.offerPick });
+    return db.interview;
+  }
+
+  function interviewHasData(itv) {
+    const i = cleanInterview(itv);
+    return INTERVIEW_FIELDS.some((k) => !!i[k]) || !!i.roleType || i.offers.some((o) => o.company || o.by);
+  }
+
+  // The offer the answers use: the one marked "Mention this one".
+  function pickedOffer(itv) {
+    const i = cleanInterview(itv);
+    return i.offers[i.offerPick] || { company: '', by: '' };
+  }
+
+  function blankKey(label) {
+    return String(label).toLowerCase().replace(/\s+/g, ' ').replace(/[.:]+$/, '').trim();
+  }
+
+  // Splits text into parts: { kind: 'text' | 'filled' | 'blank', text }. Blanks are [like this] (no line break inside).
+  // Two blanks are worked out from the answer's own lines: the certification line (the "- Cloud roles: ..." line that matches the role type)
+  // and the role ending (the sentence after "Role ending ...:"). If a line cannot be found, the blank simply stays visible.
+  function fillParts(text, interview, depth) {
+    const itv = cleanInterview(interview);
+    const src = typeof text === 'string' ? text : '';
+    const level = depth || 0;
+    const parts = [];
+    const push = (kind, t) => {
+      if (!t) return;
+      const last = parts[parts.length - 1];
+      if (last && last.kind === kind && kind === 'text') last.text += t; else parts.push({ kind, text: t });
+    };
+    const lineAfter = (re) => { const m = re.exec(src); return m ? m[1].trim() : ''; };
+    const offer = pickedOffer(itv);
+    let last = 0;
+    const re = /\[([^\[\]\n]{1,80})\]/g;
+    let m;
+    while ((m = re.exec(src)) !== null) {
+      push('text', src.slice(last, m.index));
+      last = m.index + m[0].length;
+      const field = BLANK_FIELDS[blankKey(m[1])];
+      let value = '';
+      let nested = null;
+      if (field === 'offerCompany') value = offer.company;
+      else if (field === 'offerBy') value = offer.by;
+      else if (field === 'certLine') {
+        const rt = ROLE_TYPES.find((r) => r.id === itv.roleType);
+        if (rt && rt.menu) value = lineAfter(new RegExp('^[ \\t]*[-*][ \\t]*' + rt.menu + '[ \\t]*:[ \\t]*(.+)$', 'im'));
+      } else if (field === 'roleEnding') {
+        if (level < 1) {
+          const sentence = lineAfter(/^[ \t]*Role ending[^:\n]*:[ \t]*(.+)$/im);
+          if (sentence) nested = fillParts(sentence, itv, level + 1);
+        }
+      } else if (field) value = itv[field];
+      if (nested) nested.forEach((p) => push(p.kind, p.text));
+      else if (value) push('filled', value);
+      else push('blank', m[0]);
+    }
+    push('text', src.slice(last));
+    return parts;
+  }
+
+  // The same, as one plain string (blanks that are still empty keep their brackets).
+  function fillText(text, interview) {
+    return fillParts(text, interview).map((p) => p.text).join('');
+  }
+
+  // ---------- logged Claude practice sessions (optional) ----------
+  function addSession(db, fields, now) {
+    if (!isObj(fields) || !db.tracks[fields.trackId]) return { ok: false, errors: ['Pick a track for this session.'] };
+    if (!nonEmpty(fields.feedback)) return { ok: false, errors: ['Paste the feedback first.'] };
+    const s = { id: makeId('c', now), trackId: fields.trackId, attemptId: typeof fields.attemptId === 'string' ? fields.attemptId : null, feedback: fields.feedback.trim(), createdAt: now };
+    db.sessions[s.id] = s;
+    return { ok: true, session: s };
+  }
+
+  function deleteSession(db, id) { delete db.sessions[id]; }
+
+  function sessionsForTrack(db, trackId) {
+    return Object.values(db.sessions).filter((s) => s.trackId === trackId).sort((a, b) => b.createdAt - a.createdAt);
+  }
+
+  // ---------- backup ----------
+  function makeBackup(db, now) {
+    return { format: 'interview-backup', formatVersion: FORMAT_VERSION, appVersion: APP_VERSION, createdAt: new Date(now).toISOString(), data: clone(db) };
+  }
+
+  function validateBackup(b) {
+    const errors = [];
+    if (!isObj(b) || b.format !== 'interview-backup') pushErr(errors, '"format" must be "interview-backup".');
+    if (isObj(b)) checkVersion(b, errors);
+    if (!isObj(b) || !isObj(b.data) || !isObj(b.data.tracks) || !isObj(b.data.sets) || !isObj(b.data.attempts)) {
+      pushErr(errors, 'The backup is missing its "data" (tracks, sets, attempts).');
+    } else if (typeof b.data.dbVersion === 'number' && b.data.dbVersion > DB_VERSION) {
+      pushErr(errors, 'This backup was made by a newer version of the app. Update the app.');
+    }
+    return { ok: errors.length === 0, errors };
+  }
+
+  // mode "merge": incoming items win on matching ids; "replace": library becomes the backup.
+  function restoreBackup(db, backup, mode) {
+    const v = validateBackup(backup);
+    if (!v.ok) return { ok: false, errors: v.errors, db };
+    const incoming = normalizeDb(backup.data);
+    migrateDb(incoming);
+    const out = mode === 'replace' ? createEmptyDb() : normalizeDb(clone(db));
+    const warnings = [];
+    Object.keys(incoming.tracks).forEach((id) => {
+      const r = validateTrack(incoming.tracks[id]);
+      if (r.ok) out.tracks[id] = clone(incoming.tracks[id]);
+      else warnings.push('Skipped track "' + id + '": ' + r.errors[0]);
+    });
+    Object.keys(incoming.sets).forEach((k) => {
+      const s = incoming.sets[k];
+      const p = isObj(s) ? out.tracks[s.trackId] : null;
+      const r = p ? validateQuestionSet(s, p) : { ok: false, errors: ['its track is missing'] };
+      if (r.ok) out.sets[k] = clone(s);
+      else warnings.push('Skipped set "' + k + '": ' + r.errors[0]);
+    });
+    Object.keys(incoming.attempts).forEach((id) => {
+      const a = incoming.attempts[id];
+      if (isObj(a) && Array.isArray(a.questions) && isObj(a.clock) && out.tracks[a.trackId]) out.attempts[id] = clone(a);
+      else warnings.push('Skipped attempt "' + id + '".');
+    });
+    Object.keys(incoming.trackPrefs).forEach((id) => { if (out.tracks[id]) out.trackPrefs[id] = clone(incoming.trackPrefs[id]); });
+    Object.keys(incoming.stories).forEach((id) => {
+      const r = cleanStory(incoming.stories[id]);
+      if (r.ok && r.story.id === id) out.stories[id] = r.story;
+      else warnings.push('Skipped story "' + id + '".');
+    });
+    Object.keys(incoming.answers).forEach((id) => {
+      const a = incoming.answers[id];
+      if (isObj(a) && a.id === id && nonEmpty(a.title) && typeof a.text === 'string') out.answers[id] = { id, title: a.title.trim(), text: a.text, createdAt: typeof a.createdAt === 'number' ? a.createdAt : 0, updatedAt: typeof a.updatedAt === 'number' ? a.updatedAt : 0 };
+      else warnings.push('Skipped prepared answer "' + id + '".');
+    });
+    // picks are the person's own choices: restore replaces them with the backup's, merge keeps yours and adds the backup's for questions you have no pick for
+    Object.keys(incoming.picks).forEach((key) => { if (mode === 'replace' || !out.picks[key]) out.picks[key] = clone(incoming.picks[key]); });
+    Object.keys(incoming.sessions).forEach((id) => {
+      const s = incoming.sessions[id];
+      if (isObj(s) && s.id === id && nonEmpty(s.feedback) && out.tracks[s.trackId]) out.sessions[id] = clone(s);
+      else warnings.push('Skipped logged session "' + id + '".');
+    });
+    out.seeded = true;
+    out.seedLevel = mode === 'replace' ? (incoming.seedLevel || 0) : Math.min(out.seedLevel || 0, incoming.seedLevel || 0);
+    out.dbVersion = DB_VERSION;
+    out.prefs = Object.assign(out.prefs, incoming.prefs);
+    // "This interview": a restore replaces it with the backup's; a merge keeps yours and only fills what you left empty.
+    const inc = cleanInterview(incoming.interview);
+    if (mode === 'replace') out.interview = inc;
+    else {
+      const cur = cleanInterview(out.interview);
+      INTERVIEW_FIELDS.concat(['roleType']).forEach((k) => { if (!cur[k]) cur[k] = inc[k]; });
+      if (!cur.offers.some((o) => o.company || o.by)) { cur.offers = inc.offers; cur.offerPick = inc.offerPick; }
+      out.interview = cur;
+    }
+    pruneStoryPicks(out);
+    migrateDb(out);
+    return { ok: true, db: out, warnings };
+  }
+
+  // ---------- storage text <-> db ----------
+  // Returns { db, corrupt, tooNew, migrated }. A file from a newer app is never loaded or overwritten.
+  function parseDbText(text) {
+    if (text == null || text === '') return { db: createEmptyDb(), corrupt: false, tooNew: false, migrated: false };
+    let raw;
+    try {
+      raw = JSON.parse(text);
+    } catch (e) {
+      return { db: createEmptyDb(), corrupt: true, tooNew: false, migrated: false };
+    }
+    if (!isObj(raw)) return { db: createEmptyDb(), corrupt: true, tooNew: false, migrated: false };
+    if (typeof raw.dbVersion === 'number' && raw.dbVersion > DB_VERSION) return { db: createEmptyDb(), corrupt: false, tooNew: true, migrated: false };
+    const db = normalizeDb(raw);
+    const migrated = migrateDb(db);
+    return { db, corrupt: false, tooNew: false, migrated };
+  }
+
+  function serializeDb(db) {
+    return JSON.stringify(db);
+  }
+
+  // ---------- history and trends ----------
+  const finishedOf = (db, trackId) => attemptsForTrack(db, trackId).filter((a) => a.status === 'finished');
+
+  // filter: { setId: 'all'|<set id> }. Only normal attempts (full set runs). Retakes, quick runs, topic runs, "keep missing" runs
+  // and mock interviews are left out so they do not inflate the trend.
+  function historyStats(db, trackId, filter) {
+    const track = db.tracks[trackId];
+    const f = Object.assign({ setId: 'all' }, filter || {});
+    const attempts = finishedOf(db, trackId)
+      .filter((a) => (a.kind || (a.retakeOf ? 'retake' : 'normal')) === 'normal')
+      .filter((a) => f.setId === 'all' || a.setId === f.setId)
+      .reverse(); // oldest first
+    const points = attempts.map((a) => {
+      const s = summarize(a, track);
+      return { id: a.id, startedAt: a.startedAt, mode: a.mode, setId: a.setId, setTitle: a.setTitle, percent: s.percent, partly: s.partlyCount, correct: s.correctCount, total: s.total, timeUsedMs: s.timeUsedMs, pausedMs: s.pausedMs, perArea: s.perArea, perTopic: s.perTopic };
+    });
+    const areas = track.areas.map((d) => ({
+      id: d.id, name: d.name,
+      series: points.map((pt) => { const x = pt.perArea.find((y) => y.id === d.id); return x && x.total ? x.percent : null; })
+    }));
+    const topicMap = {};
+    points.forEach((pt) => pt.perTopic.forEach((t) => {
+      topicMap[t.topic] = topicMap[t.topic] || { topic: t.topic, total: 0, correct: 0 };
+      topicMap[t.topic].total += t.total;
+      topicMap[t.topic].correct += t.correct;
+    }));
+    const topics = Object.values(topicMap).map((t) => ({ topic: t.topic, total: t.total, correct: t.correct, percent: t.total ? (t.correct / t.total) * 100 : null }))
+      .sort((a, b) => a.percent - b.percent || b.total - a.total || a.topic.localeCompare(b.topic));
+    const n = points.length;
+    const sum = (arr) => arr.reduce((x, y) => x + y, 0);
+    return {
+      points, areas, topics,
+      count: n,
+      averagePercent: n ? sum(points.map((x) => x.percent)) / n : null,
+      bestPercent: n ? Math.max.apply(null, points.map((x) => x.percent)) : null,
+      latestPercent: n ? points[n - 1].percent : null,
+      averageTimeMs: n ? sum(points.map((x) => x.timeUsedMs)) / n : null
+    };
+  }
+
+  // Finished mock interviews, newest first, with a note when feedback from Claude was logged for them.
+  function mockHistory(db, trackId) {
+    const track = db.tracks[trackId];
+    if (!track) return [];
+    return finishedOf(db, trackId).filter((a) => a.kind === 'mock').map((a) => {
+      const s = summarize(a, track);
+      return { id: a.id, startedAt: a.startedAt, total: s.total, correct: s.correctCount, partly: s.partlyCount, percent: s.percent, timeUsedMs: s.timeUsedMs, timedOut: !!a.timedOut,
+        hasFeedback: Object.values(db.sessions).some((x) => x.attemptId === a.id) };
+    });
+  }
+
+  // Questions missed (wrong, rated partly or missed, or unanswered) in at least `minMisses` of the last `window` times they were asked.
+  // Tracks whose cards a track's history covers: a role track covers itself and every shared track (general questions);
+  // a shared track covers only itself.
+  function scopeTrackIds(db, trackId) {
+    const t = db.tracks[trackId];
+    if (!t || t.shared) return [trackId];
+    return [trackId].concat(Object.keys(db.tracks).filter((id) => id !== trackId && db.tracks[id].shared).sort());
+  }
+
+  function keepMissing(db, trackId, opts) {
+    const o = Object.assign({ window: 3, minMisses: 2 }, opts || {});
+    const track = db.tracks[trackId];
+    const scope = scopeTrackIds(db, trackId);
+    const seen = {};
+    Object.values(db.attempts).filter((a) => a.status === 'finished').sort((a, b) => b.startedAt - a.startedAt).forEach((a) => { // newest first
+      a.questions.forEach((q) => {
+        const eff = cardTrackId(a, q);
+        if (scope.indexOf(eff) < 0) return;
+        const key = questionKey(a, q);
+        const base = q.origin || { setId: a.setId, qid: q.id };
+        const rec = (seen[key] = seen[key] || { key, question: q, origin: { trackId: eff, setId: base.setId, qid: base.qid }, outcomes: [], lastMissedAt: 0 });
+        if (rec.outcomes.length >= o.window) return;
+        const missed = !gradeQuestion(q, a.answers[q.id]).correct;
+        rec.outcomes.push(missed);
+        if (missed && !rec.lastMissedAt) rec.lastMissedAt = a.finishedAt || a.startedAt;
+      });
+    });
+    return Object.values(seen)
+      .map((r) => ({ key: r.key, question: r.question, origin: r.origin, misses: r.outcomes.filter(Boolean).length, seen: r.outcomes.length, lastMissedAt: r.lastMissedAt, area: r.question.area, topic: r.question.topic || '' }))
+      .filter((r) => r.misses >= o.minMisses && !!track)
+      .sort((a, b) => b.misses - a.misses || b.lastMissedAt - a.lastMissedAt);
+  }
+
+  // A synthetic set holding copies of the given keepMissing entries (ids are renumbered; origin keeps history keys).
+  function buildKeepMissingSet(list) {
+    return {
+      id: 'keep-missing',
+      title: 'Cards I keep missing',
+      questions: list.map((r, i) => Object.assign(clone(r.question), { id: 'km' + (i + 1), origin: r.origin, fp: r.question.fp || fingerprint(r.question) }))
+    };
+  }
+
+  // ---------- batch import helpers ----------
+  // Natural order: "part2" sorts before "part10".
+  function naturalCompare(a, b) {
+    return String(a).localeCompare(String(b), 'en', { numeric: true, sensitivity: 'base' });
+  }
+
+  // "cloud-set-02-part3" -> { base: "cloud-set-02", part: 3 }, otherwise null.
+  function partInfo(setId) {
+    const m = /^(.+?)[-_ ]?part[-_ ]?(\d+)$/i.exec(String(setId));
+    return m ? { base: m[1], part: Number(m[2]) } : null;
+  }
+
+  // Groups of sets (same track) whose ids look like parts of one set. Only groups with at least 2 parts.
+  // `onlyKeys` (optional): keep only groups that include at least one of these set keys.
+  function findPartGroups(db, trackId, onlyKeys) {
+    const groups = {};
+    Object.values(db.sets).filter((s) => s.trackId === trackId).forEach((s) => {
+      const pi = partInfo(s.id);
+      if (!pi) return;
+      const g = (groups[pi.base.toLowerCase()] = groups[pi.base.toLowerCase()] || { base: pi.base, trackId, sets: [] });
+      g.sets.push({ part: pi.part, set: s });
+    });
+    return Object.values(groups)
+      .filter((g) => g.sets.length >= 2)
+      .filter((g) => !onlyKeys || g.sets.some((x) => onlyKeys.indexOf(setKey(trackId, x.set.id)) >= 0))
+      .map((g) => {
+        g.sets.sort((a, b) => a.part - b.part);
+        const nums = g.sets.map((x) => x.part);
+        const dupes = nums.filter((n, i) => nums.indexOf(n) !== i);
+        const missing = [];
+        for (let n = 1; n <= Math.max.apply(null, nums); n++) if (nums.indexOf(n) < 0) missing.push(n);
+        return { base: g.base, trackId, sets: g.sets.map((x) => x.set), parts: nums, missing, duplicates: dupes, questionCount: g.sets.reduce((a, x) => a + x.set.questions.length, 0) };
+      });
+  }
+
+  function mergedTitle(group) {
+    const t = group.sets[0].title || group.base;
+    const cleaned = t.replace(/[\s\-:,(]*\bpart[\s\-]*\d+\)?\s*$/i, '').trim();
+    return cleaned || group.base;
+  }
+
+  // Build one set from a group. Ids become q1..qN in part order; nothing else about the cards changes.
+  function buildMergedSet(db, group) {
+    const track = db.tracks[group.trackId];
+    if (!track) return { ok: false, errors: ['Track "' + group.trackId + '" is not in your library.'] };
+    if (group.duplicates && group.duplicates.length) return { ok: false, errors: ['Two parts have the same number (' + group.duplicates.join(', ') + '). Fix or delete one first.'] };
+    const questions = [];
+    group.sets.forEach((s) => s.questions.forEach((q) => questions.push(clone(q))));
+    questions.forEach((q, i) => { q.id = 'q' + (i + 1); });
+    const set = { format: 'interview-set', formatVersion: FORMAT_VERSION, trackId: group.trackId, id: group.base, title: mergedTitle(group), questions };
+    const descs = group.sets.map((s) => s.description).filter(Boolean);
+    if (descs.length) set.description = descs[0];
+    const v = validateQuestionSet(set, track);
+    if (!v.ok) return { ok: false, errors: v.errors };
+    return { ok: true, set };
+  }
+
+  // Merge a group into the library. opts.removeParts deletes the part sets afterwards (past results stay).
+  function mergePartGroup(db, group, opts) {
+    const o = opts || {};
+    const key = setKey(group.trackId, group.base);
+    if (db.sets[key] && !o.overwrite) return { ok: false, conflict: true, message: 'A set with id "' + group.base + '" already exists.' };
+    const b = buildMergedSet(db, group);
+    if (!b.ok) return { ok: false, message: b.errors.join(' ') };
+    db.sets[key] = b.set;
+    if (o.removeParts) group.sets.forEach((s) => { if (setKey(s.trackId, s.id) !== key) delete db.sets[setKey(s.trackId, s.id)]; });
+    return { ok: true, message: 'Merged ' + group.sets.length + ' parts into "' + b.set.title + '" (' + b.set.questions.length + ' cards).' + (o.removeParts ? ' The parts were removed.' : ' The parts were kept.') };
+  }
+
+  // ---------- study by topic, weak areas, mock interviews ----------
+  function normTopic(t) { return String(t || '').trim().toLowerCase(); }
+
+  // Topics, areas and kinds available across all of a track's sets. Optional setId limits to one set.
+  function topicSummary(db, trackId, setId) {
+    const track = db.tracks[trackId];
+    const topics = {};
+    const areas = {};
+    const kinds = { mc: 0, recall: 0, walkthrough: 0 };
+    let total = 0;
+    Object.values(db.sets).filter((s) => s.trackId === trackId && (!setId || setId === 'all' || s.id === setId)).forEach((s) => {
+      s.questions.forEach((q) => {
+        total++;
+        kinds[kindOf(q)]++;
+        areas[q.area] = (areas[q.area] || 0) + 1;
+        const k = normTopic(q.topic);
+        if (!k) return;
+        const t = (topics[k] = topics[k] || { key: k, topic: String(q.topic).trim(), count: 0, areas: {} });
+        t.count++;
+        t.areas[q.area] = (t.areas[q.area] || 0) + 1;
+      });
+    });
+    return {
+      total,
+      kinds,
+      areas: ((track && track.areas) || []).map((d) => ({ id: d.id, name: d.name, count: areas[d.id] || 0 })),
+      topics: Object.values(topics).sort((a, b) => a.topic.localeCompare(b.topic))
+    };
+  }
+
+  // A synthetic set of copies of matching cards. opts: { area, topic (key), kind, setId, count, weakestFirst }.
+  // Each copy keeps `origin` and `fp`, so history and "keep missing" still track the original card.
+  function buildTopicSet(db, trackId, opts) {
+    const o = opts || {};
+    const history = {};
+    if (o.weakestFirst) keepStats(db, trackId).forEach((r) => { history[r.key] = r; });
+    const picked = [];
+    Object.values(db.sets).filter((s) => s.trackId === trackId && (!o.setId || o.setId === 'all' || s.id === o.setId))
+      .sort((a, b) => naturalCompare(a.id, b.id)).forEach((s) => {
+        s.questions.forEach((q) => {
+          if (o.area && o.area !== 'all' && q.area !== o.area) return;
+          if (o.topic && o.topic !== 'all' && normTopic(q.topic) !== o.topic) return;
+          if (o.kind && o.kind !== 'all' && kindOf(q) !== o.kind) return;
+          const fp = q.fp || fingerprint(q);
+          const h = history[trackId + '::' + s.id + '::' + q.id + '::' + fp];
+          picked.push({ q, setId: s.id, fp, rate: h && h.seen ? h.misses / h.seen : -1, seen: h ? h.seen : 0 });
+        });
+      });
+    if (o.weakestFirst) picked.sort((a, b) => (b.rate - a.rate) || (a.seen - b.seen)); // highest recent miss rate first; cards never asked sort last
+    const n = Math.max(1, Math.min(picked.length, Math.floor(Number(o.count)) || picked.length));
+    const chosen = picked.slice(0, n);
+    return {
+      id: 'topic-study',
+      title: 'Study by topic',
+      questions: chosen.map((x, i) => Object.assign(clone(x.q), { id: 't' + (i + 1), origin: { trackId, setId: x.setId, qid: x.q.id }, fp: x.fp }))
+    };
+  }
+
+  // Per-card recent miss counts for every card that has history (window 3).
+  function keepStats(db, trackId) {
+    return keepMissing(db, trackId, { window: 3, minMisses: 0 }).map((r) => ({ key: r.key, misses: r.misses, seen: r.seen }));
+  }
+
+  // Per-area practice stats from the last 3 finished appearances of each card. `rate` is the share of misses (null when never practiced).
+  // Sorted weakest first; areas never practiced go last.
+  function areaStats(db, trackId) {
+    const track = db.tracks[trackId];
+    if (!track) return [];
+    const byArea = {};
+    track.areas.forEach((d) => { byArea[d.id] = { id: d.id, name: d.name, cards: 0, seen: 0, misses: 0 }; });
+    Object.values(db.sets).filter((s) => s.trackId === trackId).forEach((s) => s.questions.forEach((q) => { if (byArea[q.area]) byArea[q.area].cards++; }));
+    keepMissing(db, trackId, { window: 3, minMisses: 0 }).forEach((r) => {
+      if (!byArea[r.area]) return;
+      byArea[r.area].seen += r.seen;
+      byArea[r.area].misses += r.misses;
+    });
+    return Object.values(byArea).filter((a) => a.cards > 0).map((a) => Object.assign(a, { practiced: a.seen > 0, rate: a.seen ? a.misses / a.seen : null }))
+      .sort((a, b) => (a.practiced === b.practiced ? 0 : a.practiced ? -1 : 1) || (b.rate || 0) - (a.rate || 0) || a.name.localeCompare(b.name));
+  }
+
+  // ---------- mock interview ----------
+  // Cards for a mock come from the track and, for a role track, from every shared track (general and behavioral questions).
+  function mockPool(db, trackId, o) {
+    const stats = {};
+    keepMissing(db, trackId, { window: 3, minMisses: 1 }).forEach((r) => { stats[r.key] = r; });
+    const kinds = Array.isArray(o.kinds) && o.kinds.length ? o.kinds : ['recall', 'walkthrough'];
+    const random = o.format === 'random';
+    const pool = [];
+    scopeTrackIds(db, trackId).forEach((tid) => {
+      Object.values(db.sets).filter((s) => s.trackId === tid).sort((a, b) => naturalCompare(a.id, b.id)).forEach((s) => s.questions.forEach((q) => {
+        const phase = phaseOf(q);
+        if ((phase === 'technical' || random) && kinds.indexOf(kindOf(q)) < 0) return;
+        if (o.area && o.area !== 'all' && (phase === 'technical' || random) && q.area !== o.area) return;
+        if (phase === 'screen') {
+          if (q.group === 'gap' ? !o.includeGap : q.group === 'salary' ? !o.includeSalary : !random) return;
+        }
+        const fp = q.fp || fingerprint(q);
+        pool.push({ q, trackId: tid, setId: s.id, fp, phase, group: q.group || null, weak: !!stats[tid + '::' + s.id + '::' + q.id + '::' + fp] });
+      }));
+    });
+    return pool;
+  }
+
+  // Decides how many cards each stage gets. Returns { counts, available, total, notes }.
+  function planMock(db, trackId, opts) {
+    const o = Object.assign({ count: 8, format: 'full', kinds: ['recall', 'walkthrough'], area: 'all', focusWeak: false, includeGap: true, includeSalary: false }, opts || {});
+    const pool = mockPool(db, trackId, o);
+    const n = Math.max(1, Math.floor(Number(o.count)) || 8);
+    const has = (pred) => pool.filter(pred).length;
+    const available = {
+      opening: has((x) => x.phase === 'opening'), gap: has((x) => x.phase === 'screen' && x.group === 'gap'), salary: has((x) => x.phase === 'screen' && x.group === 'salary'),
+      behavioral: has((x) => x.phase === 'behavioral'), technical: has((x) => x.phase === 'technical'), closing: has((x) => x.phase === 'closing'), all: pool.length
+    };
+    const notes = [];
+    if (o.format === 'random') {
+      const total = Math.min(n, pool.length);
+      return { counts: { random: total }, available, total, notes: total ? notes : ['No cards match these choices.'] };
+    }
+    const f = o.format;
+    const want = { opening: 0, gap: 0, salary: 0, behavioral: 0, technical: 0, closing: 0 };
+    if (f === 'full') {
+      want.opening = n >= 8 ? 2 : 1;
+      want.closing = 1;
+      want.gap = o.includeGap && n >= 5 ? 1 : 0;
+      want.salary = o.includeSalary && n >= 5 ? 1 : 0;
+    } else if (f === 'phone') {
+      want.opening = 1;
+      want.closing = 1;
+      want.gap = o.includeGap ? (n >= 8 ? 2 : 1) : 0;
+      want.salary = o.includeSalary ? 1 : 0;
+    } else if (f === 'behavioral') {
+      want.opening = 1;
+      want.closing = 1;
+    } else {
+      want.closing = n >= 5 ? 1 : 0;
+    }
+    const fixed = want.opening + want.closing + want.gap + want.salary;
+    const rest = Math.max(0, n - fixed);
+    if (f === 'full') { want.behavioral = rest >= 3 ? Math.max(1, Math.round(rest * 0.4)) : 0; want.technical = rest - want.behavioral; }
+    else if (f === 'behavioral') want.behavioral = rest;
+    else want.technical = rest;
+    const take = {};
+    Object.keys(want).forEach((k) => { take[k] = Math.min(want[k], available[k]); });
+    let short = Object.keys(want).reduce((t, k) => t + want[k] - take[k], 0);
+    // Cards a stage could not supply go to the stage the format is mostly about.
+    const fill = f === 'behavioral' ? ['behavioral'] : f === 'full' ? ['technical', 'behavioral'] : ['technical'];
+    fill.forEach((k) => { if (short > 0) { const add = Math.min(short, available[k] - take[k]); take[k] += add; short -= add; } });
+    const total = Object.keys(take).reduce((t, k) => t + take[k], 0);
+    if (want.opening && !available.opening) notes.push('No opening questions found. Import the General interview track.');
+    if (want.closing && !available.closing) notes.push('No closing question found. Import the General interview track.');
+    if ((f === 'full' || f === 'behavioral') && !available.behavioral) notes.push('No behavioral cards found. Import the General interview track.');
+    if (f !== 'behavioral' && !available.technical) notes.push('No technical cards match these choices.');
+    if (want.gap && !available.gap) notes.push('No questions about a gap were found in your library.');
+    if (want.salary && !available.salary) notes.push('No salary questions were found in your library.');
+    return { counts: take, available, total, notes };
+  }
+
+  // Cards for a mock interview. opts: { count, format ('full' | 'phone' | 'behavioral' | 'technical' | 'random'), kinds (technical cards;
+  // default recall + walkthrough), area (technical cards), focusWeak, includeGap, includeSalary, rng }.
+  // Stages come in interview order (opening, screening, behavioral, technical, closing); cards within a stage are random,
+  // except opening and closing, which keep their set order. focusWeak puts cards you have been missing first (up to half of a stage).
+  function buildMockSet(db, trackId, opts) {
+    const o = Object.assign({ count: 8, format: 'full', kinds: ['recall', 'walkthrough'], area: 'all', focusWeak: false, includeGap: true, includeSalary: false }, opts || {});
+    const rng = o.rng || Math.random;
+    const plan = planMock(db, trackId, o);
+    if (!plan.total) return null;
+    const pool = mockPool(db, trackId, o);
+    const pickFrom = (items, k, ordered) => {
+      if (k <= 0) return [];
+      if (ordered) return items.slice(0, k);
+      let rest = shuffleCopy(items, rng);
+      let chosen = [];
+      if (o.focusWeak) {
+        chosen = rest.filter((x) => x.weak).slice(0, Math.ceil(k / 2));
+        rest = rest.filter((x) => chosen.indexOf(x) < 0);
+      }
+      return shuffleCopy(chosen.concat(rest.slice(0, k - chosen.length)), rng);
+    };
+    let chosen;
+    if (o.format === 'random') {
+      chosen = pickFrom(pool, plan.counts.random, false);
+    } else {
+      const c = plan.counts;
+      const ph = (name) => pool.filter((x) => x.phase === name);
+      chosen = []
+        .concat(pickFrom(ph('opening'), c.opening, true))
+        .concat(pickFrom(ph('screen').filter((x) => x.group === 'gap'), c.gap, false))
+        .concat(pickFrom(ph('screen').filter((x) => x.group === 'salary'), c.salary, false))
+        .concat(pickFrom(ph('behavioral'), c.behavioral, false))
+        .concat(pickFrom(ph('technical'), c.technical, false))
+        .concat(pickFrom(ph('closing'), c.closing, true));
+    }
+    return {
+      id: 'mock', title: 'Mock interview', plan,
+      questions: chosen.map((x, i) => Object.assign(clone(x.q), { id: 'm' + (i + 1), origin: { trackId: x.trackId, setId: x.setId, qid: x.q.id }, fp: x.fp }))
+    };
+  }
+
+  // ---------- night-before review ----------
+  // Starred stories (or the newest ones when none are starred), written answers, and the cards you miss most.
+  function reviewData(db, trackId) {
+    const stories = storiesList(db);
+    const starred = stories.filter((s) => s.top);
+    const answers = answersList(db).filter((a) => nonEmpty(a.text));
+    const weak = keepMissing(db, trackId, { window: 3, minMisses: 1 }).slice(0, 10);
+    return { stories: (starred.length ? starred : stories).slice(0, 8), usedStars: starred.length > 0, answers, weakCards: weak.map((r) => ({ key: r.key, question: r.question, misses: r.misses, seen: r.seen })) };
+  }
+
+  // ---------- optional: a prompt to paste into a chat with Claude ----------
+  // Pure text. Nothing is sent anywhere by the app. opts: { count, includeStories }.
+  function buildPromptPack(db, trackId, opts) {
+    const o = Object.assign({ count: 8, includeStories: false, includeGap: true }, opts || {});
+    const track = db.tracks[trackId];
+    if (!track) return '';
+    const lines = [];
+    lines.push(track.shared
+      ? 'I want to practice general and behavioral interview questions (not tied to one role). Please act as the interviewer.'
+      : 'I want to practice for an interview. The role is: ' + track.name + '. Please act as the interviewer.');
+    lines.push('');
+    lines.push('How to run it:');
+    lines.push('- Ask one question at a time and wait for my answer. Do not answer for me.');
+    lines.push('- After each answer, give short feedback (2 to 4 sentences): was it clear, specific and technically correct, and was it about the right length (60 to 90 seconds spoken)?');
+    lines.push('- Then ask one follow-up that a real interviewer might ask, based on what I said, before moving on.');
+    lines.push('- Do not invent experience for me. If I am vague, ask me for specifics.');
+    lines.push('- Run it like a real interview: start with an opening question, then behavioral questions, then technical ones, and end by asking whether I have questions for you. Be realistic, not harsh.');
+    const set = buildMockSet(db, trackId, { count: o.count, format: 'full', kinds: ['recall', 'walkthrough'], focusWeak: true, includeGap: o.includeGap !== false, includeSalary: false, rng: o.rng });
+    if (set && set.questions.length) {
+      lines.push('');
+      lines.push('Start with these questions, then adapt to my answers (you may add your own):');
+      set.questions.forEach((q, i) => lines.push((i + 1) + '. ' + q.text.replace(/\s+/g, ' ').trim()));
+    }
+    const weak = areaStats(db, trackId).filter((a) => a.practiced && a.misses > 0).slice(0, 3);
+    if (weak.length) {
+      lines.push('');
+      lines.push('Areas where I have been missing cards, so please probe these: ' + weak.map((a) => a.name).join(', ') + '.');
+    }
+    if (o.includeStories) {
+      const stories = storiesList(db);
+      if (stories.length) {
+        lines.push('');
+        lines.push('Stories I have prepared for behavioral questions (titles and themes only):');
+        stories.slice(0, 10).forEach((s) => lines.push('- ' + s.title + (s.themes.length ? ' (' + s.themes.map((t) => (STORY_THEMES.find((x) => x.id === t) || { name: t }).name).join(', ') + ')' : '')));
+      }
+    }
+    lines.push('');
+    lines.push('When I say "wrap up", end the interview and give me a feedback summary in exactly this format, so I can paste it back into my app:');
+    lines.push('Overall: (2 to 3 sentences)');
+    lines.push('Strong points: (bullets)');
+    lines.push('Work on: (bullets)');
+    lines.push('Topics to study: (bullets)');
+    return lines.join('\n');
+  }
+
+  return {
+    APP_VERSION,
+    FORMAT_VERSION,
+    DB_VERSION,
+    KINDS,
+    PHASES,
+    PHASE_LABEL,
+    CUE_MAX,
+    MOCK_FORMATS,
+    SEED_LEVEL,
+    RATINGS,
+    RATING_LABEL,
+    STORY_THEMES,
+    ANSWER_TEMPLATES,
+    kindOf,
+    fixedOrderReason,
+    shuffleCopy,
+    fingerprint,
+    optionLabel,
+    correctLabels,
+    questionKey,
+    getTrackPrefs,
+    setTrackPref,
+    migrateDb,
+    historyStats,
+    mockHistory,
+    keepMissing,
+    buildKeepMissingSet,
+    naturalCompare,
+    partInfo,
+    findPartGroups,
+    buildMergedSet,
+    mergePartGroup,
+    topicSummary,
+    buildTopicSet,
+    areaStats,
+    buildMockSet,
+    planMock,
+    scopeTrackIds,
+    phaseOf,
+    seedFresh,
+    applyPersonalSeed,
+    applySeedUpdates,
+    reviewData,
+    buildPromptPack,
+    validateTrack,
+    validateQuestionSet,
+    parseImport,
+    gradeQuestion,
+    createAttempt,
+    tick,
+    pauseAttempt,
+    resumeAttempt,
+    activeMs,
+    remainingMs,
+    isExpired,
+    finishAttempt,
+    restoreAttempt,
+    currentQuestion,
+    goTo,
+    toggleOption,
+    clearAnswer,
+    toggleFlag,
+    checkQuestion,
+    revealCard,
+    rateCard,
+    checklistOf,
+    toggleTick,
+    suggestedRating,
+    progressCounts,
+    summarize,
+    filterItems,
+    missedQuestionIds,
+    formatDuration,
+    exportMissedMarkdown,
+    wordCount,
+    spokenSeconds,
+    spokenLabel, cardHome, storyChoices,
+    pickKey, themedQuestions, getPick, setPick, clearPick, pruneStoryPicks, pickUsage, pickedFor, questionsWithoutStory, suggestPicks, applyPicks, themeNameOf,
+    newStory,
+    cleanStory,
+    saveStory,
+    deleteStory,
+    storiesList,
+    storyCompleteness,
+    matchStories,
+    liveData,
+    behavioralQuestions,
+    saveAnswer,
+    deleteAnswer,
+    answersList,
+    getInterview,
+    saveInterview,
+    clearInterview,
+    interviewHasData,
+    pickedOffer,
+    fillParts,
+    fillText,
+    ROLE_TYPES,
+    INTERVIEW_MAX_LEN,
+    MAX_OFFERS,
+    addSession,
+    deleteSession,
+    sessionsForTrack,
+    createEmptyDb,
+    normalizeDb,
+    seedDb,
+    setKey,
+    addTrack,
+    addQuestionSet,
+    setsForTrack,
+    attemptsForTrack,
+    inProgressAttempts,
+    saveAttempt,
+    deleteAttempt,
+    deleteSet,
+    deleteTrack,
+    makeBackup,
+    validateBackup,
+    restoreBackup,
+    parseDbText,
+    serializeDb
+  };
+});
