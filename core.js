@@ -14,15 +14,16 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.3.1';
+  const APP_VERSION = '1.3.3';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
-  const SEED_LEVEL = 8; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
+  const SEED_LEVEL = 9; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
   // Cards added to a starter set after the first release. Existing libraries get each one once, when their seedLevel is below `since`.
   const SEED_ADDED_CARDS = [
     { since: 2, trackId: 'general', setId: 'general-interview', id: 'gen-why-hire' },
     { since: 4, trackId: 'general', setId: 'general-interview', id: 'beh-teamwork' },
-    { since: 5, trackId: 'general', setId: 'general-interview', id: 'beh-leadership' }
+    { since: 5, trackId: 'general', setId: 'general-interview', id: 'beh-leadership' },
+    { since: 9, trackId: 'general', setId: 'general-gap', id: 'gap-clearance' }
   ];
   // Links added to cards that already exist in an installed library (the seed otherwise only adds cards). A link is set once, only if the card has none.
   const SEED_CARD_LINKS = [
@@ -89,6 +90,11 @@
       id: 'gap-since', title: 'What I have done since (my gap)',
       guide: ['Be matter-of-fact: say how long you have been out of work, in one sentence.', 'Name only things you actually did, such as study, certifications, labs, projects, volunteering, caring for family, rest or travel. Do not invent or inflate anything.', 'Connect what you did to the role only if it honestly connects.', 'End with why you are ready to come back now.'],
       template: 'I have been out of work for about ___. Since leaving my last role I have ___.\nSomething real I did that is relevant: ___.\nI am ready to come back because ___.'
+    },
+    {
+      id: 'clearance', title: 'My clearance',
+      guide: ['Say the level first, then the status in the exact word: active or current.', 'Keep it to one sentence. Employers who hire for cleared roles know the difference, so add nothing unless they ask.', 'Say only what is true.'],
+      template: 'I hold a ___ (active or current) ___ (level, for example Secret) clearance.'
     },
     {
       id: 'salary', title: 'Salary expectations',

@@ -2,7 +2,7 @@
 /* Interview Prep v1.3 Mobile: offline worker. The build step stamps the version below with a hash of every file,
    so any change to the app makes browsers fetch and install a new copy. The cache names start with "interviewprep-mobile-"
    so this worker never touches the caches of another app on the same address (for example Exam Prep Mobile). */
-const VERSION = 'interviewprep-mobile-6eec94ed8c0c';
+const VERSION = 'interviewprep-mobile-209f383074c2';
 const FILES = ["./","index.html","style.css","core.js","quick.js","mobile-logic.js","seed.js","storage.js","boot.js","ui.js","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","icons/favicon-32.png"];
 
 self.addEventListener('install', (e) => {

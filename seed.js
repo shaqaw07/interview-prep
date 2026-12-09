@@ -609,6 +609,28 @@ window.SEED = {
       60
      ],
      "group": "gap"
+    },
+    {
+     "id": "gap-clearance",
+     "kind": "recall",
+     "area": "g-screening",
+     "phase": "screen",
+     "topic": "Security clearance",
+     "difficulty": "easy",
+     "text": "Do you have an active security clearance?",
+     "answer": "Short answer: the level, then the status in the exact word, active or current. Employers who hire for cleared roles know the difference, so add nothing unless they ask. Do not claim more than you have. Write yours in My answers.",
+     "keyPoints": [
+      "The level (for example Secret)",
+      "Active or current, in that exact word",
+      "Short: nothing extra unless they ask",
+      "Nothing claimed that you cannot show"
+     ],
+     "targetSeconds": [
+      15,
+      30
+     ],
+     "group": "gap",
+     "answerRef": "clearance"
     }
    ]
   },

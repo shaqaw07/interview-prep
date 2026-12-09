@@ -7,4 +7,4 @@ Upload ALL of these to the top level of your GitHub repository (not inside anoth
 This site contains NO personal material: no stories, no answers, no interview details. Those come onto your phone
 only when you restore the backup file you save from the Windows app (Backup / Restore).
 
-Full steps: see MOBILE-SETUP-v1.3.2.md.
+Full steps: see MOBILE-SETUP-v1.3.3.md.
