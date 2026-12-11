@@ -185,6 +185,7 @@ input[type=text],input[type=number],select,textarea{font-size:16px} /* 16px stop
   #backBtn{flex:0 0 auto;min-height:44px;padding:6px 14px;font-weight:600}
   #backBtn[hidden]{display:none}
   #topbar #importBtn,#topbar #dataBtn{flex:1 1 150px;padding:6px 8px;align-self:stretch}
+  #topbar #tipsBtn{flex:0 0 auto;padding:6px 12px;align-self:stretch}
   #crumb{order:9;flex:1 1 100%;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #crumb:empty{display:none}
   main{padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
@@ -232,3 +233,4 @@ input[type=text],input[type=number],select,textarea{font-size:16px} /* 16px stop
   #textSizeRow button{flex:1 1 0}
 }
 select{max-width:100%;min-width:0}
+.tips-list{margin:0;padding-left:22px}.tips-list li{margin-bottom:10px;line-height:1.45}

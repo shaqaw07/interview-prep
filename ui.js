@@ -8,7 +8,7 @@
   let db = C.createEmptyDb();
   const QL = window.QuickLogic;
   const ML = window.MobileLogic;
-  const APP_BUILD = '1.3.3';
+  const APP_BUILD = '1.3.4';
   const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
   let view = { name: 'home' };
   let attempt = null; // the attempt being taken (also lives in db.attempts)
@@ -1959,6 +1959,13 @@
     return h('div', null, h('h3', null, 'Text size'), row, h('p', { class: 'small muted' }, 'Changes the size of everything in the app. Saved on this phone only, not in backups.'));
   }
 
+  // Quick Tips: a fixed short list (C.INTERVIEW_TIPS), reachable from the top bar on every screen, including the Live interview page.
+  function openTips() {
+    if (document.getElementById('tipsModal')) return;
+    const body = h('div', { id: 'tipsModal' }, h('ol', { class: 'tips-list' }, C.INTERVIEW_TIPS.map((t) => h('li', null, t))));
+    modal('Quick Tips', body, [{ label: 'Close', value: true, kind: 'primary' }]);
+  }
+
   function openData() {
     const body = h('div', null,
       h('p', null, 'Everything (tracks, interview sets, results, unfinished attempts, your stories, your answers and any saved Claude feedback) is stored on this phone by the app. Save a backup file now and then.'),
@@ -2033,6 +2040,7 @@
     go({ name: 'home' });
   });
   $('backBtn').addEventListener('click', goBack);
+  $('tipsBtn').addEventListener('click', openTips);
   $('importBtn').addEventListener('click', openImport);
   $('dataBtn').addEventListener('click', openData);
 

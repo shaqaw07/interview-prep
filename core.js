@@ -14,7 +14,7 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.3.3';
+  const APP_VERSION = '1.3.4';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
   const SEED_LEVEL = 9; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
@@ -127,6 +127,15 @@
   }
   const themeIds = STORY_THEMES.map((t) => t.id);
   const CUE_MAX = 60;
+  // Quick Tips (v1.3.4): the short reminders shown by the "Quick Tips" button in the top bar. A fixed list, not part of the library or a backup.
+  const INTERVIEW_TIPS = [
+    'End cleanly. If you\'ve covered it, stop instead of trailing off. They can ask a follow-up, and that\'s a good sign.',
+    'If you\'re reading your answers during the interview, add a few "um"s and "uh"s so it sounds natural, like you\'re thinking of what to say next.',
+    'Roleplay. Have a real person act as the interviewer, asking the questions from this app, and treat it as a real interview.',
+    'If you don\'t know something, say how you\'d find out.',
+    'Don\'t criticize past employers or coworkers.',
+    'For technical questions: keep an AI chatbot at the ready to ask it the questions you don\'t know, or to explain how you\'d figure it out.'
+  ];
   // Optional hint lines on a prepared answer, used by the two-step Hint on the opening, screening and closing cards that have no story:
   // `start` (step 1; empty means the first sentence of the answer) and `hint` (step 2, a short summary; empty means the card's key points).
   const START_MAX = 140;
@@ -2060,6 +2069,7 @@
     PHASES,
     PHASE_LABEL,
     CUE_MAX,
+    INTERVIEW_TIPS,
     MOCK_FORMATS,
     SEED_LEVEL,
     RATINGS,
