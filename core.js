@@ -14,10 +14,10 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.3.4';
+  const APP_VERSION = '1.3.5';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
-  const SEED_LEVEL = 9; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
+  const SEED_LEVEL = 10; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
   // Cards added to a starter set after the first release. Existing libraries get each one once, when their seedLevel is below `since`.
   const SEED_ADDED_CARDS = [
     { since: 2, trackId: 'general', setId: 'general-interview', id: 'gen-why-hire' },
@@ -895,6 +895,42 @@
       if (cur && typeof cur.text === 'string' && cur.text.trim()) { if (cur.text.trim() !== String(a.text || '').trim()) kept.push(cur.title); return; }
       if (saveAnswer(db, { id: a.id, title: a.title, text: a.text, start: a.start, hint: a.hint }, t).ok) { na += 1; addedAnswers.push(a.title); }
     });
+    // Version 1.3.5. Everything below is "due" for a new library (no opts.level) and, for an existing one, only when its entry says `since: N` with N above the library's level.
+    const due = (x) => !(opts && typeof opts.level === 'number') || (isObj(x) && typeof x.since === 'number' && x.since > opts.level);
+    // Themes added to a story that already exists (only the listed ones, only if missing; nothing is removed).
+    let ntag = 0;
+    (Array.isArray(mine.themeTags) ? mine.themeTags : []).forEach((x) => {
+      if (!isObj(x) || !due(x) || !Array.isArray(x.add)) return;
+      const st = db.stories[x.story];
+      if (!st) return;
+      if (!Array.isArray(st.themes)) st.themes = [];
+      const before = st.themes.length;
+      x.add.forEach((t) => { if (STORY_THEMES.some((th) => th.id === t) && st.themes.indexOf(t) < 0) st.themes.push(t); });
+      if (st.themes.length > before) ntag += 1;
+    });
+    // A starter card that becomes a "your written answer" card. Only while the card still has exactly the starter's themes and no link, so a card you changed is left alone.
+    const changedCards = [];
+    (Array.isArray(mine.cards) ? mine.cards : []).forEach((x) => {
+      if (!isObj(x) || !due(x) || !isObj(x.set) || !Array.isArray(x.ifThemes)) return;
+      const q = findQuestion(db, x.trackId, x.setId, x.id);
+      if (!q || q.answerRef || !Array.isArray(q.themes) || q.themes.length !== x.ifThemes.length || !x.ifThemes.every((t) => q.themes.indexOf(t) >= 0)) return;
+      Object.keys(x.set).forEach((k) => { if (k === 'themes' && !x.set.themes.length) delete q.themes; else q[k] = clone(x.set[k]); });
+      if (isObj(db.picks)) delete db.picks[pickKey(x.trackId, x.setId, x.id)]; // a question that is no longer a story question cannot keep a story pick
+      changedCards.push(q.topic || q.id);
+    });
+    // Favorite stories (My pick, Backup). Only for a question that has no pick yet, never over one you set; the story (and the backup) must exist.
+    let npick = 0;
+    let nback = 0;
+    (Array.isArray(mine.picks) ? mine.picks : []).forEach((x) => {
+      if (!isObj(x) || !due(x)) return;
+      const q = findQuestion(db, x.trackId, x.setId, x.qid);
+      if (!q || !Array.isArray(q.themes) || !q.themes.length || !db.stories[x.story]) return;
+      const cur = getPick(db, x.trackId, x.setId, x.qid);
+      if (cur && cur.story) return;
+      if (!setPick(db, x.trackId, x.setId, x.qid, 'story', x.story).ok) return;
+      npick += 1;
+      if (x.backup && x.backup !== x.story && db.stories[x.backup] && setPick(db, x.trackId, x.setId, x.qid, 'backup', x.backup).ok) nback += 1;
+    });
     const storiesNote = 'Added ' + ns + ' new ' + (ns === 1 ? 'story' : 'stories') + ' to My story bank: ' + addedTitles.join('; ') + '.';
     const answersNote = 'Added ' + na + ' new prepared ' + (na === 1 ? 'answer' : 'answers') + ' to My answers: ' + addedAnswers.join('; ') + '.';
     if (opts && opts.cuesOnly) { // an update to a library that already has the rest: say exactly what arrived
@@ -903,6 +939,10 @@
     } else if (ns && na) notes.push('Added your ' + ns + ' ' + (ns === 1 ? 'story' : 'stories') + ' and ' + na + ' prepared ' + (na === 1 ? 'answer' : 'answers') + ' (see My story bank and My answers).');
     else if (ns) notes.push(storiesNote);
     else if (na) notes.push(answersNote);
+    if (npick) notes.push('Set your favorite story (My pick) for ' + npick + ' ' + (npick === 1 ? 'question' : 'questions') + (nback ? ', with a backup for ' + nback : '') + ' (see Story picks on the Home page).');
+    const updating = !!(opts && typeof opts.level === 'number'); // a new library is not told about tags and card edits (it simply starts that way)
+    if (ntag && updating) notes.push('Added a theme to ' + ntag + ' ' + (ntag === 1 ? 'story' : 'stories') + ' so it also fits the Teamwork question.');
+    if (changedCards.length && updating) notes.push('Changed the "' + changedCards.join('", "') + '" card to use your written answer instead of a story.');
     if (nc) notes.push('Added a short cue line to ' + nc + ' ' + (nc === 1 ? 'story' : 'stories') + ' (shown on the new Live interview page).');
     if (nh) notes.push('Added hint lines to ' + nh + ' prepared ' + (nh === 1 ? 'answer' : 'answers') + ' (used by the new two-step Hint on the opening, screening and closing cards).');
     if (kept.length) notes.push('Kept your own wording for: ' + kept.join('; ') + '.');

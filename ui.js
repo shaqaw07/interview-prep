@@ -8,7 +8,7 @@
   let db = C.createEmptyDb();
   const QL = window.QuickLogic;
   const ML = window.MobileLogic;
-  const APP_BUILD = '1.3.4';
+  const APP_BUILD = '1.3.5';
   const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
   let view = { name: 'home' };
   let attempt = null; // the attempt being taken (also lives in db.attempts)
@@ -746,7 +746,7 @@
     const text = st.short.trim() ? st.short : [st.situation, st.task, st.action, st.result].filter((t) => t.trim()).join('\n\n');
     const label = st.short.trim() ? C.spokenLabel(st.short) : '';
     const home = C.cardHome(attempt, q);
-    const act = (fn) => () => { fn(); save(); render(true); startTimerKeep(); };
+    const act = (fn) => () => { fn(); showAllFor = ''; save(); render(true); startTimerKeep(); }; // after a change the list folds back to the pick (and backup)
     const buttons = [];
     if (withPickButtons) {
       if (c.role === 'pick') buttons.push(h('button', { 'data-act': 'clear-pick', onclick: act(() => C.clearPick(db, home.trackId, home.setId, home.qid, 'story')) }, 'Clear my pick'));
@@ -769,20 +769,24 @@
   }
 
   // The numbered list of stories for a question: a caption, the rows (1, 2, 3 in rank order), and "Showing 3 of N" with Show all when there are more.
+  // foldToPick (the Hint): when the question has a pick or a backup, show only those, with "Show other fits" for the rest (so there is nothing to choose between). No pick: unchanged.
   // The number is the order, not a score. `idPrefix` keeps ids unique when two lists could be on screen.
-  function storyList(q, withPickButtons, idPrefix) {
+  function storyList(q, withPickButtons, idPrefix, foldToPick) {
     const home = C.cardHome(attempt, q);
     const all = C.storyChoices(db, home.trackId, home.setId, home.qid, q.themes, Infinity);
     const key = attempt.id + ':' + q.id;
     const expanded = showAllFor === key;
-    const shown = expanded ? all : all.slice(0, STORY_ROWS_SHOWN);
+    const picked = all.filter((x) => x.role);
+    const fold = !!foldToPick && picked.length > 0;
+    const base = fold ? picked : all.slice(0, STORY_ROWS_SHOWN);
+    const shown = expanded ? all : base;
     const out = [];
-    out.push(h('div', { class: 'small muted storycaption', id: idPrefix + 'Caption' }, all.some((x) => x.role) ? 'Your pick first, then your backup, then best fits.' : 'Best fit first.'));
+    out.push(h('div', { class: 'small muted storycaption', id: idPrefix + 'Caption' }, fold && !expanded ? 'Your pick first, then your backup.' : (all.some((x) => x.role) ? 'Your pick first, then your backup, then best fits.' : 'Best fit first.')));
     shown.forEach((x, i) => out.push(storyChoiceRow(q, x, withPickButtons, i + 1)));
-    if (all.length > STORY_ROWS_SHOWN) {
+    if (all.length > base.length) {
       out.push(h('div', { class: 'row storycount', style: 'margin-top:6px' },
         h('span', { class: 'small muted', id: idPrefix + 'Count' }, expanded ? 'Showing all ' + all.length + ' stories.' : 'Showing ' + shown.length + ' of ' + all.length + ' stories.'),
-        h('button', { id: idPrefix + 'More', 'aria-expanded': expanded ? 'true' : 'false', onclick: () => { showAllFor = expanded ? '' : key; render(true); startTimerKeep(); } }, expanded ? 'Show fewer' : 'Show all')));
+        h('button', { id: idPrefix + 'More', 'aria-expanded': expanded ? 'true' : 'false', onclick: () => { showAllFor = expanded ? '' : key; render(true); startTimerKeep(); } }, fold ? (expanded ? 'Hide other fits' : 'Show other fits') : (expanded ? 'Show fewer' : 'Show all'))));
     }
     return out;
   }
@@ -817,7 +821,7 @@
       const has = C.storyChoices(db, home.trackId, home.setId, home.qid, q.themes, 1).length > 0;
       box.appendChild(h('div', { class: 'small muted', style: 'margin-top:6px' }, 'Themes: ' + q.themes.map(themeName).join(', ')));
       if (!has) box.appendChild(noStoryBlock(q, 'noStoryHint'));
-      else storyList(q, false, 'hint').forEach((n) => box.appendChild(n));
+      else storyList(q, true, 'hint', true).forEach((n) => box.appendChild(n));
     }
     return box;
   }
@@ -1638,15 +1642,17 @@
           else if (q.stories.length) {
             const qkey = 'q:' + q.trackId + '/' + q.setId + '/' + q.id;
             const expanded = !!liveState.all[qkey];
-            const shown = expanded ? q.stories : q.stories.slice(0, STORY_ROWS_SHOWN);
-            panel.push(h('div', { class: 'small muted storycaption' }, q.stories.some((x) => x.role) ? 'Your pick first, then your backup, then best fits.' : 'Best fit first.'),
+            const pickedRows = q.stories.filter((x) => x.role); // with a pick or a backup only those show, the rest are behind "Show other fits"
+            const baseRows = pickedRows.length ? pickedRows : q.stories.slice(0, STORY_ROWS_SHOWN);
+            const shown = expanded ? q.stories : baseRows;
+            panel.push(h('div', { class: 'small muted storycaption' }, pickedRows.length && !expanded ? 'Your pick first, then your backup.' : (q.stories.some((x) => x.role) ? 'Your pick first, then your backup, then best fits.' : 'Best fit first.')),
               shown.map((x, i) => h('details', { class: 'live-fit', 'data-role': x.role, 'data-story': x.id },
                 h('summary', null, h('span', { class: 'rownum' }, (i + 1) + '. '), x.role === 'pick' ? h('span', { class: 'pill good' }, 'My pick') : null, x.role === 'backup' ? h('span', { class: 'pill' }, 'Backup') : null,
                   (x.role ? ' ' : '') + (x.cue || x.title), x.cue ? h('span', { class: 'small muted' }, '  (' + x.title + ')') : null, ...x.themeNames.map((n) => h('span', { class: 'pill theme' }, n))),
                 h('div', { class: 'explain' }, x.seconds ? h('div', { class: 'small muted' }, '60-second version, ' + x.seconds) : null, x.short.trim() || '(No 60-second version yet. Open the story in My story bank.)'))));
-            if (q.stories.length > STORY_ROWS_SHOWN) panel.push(h('div', { class: 'row storycount', style: 'margin-top:6px' },
+            if (q.stories.length > baseRows.length) panel.push(h('div', { class: 'row storycount', style: 'margin-top:6px' },
               h('span', { class: 'small muted live-count' }, expanded ? 'Showing all ' + q.stories.length + ' stories.' : 'Showing ' + shown.length + ' of ' + q.stories.length + ' stories.'),
-              h('button', { class: 'live-more', 'data-q': q.id, 'aria-expanded': expanded ? 'true' : 'false', onclick: () => { liveState.all[qkey] = !expanded; renderResults(); } }, expanded ? 'Show fewer' : 'Show all')));
+              h('button', { class: 'live-more', 'data-q': q.id, 'aria-expanded': expanded ? 'true' : 'false', onclick: () => { liveState.all[qkey] = !expanded; renderResults(); } }, pickedRows.length ? (expanded ? 'Hide other fits' : 'Show other fits') : (expanded ? 'Show fewer' : 'Show all'))));
           }
           else if (q.themes.length) panel.push(h('p', { class: 'small muted' }, 'No story of yours has these themes yet. Tick the themes on a story in My story bank.'));
           else if (q.answerRef) panel.push(h('p', { class: 'small muted' }, 'You have not written your answer to this one yet. Write it in My answers.'));
