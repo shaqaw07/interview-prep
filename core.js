@@ -14,10 +14,10 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.3.5';
+  const APP_VERSION = '1.3.6';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
-  const SEED_LEVEL = 10; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
+  const SEED_LEVEL = 11; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
   // Cards added to a starter set after the first release. Existing libraries get each one once, when their seedLevel is below `since`.
   const SEED_ADDED_CARDS = [
     { since: 2, trackId: 'general', setId: 'general-interview', id: 'gen-why-hire' },
@@ -28,6 +28,11 @@
   // Links added to cards that already exist in an installed library (the seed otherwise only adds cards). A link is set once, only if the card has none.
   const SEED_CARD_LINKS = [
     { since: 7, trackId: 'general', setId: 'general-salary', id: 'sal-other-offer', answerRef: 'other-offer' }
+  ];
+  // Whole tracks added to the starter content after the first release (1.3.6: Network Engineer). Each is added once, only to a library whose seedLevel is below `since`
+  // and that has no track with that id, together with every starter set of that track. A track you delete later does not come back.
+  const SEED_ADDED_TRACKS = [
+    { since: 11, trackId: 'network-engineer' }
   ];
   const MAX_ERRORS = 40;
   const KINDS = ['mc', 'recall', 'walkthrough'];
@@ -996,6 +1001,16 @@
       const set = db.sets[setKey(c.trackId, c.setId)];
       const card = set && Array.isArray(set.questions) ? set.questions.find((q) => q.id === c.id) : null;
       if (card && !card.answerRef) card.answerRef = c.answerRef;
+    });
+    SEED_ADDED_TRACKS.filter((x) => level < x.since).forEach((x) => {
+      const tr = ((seed && seed.tracks) || []).find((t) => t.id === x.trackId);
+      if (!tr || db.tracks[tr.id]) return; // not in the seed, or the library already has a track with this id: leave it alone
+      db.tracks[tr.id] = clone(tr);
+      let added = 0;
+      ((seed && seed.sets) || []).filter((st) => st.trackId === tr.id).forEach((st) => {
+        if (!db.sets[setKey(tr.id, st.id)]) { db.sets[setKey(tr.id, st.id)] = clone(st); added += 1; }
+      });
+      notes.push('Added the "' + tr.name + '" track with ' + added + ' study sets (see Home page).');
     });
     applyPersonalSeed(db, mine, now, { cuesOnly: level >= 2, level }).forEach((n) => notes.push(n));
     db.seedLevel = SEED_LEVEL;

@@ -69,6 +69,60 @@ window.SEED = {
      "name": "Troubleshooting"
     }
    ]
+  },
+  {
+   "format": "track",
+   "formatVersion": 1,
+   "id": "network-engineer",
+   "name": "Network Engineer",
+   "shortName": "Network Engineer",
+   "description": "Learn and practice for network engineer and administrator interviews: fundamentals, switching, OSPF, EIGRP, BGP, multicast and QoS, WAN circuits, security, voice, operations, troubleshooting walkthroughs and operations-center (night watch) questions. Work through the sets in order. Written as study guidance; check technical details against the vendor documentation. Behavioral and general questions are in the General interview track.",
+   "areas": [
+    {
+     "id": "fundamentals",
+     "name": "Fundamentals"
+    },
+    {
+     "id": "switching",
+     "name": "Switching and VLANs"
+    },
+    {
+     "id": "routing",
+     "name": "Routing: OSPF and EIGRP"
+    },
+    {
+     "id": "bgp",
+     "name": "BGP"
+    },
+    {
+     "id": "multicast-qos",
+     "name": "Multicast and QoS"
+    },
+    {
+     "id": "wan",
+     "name": "WAN and circuits"
+    },
+    {
+     "id": "security",
+     "name": "Network security"
+    },
+    {
+     "id": "voice",
+     "name": "Voice and VoIP"
+    },
+    {
+     "id": "operations",
+     "name": "Operations"
+    },
+    {
+     "id": "troubleshooting",
+     "name": "Troubleshooting"
+    },
+    {
+     "id": "nightwatch",
+     "name": "Night watch and your experience"
+    }
+   ]
   }
  ],
  "sets": [
@@ -1871,6 +1925,5377 @@ window.SEED = {
       "Adjust interval and threshold settings only after the underlying cause is fixed"
      ],
      "answer": "Health check failures are almost always a mismatch (path, port, status code), a blocked path (security group), or an application that is not answering."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-engineer",
+   "id": "net-fundamentals",
+   "title": "1. Networking fundamentals",
+   "description": "OSI and TCP/IP, how a packet travels, ARP, subnetting, DNS, DHCP, MTU and reading interface errors. Start here.",
+   "questions": [
+    {
+     "id": "fu-osi",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "OSI and TCP/IP models",
+     "difficulty": "easy",
+     "text": "Walk me through the OSI model and tell me which layer a switch, a router and a firewall mainly work at.",
+     "answer": "Seven layers, bottom to top: 1 Physical (bits on copper, fiber, radio), 2 Data Link (frames, MAC addresses, VLAN tags), 3 Network (packets, IP addresses, routing), 4 Transport (TCP and UDP, ports), 5 Session, 6 Presentation, 7 Application. A common memory aid from the top is \"All People Seem To Need Data Processing\".\n\nA switch mainly works at layer 2: it forwards frames by destination MAC address. A router works at layer 3: it forwards packets by destination IP address. A traditional firewall filters at layers 3 and 4 (addresses, protocols, ports), and a newer firewall can also look at layer 7. A layer 3 switch does both switching and routing.\n\nThe TCP/IP model squeezes this into four layers: Link, Internet, Transport, Application. Troubleshooting by layer (is the cable up, is the VLAN right, does the IP routing work, is the port open, is the application answering) is the habit interviewers want to hear.",
+     "keyPoints": [
+      "Seven layers, and what each one carries (bits, frames, packets, segments)",
+      "Switch = layer 2 (MAC addresses), router = layer 3 (IP addresses)",
+      "Firewall = layers 3 and 4, newer ones also layer 7",
+      "A layer 3 switch can switch and route",
+      "Troubleshoot from the bottom up, one layer at a time"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "At which layer does VLAN tagging happen, and what are the data units called at layers 1 to 4?",
+       "keyPoints": [
+        "VLAN tags are added to the Ethernet frame, so layer 2",
+        "Layer 1: bits. Layer 2: frames. Layer 3: packets. Layer 4: segments (TCP) or datagrams (UDP)"
+       ]
+      },
+      {
+       "text": "Where do IP addresses and MAC addresses each get used?",
+       "keyPoints": [
+        "MAC addresses are used on one local network (hop by hop) and are rewritten at every router",
+        "IP addresses identify the end hosts and stay the same from source to destination (except with NAT)"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fu-tcp-udp",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "TCP and UDP",
+     "difficulty": "easy",
+     "text": "What is the difference between TCP and UDP, and when would you use each?",
+     "answer": "TCP is connection-oriented and reliable. It opens a connection with a three-way handshake, numbers every byte, acknowledges what arrives, retransmits what is lost, puts data back in order and slows down when the network is congested (flow and congestion control). That costs overhead and a little delay. It is used where every byte must arrive: web (HTTP and HTTPS), SSH, email, file transfer.\n\nUDP is connectionless. There is no handshake, no acknowledgement, no ordering and no retransmission, so it is light and fast, but anything lost stays lost unless the application handles it. It is used where speed matters more than perfection or where the exchange is tiny: DNS queries, DHCP, syslog, SNMP, TFTP, and real-time voice and video (RTP).\n\nBoth use port numbers to say which application on the host the traffic is for.",
+     "keyPoints": [
+      "TCP: connection-oriented, reliable, ordered, flow and congestion control",
+      "UDP: connectionless, no guarantees, low overhead",
+      "TCP for web, SSH, email, file transfer",
+      "UDP for DNS queries, DHCP, syslog, SNMP, voice and video",
+      "Ports identify the application"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Walk me through the TCP three-way handshake.",
+       "keyPoints": [
+        "Client sends SYN",
+        "Server replies SYN-ACK (acknowledges and sends its own SYN)",
+        "Client sends ACK, and the connection is established",
+        "Closing uses FIN and ACK exchanges (or RST to abort)"
+       ]
+      },
+      {
+       "text": "DNS mostly uses UDP. When does it use TCP?",
+       "keyPoints": [
+        "Large responses that do not fit in a UDP message (and truncated answers)",
+        "Zone transfers between DNS servers use TCP port 53"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fu-unknown-unicast",
+     "kind": "mc",
+     "area": "fundamentals",
+     "topic": "How a switch forwards",
+     "difficulty": "easy",
+     "text": "A switch receives a frame whose destination MAC address is not in its MAC address table. What does it do?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Floods the frame out every port in the same VLAN except the one it arrived on"
+      },
+      {
+       "id": "B",
+       "text": "Sends the frame to the default gateway"
+      },
+      {
+       "id": "C",
+       "text": "Floods the frame out every port on the switch, including other VLANs"
+      },
+      {
+       "id": "D",
+       "text": "Drops the frame and sends an error back to the sender"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "A switch learns source MAC addresses as frames arrive and forwards by destination MAC. When the destination is unknown (an \"unknown unicast\"), it floods the frame out all ports in the same VLAN except the ingress port. If the real destination exists, it answers, and the switch learns its MAC and stops flooding for that address. Flooding never crosses VLANs, because each VLAN is its own broadcast domain.",
+     "optionNotes": {
+      "A": "Correct: flood within the VLAN, except the port it came in on, and learn from the reply.",
+      "B": "A switch does not send to the gateway unless that is the destination MAC.",
+      "C": "Flooding stays inside the VLAN; it never leaks into other VLANs.",
+      "D": "Switches do not drop unknown destinations, they flood."
+     }
+    },
+    {
+     "id": "fu-arp",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "ARP",
+     "difficulty": "easy",
+     "text": "How does a host find the MAC address of another device on its network? What happens if the destination is on a different subnet?",
+     "answer": "The host uses ARP (Address Resolution Protocol). It sends an ARP request as a broadcast (\"who has 192.0.2.10? tell 192.0.2.5\"). The owner of that IP answers with a unicast ARP reply containing its MAC address, and the host stores the answer in its ARP cache for a while.\n\nARP only works inside one broadcast domain. When the destination is on a different subnet, the host does not ARP for the far-away device. It checks its subnet mask, sees the destination is remote, and ARPs for its default gateway instead. The frame is then sent to the gateway's MAC address while the IP packet still carries the final destination's IP address.",
+     "keyPoints": [
+      "Broadcast ARP request, unicast ARP reply, results kept in the ARP cache",
+      "ARP stays inside one broadcast domain (one VLAN or subnet)",
+      "For a remote destination, the host ARPs for its default gateway",
+      "The destination MAC is the gateway; the destination IP is still the real target",
+      "Show the cache with \"arp -a\" on a host or \"show ip arp\" on a router"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Host A (192.0.2.5) sends to a host on another subnet. What are the destination MAC and destination IP in the frame?",
+       "keyPoints": [
+        "Destination MAC: the default gateway router interface",
+        "Destination IP: the final host",
+        "The router rewrites the MAC addresses at every hop; the IP addresses stay the same"
+       ]
+      },
+      {
+       "text": "What is a gratuitous ARP and why does it matter?",
+       "keyPoints": [
+        "A device announces its own IP-to-MAC mapping without being asked",
+        "Used when an address moves or fails over (for example first-hop redundancy), so neighbors update their caches",
+        "It can also be abused for ARP spoofing, which Dynamic ARP Inspection helps stop"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fu-packet-path",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "How a packet travels",
+     "difficulty": "medium",
+     "text": "A user at 192.0.2.5/24 opens a web page on a server at 198.51.100.20. Describe what happens to the traffic across one router.",
+     "answer": "1. The host compares the destination with its own subnet using its mask. 198.51.100.20 is not in 192.0.2.0/24, so it will use its default gateway.\n2. The host ARPs for the gateway's MAC address (if it is not already cached) and builds a frame: destination MAC = gateway, destination IP = 198.51.100.20.\n3. The switch forwards the frame by MAC address table to the router port.\n4. The router removes the layer 2 header, checks the destination IP against its routing table, and picks the longest matching route.\n5. The router decrements the TTL by one (and drops the packet and sends an ICMP \"time exceeded\" if it reaches zero), finds the next hop, ARPs for it if needed, and builds a brand-new frame for the next link.\n6. This repeats at every router until the last router delivers it to the server on its directly connected subnet. Return traffic follows the routing table in the other direction, which may be a different path.",
+     "keyPoints": [
+      "Mask check decides local delivery or default gateway",
+      "ARP for the gateway; frame to the gateway MAC, packet to the real destination IP",
+      "Router looks up the longest matching route",
+      "TTL decreases at each hop; a new layer 2 header is built at each hop",
+      "Return traffic is routed independently and can take another path"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why can the forward and return paths differ, and why does that matter?",
+       "keyPoints": [
+        "Each router decides independently by its own routing table (asymmetric routing)",
+        "Stateful firewalls can drop return traffic they never saw the start of"
+       ]
+      },
+      {
+       "text": "What does TTL protect against?",
+       "keyPoints": [
+        "Packets circling forever in a routing loop",
+        "Each router subtracts one; at zero the packet is discarded and an ICMP time exceeded message goes back to the sender (this is how traceroute works)"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fu-subnet-hosts",
+     "kind": "mc",
+     "area": "fundamentals",
+     "topic": "Subnetting",
+     "difficulty": "easy",
+     "text": "How many usable host addresses are in a /26 subnet?",
+     "options": [
+      {
+       "id": "A",
+       "text": "64"
+      },
+      {
+       "id": "B",
+       "text": "62"
+      },
+      {
+       "id": "C",
+       "text": "30"
+      },
+      {
+       "id": "D",
+       "text": "126"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "A /26 leaves 6 host bits (32 - 26). 2^6 = 64 addresses. The first address is the network address and the last is the broadcast address, so 64 - 2 = 62 usable hosts. Memory aid: usable hosts = 2^(host bits) - 2.",
+     "optionNotes": {
+      "A": "64 counts the network and broadcast addresses, which cannot be assigned to hosts.",
+      "B": "Correct: 2^6 - 2 = 62.",
+      "C": "30 is the usable count for a /27 (5 host bits).",
+      "D": "126 is the usable count for a /25 (7 host bits)."
+     }
+    },
+    {
+     "id": "fu-subnet-method",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "Subnetting",
+     "difficulty": "medium",
+     "text": "Show me how you find the network address, broadcast address and usable range for 192.0.2.77/26.",
+     "answer": "Step 1: the mask. /26 is 255.255.255.192. The interesting octet is the fourth one.\nStep 2: the block size is 256 - 192 = 64. The subnets in that octet start at 0, 64, 128 and 192.\nStep 3: find the block that contains 77. It is the 64 block, so the network address is 192.0.2.64.\nStep 4: the broadcast address is the last address before the next block: 192.0.2.127.\nStep 5: usable hosts are the addresses between them: 192.0.2.65 through 192.0.2.126 (62 hosts).\n\nSanity check: 62 usable + 1 network + 1 broadcast = 64, the block size. The block starts at .64, so it ends at .64 + 63 = .127.",
+     "keyPoints": [
+      "Convert the prefix to a mask (/26 = .192)",
+      "Block size = 256 minus the mask octet = 64",
+      "Find the block that holds the address (64 to 127)",
+      "Network = first address of the block, broadcast = last",
+      "Usable = everything between them"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How many /30 subnets fit in a /24, and how many usable hosts does a /30 have?",
+       "keyPoints": [
+        "64 subnets (256 divided by 4)",
+        "Two usable hosts, which fits a point-to-point link",
+        "A /31 (RFC 3021) gives two usable addresses with no network or broadcast address, also for point-to-point links"
+       ]
+      },
+      {
+       "text": "What is summarization, and what is the summary of 10.1.0.0/24 through 10.1.3.0/24?",
+       "keyPoints": [
+        "One shorter prefix that covers several longer ones, so routers carry fewer routes",
+        "10.1.0.0/22 (four contiguous /24 networks)"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fu-private",
+     "kind": "mc",
+     "area": "fundamentals",
+     "topic": "IP addressing",
+     "difficulty": "easy",
+     "text": "Which of these is NOT a private (RFC 1918) address?",
+     "options": [
+      {
+       "id": "A",
+       "text": "192.168.77.10"
+      },
+      {
+       "id": "B",
+       "text": "10.200.15.4"
+      },
+      {
+       "id": "C",
+       "text": "172.20.8.9"
+      },
+      {
+       "id": "D",
+       "text": "172.32.4.1"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "RFC 1918 private ranges are 10.0.0.0/8, 172.16.0.0/12 (172.16.0.0 through 172.31.255.255) and 192.168.0.0/16. 172.32.4.1 is just outside 172.16.0.0/12, so it is a public address. People often think all of 172.x is private; only 172.16 through 172.31 is.",
+     "optionNotes": {
+      "A": "Inside 192.168.0.0/16, so private.",
+      "B": "Inside 10.0.0.0/8, so private.",
+      "C": "Inside 172.16.0.0/12, so private.",
+      "D": "Correct: 172.32 is outside the private block (it ends at 172.31)."
+     }
+    },
+    {
+     "id": "fu-icmp",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "ICMP, ping and traceroute",
+     "difficulty": "easy",
+     "text": "How do ping and traceroute work, and what do their results tell you?",
+     "answer": "Ping sends ICMP echo request messages and waits for echo replies. It tells you whether a path works end to end, how long a round trip takes and whether packets are lost.\n\nTraceroute finds the path hop by hop. It sends packets with the TTL set to 1, then 2, then 3, and so on. Each router that drops a packet because its TTL reached zero sends back an ICMP \"time exceeded\" message, which reveals that router's address and the time it took. (Windows tracert uses ICMP echo probes; Cisco IOS and Linux traceroute use UDP probes by default.)\n\nCaution: a failed ping does not always mean a broken path. Firewalls and ACLs often block ICMP, and some routers rate-limit ICMP replies, so stars in traceroute can just mean \"does not answer\", not \"broken\".",
+     "keyPoints": [
+      "Ping = ICMP echo request and reply: reachability, latency, loss",
+      "Traceroute = increasing TTL, each router answers with ICMP time exceeded and the destination answers with port unreachable or echo reply",
+      "Shows where on the path delay or failure starts",
+      "ICMP can be blocked or rate-limited, so interpret carefully",
+      "Test with the real application port too, not only ping"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Ping works but the application does not. What could be wrong?",
+       "keyPoints": [
+        "A firewall or ACL blocking the TCP or UDP port",
+        "The service is not listening, or the wrong port or name",
+        "An MTU problem that only affects larger packets",
+        "DNS returns the wrong address"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fu-no-gateway",
+     "kind": "mc",
+     "area": "fundamentals",
+     "topic": "Troubleshooting basics",
+     "difficulty": "easy",
+     "text": "A PC can reach other devices in its own subnet but nothing on other subnets or the internet. IP address and mask look correct. What is the most likely problem?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The switch port is in the wrong speed setting"
+      },
+      {
+       "id": "B",
+       "text": "The MAC address table is full"
+      },
+      {
+       "id": "C",
+       "text": "The DNS server address is wrong"
+      },
+      {
+       "id": "D",
+       "text": "The default gateway is missing or wrong"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "Local traffic is delivered by ARP and the switch, with no router needed. Anything outside the subnet must go to the default gateway, so a missing or wrong gateway (or a gateway that is down) breaks every remote destination. A wrong DNS server would break names but not pings to IP addresses. A speed problem would affect local traffic too.",
+     "optionNotes": {
+      "A": "A speed or duplex problem would also hurt local traffic.",
+      "B": "A full MAC table makes a switch flood, not isolate a single subnet.",
+      "C": "Bad DNS breaks names, but pings to remote IP addresses would still work.",
+      "D": "Correct: remote destinations all depend on the default gateway."
+     }
+    },
+    {
+     "id": "fu-dns",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "DNS",
+     "difficulty": "medium",
+     "text": "Explain how DNS resolves a name like www.example.com, and name the common record types.",
+     "answer": "The application asks the host's resolver, which asks its configured recursive DNS server. If that server has no cached answer, it asks a root server, which points it to the servers for the top-level domain (.com). Those point to the authoritative servers for example.com, which give the final answer. The recursive server returns the answer and caches it for the record's TTL (time to live).\n\nCommon records: A (name to IPv4 address), AAAA (name to IPv6 address), CNAME (alias to another name), MX (mail servers), PTR (IP address back to name, for reverse lookups), NS (the name servers for a zone), TXT (free text, used for things like mail authentication), SOA (zone information).\n\nDNS normally uses UDP port 53 and TCP port 53 for large answers and zone transfers. Many \"network\" problems are really DNS problems.",
+     "keyPoints": [
+      "Resolver, then recursive server, then root, TLD, authoritative",
+      "Answers are cached for the TTL",
+      "A, AAAA, CNAME, MX, PTR, NS, TXT, SOA",
+      "UDP 53 normally, TCP 53 for large answers and zone transfers",
+      "Test with nslookup or dig and compare servers"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A site works by IP address but not by name. How do you narrow it down?",
+       "keyPoints": [
+        "Check the DNS server settings on the host",
+        "Query the DNS server directly with nslookup or dig",
+        "Compare with another DNS server to see whether the record or the server is wrong",
+        "Check for stale cache (host cache, and TTL on the server)"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fu-dhcp",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "DHCP",
+     "difficulty": "easy",
+     "text": "How does DHCP work, and how does a client get an address from a DHCP server on another subnet?",
+     "answer": "DHCP hands out IP configuration automatically. The exchange is often remembered as DORA: the client broadcasts a Discover, a server answers with an Offer, the client broadcasts a Request for the offered address, and the server sends an Acknowledgement. The client gets an address, mask, default gateway, DNS servers and a lease time, and tries to renew at about half the lease.\n\nBroadcasts do not cross routers, so for a server on another subnet the router (or layer 3 switch) on the client's subnet is configured as a DHCP relay. On Cisco devices that is \"ip helper-address <server>\" on the client-facing interface. The relay turns the broadcast into a unicast to the server and adds the client's subnet so the server picks the right scope.\n\nA client that gets no answer assigns itself a 169.254.x.x address (APIPA), which is a quick clue that DHCP failed.",
+     "keyPoints": [
+      "Discover, Offer, Request, Acknowledge (DORA)",
+      "Gives address, mask, gateway, DNS and a lease",
+      "Relay agent (\"ip helper-address\") forwards across subnets",
+      "169.254.x.x means the client did not get an answer",
+      "Scopes, exclusions and reservations are managed on the server"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Clients on a new VLAN get 169.254 addresses. What do you check?",
+       "keyPoints": [
+        "The SVI or gateway interface has \"ip helper-address\" pointing to the DHCP server",
+        "The DHCP server has a scope for that subnet and free addresses",
+        "Routing between the VLAN and the server works both ways",
+        "Any ACL or DHCP snooping setting that blocks the traffic"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fu-mtu",
+     "kind": "mc",
+     "area": "fundamentals",
+     "topic": "MTU and fragmentation",
+     "difficulty": "medium",
+     "text": "Small pings across a WAN link succeed, but large file transfers hang and large pings with the don't-fragment bit set fail. What is the most likely cause?",
+     "options": [
+      {
+       "id": "A",
+       "text": "A path MTU problem: a link in the path has a smaller MTU than the packets being sent"
+      },
+      {
+       "id": "B",
+       "text": "An expired DHCP lease"
+      },
+      {
+       "id": "C",
+       "text": "A wrong DNS server"
+      },
+      {
+       "id": "D",
+       "text": "A duplex mismatch on the LAN"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "Standard Ethernet MTU is 1500 bytes. Tunnels (GRE, IPsec) and some carrier links add overhead and effectively lower the MTU. Small packets fit, large ones need fragmentation, and if the don't-fragment bit is set or ICMP \"fragmentation needed\" messages are blocked, the large packets are silently dropped. Test with a ping at a chosen size with DF set (for example \"ping 198.51.100.20 size 1500 df-bit\") and lower it until it works. Fixes are a smaller MTU or TCP MSS clamp on the tunnel interface, or a larger MTU along the path where supported.",
+     "optionNotes": {
+      "A": "Correct: small packets pass, large ones are dropped because of a smaller path MTU.",
+      "B": "DHCP lease issues stop everything, not just large packets.",
+      "C": "DNS problems break names, not packet sizes.",
+      "D": "A duplex mismatch causes errors and slowness, not a clean size cutoff."
+     }
+    },
+    {
+     "id": "fu-domains",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "Collision and broadcast domains",
+     "difficulty": "easy",
+     "text": "What is the difference between a collision domain and a broadcast domain? How do hubs, switches and routers affect them?",
+     "answer": "A collision domain is the set of devices that can interfere with each other's transmissions on shared media. A broadcast domain is the set of devices that receive each other's layer 2 broadcasts.\n\nA hub repeats everything out every port, so all its ports share one collision domain and one broadcast domain. A switch gives each port its own collision domain (and with full duplex there are effectively no collisions), but all ports in the same VLAN are still one broadcast domain. A router (or a VLAN boundary) separates broadcast domains: broadcasts do not pass through a router.\n\nSmaller broadcast domains mean less unnecessary traffic and better security, which is a reason to use VLANs.",
+     "keyPoints": [
+      "Collision domain = shared media; broadcast domain = reach of a broadcast",
+      "Hub: one of each. Switch: one collision domain per port, one broadcast domain per VLAN",
+      "Routers separate broadcast domains",
+      "VLANs split a switch into several broadcast domains"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A flat network of 500 hosts is slow. What would you propose?",
+       "keyPoints": [
+        "Break it into several VLANs and subnets to shrink broadcast domains",
+        "Route between them with a router or layer 3 switch, and apply ACLs where needed"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "fu-duplex",
+     "kind": "mc",
+     "area": "fundamentals",
+     "topic": "Interface problems",
+     "difficulty": "medium",
+     "text": "Users on one switch port report very slow transfers. The interface shows many CRC errors and late collisions. One side is set to auto-negotiate and the other is hard-coded to 100 Mbps full duplex. What is the likely problem?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The cable is too long for gigabit"
+      },
+      {
+       "id": "B",
+       "text": "A duplex mismatch"
+      },
+      {
+       "id": "C",
+       "text": "The VLAN is missing from the trunk"
+      },
+      {
+       "id": "D",
+       "text": "Spanning tree is blocking the port"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "When one side is hard-coded and the other auto-negotiates, the auto side often cannot detect the duplex and falls back to half duplex while the other side runs full duplex. The half-duplex side sees collisions (including late collisions) and the full-duplex side sees CRC and runt errors, and throughput collapses under load. Fix it by configuring both ends the same: both auto, or both hard-coded to the same speed and duplex. Modern best practice is auto-negotiation on both ends unless a device requires otherwise.",
+     "optionNotes": {
+      "A": "Cable length problems show as errors at higher speeds, but late collisions point to duplex.",
+      "B": "Correct: late collisions and CRC errors with mixed auto and hard-coded settings.",
+      "C": "A missing VLAN would stop traffic, not slow it with CRC errors.",
+      "D": "A blocked port passes nothing, so there would be no transfers at all."
+     }
+    },
+    {
+     "id": "fu-counters",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "Reading interface output",
+     "difficulty": "medium",
+     "text": "What do you look for in \"show interfaces\" output, and what do the common error counters mean?",
+     "answer": "Example lines to read (made-up values):\nGigabitEthernet0/1 is up, line protocol is up\n  MTU 1500 bytes, BW 1000000 Kbit/sec, DLY 10 usec\n  Full-duplex, 1000Mb/s\n  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 143\n  5 minute input rate 2000 bits/sec, 3 packets/sec\n     0 runts, 0 giants, 0 throttles\n     12 input errors, 12 CRC, 0 frame, 0 overrun, 0 ignored\n     0 output errors, 0 collisions, 0 interface resets\n     0 late collision, 0 deferred\n\nFirst the status pair: \"up/up\" is healthy; \"up/down\" means layer 1 is fine but layer 2 is not (for example encapsulation or keepalive trouble); \"down/down\" is a physical problem; \"administratively down\" means someone shut it. Then speed and duplex, then the rates, then the counters.\n\nCRC and frame errors usually mean a bad cable, bad optic, interference or a duplex mismatch. Runts are frames that are too short (collisions or a duplex mismatch); giants are frames that are too big (an MTU mismatch). Late collisions point to duplex mismatch or a cable that is too long. Output drops mean the interface is congested (the queue overflowed). Counters only matter if they are rising, so clear them (\"clear counters\"), wait, and look again.",
+     "keyPoints": [
+      "Status pair: up/up, up/down, down/down, administratively down",
+      "Speed and duplex match on both ends",
+      "CRC and frame errors: cable, optic, interference, duplex",
+      "Runts and giants: collisions or MTU mismatch",
+      "Output drops: congestion. Clear counters and watch whether they rise"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "An interface is \"up, line protocol is down\". What does that tell you?",
+       "keyPoints": [
+        "The physical link is detected, but layer 2 is failing",
+        "Think encapsulation mismatch, no keepalives from the far end, clocking problems on a serial link, or the far end shut down"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-engineer",
+   "id": "net-switching",
+   "title": "2. Switching and VLANs",
+   "description": "VLANs, trunks and 802.1Q, VTP, spanning tree, EtherChannel, port security, inter-VLAN routing and reading the show commands.",
+   "questions": [
+    {
+     "id": "sw-vlan",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "VLANs",
+     "difficulty": "easy",
+     "text": "What is a VLAN and why do networks use them?",
+     "answer": "A VLAN (virtual LAN) splits one physical switch, or a whole switched network, into separate logical layer 2 networks. Each VLAN is its own broadcast domain, normally with its own IP subnet, and devices in different VLANs can only talk to each other through a router or layer 3 switch.\n\nReasons to use them: smaller broadcast domains (less noise), security and control (put users, servers, phones and management devices in separate segments and apply ACLs between them), flexibility (group devices by function instead of by where the cable runs), and easier troubleshooting.\n\nVLAN IDs run from 1 to 4094. IDs 1 to 1005 are the \"normal range\" and 1006 to 4094 the \"extended range\". VLAN 1 exists by default and cannot be deleted; best practice is not to use it for user traffic.",
+     "keyPoints": [
+      "One broadcast domain per VLAN, usually one subnet per VLAN",
+      "Traffic between VLANs needs a router or layer 3 switch",
+      "Benefits: less broadcast traffic, security, flexibility",
+      "IDs 1 to 4094 (normal 1 to 1005, extended 1006 to 4094)",
+      "Avoid using VLAN 1 for user traffic"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Two PCs in different VLANs plugged into the same switch cannot talk. Is the switch broken?",
+       "keyPoints": [
+        "No, that is how VLANs work",
+        "They need inter-VLAN routing: a router on a stick or a layer 3 switch with an interface per VLAN (SVI)"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sw-access-trunk",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "Access and trunk ports",
+     "difficulty": "easy",
+     "text": "What is the difference between an access port and a trunk port? Show me the basic configuration.",
+     "answer": "An access port belongs to one VLAN and carries untagged frames for end devices (PCs, printers, servers). A trunk port carries the traffic of many VLANs between switches (or to a router or server), marking each frame with its VLAN ID using 802.1Q tags.\n\nAccess port:\n  interface GigabitEthernet0/1\n   switchport mode access\n   switchport access vlan 10\n\nTrunk port:\n  interface GigabitEthernet0/48\n   switchport trunk encapsulation dot1q   (needed only on platforms that also support ISL)\n   switchport mode trunk\n   switchport trunk allowed vlan 10,20,30\n   switchport trunk native vlan 99\n\nLimit the allowed VLANs to what is needed, and hard-set the mode instead of relying on the negotiation protocol (DTP). \"switchport nonegotiate\" turns DTP off.",
+     "keyPoints": [
+      "Access: one VLAN, untagged, end devices",
+      "Trunk: many VLANs, tagged with 802.1Q, between network devices",
+      "Set the mode explicitly (access or trunk)",
+      "Restrict the allowed VLAN list on trunks",
+      "Mind the native VLAN on both ends"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A VLAN exists on both switches but hosts on it cannot talk across the trunk. What do you check?",
+       "keyPoints": [
+        "The VLAN is in the trunk's allowed list on both ends (\"show interfaces trunk\")",
+        "The VLAN exists on both switches (\"show vlan brief\")",
+        "The trunk is actually trunking, with matching native VLAN",
+        "Spanning tree is not blocking that VLAN on the path"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sw-8021q",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "802.1Q tagging",
+     "difficulty": "medium",
+     "text": "How does 802.1Q tagging work, and what is the native VLAN?",
+     "answer": "802.1Q inserts a 4-byte tag into the Ethernet frame, after the source MAC address. The tag has a 16-bit tag protocol identifier (0x8100), then 3 bits of priority (PCP, used for CoS), 1 bit DEI (drop eligible), and a 12-bit VLAN ID (which is why there are 4094 usable IDs). The tag makes the largest standard frame 1522 bytes instead of 1518, and the switch recalculates the frame check sequence.\n\nThe native VLAN is the one VLAN whose frames cross a trunk untagged. The receiving end treats any untagged frame as belonging to its own native VLAN. So the native VLAN must match on both ends. A mismatch makes traffic leak from one VLAN into another, and the switches report it through CDP (\"%CDP-4-NATIVE_VLAN_MISMATCH\") and can cause spanning tree problems.\n\nBest practice: set the native VLAN to an unused VLAN on every trunk, so untagged traffic has nowhere to go, and prune unused VLANs.",
+     "keyPoints": [
+      "4-byte tag: TPID 0x8100, 3-bit priority, 1-bit DEI, 12-bit VLAN ID",
+      "Frame grows from 1518 to 1522 bytes",
+      "Native VLAN is the untagged one on a trunk",
+      "Native VLAN must match on both ends",
+      "Use an unused VLAN as native; mismatches leak traffic"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is VLAN hopping and how do you prevent it?",
+       "keyPoints": [
+        "Switch spoofing: an attacker negotiates a trunk using DTP. Prevention: set access ports to \"switchport mode access\" and turn off DTP negotiation",
+        "Double tagging: works when the attacker's VLAN equals the trunk's native VLAN. Prevention: use a native VLAN that no host uses, and never use VLAN 1 for users",
+        "Also shut down unused ports and put them in an unused VLAN"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sw-native-mismatch",
+     "kind": "mc",
+     "area": "switching",
+     "topic": "802.1Q tagging",
+     "difficulty": "medium",
+     "text": "The log on a switch shows \"%CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on GigabitEthernet0/48 (1), with Switch2 GigabitEthernet0/1 (99).\" What does this mean?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Spanning tree has elected two roots"
+      },
+      {
+       "id": "B",
+       "text": "The two trunk ends have different native VLANs configured (1 on this side, 99 on the other)"
+      },
+      {
+       "id": "C",
+       "text": "VLAN 99 is not allowed on the trunk"
+      },
+      {
+       "id": "D",
+       "text": "The trunk is using different encapsulations"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "CDP exchanges the native VLAN with its neighbor and reports when they differ. Here this side uses native VLAN 1 and the neighbor uses 99. Fix it by setting the same native VLAN on both ends (\"switchport trunk native vlan 99\"). The mismatch can silently merge two VLANs and trigger spanning tree inconsistencies, so do not ignore the message.",
+     "optionNotes": {
+      "A": "Two roots would show in spanning tree messages, not as a CDP native VLAN warning.",
+      "B": "Correct: the numbers in parentheses are the native VLAN on each side.",
+      "C": "The allowed list is a different setting and would show in \"show interfaces trunk\".",
+      "D": "An encapsulation mismatch stops the trunk from forming and gives a different message."
+     }
+    },
+    {
+     "id": "sw-vtp",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "VTP",
+     "difficulty": "medium",
+     "text": "What is VTP, what are its modes, and why do many network teams avoid it?",
+     "answer": "VTP (VLAN Trunking Protocol) is a Cisco protocol that copies the VLAN database from one switch to the others in a VTP domain over trunk links, so you create a VLAN once instead of on every switch.\n\nModes: Server (can create, change and delete VLANs and advertises them), Client (cannot change VLANs, learns from servers), Transparent (keeps its own VLANs, ignores incoming VTP updates, and in v2 and v3 still passes them along), and Off (VTP version 3 and some platforms: ignores and does not forward). Switches in the same domain (same name, and password if set) accept updates that carry a higher configuration revision number.\n\nThe risk: a switch with a higher revision number, for example a lab switch or one reused from another site, joined to the domain, overwrites the VLAN database of every switch with its own. That can delete VLANs and take down ports across the network. Because of this, many teams use transparent or off mode and add VLANs by hand or with automation. VTP version 3 improves safety (a primary server must be set before changes are accepted, extended VLANs are supported), but the habit stands.",
+     "keyPoints": [
+      "Copies the VLAN database over trunks inside a VTP domain",
+      "Modes: server, client, transparent (and off)",
+      "The higher configuration revision number wins",
+      "A reused switch with a high revision number can wipe VLANs",
+      "Version 3 adds a primary server and extended VLAN support; many teams still avoid VTP"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you safely add a switch to a VTP domain?",
+       "keyPoints": [
+        "Set it to transparent mode first, or reset the revision number to 0 (change the domain name and change it back, or delete vlan.dat and reload)",
+        "Check \"show vtp status\" for domain, mode and revision before trunking it in",
+        "Then set the correct mode and let it join"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sw-vtp-risk",
+     "kind": "mc",
+     "area": "switching",
+     "topic": "VTP",
+     "difficulty": "medium",
+     "text": "A switch that was used in a lab is connected by trunk to the production network. Several VLANs suddenly disappear from the production switches, and ports go inactive. What is the most likely cause?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The lab switch is a VTP server with a higher revision number and overwrote the VLAN database"
+      },
+      {
+       "id": "B",
+       "text": "Port security violations on every port"
+      },
+      {
+       "id": "C",
+       "text": "A DHCP server failure"
+      },
+      {
+       "id": "D",
+       "text": "A spanning tree topology change"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "This is the classic VTP incident. If the lab switch has the same VTP domain name (and password) as production and a higher configuration revision number, the production switches accept its VLAN database, deleting any VLAN the lab switch does not have. Ports in deleted VLANs go inactive. Prevention: use transparent or off mode, use a VTP password, reset the revision number before connecting any switch, and check \"show vtp status\" first.",
+     "optionNotes": {
+      "A": "Correct: a higher revision number replaces the VLAN database.",
+      "B": "Port security violations affect individual ports, not VLAN lists on every switch.",
+      "C": "DHCP issues would not remove VLANs from the switches.",
+      "D": "A topology change causes brief disruption, not deleted VLANs."
+     }
+    },
+    {
+     "id": "sw-stp",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "Spanning tree",
+     "difficulty": "easy",
+     "text": "What problem does spanning tree solve and how does it choose which links to block?",
+     "answer": "Redundant layer 2 links create loops. Ethernet frames have no TTL, so a broadcast circles forever, MAC tables flap and the network melts down in a broadcast storm. Spanning Tree Protocol (STP, 802.1D) removes loops by blocking some redundant links while keeping them ready as backups.\n\nSwitches exchange BPDUs (every 2 seconds). First they elect a root bridge: the switch with the lowest bridge ID, which is priority (default 32768, changed in steps of 4096, plus the VLAN number as \"extended system ID\") followed by MAC address. Every other switch picks its root port, the one with the lowest path cost to the root. On each segment one designated port (lowest cost toward the root) forwards. All remaining ports block.\n\nGood design sets the root deliberately, for example priority 4096 on a core switch and 8192 on its backup, so the root does not land on an old access switch by accident.",
+     "keyPoints": [
+      "Loops cause broadcast storms and MAC flapping",
+      "Root bridge = lowest priority, then lowest MAC address",
+      "Each non-root switch has one root port (lowest cost to the root)",
+      "Each segment has one designated port; the rest block",
+      "Set the root on purpose"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you make a specific switch the root?",
+       "keyPoints": [
+        "\"spanning-tree vlan 10 root primary\" (sets a low priority) or set the priority yourself, for example \"spanning-tree vlan 10 priority 4096\"",
+        "Verify with \"show spanning-tree vlan 10\""
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sw-stp-states",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "Spanning tree",
+     "difficulty": "medium",
+     "text": "Describe the spanning tree port states and timers, and how Rapid STP improves them.",
+     "answer": "Classic STP port states: Blocking (receives BPDUs only), Listening (builds the topology, 15 seconds), Learning (learns MAC addresses, 15 seconds), Forwarding (passes traffic), and Disabled. With the default timers (hello 2 s, forward delay 15 s, max age 20 s) a port can take 30 seconds after a topology change, and up to 50 seconds after a link failure that has to wait for max age, to start forwarding. That is far too slow for modern networks.\n\nRapid STP (802.1w) usually converges in well under a few seconds (often sub-second) on point-to-point links. Port states shrink to Discarding, Learning and Forwarding. Roles are Root, Designated, Alternate (a backup path to the root) and Backup. Neighbors agree directly with a proposal and agreement handshake instead of waiting for timers, and an alternate port takes over immediately if the root port fails. Cisco's default flavor is PVST+ (one instance per VLAN), and Rapid PVST+ is the rapid version of it. MST groups many VLANs into a few instances.",
+     "keyPoints": [
+      "STP states: blocking, listening, learning, forwarding",
+      "Default timers: hello 2, forward delay 15, max age 20",
+      "STP can take 30 to 50 seconds to converge",
+      "RSTP: discarding, learning, forwarding; alternate and backup roles; proposal and agreement",
+      "PVST+, Rapid PVST+ and MST are the common flavors"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What do PortFast, BPDU Guard and Root Guard do?",
+       "keyPoints": [
+        "PortFast: access port goes straight to forwarding, for end devices only",
+        "BPDU Guard: shuts a port (err-disable) if it receives a BPDU, so a rogue switch cannot join through an edge port",
+        "Root Guard: stops a port from accepting a better root bridge, protecting the intended root"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sw-root",
+     "kind": "mc",
+     "area": "switching",
+     "topic": "Spanning tree",
+     "difficulty": "medium",
+     "text": "Switch A has priority 32768 and MAC address 0000.0c11.1111. Switch B has priority 24576 and MAC address 0000.0c99.9999. Switch C has priority 24576 and MAC address 0000.0c22.2222. All are in the same VLAN. Which becomes the root bridge?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Switch B, because its MAC address is highest"
+      },
+      {
+       "id": "B",
+       "text": "Switch C, because it has the lowest priority and the lower MAC address of the two lowest-priority switches"
+      },
+      {
+       "id": "C",
+       "text": "It is decided by the highest port speed"
+      },
+      {
+       "id": "D",
+       "text": "Switch A, because its MAC address is lowest"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "Lowest priority wins first. A has 32768, B and C have 24576, so A is out. B and C tie on priority, and the lower MAC address breaks the tie: 0000.0c22.2222 is lower than 0000.0c99.9999, so C is root. MAC address only matters after priority.",
+     "optionNotes": {
+      "A": "A higher MAC address loses a tie, it does not win it.",
+      "B": "Correct: lowest priority, then lowest MAC address.",
+      "C": "Port speed affects path cost, not the root election.",
+      "D": "The MAC address is only a tie-breaker after priority."
+     }
+    },
+    {
+     "id": "sw-portfast",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "Spanning tree protection",
+     "difficulty": "medium",
+     "text": "Where do you use PortFast and BPDU Guard, and why?",
+     "answer": "PortFast is for access ports that connect to end devices (PCs, printers, servers, IP phones). A normal port spends 30 seconds in listening and learning before forwarding, which makes DHCP time out and users wait. PortFast skips straight to forwarding. Because an end device cannot create a loop, it is safe there, but it must never be used on links to other switches.\n\nBPDU Guard protects PortFast ports. If a BPDU arrives on a PortFast port, someone has plugged in a switch (or a hub loop, or a rogue device), so the port is placed in the err-disabled state instead of risking a loop or a changed root. Typical configuration:\n  interface GigabitEthernet0/5\n   switchport mode access\n   spanning-tree portfast\n   spanning-tree bpduguard enable\n\nRecover an err-disabled port by fixing the cause and then \"shutdown\" and \"no shutdown\" (or enabling errdisable recovery). Many sites enable PortFast and BPDU Guard on all access ports by default.",
+     "keyPoints": [
+      "PortFast: skip listening and learning on end-device ports",
+      "Never on switch-to-switch links",
+      "BPDU Guard err-disables a PortFast port that receives a BPDU",
+      "Fix the cause, then shutdown and no shutdown (or errdisable recovery)",
+      "Check with \"show interfaces status err-disabled\""
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A user's port went err-disabled right after they plugged in a small desktop switch. Explain.",
+       "keyPoints": [
+        "The small switch sent BPDUs to a port with BPDU Guard",
+        "The port shut down to prevent a possible loop; remove the switch (or approve it and reconfigure the port) and then re-enable the port"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sw-stp-output",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "Reading spanning tree output",
+     "difficulty": "medium",
+     "text": "What do you read in \"show spanning-tree\" output?",
+     "answer": "Example (made-up values):\nVLAN0010\n  Spanning tree enabled protocol rstp\n  Root ID    Priority    24586\n             Address     0011.2233.4455\n             Cost        4\n             Port        1 (GigabitEthernet0/1)\n  Bridge ID  Priority    32778  (priority 32768 sys-id-ext 10)\n             Address     0011.2233.9999\n\nInterface   Role Sts Cost  Prio.Nbr Type\nGi0/1       Root FWD 4     128.1    P2p\nGi0/2       Altn BLK 4     128.2    P2p\nGi0/5       Desg FWD 19    128.5    P2p Edge\n\nHow to read it: \"Root ID\" is the elected root and \"Bridge ID\" is this switch; if they differ, this switch is not the root. The \"Port\" line under Root ID is the root port toward the root. The table shows each port's role (Root, Desg, Altn, Back) and state (FWD, BLK or LRN). Here Gi0/1 is the root port, Gi0/2 is an alternate blocking port (the backup path) and Gi0/5 is a designated edge port with an end device. Priority 24586 is 24576 plus VLAN 10, which shows the root was configured with a priority of 24576.",
+     "keyPoints": [
+      "Root ID is the root bridge; Bridge ID is this switch",
+      "The \"Port\" line shows the root port",
+      "Roles: Root, Desg, Altn, Back. States: FWD, BLK, LRN",
+      "Priority shown = priority value + VLAN number",
+      "Unexpected root or many topology changes are the first things to chase"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you find out whether spanning tree topology changes are happening?",
+       "keyPoints": [
+        "\"show spanning-tree detail\" shows the number of topology changes and when the last one was, and from which port",
+        "Follow the port that reports the change to the device that is flapping"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sw-etherchannel",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "EtherChannel and LACP",
+     "difficulty": "medium",
+     "text": "What is an EtherChannel and what are LACP and PAgP?",
+     "answer": "An EtherChannel (port channel, link aggregation) bundles several physical links between two devices into one logical link. You get more bandwidth and redundancy, and spanning tree treats the bundle as one link, so none of its member links is blocked.\n\nNegotiation protocols: LACP (IEEE 802.3ad, now 802.1AX; open standard; modes active and passive), PAgP (Cisco only; modes desirable and auto), or static \"on\" with no negotiation. An EtherChannel forms when the modes can talk: active with active or passive; desirable with desirable or auto. Passive with passive and auto with auto never form. Do not mix LACP and PAgP.\n\nThe member ports must match: speed, duplex, VLAN or trunk settings and allowed VLANs. Traffic is spread by a hash of addresses or ports (source and destination MAC, IP or Layer 4 ports), so one flow always uses one member link and a single transfer will not exceed one link's speed.\n\nChecks: \"show etherchannel summary\" (flags like SU for in use and layer 2, P for bundled, D for down).",
+     "keyPoints": [
+      "Bundles links into one logical link: more bandwidth, redundancy",
+      "LACP (standard) modes: active and passive. PAgP (Cisco): desirable and auto",
+      "Members must have matching settings",
+      "Load is shared by hash; one flow uses one link",
+      "Verify with \"show etherchannel summary\""
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Two switches have a 4-link bundle, but a single file copy never goes faster than 1 Gbps. Why?",
+       "keyPoints": [
+        "The hash sends each flow over one member link",
+        "Many flows from different addresses use the links in parallel; one flow cannot"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sw-lacp-modes",
+     "kind": "mc",
+     "area": "switching",
+     "topic": "EtherChannel and LACP",
+     "difficulty": "medium",
+     "text": "Two switches are connected by two links and each is configured with \"channel-group 1 mode passive\" (LACP). What happens?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The EtherChannel forms normally"
+      },
+      {
+       "id": "B",
+       "text": "The EtherChannel does not form, because neither side starts the LACP negotiation"
+      },
+      {
+       "id": "C",
+       "text": "The EtherChannel forms but only uses one link"
+      },
+      {
+       "id": "D",
+       "text": "Both links forward and load-balance, with no loop protection needed"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "LACP passive waits for the other side to start negotiating, and active starts it. Active-active and active-passive form a bundle, but passive-passive does not, because nobody sends the first LACP message. The two links then act as ordinary separate links, and spanning tree will block one of them. Fix: set at least one side to active.",
+     "optionNotes": {
+      "A": "Both sides are waiting, so nothing starts the negotiation.",
+      "B": "Correct: passive with passive never forms.",
+      "C": "If it formed, it would use both links, not one.",
+      "D": "This is the side effect, not the cause: STP blocks one link because no bundle formed."
+     }
+    },
+    {
+     "id": "sw-port-security",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "Port security",
+     "difficulty": "medium",
+     "text": "How does port security work and what happens when it is violated?",
+     "answer": "Port security limits which MAC addresses can use an access port. You set the maximum number of MAC addresses (default 1) and which addresses are allowed: static ones, learned dynamically, or \"sticky\" ones that are learned and written to the running configuration.\n\nWhen a violation happens (a new MAC beyond the limit, or an allowed MAC seen on another secure port), the violation mode decides the action: protect (drops the offending frames silently), restrict (drops them, logs a message and counts violations) and shutdown (the default: the port goes err-disabled and stays down until an administrator re-enables it, or errdisable recovery brings it back).\n\nTypical configuration:\n  interface GigabitEthernet0/5\n   switchport mode access\n   switchport port-security\n   switchport port-security maximum 2\n   switchport port-security mac-address sticky\n   switchport port-security violation restrict\n\nCheck with \"show port-security interface Gi0/5\". IP phones with a PC behind them need a maximum of at least 2 or 3.",
+     "keyPoints": [
+      "Limits the MAC addresses per access port",
+      "Static, dynamic and sticky addresses",
+      "Violation modes: protect, restrict, shutdown (default)",
+      "Err-disabled ports need shutdown and no shutdown or errdisable recovery",
+      "Phone plus PC needs a higher maximum"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What can port security not protect against?",
+       "keyPoints": [
+        "MAC spoofing by someone who copies an allowed address",
+        "Attacks above layer 2, so combine it with 802.1X, DHCP snooping and Dynamic ARP Inspection"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sw-intervlan",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "Inter-VLAN routing",
+     "difficulty": "medium",
+     "text": "How do you route between VLANs? Compare router-on-a-stick with a layer 3 switch.",
+     "answer": "Router-on-a-stick: one physical router interface connects to a switch trunk, and the router has a subinterface for each VLAN with 802.1Q encapsulation and an IP address that becomes that VLAN's default gateway:\n  interface GigabitEthernet0/0.10\n   encapsulation dot1Q 10\n   ip address 192.0.2.1 255.255.255.0\n  interface GigabitEthernet0/0.99\n   encapsulation dot1Q 99 native\nAll inter-VLAN traffic goes up and down the single link, so it is simple and cheap but is a bottleneck.\n\nLayer 3 switch with SVIs: the switch routes in hardware. Create \"interface vlan 10\", give it an IP address (the gateway) and enable \"ip routing\" globally:\n  ip routing\n  interface Vlan10\n   ip address 192.0.2.1 255.255.255.0\n   no shutdown\nThis is fast and the usual choice. An SVI stays down/down until the VLAN exists and at least one active port (access or trunk) is in it.",
+     "keyPoints": [
+      "Router-on-a-stick: subinterfaces with dot1Q encapsulation on a trunk",
+      "Layer 3 switch: SVI per VLAN and \"ip routing\"",
+      "The SVI or subinterface address is the hosts' default gateway",
+      "SVI needs the VLAN to exist and an active port in it",
+      "Layer 3 switch is faster; router-on-a-stick is a link bottleneck"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "An SVI shows \"line protocol is down\". What do you check?",
+       "keyPoints": [
+        "The VLAN exists in the VLAN database (show vlan brief)",
+        "At least one port in that VLAN is up, or a trunk carrying it is up and allows it",
+        "The SVI is not administratively shut down"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sw-missing-vlan",
+     "kind": "mc",
+     "area": "switching",
+     "topic": "Troubleshooting VLANs",
+     "difficulty": "medium",
+     "text": "Two switches are connected by a working trunk. Hosts in VLAN 20 on switch 1 cannot reach hosts in VLAN 20 on switch 2, but VLAN 10 works across the trunk. \"show interfaces trunk\" on switch 1 lists allowed VLANs 10,30. What is the fix?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Replace the cable"
+      },
+      {
+       "id": "B",
+       "text": "Change the native VLAN to 20"
+      },
+      {
+       "id": "C",
+       "text": "Add VLAN 20 to the allowed VLAN list on the trunk (and check the other end too)"
+      },
+      {
+       "id": "D",
+       "text": "Enable VTP on both switches"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "The trunk only carries the VLANs in its allowed list, and VLAN 20 is not allowed, so the traffic never crosses. Add it with \"switchport trunk allowed vlan add 20\" (use \"add\" so you do not overwrite the existing list) and confirm both ends allow it and that the VLAN exists on both switches. Cable problems would also hurt VLAN 10, which works.",
+     "optionNotes": {
+      "A": "VLAN 10 works over the same cable, so the cable is fine.",
+      "B": "Native VLAN affects untagged traffic only and does not make VLAN 20 cross.",
+      "C": "Correct: the VLAN has to be allowed on both ends of the trunk.",
+      "D": "VTP copies VLAN definitions but does not change a trunk's allowed list."
+     }
+    },
+    {
+     "id": "sw-cdp-lldp",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "Neighbor discovery",
+     "difficulty": "easy",
+     "text": "What are CDP and LLDP and how do you use them?",
+     "answer": "CDP (Cisco Discovery Protocol) is a Cisco layer 2 protocol that lets directly connected Cisco devices share information: device name, model, port, IP address, IOS version, native VLAN, duplex and PoE power. LLDP (IEEE 802.1AB) does the same across vendors, and LLDP-MED extends it for phones (voice VLAN and power negotiation).\n\nUses: \"show cdp neighbors\" and \"show cdp neighbors detail\" (or \"show lldp neighbors\") draw the network map from the device in your hand, find which port a device is plugged into, confirm both ends of a cable and spot native VLAN or duplex mismatches.\n\nSecurity: they leak detailed information to anyone on the link, so turn them off on ports facing users or untrusted networks (\"no cdp enable\" on the interface, \"no lldp transmit\" and \"no lldp receive\"), and keep them where phones and neighbors need them.",
+     "keyPoints": [
+      "CDP is Cisco only; LLDP is the vendor-neutral standard",
+      "Shows neighbor name, model, port, IP address, native VLAN, duplex",
+      "Great for mapping and for finding mismatches",
+      "LLDP-MED helps phones get voice VLAN and power",
+      "Disable on untrusted ports"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "You are connected to an unknown switch. How do you find what it is plugged into upstream?",
+       "keyPoints": [
+        "\"show cdp neighbors detail\" or \"show lldp neighbors detail\" gives the neighbor and port",
+        "Use the neighbor's management IP to connect and continue upstream"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sw-trunk-output",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "Reading trunk and VLAN output",
+     "difficulty": "medium",
+     "text": "What do \"show vlan brief\" and \"show interfaces trunk\" tell you, and what do you check in them?",
+     "answer": "\"show vlan brief\" example (made-up):\nVLAN Name      Status    Ports\n1    default   active    Gi0/10, Gi0/11\n10   USERS     active    Gi0/1, Gi0/2, Gi0/3\n20   VOICE     active    Gi0/1, Gi0/2\n99   NATIVE    active\n\nIt lists each VLAN, its status and its access ports. Check that the VLAN exists, is active, and that the port is in the right VLAN. Trunk ports do not appear in this list.\n\n\"show interfaces trunk\" example (made-up):\nPort      Mode  Encapsulation  Status    Native vlan\nGi0/48    on    802.1q         trunking  99\nPort      Vlans allowed on trunk\nGi0/48    10,20,99\nPort      Vlans in spanning tree forwarding state and not pruned\nGi0/48    10,20,99\n\nCheck: the status is \"trunking\", the native VLAN is the same on both ends, the VLAN you need is in the allowed list, and the VLAN is in the \"forwarding\" list (if it is missing there, spanning tree or pruning is blocking it).\n\nAlso useful: \"show interfaces status\" for speed, duplex, VLAN and err-disabled ports.",
+     "keyPoints": [
+      "\"show vlan brief\": does the VLAN exist, is it active, which ports",
+      "Trunk ports do not appear in the VLAN list",
+      "\"show interfaces trunk\": status, native VLAN, allowed list, forwarding list",
+      "A VLAN missing from the forwarding list means STP or pruning blocks it",
+      "\"show interfaces status\" shows speed, duplex, VLAN, err-disabled"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A port is configured in VLAN 30, but \"show vlan brief\" does not list VLAN 30. What happens?",
+       "keyPoints": [
+        "The port is inactive until the VLAN is created",
+        "Create the VLAN (or fix the VTP situation if VLANs are supposed to come from a VTP server)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-engineer",
+   "id": "net-routing-ospf",
+   "title": "3. Routing basics and OSPF",
+   "description": "Routing tables, administrative distance, then OSPF from neighbor states and DR election to areas, LSAs, cost, summarization and troubleshooting.",
+   "questions": [
+    {
+     "id": "rt-static-dynamic",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "Routing basics",
+     "difficulty": "easy",
+     "text": "What is the difference between static and dynamic routing, and when would you use each?",
+     "answer": "A static route is typed in by an administrator: \"ip route 198.51.100.0 255.255.255.0 192.0.2.2\". It is simple, predictable, uses no bandwidth or CPU for updates and gives the administrator full control, but it does not adapt: if the next hop fails, the route stays until someone changes it (unless you tie it to tracking).\n\nA dynamic routing protocol (OSPF, EIGRP, BGP) lets routers learn routes from each other and react to failures automatically. It scales to many routers and gives redundancy, at the cost of more configuration, CPU and memory, and more things that can go wrong.\n\nTypical use: static routes for stub networks, a default route toward the internet, and for small or fixed topologies; dynamic routing for the core and any network with redundant paths. A \"floating static route\" is a static route with a higher administrative distance (for example 200) that only appears in the table when the dynamic route disappears, which makes a simple backup path.",
+     "keyPoints": [
+      "Static: manual, predictable, no overhead, no automatic recovery",
+      "Dynamic: learns and reroutes, scales, needs more care",
+      "Static for stubs and default routes; dynamic for redundant networks",
+      "Floating static route = backup with a higher administrative distance",
+      "A default route 0.0.0.0/0 sends everything with no better match"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What does the \"ip route 0.0.0.0 0.0.0.0 192.0.2.1\" command do?",
+       "keyPoints": [
+        "Creates a default route: any destination with no more specific route goes to 192.0.2.1",
+        "The next hop must be reachable through a connected route"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "rt-lookup",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "Routing basics",
+     "difficulty": "medium",
+     "text": "How does a router decide which route to use when several routes match a destination?",
+     "answer": "Three rules, in this order:\n1. Longest prefix match. The most specific matching route wins, no matter where it came from. A /24 beats a /16, and a /32 host route beats everything. The default route 0.0.0.0/0 is the last resort.\n2. Administrative distance (AD). If the same prefix is learned from different sources, the source with the lowest AD is trusted most: connected 0, static 1, EIGRP 90, OSPF 110, RIP 120. Only the winner goes into the routing table.\n3. Metric. If the same protocol offers several paths to the same prefix, the lowest metric wins, and equal metrics can be load-balanced (equal-cost multipath).\n\nTo read the result: \"show ip route 198.51.100.20\" tells you which route the router will use and why.",
+     "keyPoints": [
+      "Longest prefix match first",
+      "Then lowest administrative distance between sources",
+      "Then lowest metric within one protocol",
+      "Equal-cost paths can share traffic",
+      "\"show ip route <address>\" shows the route in use"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "OSPF and EIGRP both learned 198.51.100.0/24. Which does the router use?",
+       "keyPoints": [
+        "EIGRP internal routes (AD 90) beat OSPF (AD 110)",
+        "Metrics from different protocols are never compared; AD decides between protocols"
+       ]
+      },
+      {
+       "text": "A router has 10.0.0.0/8 via A and 10.1.1.0/24 via B. Where does a packet for 10.1.1.5 go?",
+       "keyPoints": [
+        "Via B: the /24 is the longest match",
+        "The /8 only applies to destinations the /24 does not cover"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "rt-ad",
+     "kind": "mc",
+     "area": "routing",
+     "topic": "Administrative distance",
+     "difficulty": "easy",
+     "text": "A router learns the same prefix from OSPF, from RIP and from an external BGP neighbor. Which route does it install?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The eBGP route (AD 20)"
+      },
+      {
+       "id": "B",
+       "text": "It installs all three and load-balances"
+      },
+      {
+       "id": "C",
+       "text": "The OSPF route (AD 110)"
+      },
+      {
+       "id": "D",
+       "text": "The RIP route (AD 120)"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "Administrative distance ranks trust between sources, lowest wins: connected 0, static 1, eBGP 20, EIGRP internal 90, OSPF 110, IS-IS 115, RIP 120, EIGRP external 170, iBGP 200. The eBGP route has the lowest AD here, so it is installed. Load balancing only happens between equal routes from the same source.",
+     "optionNotes": {
+      "A": "Correct: eBGP has the lowest AD of the three (20).",
+      "B": "Routes from different sources never share load; AD picks one.",
+      "C": "OSPF at 110 loses to eBGP at 20.",
+      "D": "RIP at 120 is least trusted of the three."
+     }
+    },
+    {
+     "id": "rt-dv-ls",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "Routing protocols",
+     "difficulty": "medium",
+     "text": "What is the difference between distance-vector and link-state routing protocols? Where do EIGRP and BGP fit?",
+     "answer": "Distance-vector protocols (RIP, and the original idea behind EIGRP) tell their neighbors \"I can reach this network at this distance\". Each router only knows what its neighbors told it (\"routing by rumor\"), so convergence can be slow and loops are a danger, which is why they use tricks such as split horizon, poison reverse and hold-down timers.\n\nLink-state protocols (OSPF, IS-IS) flood a description of each router's links and neighbors (link-state advertisements) to every router in the area. Every router builds the same map (the link-state database) and runs the shortest path first (Dijkstra) algorithm to compute its own best paths. Convergence is faster and loop-free by design, at the cost of more memory and CPU, and a need to design areas for large networks.\n\nEIGRP is often called an advanced distance-vector (or hybrid) protocol: it sends partial, triggered updates and uses the DUAL algorithm to guarantee loop-free paths. BGP is a path-vector protocol: it carries the list of autonomous systems a route has crossed and is used between organizations and for large policy-driven networks.",
+     "keyPoints": [
+      "Distance-vector: learns from neighbors' information, slower, loop prevention tricks",
+      "Link-state: every router has the full map and runs SPF",
+      "OSPF and IS-IS are link-state",
+      "EIGRP: advanced distance-vector with DUAL",
+      "BGP: path-vector, between autonomous systems"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why do link-state protocols use areas?",
+       "keyPoints": [
+        "To limit how far LSAs flood and how big the database that each router computes from",
+        "To allow summarization at area borders",
+        "To keep one unstable link from forcing every router to recompute"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ospf-overview",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "OSPF",
+     "difficulty": "easy",
+     "text": "Give me a short overview of OSPF.",
+     "answer": "OSPF (Open Shortest Path First) is an open-standard, link-state interior gateway protocol. Routers discover neighbors with Hello packets, form adjacencies, exchange link-state advertisements (LSAs) so that all routers in an area hold the same link-state database, and each router runs the SPF algorithm to compute shortest paths using cost as the metric.\n\nKey facts: it runs directly over IP (protocol number 89), not over TCP or UDP. It uses multicast addresses 224.0.0.5 (all OSPF routers) and 224.0.0.6 (designated routers). The network is divided into areas, and every other area must connect to area 0, the backbone. The cost of an interface is derived from its bandwidth (reference bandwidth divided by interface bandwidth). OSPF converges fast, supports VLSM and summarization, supports authentication and works in multi-vendor networks. OSPFv2 is for IPv4 and OSPFv3 is for IPv6 (and can carry IPv4).\n\nThe five packet types: Hello, Database Description (DBD), Link State Request, Link State Update, Link State Acknowledgement.",
+     "keyPoints": [
+      "Link-state, open standard, runs on IP protocol 89",
+      "Multicast 224.0.0.5 (all routers) and 224.0.0.6 (DR and BDR)",
+      "Areas with area 0 as the backbone",
+      "Cost based on bandwidth, SPF algorithm",
+      "Five packet types: Hello, DBD, LSR, LSU, LSAck"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why must all areas connect to area 0?",
+       "keyPoints": [
+        "Inter-area traffic and route information flows through the backbone",
+        "Area border routers (ABRs) connect an area to area 0; a virtual link is a workaround and not good design"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ospf-states",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "OSPF neighbor states",
+     "difficulty": "medium",
+     "text": "Walk me through the OSPF neighbor states, from Down to Full.",
+     "answer": "Down: no Hello received yet.\nInit: a Hello was received from the neighbor, but our own router ID is not yet listed in it (the neighbor has not seen us).\n2-Way: both routers have seen each other's Hello with their own ID in it, so communication is bidirectional. On a broadcast network the DR and BDR are elected here. Two DROther routers stay in 2-Way with each other: that is normal.\nExStart: the two routers that will become adjacent decide who is master and who is slave (higher router ID is master) and the starting sequence number for the database exchange.\nExchange: they send Database Description packets, which are summaries (headers) of the LSAs each one has.\nLoading: each router sends Link State Requests for LSAs it is missing and gets them in Link State Updates, and acknowledges them.\nFull: the databases are synchronized. This is a complete adjacency, and routes can be calculated.\n\nTroubleshooting hint: a neighbor stuck in Init usually means one-way communication (an ACL, a filter, or a layer 2 problem that blocks Hellos in one direction), stuck in ExStart or Exchange usually points to an MTU mismatch, and stuck in 2-Way is normal between two DROthers.",
+     "keyPoints": [
+      "Down, Init, 2-Way, ExStart, Exchange, Loading, Full",
+      "2-Way: bidirectional hellos; DR and BDR elected here",
+      "ExStart: master and slave chosen; Exchange: DBD summaries",
+      "Loading: missing LSAs requested; Full: databases match",
+      "Init stuck: one-way. ExStart/Exchange stuck: MTU. 2-Way between DROthers: normal"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Which neighbors become fully adjacent on a broadcast segment?",
+       "keyPoints": [
+        "Every router forms Full adjacency with the DR and the BDR",
+        "DROther routers stay in 2-Way with each other"
+       ]
+      },
+      {
+       "text": "What packet types are used in each phase?",
+       "keyPoints": [
+        "Hellos for discovery and keepalive",
+        "DBD in ExStart and Exchange",
+        "LSR and LSU in Loading",
+        "LSAck to confirm LSAs"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ospf-exstart",
+     "kind": "mc",
+     "area": "routing",
+     "topic": "OSPF troubleshooting",
+     "difficulty": "medium",
+     "text": "Two OSPF routers on a point-to-point link reach the ExStart state, then fall back to Down every few minutes and repeat. Hellos and area settings match. What is the most likely cause?",
+     "options": [
+      {
+       "id": "A",
+       "text": "A mismatch in interface MTU between the two routers"
+      },
+      {
+       "id": "B",
+       "text": "Duplicate router IDs on the two routers"
+      },
+      {
+       "id": "C",
+       "text": "The routers are in different areas"
+      },
+      {
+       "id": "D",
+       "text": "Different hello intervals"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "Hello interval, dead interval, area ID and authentication mismatches mean the routers discard each other's Hellos, so no neighbor entry is ever created. If the routers reach ExStart or Exchange and then stall, the Hellos worked, and the usual culprit is an MTU mismatch: the Database Description packets are larger than one side can accept, so the exchange never completes. Check with \"show interfaces\" or \"show ip ospf interface\" on both sides and match the MTU. (\"ip ospf mtu-ignore\" hides the problem but does not fix it.)",
+     "optionNotes": {
+      "A": "Correct: stuck or cycling at ExStart and Exchange points to MTU.",
+      "B": "Duplicate router IDs cause odd behavior, but the classic ExStart symptom is MTU.",
+      "C": "An area mismatch means the Hellos are discarded and no neighbor appears.",
+      "D": "A hello mismatch would stop the neighbor before ExStart."
+     }
+    },
+    {
+     "id": "ospf-2way",
+     "kind": "mc",
+     "area": "routing",
+     "topic": "OSPF troubleshooting",
+     "difficulty": "medium",
+     "text": "On an Ethernet LAN with four OSPF routers, \"show ip ospf neighbor\" on one router shows one neighbor in \"FULL/DR\", one in \"FULL/BDR\" and one in \"2WAY/DROTHER\". Is something wrong?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Yes, all neighbors should be FULL"
+      },
+      {
+       "id": "B",
+       "text": "Yes, the DROther neighbors have a hello mismatch"
+      },
+      {
+       "id": "C",
+       "text": "No, this is normal: DROther routers stay in 2-Way with each other and form Full adjacencies only with the DR and BDR"
+      },
+      {
+       "id": "D",
+       "text": "Yes, the LAN needs a second DR"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "On broadcast networks, OSPF elects a DR and a BDR to limit the number of adjacencies. Every router becomes Full only with the DR and the BDR. Two routers that are neither (DROthers) stay in 2-Way with each other, which is healthy. Route information still reaches everyone through the DR. A hello mismatch would stop the neighbor from appearing at all, not leave it in 2-Way.",
+     "optionNotes": {
+      "A": "Only the DR and BDR adjacencies are expected to be Full.",
+      "B": "A hello mismatch prevents the neighbor from reaching 2-Way at all.",
+      "C": "Correct: 2-Way between DROthers is the designed behavior.",
+      "D": "There is exactly one DR (plus one BDR) per segment."
+     }
+    },
+    {
+     "id": "ospf-requirements",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "OSPF neighbor requirements",
+     "difficulty": "medium",
+     "text": "What has to match for two OSPF routers to become neighbors?",
+     "answer": "For a neighbor relationship to form on a link:\n- The same area ID on that link.\n- The same hello and dead intervals (10 and 40 seconds by default on Ethernet and point-to-point links).\n- The same subnet and mask on the link (on broadcast links; point-to-point links ignore the mask check).\n- The same authentication type and key, if used.\n- The same stub area flag (stub, NSSA or normal).\n- Unique router IDs.\n- Compatible network types (for example, a broadcast end talking to a point-to-point end can cause trouble even though both come up).\n- An MTU that matches, or the neighbors stall in ExStart.\n- The interface is not passive, and nothing (an ACL, a firewall) blocks protocol 89 or the multicast addresses.\n\nUseful commands: \"show ip ospf interface\" (area, timers, network type, DR), \"show ip ospf neighbor\", \"show ip protocols\", \"debug ip ospf adj\" (use carefully, on a production device debug can overload the CPU).",
+     "keyPoints": [
+      "Area ID, hello and dead timers, subnet and mask",
+      "Authentication type and key",
+      "Stub flag, unique router IDs, compatible network types",
+      "MTU for the exchange to finish",
+      "Interface not passive; no filter blocks OSPF"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you check hello and dead timers and the area on an interface?",
+       "keyPoints": [
+        "\"show ip ospf interface\" lists area, network type, timers, state, DR and BDR",
+        "Compare the output on both routers line by line"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ospf-dr-bdr",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "DR and BDR",
+     "difficulty": "medium",
+     "text": "What are the DR and BDR in OSPF, how are they elected and why do they exist?",
+     "answer": "On multi-access segments such as Ethernet, a full mesh of adjacencies between n routers would need n(n-1)/2 adjacencies and would flood a lot of duplicate LSAs. OSPF instead elects a Designated Router (DR) and a Backup Designated Router (BDR). Every other router (DROther) forms an adjacency only with the DR and BDR and sends its updates to 224.0.0.6. The DR floods them to everyone on 224.0.0.5. The DR also describes the segment in a Type 2 (network) LSA.\n\nElection: the router with the highest OSPF priority wins (default 1, range 0 to 255; 0 means the router can never be DR). Ties go to the highest router ID. The election is not preemptive: once a DR exists, a router with a higher priority that joins later does not take over. It only replaces the DR if the DR fails (then the BDR becomes DR). To pick the DR on purpose, set the priority before the routers come up, or reset the OSPF process.\n\nNo DR is elected on point-to-point links, or when the network type is set to point-to-point.",
+     "keyPoints": [
+      "Limits adjacencies and LSA flooding on multi-access segments",
+      "DROthers become Full only with the DR and BDR",
+      "Election: highest priority, then highest router ID; priority 0 never wins",
+      "Not preemptive: a later, better router does not take over",
+      "None on point-to-point networks"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why might you set a router's OSPF priority to 0?",
+       "keyPoints": [
+        "It should never become DR or BDR, for example a weak branch router on a shared segment"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ospf-areas-lsas",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "OSPF areas and LSAs",
+     "difficulty": "hard",
+     "text": "Explain OSPF area types and the main LSA types.",
+     "answer": "Roles: an Area Border Router (ABR) connects areas; an Autonomous System Boundary Router (ASBR) injects external routes (from other protocols or static routes) into OSPF.\n\nMain LSA types:\n- Type 1 Router LSA: each router describes its own links in the area.\n- Type 2 Network LSA: the DR describes a multi-access segment.\n- Type 3 Summary LSA: an ABR advertises networks of one area into other areas (inter-area routes, shown as \"O IA\").\n- Type 4 ASBR Summary LSA: an ABR tells other areas how to reach an ASBR.\n- Type 5 External LSA: an ASBR advertises external routes (shown as \"O E1\" or \"O E2\"); flooded everywhere except stub-type areas.\n- Type 7 NSSA External LSA: an ASBR inside a not-so-stubby area; the ABR converts it to type 5.\n\nArea types: a normal (standard) area allows everything. A stub area blocks type 4 and 5 LSAs (external routes), and the ABR injects a default route. A totally stubby area (Cisco) also blocks type 3, 4 and 5, leaving only a default route, which gives the smallest tables for branch sites. An NSSA is a stub area that is allowed to contain an ASBR, using type 7 LSAs.\n\nWhy: smaller databases, less flooding, faster SPF, and summarization at the borders.",
+     "keyPoints": [
+      "ABR connects areas; ASBR brings in external routes",
+      "Types 1 and 2 stay inside the area; type 3 carries inter-area routes",
+      "Type 4 locates an ASBR, type 5 is external, type 7 is NSSA external",
+      "Stub: no type 5. Totally stubby: no type 3, 4, 5. NSSA: stub with an ASBR",
+      "Goal: smaller databases and summarization"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What does \"O IA\" and \"O E2\" mean in a routing table?",
+       "keyPoints": [
+        "O IA: an OSPF inter-area route, learned from another area through an ABR",
+        "O E2: an external route, type 2, where the metric does not grow as it crosses the OSPF network"
+       ]
+      },
+      {
+       "text": "Why use a totally stubby area at a branch?",
+       "keyPoints": [
+        "The branch routers only need a default route to the center",
+        "Smaller routing table and database, less CPU and fewer changes to process"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ospf-cost-path",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "OSPF cost",
+     "difficulty": "medium",
+     "text": "How does OSPF calculate cost, and how does it choose between paths?",
+     "answer": "The cost of an interface is the reference bandwidth divided by the interface bandwidth. The default reference bandwidth is 100 Mbps, so a 10 Mbps link costs 10 and a 100 Mbps link costs 1. The catch: with the default, 100 Mbps, 1 Gbps and 10 Gbps links all cost 1 (the minimum), so OSPF cannot tell them apart. Fix it by setting a higher reference bandwidth on every router, for example \"auto-cost reference-bandwidth 100000\" (Mbps) for 100 Gbps, or set the cost per interface with \"ip ospf cost\". All routers must use the same reference.\n\nThe cost of a path is the sum of the outgoing interface costs along it. The lowest total wins, and equal-cost paths are used together (equal-cost multipath).\n\nBefore comparing costs, OSPF prefers route types in this order: intra-area (O), inter-area (O IA), external type 1 (O E1), then external type 2 (O E2). A cheaper inter-area route does not beat a more expensive intra-area one.",
+     "keyPoints": [
+      "Cost = reference bandwidth / interface bandwidth (default reference 100 Mbps)",
+      "With defaults, fast links all cost 1: raise the reference on every router",
+      "Path cost is the sum of outgoing costs; lowest wins",
+      "Equal-cost paths share traffic",
+      "Route type preference: intra-area, inter-area, E1, E2"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you check and set an interface's cost?",
+       "keyPoints": [
+        "\"show ip ospf interface\" shows the cost",
+        "\"ip ospf cost <value>\" under the interface sets it directly"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ospf-timers",
+     "kind": "mc",
+     "area": "routing",
+     "topic": "OSPF timers",
+     "difficulty": "medium",
+     "text": "What are the default OSPF hello and dead intervals on an Ethernet (broadcast) interface?",
+     "options": [
+      {
+       "id": "A",
+       "text": "60 and 180 seconds"
+      },
+      {
+       "id": "B",
+       "text": "5 and 15 seconds"
+      },
+      {
+       "id": "C",
+       "text": "10 and 40 seconds"
+      },
+      {
+       "id": "D",
+       "text": "30 and 120 seconds"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "On broadcast and point-to-point networks the defaults are hello 10 seconds and dead 40 seconds (the dead interval is four times the hello). On NBMA and point-to-multipoint networks the defaults are 30 and 120 seconds. 5 and 15 are EIGRP's default, and 60 and 180 are BGP's keepalive and hold timers. The hello and dead intervals must match on both ends of a link, or the routers will not become neighbors.",
+     "optionNotes": {
+      "A": "60 and 180 are BGP defaults.",
+      "B": "5 and 15 are EIGRP defaults on most links.",
+      "C": "Correct: 10 and 40 on Ethernet and point-to-point links.",
+      "D": "30 and 120 are the NBMA and point-to-multipoint defaults."
+     }
+    },
+    {
+     "id": "ospf-show",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "OSPF commands",
+     "difficulty": "medium",
+     "text": "Which show commands do you use for OSPF and what do you look for in the output?",
+     "answer": "\"show ip ospf neighbor\": one line per neighbor. Example (made-up): Neighbor ID 203.0.113.2, Pri 1, State FULL/DR, Dead Time 00:00:35, Address 192.0.2.2, Interface GigabitEthernet0/0. Look at the state (FULL, or 2WAY for DROthers), that the dead time keeps resetting to 40 (on a healthy 10-second hello it stays between about 30 and 40; if it reaches 0 the neighbor is dropped), and the interface (uptime is in \"show ip ospf neighbor detail\").\n\n\"show ip ospf interface brief\": which interfaces run OSPF, their area, cost, state and neighbor counts (\"1/1\" means one of one neighbors is Full).\n\n\"show ip route ospf\": the routes learned. Example: O 198.51.100.0/24 [110/20] via 192.0.2.2, 00:10:21, GigabitEthernet0/0. The [110/20] is AD 110 and total cost 20. Codes: O intra-area, O IA inter-area, O E1 and O E2 external.\n\n\"show ip ospf database\": the LSAs the router holds, by type and advertising router; compare between routers to find who is missing information.\n\n\"show ip protocols\": router ID, networks being advertised, passive interfaces and distances.",
+     "keyPoints": [
+      "\"show ip ospf neighbor\": state, dead time, interface",
+      "\"show ip ospf interface brief\": area, cost, neighbor count",
+      "\"show ip route ospf\": [AD/cost] and route codes",
+      "\"show ip ospf database\": the LSAs held; compare routers",
+      "\"show ip protocols\": router ID, networks, passive interfaces"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The neighbor is FULL but a route you expect is missing. What next?",
+       "keyPoints": [
+        "Check the database: is the LSA present (\"show ip ospf database\")?",
+        "If missing, look at the originating router and any area, summarization, filter or redistribution settings in between",
+        "If present, check whether a better route of another source or a longer prefix exists in \"show ip route\""
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ospf-hello-mismatch",
+     "kind": "mc",
+     "area": "routing",
+     "topic": "OSPF troubleshooting",
+     "difficulty": "medium",
+     "text": "\"show ip ospf interface\" on router R1 shows \"Hello 10, Dead 40\" and on R2 shows \"Hello 30, Dead 120\" for the shared Ethernet link. R1 shows no OSPF neighbors. What is the problem and the fix?",
+     "options": [
+      {
+       "id": "A",
+       "text": "A duplicate router ID; change one router ID"
+      },
+      {
+       "id": "B",
+       "text": "A wrong area type; change both to stub"
+      },
+      {
+       "id": "C",
+       "text": "An MTU mismatch; change the MTU on R1"
+      },
+      {
+       "id": "D",
+       "text": "A hello and dead interval mismatch; configure the same timers on both routers (for example, set both back to 10 and 40)"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "Hello and dead intervals must match for routers to accept each other's Hellos. R2's 30 and 120 are usually left over from a manual change or from the network type being set to non-broadcast or point-to-multipoint. Set the same values on both (\"ip ospf hello-interval 10\" and \"ip ospf dead-interval 40\") or fix the network type that changed the defaults. Because the Hellos are rejected, the neighbor never gets to Init, which explains why R1 sees nothing at all.",
+     "optionNotes": {
+      "A": "Duplicate router IDs cause other symptoms; the timers here clearly differ.",
+      "B": "A stub flag mismatch also blocks neighbors, but the evidence here is the timers.",
+      "C": "An MTU mismatch shows as a neighbor stuck in ExStart or Exchange, not as no neighbor.",
+      "D": "Correct: the timers do not match, so Hellos are ignored."
+     }
+    },
+    {
+     "id": "ospf-redistribution",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "Redistribution",
+     "difficulty": "hard",
+     "text": "What is route redistribution into OSPF, and what are its risks?",
+     "answer": "Redistribution means one routing protocol (or static routes) advertise routes learned from another. For example \"redistribute static subnets\" on an OSPF router makes it an ASBR, and the static routes appear in OSPF as external routes (type 5 LSAs; \"O E2\" by default, where the metric stays the same across the OSPF network; \"O E1\" adds the internal cost to the external metric). A static default route is usually shared with \"default-information originate\" on the router that has the real exit.\n\nRisks and good practice:\n- Metrics do not translate between protocols, so a seed metric is used: OSPF supplies a default (20, or 1 for BGP) and EIGRP and RIP need one set explicitly.\n- With two points of mutual redistribution (for example OSPF and EIGRP in both directions at two routers), routes can loop or take poor paths. Use route tags and route maps to mark and filter redistributed routes, and prefer one redistribution point or careful filtering.\n- Redistributing a big protocol's table into a small one can flood it. Filter with prefix lists and summarize.\n- External routes bypass area summarization unless summarized at the ASBR.\n\nAlways check the result with \"show ip route\" on a few routers and compare AD and metrics.",
+     "keyPoints": [
+      "Brings routes from another source into OSPF as external routes",
+      "The ASBR originates type 5 LSAs; E2 is the default type",
+      "Set a seed metric; metrics do not translate",
+      "Mutual redistribution in two places risks loops: use tags and filters",
+      "Summarize and filter what you redistribute"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What does \"default-information originate\" do?",
+       "keyPoints": [
+        "Advertises a default route into OSPF when the router has one itself",
+        "\"always\" advertises it even if the router has no default route, which can black-hole traffic if its own exit is down"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ospf-summary",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "Route summarization",
+     "difficulty": "medium",
+     "text": "What is route summarization, where is it done in OSPF and what are the benefits and risks?",
+     "answer": "Summarization replaces several specific routes with one shorter prefix. For example 10.1.0.0/24 to 10.1.3.0/24 become 10.1.0.0/22. The routing table and database shrink, and a flapping subnet inside the summary no longer triggers updates outside it, so the network is more stable and converges faster.\n\nIn OSPF it is done at area borders and at ASBRs, not on ordinary routers: \"area <id> range <network> <mask>\" on the ABR summarizes inter-area routes into a type 3 LSA, and \"summary-address\" on the ASBR summarizes external routes. This is why contiguous, hierarchical IP addressing (one block per site or area) matters.\n\nRisks: if part of the summary is down, the summary is still advertised as long as one component is up, so traffic for the dead part is attracted and dropped (a black hole) unless the summarizing router has a more specific route or a discard route (Cisco creates a Null0 route for the summary to prevent loops). Bad addressing plans make summarization impossible.",
+     "keyPoints": [
+      "One shorter prefix for many specific ones",
+      "Smaller tables, fewer updates, a stable core",
+      "OSPF: \"area range\" on ABRs, \"summary-address\" on ASBRs",
+      "Needs hierarchical addressing",
+      "Watch for black holes and the Null0 discard route"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How would you verify a summary is working?",
+       "keyPoints": [
+        "Check \"show ip route\" on a router in the other area for the summary instead of the specifics",
+        "Check \"show ip ospf database\" for the type 3 LSAs from the ABR"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ospf-passive",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "OSPF configuration",
+     "difficulty": "easy",
+     "text": "What does a passive interface do in OSPF and why use it?",
+     "answer": "A passive interface keeps being advertised into OSPF, but the router does not send Hellos out of it and forms no neighbors on it. Use it on LAN interfaces facing users or servers, where no other router exists. Benefits: it prevents someone from plugging in a router and forming an adjacency (a security and stability win), it removes needless protocol traffic, and the connected network is still reachable by the rest of the OSPF domain.\n\nConfiguration:\n  router ospf 1\n   passive-interface GigabitEthernet0/2\nor safer:\n   passive-interface default\n   no passive-interface GigabitEthernet0/0\nwhich makes everything passive except the links to other routers. In \"show ip protocols\" the passive interfaces are listed.\n\nCommon mistake: making a router-to-router link passive by accident, which stops the neighbor from forming.",
+     "keyPoints": [
+      "Network is still advertised; no Hellos are sent and no neighbors form",
+      "Use on user and server LANs",
+      "\"passive-interface default\" then enable only the router links",
+      "Prevents rogue adjacencies and reduces traffic",
+      "A passive router-to-router link breaks the neighbor"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A new link between two routers has no neighbor and everything else looks right. What setting would you check?",
+       "keyPoints": [
+        "Whether the interface is accidentally passive (\"show ip protocols\")",
+        "Then timers, area, mask and authentication"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ospf-rid",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "OSPF router ID",
+     "difficulty": "easy",
+     "text": "How does an OSPF router choose its router ID, and why does it matter?",
+     "answer": "The router ID is a 32-bit number, written like an IPv4 address, that identifies the router in OSPF. It is chosen in this order: (1) the value set with the \"router-id\" command; (2) otherwise the highest IP address on an up loopback interface; (3) otherwise the highest IP address on an up physical interface. It is picked when the OSPF process starts, and it does not change by itself if addresses change later. To apply a new one you must restart the process (\"clear ip ospf process\"), which drops neighbors briefly.\n\nWhy it matters: it must be unique in the domain or LSAs get confused, it breaks ties in DR elections, it names routers in the database and neighbor tables, and a stable ID makes troubleshooting easier. Best practice: set it manually, usually to a loopback address that is also used for management.",
+     "keyPoints": [
+      "Manual router-id first, then highest loopback, then highest physical interface",
+      "Chosen when the process starts",
+      "Changing it needs \"clear ip ospf process\"",
+      "Must be unique in the domain",
+      "Set it manually, often a loopback address"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Two routers have the same router ID. What happens?",
+       "keyPoints": [
+        "They may fail to form adjacencies, or LSAs overwrite each other and routing becomes unstable",
+        "Change one router ID and restart its OSPF process"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ospf-v3-auth",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "OSPFv3 and authentication",
+     "difficulty": "medium",
+     "text": "How does OSPFv3 differ from OSPFv2, and how is OSPF authenticated?",
+     "answer": "OSPFv3 (RFC 5340) is OSPF for IPv6. The core mechanics are the same (areas, LSAs, SPF, neighbor states, DR election), but it runs per link instead of per subnet, uses IPv6 link-local addresses for neighbor communication, uses the multicast addresses FF02::5 and FF02::6, carries addresses in separate LSA types, and originally relied on IPsec instead of authentication fields in the packet (RFC 7166 later added an authentication trailer). With address families, OSPFv3 can also route IPv4. The router ID is still a 32-bit value and must be set manually if the router has no IPv4 address.\n\nOSPFv2 authentication choices: none, a plain-text password (readable on the wire, so little protection), MD5 (a keyed hash on every packet, widely used), and newer HMAC-SHA with key chains. Authentication is configured per interface or per area, and the type and key must match on both ends, otherwise the neighbor will not form. It stops a rogue router from joining and injecting routes.",
+     "keyPoints": [
+      "OSPFv3 = OSPF for IPv6 (and can carry IPv4)",
+      "Runs per link; link-local addresses; FF02::5 and FF02::6",
+      "Same neighbor states, LSAs and SPF ideas",
+      "OSPFv2 authentication: none, plain text, MD5, HMAC-SHA",
+      "Type and key must match; stops rogue routers"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A neighbor will not form after you added authentication on one router only. Why?",
+       "keyPoints": [
+        "The other router rejects packets that carry (or lack) the authentication data",
+        "Configure the same type and key on both ends, then check \"show ip ospf interface\" for the authentication line"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-engineer",
+   "id": "net-eigrp",
+   "title": "4. EIGRP",
+   "description": "The metric, DUAL, feasible successors, neighbors, stuck-in-active, stubs and load balancing.",
+   "questions": [
+    {
+     "id": "ei-overview",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "EIGRP",
+     "difficulty": "easy",
+     "text": "Give me an overview of EIGRP.",
+     "answer": "EIGRP (Enhanced Interior Gateway Routing Protocol) was developed by Cisco and is described in the informational RFC 7868. It is often called an advanced distance-vector (or hybrid) protocol: routers learn routes from neighbors like distance-vector, but they keep a topology table and use the DUAL algorithm to guarantee loop-free paths and fast convergence.\n\nKey facts: it runs directly over IP (protocol number 88) and uses the multicast address 224.0.0.10 for Hellos and updates. It forms neighbor relationships (Hello packets, default every 5 seconds with a 15-second hold time on normal links), sends full updates only when a neighbor first appears and afterwards only partial, triggered updates for changes, and uses its own reliable delivery for updates. All routers in the same EIGRP domain must use the same autonomous system (AS) number. Routes learned inside the domain have an administrative distance of 90; external (redistributed) routes have 170.\n\nThe feature people like: unequal-cost load balancing and fast failover when a pre-calculated backup path (a feasible successor) exists.",
+     "keyPoints": [
+      "Cisco-origin protocol (RFC 7868), advanced distance-vector with DUAL",
+      "IP protocol 88, multicast 224.0.0.10",
+      "Hello 5 seconds and hold 15 seconds by default on normal links",
+      "Partial, triggered updates; same AS number needed",
+      "AD 90 internal, 170 external; unequal-cost load balancing"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What does the AS number do in EIGRP?",
+       "keyPoints": [
+        "It identifies the routing domain: only routers with the same AS number become neighbors and share routes",
+        "It is not the same as a BGP AS number, though it looks like one"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ei-metric",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "EIGRP metric",
+     "difficulty": "medium",
+     "text": "How does EIGRP calculate its metric?",
+     "answer": "EIGRP uses a composite metric built from up to five \"K values\": K1 (bandwidth), K2 (load), K3 (delay), K4 and K5 (reliability). By default K1 and K3 are 1 and the others are 0, so only bandwidth and delay matter. The classic formula is:\n\nmetric = 256 x ( 10^7 / lowest bandwidth along the path in kbps + total delay along the path in tens of microseconds )\n\nSo the bandwidth term comes from the slowest link on the path (a bottleneck), and delay is added up across every link. That is why one slow link can dominate the result, and why changing an interface \"bandwidth\" or \"delay\" command moves traffic in EIGRP (but \"bandwidth\" does not change the real speed). Newer \"wide metrics\" in named mode use larger numbers so very fast links (10 Gbps and up) can still be told apart.\n\nAll routers in the domain must agree on the K values, or they will not become neighbors.",
+     "keyPoints": [
+      "Default: bandwidth (slowest link) and delay (cumulative) only",
+      "Load and reliability are off by default (K2, K4 and K5 = 0)",
+      "Formula: 256 x (10^7 / min bandwidth in kbps + delay in tens of microseconds)",
+      "Interface \"bandwidth\" and \"delay\" values change the metric",
+      "K values must match between neighbors"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why is it unwise to change the K values?",
+       "keyPoints": [
+        "Every router must match, or neighbors will not form",
+        "Using load or reliability can make the metric change constantly and cause instability"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ei-dual",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "DUAL",
+     "difficulty": "hard",
+     "text": "Explain DUAL: successor, feasible successor, feasible distance and reported distance.",
+     "answer": "DUAL (Diffusing Update Algorithm) selects loop-free paths and keeps backups ready.\n\n- Feasible distance (FD): the router's own best metric to a destination (through its best route).\n- Reported distance (RD, also called advertised distance): the metric a neighbor reports for that destination, measured from that neighbor to the destination.\n- Successor: the neighbor on the best path (lowest total metric). It goes into the routing table.\n- Feasibility condition: a neighbor's RD must be lower than the FD of the current successor. If it is, that neighbor cannot be routing through us, so using it cannot form a loop.\n- Feasible successor (FS): a neighbor that meets the feasibility condition. It is a backup path that sits in the topology table.\n\nWhen the successor fails and an FS exists, the router switches to it immediately with no query and no recalculation, so convergence is almost instant. With no FS, the route goes Active: the router sends Query packets to its neighbors and waits for Replies before choosing a new path.",
+     "keyPoints": [
+      "FD = my best metric; RD = the neighbor's own metric to the destination",
+      "Successor = best path, goes in the routing table",
+      "Feasibility condition: neighbor's RD must be less than my FD",
+      "Feasible successor = pre-checked loop-free backup in the topology table",
+      "No feasible successor: the route goes Active and queries neighbors"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A backup route exists but is not a feasible successor. What happens when the primary fails?",
+       "keyPoints": [
+        "The route goes Active and the router queries its neighbors",
+        "It is slower, and in big networks it can lead to stuck-in-active problems"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ei-feasible",
+     "kind": "mc",
+     "area": "routing",
+     "topic": "DUAL",
+     "difficulty": "hard",
+     "text": "Router R1's best path to 198.51.100.0/24 is through neighbor X with a feasible distance of 3000. Neighbor Y reports a distance of 2500 to that network, and neighbor Z reports 3500. Which neighbors are feasible successors for R1?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Only neighbor Y"
+      },
+      {
+       "id": "B",
+       "text": "Only neighbor Z"
+      },
+      {
+       "id": "C",
+       "text": "Both Y and Z"
+      },
+      {
+       "id": "D",
+       "text": "Neither Y nor Z"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "The feasibility condition: a neighbor's reported distance must be lower than R1's current feasible distance (3000). Y reports 2500, which is lower, so Y is a feasible successor (a loop-free backup). Z reports 3500, which is higher than 3000, so Z might be routing through R1 itself, and R1 cannot prove it is loop-free. Z is not a feasible successor, even if R1's total metric through Z would be acceptable. (Neighbor X is the successor.)",
+     "optionNotes": {
+      "A": "Correct: only Y has a reported distance below the feasible distance.",
+      "B": "Z's reported distance of 3500 is higher than 3000, so it fails the condition.",
+      "C": "Z fails the feasibility condition, so both is wrong.",
+      "D": "Y qualifies because its reported distance is lower than 3000."
+     }
+    },
+    {
+     "id": "ei-neighbors",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "EIGRP neighbors",
+     "difficulty": "medium",
+     "text": "What must match for two routers to become EIGRP neighbors, and what usually breaks it?",
+     "answer": "Conditions for an adjacency:\n- Same autonomous system number.\n- Same K values.\n- The neighbor's address on the link is in the receiving interface's subnet (primary address).\n- Same authentication method and key, if used.\n- The interface is not passive and the links can pass multicast 224.0.0.10 (or a unicast neighbor statement is used).\n- The router has an interface to that neighbor enabled by a \"network\" statement (the wildcard mask in the network command decides which interfaces).\n\nNotes: hello and hold timers do not have to match (unlike OSPF), but mismatches can cause flaps because the hold time is announced by the neighbor. Common failures: wrong AS, a network statement that does not match the interface, passive interface, ACL blocking protocol 88 or the multicast address, different subnets on the two ends, mismatched K values or authentication.\n\nCommands: \"show ip eigrp neighbors\", \"show ip eigrp interfaces\", \"show ip protocols\" and the log message that names the reason when a neighbor drops (for example \"K-value mismatch\" or \"retry limit exceeded\").",
+     "keyPoints": [
+      "Same AS, same K values, same subnet, same authentication",
+      "Interface included by a network statement and not passive",
+      "Hello and hold timers do not need to match (but can cause flapping)",
+      "Filters must permit protocol 88 and 224.0.0.10",
+      "The log message names the reason the neighbor went down"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A neighbor keeps going down with \"retry limit exceeded\". What does it suggest?",
+       "keyPoints": [
+        "Updates sent to the neighbor are not being acknowledged: congestion, a faulty link dropping packets, an MTU problem or a unicast/multicast problem on the link",
+        "Check interface errors and drops and test with larger pings"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ei-kvalue",
+     "kind": "mc",
+     "area": "routing",
+     "topic": "EIGRP troubleshooting",
+     "difficulty": "medium",
+     "text": "Two routers on the same Ethernet link have matching AS numbers and addresses in the same subnet, but do not stay up as neighbors. The log says \"Neighbor 192.0.2.2 (GigabitEthernet0/0) is down: K-value mismatch\". What is the problem?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The hello timers differ"
+      },
+      {
+       "id": "B",
+       "text": "The metric weights (K values) are configured differently on the two routers"
+      },
+      {
+       "id": "C",
+       "text": "The routers are in different OSPF areas"
+      },
+      {
+       "id": "D",
+       "text": "The interface MTU differs"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "EIGRP neighbors must use the same K values. Someone has changed \"metric weights\" on one router (for example to include load or reliability). The fix is to restore the default (\"metric weights 0 1 0 1 0 0\") or match both routers. Hello timers do not have to match, OSPF areas are not involved, and an MTU mismatch shows up as a different symptom.",
+     "optionNotes": {
+      "A": "EIGRP hello timers do not have to match to form a neighbor.",
+      "B": "Correct: the log message says it directly.",
+      "C": "OSPF areas are irrelevant to EIGRP.",
+      "D": "An MTU problem would not log a K-value mismatch."
+     }
+    },
+    {
+     "id": "ei-sia",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "Stuck in Active",
+     "difficulty": "hard",
+     "text": "What is \"stuck in active\" in EIGRP and how do you prevent it?",
+     "answer": "When a route is lost and there is no feasible successor, the router goes Active for that route: it sends Query packets to all neighbors, and each neighbor either answers right away or, if it also has no good path, queries its own neighbors. The router must receive a Reply from every neighbor before it can finish. If a Reply does not arrive before the active timer (3 minutes by default) expires, the route is \"stuck in active\" (SIA) and the router resets the neighbor that did not answer, which drops all routes learned through it and can start a chain reaction.\n\nCauses: a neighbor that is overloaded, a congested or lossy link (queries and replies lost), a very large or poorly bounded network so the query has to travel through many routers, or a faulty router.\n\nPrevention: summarize routes so queries stop at the summary boundary, configure EIGRP stub routers (branches) so they are not queried, keep topologies hierarchical, make sure there are feasible successors, fix link quality, and keep modern IOS (SIA-Query and SIA-Reply let routers confirm a neighbor is still alive).",
+     "keyPoints": [
+      "No feasible successor means the route goes Active and queries neighbors",
+      "A missing reply within the active timer (3 minutes) = SIA",
+      "The router resets the neighbor that did not reply",
+      "Causes: congestion or loss, huge query scope, overloaded routers",
+      "Prevent with summarization, stub routers and good design"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why does summarization help against SIA?",
+       "keyPoints": [
+        "A query for a route inside a summary stops at the router that holds the summary and is answered there",
+        "That limits how far a query travels and how many routers must reply"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ei-stub",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "EIGRP stub",
+     "difficulty": "medium",
+     "text": "What is an EIGRP stub router and why use it?",
+     "answer": "A stub router tells its neighbors \"do not send me queries, I am not a transit router\". With \"eigrp stub\" (by default it advertises connected and summary routes) a branch router announces that it is a leaf. Its hub then does not query it when it needs to find a path, and it also does not use the stub as a path to other networks.\n\nBenefits: the query scope shrinks (fewer stuck-in-active problems), convergence is faster and more stable, and weak branch routers are protected from large routing tables and update churn. Typical setup: hub-and-spoke WANs with spokes configured as stubs.\n\nOptions include \"eigrp stub connected\", \"static\", \"summary\" and \"redistributed\" to choose which routes the stub advertises. In \"show ip eigrp neighbors detail\" on the hub you can see the neighbor listed as \"Stub Peer Advertising ( CONNECTED SUMMARY ) Routes\".",
+     "keyPoints": [
+      "Stub = leaf router that is not queried and not a transit path",
+      "Reduces query scope, SIA and CPU load on branches",
+      "Perfect for hub-and-spoke WANs",
+      "Options: connected, static, summary, redistributed",
+      "Check with \"show ip eigrp neighbors detail\" on the hub"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A stub branch with two WAN links to different hubs cannot be used as a transit between the hubs. Why?",
+       "keyPoints": [
+        "A stub never advertises routes learned from one neighbor to another, so it will not carry hub-to-hub traffic",
+        "That is by design; do not configure it as a stub if it must act as transit"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ei-ad",
+     "kind": "mc",
+     "area": "routing",
+     "topic": "EIGRP administrative distance",
+     "difficulty": "easy",
+     "text": "What is the default administrative distance of an EIGRP route learned from another router in the same EIGRP domain, and of an EIGRP external route (redistributed into EIGRP)?",
+     "options": [
+      {
+       "id": "A",
+       "text": "170 and 90"
+      },
+      {
+       "id": "B",
+       "text": "90 and 170"
+      },
+      {
+       "id": "C",
+       "text": "110 and 170"
+      },
+      {
+       "id": "D",
+       "text": "90 and 120"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "EIGRP internal routes have AD 90, EIGRP external routes have AD 170, and EIGRP summary routes have AD 5. OSPF is 110 and RIP is 120. The higher external value means a router prefers a route learned natively over one that was redistributed into EIGRP from another protocol.",
+     "optionNotes": {
+      "A": "The numbers are reversed here.",
+      "B": "Correct: internal 90, external 170.",
+      "C": "110 is OSPF.",
+      "D": "120 is RIP."
+     }
+    },
+    {
+     "id": "ei-unequal",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "EIGRP load balancing",
+     "difficulty": "medium",
+     "text": "How does EIGRP load balance over paths with different costs?",
+     "answer": "By default, like most protocols, EIGRP shares traffic only over equal-cost paths (up to a configurable maximum, \"maximum-paths\"). EIGRP can also use unequal-cost paths with the \"variance\" command.\n\nHow it works: variance is a multiplier (default 1). Any feasible successor whose total metric is less than variance x the best metric (the feasible distance of the successor) is added to the routing table, and traffic is shared in inverse proportion to the metrics (the lower-metric path carries more). For example, with variance 2 and a best metric of 1000, a feasible successor with a total metric of 1800 is used, while one with 2200 is not.\n\nImportant: only feasible successors can be used, so a path that fails the feasibility condition is never used no matter how high the variance is. This protects against loops. The share of traffic on each path is inverse to its metric, so slower paths carry less.",
+     "keyPoints": [
+      "Default: equal-cost paths only",
+      "\"variance N\" allows paths with metric < N x the best metric",
+      "Only feasible successors are eligible",
+      "Traffic is shared in inverse proportion to the metrics (lower metric, more traffic)",
+      "Useful where two links differ in speed"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "You set variance 10 but a path still is not used. Why?",
+       "keyPoints": [
+        "It is probably not a feasible successor (it fails the feasibility condition)",
+        "Check \"show ip eigrp topology all-links\" to see its reported distance"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ei-show",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "EIGRP commands",
+     "difficulty": "medium",
+     "text": "Which commands do you use to check EIGRP, and how do you read them?",
+     "answer": "\"show ip eigrp neighbors\": one row per neighbor with H (order learned), Address, Interface, Hold (counts down from 15 and resets with each Hello; if it keeps reaching 0 the neighbor flaps), Uptime, SRTT (smooth round-trip time), RTO (retransmit timeout), Q Cnt (packets waiting; it should be 0, a number that stays above 0 points to trouble) and Seq Num.\n\n\"show ip eigrp topology\": the topology table. Example (made-up): \"P 198.51.100.0/24, 1 successors, FD is 3072\" then \"via 192.0.2.2 (3072/2816), GigabitEthernet0/0\". P means Passive, which is normal (A means Active, a problem if it lasts). In the parentheses, the first number is the total metric through that neighbor (the FD for the successor) and the second is the reported distance from that neighbor. \"show ip eigrp topology all-links\" also shows paths that are not feasible successors.\n\n\"show ip route eigrp\": routes with D (internal) or D EX (external) codes and [90/3072] style [AD/metric].\n\n\"show ip eigrp interfaces\" and \"show ip protocols\": which interfaces run EIGRP, K values and passive interfaces.",
+     "keyPoints": [
+      "Neighbors: Hold, Uptime, SRTT, Q Cnt (should be 0)",
+      "Topology: P (passive) good, A (active) means trouble if it persists",
+      "Parentheses: (metric through this neighbor / its reported distance)",
+      "Routes: D internal, D EX external, [AD/metric]",
+      "\"show ip protocols\" for K values, networks and passive interfaces"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The neighbor uptime resets every few minutes. What do you check?",
+       "keyPoints": [
+        "The logs for the reason (hold time expired, retry limit exceeded)",
+        "Interface errors, drops and duplex on the link",
+        "Whether the link is congested or an MTU problem drops larger updates"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ei-vs-ospf",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "Choosing a protocol",
+     "difficulty": "medium",
+     "text": "When would you choose EIGRP over OSPF, or the other way around?",
+     "answer": "Both are good interior routing protocols with fast convergence.\n\nOSPF strengths: an open standard that works in multi-vendor networks, with a well-understood hierarchical design (areas), good tooling and support everywhere, and no vendor lock-in. Its design takes more planning (areas, LSA types, DR elections).\n\nEIGRP strengths: simple to configure and scale in an all-Cisco network, fast convergence with feasible successors, unequal-cost load balancing, flexible summarization on any interface, and low overhead on WAN links. EIGRP was Cisco-proprietary for many years; since RFC 7868 the specification is public, but OSPF is still what you find on non-Cisco equipment.\n\nA sensible interview answer: \"It depends on the equipment and the team. In a mixed-vendor network I would use OSPF. In an all-Cisco network EIGRP is a good fit. What matters most is consistency, good addressing for summarization and the ability to troubleshoot it, so I would follow what the network already uses.\"",
+     "keyPoints": [
+      "OSPF: open standard, multi-vendor, area-based hierarchy",
+      "EIGRP: simple in Cisco networks, unequal-cost balancing, feasible successors",
+      "The decision depends on equipment, team skills and existing design",
+      "Keep one protocol per domain where possible; avoid mutual redistribution",
+      "Both need good addressing and summarization"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The network already runs OSPF everywhere. A new site arrives with Cisco routers. What would you do?",
+       "keyPoints": [
+        "Use OSPF for consistency, unless there is a strong reason not to",
+        "Fewer protocols mean fewer redistribution points and simpler troubleshooting"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-engineer",
+   "id": "net-bgp",
+   "title": "5. BGP",
+   "description": "eBGP and iBGP, session states, path selection, attributes, filtering, route reflectors and fast failure detection.",
+   "questions": [
+    {
+     "id": "bg-overview",
+     "kind": "recall",
+     "area": "bgp",
+     "topic": "BGP",
+     "difficulty": "easy",
+     "text": "What is BGP and where would you find it in an enterprise or government network?",
+     "answer": "BGP (Border Gateway Protocol, version 4) is the routing protocol of the internet. It exchanges reachability information between autonomous systems (AS), which are networks under one administration identified by an AS number. It is a path-vector protocol: each route carries the list of ASes it has crossed (the AS path), which BGP uses to avoid loops and as a decision input. It runs over TCP port 179 between configured neighbors, so BGP needs the neighbors to be reachable first (you configure each peer on purpose; there is no auto-discovery).\n\nUnlike OSPF or EIGRP, BGP is about policy and control more than about the fastest path: it lets you choose which routes you accept and send, and how traffic should enter and leave your network.\n\nWhere you see it: an organization connecting to two internet providers (multi-homing), a customer connecting to a provider's MPLS WAN (the customer router and the provider router often exchange routes with BGP), data centers and very large internal networks. In a typical enterprise job you may run a few BGP sessions, mostly to carriers, and your daily work is checking that the sessions are up and the right prefixes are exchanged.",
+     "keyPoints": [
+      "Path-vector protocol between autonomous systems",
+      "TCP port 179 with manually configured neighbors",
+      "Policy-driven: control what you accept and advertise",
+      "Used for multi-homing, provider WAN connections and large networks",
+      "Day-to-day: check sessions and prefixes"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why not use OSPF with your internet provider?",
+       "keyPoints": [
+        "OSPF is for inside one organization; it does not have policy controls and AS-level loop prevention between organizations",
+        "BGP lets each party filter and influence routes, which is essential between different owners"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bg-ebgp-ibgp",
+     "kind": "recall",
+     "area": "bgp",
+     "topic": "eBGP and iBGP",
+     "difficulty": "medium",
+     "text": "What is the difference between eBGP and iBGP?",
+     "answer": "eBGP is BGP between routers in different autonomous systems, normally on directly connected links. iBGP is BGP between routers in the same AS, used to carry external routes across your own network.\n\nDifferences that matter:\n- Administrative distance: eBGP 20, iBGP 200 (iBGP routes lose to IGP routes).\n- TTL: eBGP packets have a TTL of 1 by default, so peers must be directly connected unless you configure \"ebgp-multihop\". iBGP peers can be many hops apart and are usually peered between loopback addresses.\n- Next hop: eBGP sets the next hop to itself when advertising to another AS. iBGP does not change the next hop by default, so internal routers may be told a next hop (an external peer address) they cannot reach, unless you use \"next-hop-self\" or advertise that link in your IGP.\n- Loop prevention: eBGP rejects routes that contain its own AS in the AS path. iBGP does not add its AS, so it uses a rule: a route learned from one iBGP peer is not passed on to another iBGP peer (split horizon). That is why iBGP needs a full mesh of peers, or route reflectors or confederations.\n- iBGP needs an IGP (or static routes) to reach the neighbors and next hops.",
+     "keyPoints": [
+      "eBGP: different AS; iBGP: same AS",
+      "AD 20 for eBGP, 200 for iBGP",
+      "eBGP TTL 1 (use ebgp-multihop otherwise); iBGP often loopback to loopback",
+      "iBGP keeps the original next hop: use next-hop-self",
+      "iBGP split horizon requires full mesh, route reflectors or confederations"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why does iBGP not change the next hop?",
+       "keyPoints": [
+        "It is meant to carry the exit point information across the AS unchanged",
+        "That is why the IGP must reach the external next hop or you use next-hop-self"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bg-states",
+     "kind": "recall",
+     "area": "bgp",
+     "topic": "BGP session states",
+     "difficulty": "medium",
+     "text": "Describe the BGP neighbor states and what each means when troubleshooting.",
+     "answer": "Idle: the starting state. The router waits for a start event and refuses connections. A neighbor that sits in Idle may have been administratively shut down, have no route to the peer address, or has hit a prefix limit.\nConnect: the router is trying to complete the TCP three-way handshake with the peer on port 179.\nActive: the TCP connection failed or is being retried, so the router keeps trying to open a connection. Despite the name, Active is a bad sign: it usually means the TCP session cannot be established.\nOpenSent: TCP is up and the router sent an OPEN message (with its AS number, hold time and router ID), waiting for the peer's OPEN.\nOpenConfirm: an OPEN was received and accepted, and the router waits for a KEEPALIVE.\nEstablished: the session is up. Routes are exchanged with UPDATE messages and the session is kept alive with KEEPALIVE messages (60 seconds by default, with a 180-second hold time).\n\nNOTIFICATION messages report an error and close the session (for example a bad AS number or hold time).\n\nIn the \"State/PfxRcd\" column of \"show ip bgp summary\", a number (the count of prefixes received) means Established; a word (Idle, Active) shows the state.",
+     "keyPoints": [
+      "Idle, Connect, Active, OpenSent, OpenConfirm, Established",
+      "Active or Connect cycling = the TCP session is not coming up",
+      "OpenSent or OpenConfirm cycling = a problem in the OPEN (AS number, authentication)",
+      "Keepalive 60 seconds, hold time 180 seconds by default",
+      "A number in State/PfxRcd means Established"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A neighbor shows \"Idle (Admin)\". What does that mean?",
+       "keyPoints": [
+        "The neighbor is administratively shut down with the \"neighbor ... shutdown\" command",
+        "Re-enable it with \"no neighbor ... shutdown\""
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bg-active",
+     "kind": "mc",
+     "area": "bgp",
+     "topic": "BGP troubleshooting",
+     "difficulty": "medium",
+     "text": "A BGP neighbor alternates between \"Active\" and \"Idle\" in \"show ip bgp summary\". What is the most likely cause?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The routers disagree about local preference"
+      },
+      {
+       "id": "B",
+       "text": "The AS path is too long"
+      },
+      {
+       "id": "C",
+       "text": "The router cannot establish the TCP connection to the peer (no route, an ACL blocking TCP 179, a wrong neighbor address or source interface)"
+      },
+      {
+       "id": "D",
+       "text": "The peer is sending too many prefixes"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "Active and Connect mean the router is trying to open the TCP connection, and failing. Check reachability to the neighbor address (ping from the correct source, and routing to the peer), that nothing blocks TCP port 179 in either direction, that the neighbor address and update source are the same on both sides, and for eBGP that the peers are directly connected or have ebgp-multihop. Prefix and attribute problems matter only after the session is Established. A max-prefix violation would show as a session that was up and then drops.",
+     "optionNotes": {
+      "A": "Local preference is only used after the session is up.",
+      "B": "AS path length is a route selection factor, not a session problem.",
+      "C": "Correct: the TCP session itself is failing.",
+      "D": "Prefix floods affect an established session, not this state cycle."
+     }
+    },
+    {
+     "id": "bg-path",
+     "kind": "recall",
+     "area": "bgp",
+     "topic": "BGP path selection",
+     "difficulty": "hard",
+     "text": "Explain how BGP chooses the best path among several routes to the same prefix.",
+     "answer": "BGP does not use a single metric. It walks down an ordered list of tie-breakers and stops at the first one that picks a winner. Cisco's order, shortened to the parts you should know:\n1. Highest weight (Cisco-specific, local to the router).\n2. Highest local preference (shared inside the AS; default 100).\n3. Locally originated routes (network, aggregate, redistributed) preferred.\n4. Shortest AS path.\n5. Lowest origin type (IGP, then EGP, then incomplete).\n6. Lowest MED (multi-exit discriminator), by default only compared between paths from the same neighboring AS.\n7. eBGP paths over iBGP paths.\n8. Lowest IGP metric to the next hop.\n9. Then tie-breakers such as the oldest eBGP path, and the lowest router ID.\n\nA common memory aid for the first letters is W-L-O-A-O-M-E-I (weight, local pref, originated, AS path, origin, MED, eBGP over iBGP, IGP metric). A route is only a candidate if its next hop is reachable. \"show ip bgp <prefix>\" shows all paths and marks the best with \">\".",
+     "keyPoints": [
+      "Ordered tie-breakers, not one metric",
+      "Weight (Cisco) first, then local preference (higher wins)",
+      "Then locally originated, shortest AS path, origin, MED (lower wins)",
+      "Then eBGP over iBGP, lowest IGP metric to the next hop, router ID",
+      "Next hop must be reachable"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Which attributes would you use to control outbound and inbound traffic?",
+       "keyPoints": [
+        "Outbound (how you leave): local preference (inside your AS) or weight (one router)",
+        "Inbound (how others reach you): AS-path prepending, MED, and communities your provider honors"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bg-localpref",
+     "kind": "mc",
+     "area": "bgp",
+     "topic": "BGP attributes",
+     "difficulty": "medium",
+     "text": "Your network has two internet providers, A and B. You want all outbound traffic to prefer provider A and use B only if A fails. What do you configure?",
+     "options": [
+      {
+       "id": "A",
+       "text": "A higher MED toward provider A"
+      },
+      {
+       "id": "B",
+       "text": "AS-path prepending on routes learned from provider A"
+      },
+      {
+       "id": "C",
+       "text": "A lower administrative distance on provider B routes"
+      },
+      {
+       "id": "D",
+       "text": "A higher local preference on routes learned from provider A"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "Local preference is the attribute for choosing how traffic leaves your AS: it is shared among your iBGP routers and the highest value wins. Set it higher (for example 200 instead of the default 100) on routes received from provider A. MED and AS-path prepending influence how other networks send traffic toward you (inbound). Changing administrative distance on provider B routes is not how BGP policy is normally done and could create problems.",
+     "optionNotes": {
+      "A": "MED is sent to neighbors to suggest how they should reach you; it does not steer your outbound traffic.",
+      "B": "Prepending routes learned from A would make A look longer and less preferred, the opposite of the goal. Prepending is normally used on routes you advertise, to steer inbound traffic.",
+      "C": "AD is not the normal BGP policy tool, and lower AD would make B preferred.",
+      "D": "Correct: local preference controls outbound path choice inside your AS."
+     }
+    },
+    {
+     "id": "bg-prepend",
+     "kind": "recall",
+     "area": "bgp",
+     "topic": "AS-path prepending",
+     "difficulty": "medium",
+     "text": "What is AS-path prepending and when do you use it?",
+     "answer": "Prepending means adding your own AS number several extra times to the AS path of routes you advertise to a neighbor. Because a shorter AS path is preferred, the longer path looks less attractive to the rest of the internet. It is a simple, widely supported way to steer inbound traffic: for example, prepend your AS two or three times toward provider B, so remote networks prefer to reach you through provider A, and B becomes the backup.\n\nExample configuration (route map applied outbound to the neighbor):\n  route-map PREPEND-B permit 10\n   set as-path prepend 65001 65001 65001\n  neighbor 203.0.113.1 route-map PREPEND-B out\n\nLimits: it is a blunt tool. Remote networks may still prefer the longer path because their local preference or other attributes come first, and it can only add length, not subtract. Providers often offer BGP communities for finer control. You do not prepend other organizations' AS numbers.",
+     "keyPoints": [
+      "Adds your own AS several times to lengthen the path",
+      "Influences INBOUND traffic",
+      "Applied outbound with a route map",
+      "Remote local preference can override it",
+      "Communities offer finer control where the provider supports them"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Prepending toward provider B did not shift traffic. Why might that be?",
+       "keyPoints": [
+        "The remote networks use local preference to prefer provider B's routes (it is compared before AS path length)",
+        "Traffic might also be coming from networks directly connected to B"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bg-network",
+     "kind": "recall",
+     "area": "bgp",
+     "topic": "Advertising routes in BGP",
+     "difficulty": "medium",
+     "text": "How do you advertise a network into BGP, and what are the usual gotchas?",
+     "answer": "The usual way is the \"network\" command, for example:\n  router bgp 65001\n   network 198.51.100.0 mask 255.255.255.0\nThe prefix is advertised only if an exactly matching route exists in the router's routing table (a static route to Null0, a connected route or an IGP route). That is why providers and enterprises often create a static route to Null0 for the summary they own and advertise that.\n\nOther ways: \"aggregate-address\" creates a summary route from more specific routes that exist in the BGP table; \"redistribute\" imports routes from an IGP or static routes (use with care and with filtering, because it can inject too much).\n\nGotchas: the prefix must match the table exactly (mask included) or nothing is advertised; if the underlying route disappears, the advertisement is withdrawn (which can be a good thing); never advertise more than you own; and by default eBGP advertises your routes to every eBGP neighbor, which is why outbound filters are essential.\n\nCheck: \"show ip bgp\" for the entry and \"show ip bgp neighbors <address> advertised-routes\".",
+     "keyPoints": [
+      "\"network\" needs an exact match in the routing table",
+      "A static route to Null0 is a common anchor for owned prefixes",
+      "\"aggregate-address\" summarizes; \"redistribute\" needs filtering",
+      "Advertise only what you own",
+      "Verify with \"advertised-routes\""
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "You entered a \"network\" statement but the provider sees nothing. What do you check?",
+       "keyPoints": [
+        "The exact prefix and mask exist in \"show ip route\"",
+        "The session is Established and an outbound filter or route map does not block it",
+        "\"show ip bgp neighbors <peer> advertised-routes\" shows what you send"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bg-filter",
+     "kind": "recall",
+     "area": "bgp",
+     "topic": "BGP filtering",
+     "difficulty": "hard",
+     "text": "Why and how do you filter BGP routes with a provider?",
+     "answer": "Without filters, BGP trusts whatever the neighbor says and sends whatever it knows. Mistakes or attacks (route leaks, hijacks) can pull internet traffic into your network or break connectivity for others. Filtering is basic safety.\n\nInbound filters (what you accept): reject your own prefixes, private and reserved address space (RFC 1918, bogons), over-long or too-specific prefixes, and anything unexpected. Many enterprises accept only a default route from the provider, or default plus selected prefixes.\n\nOutbound filters (what you advertise): send only your own prefixes. If you are connected to two providers and you advertise everything you learn from one to the other, you become a transit network and carry their traffic. Always advertise only your own address space.\n\nTools: prefix lists (match by prefix and length), route maps (match, then set attributes like local preference or prepending), AS-path filters, and communities (tags such as no-export). Also use a maximum-prefix limit on each neighbor so a flood of routes tears the session down instead of exhausting memory, and MD5 or TCP-AO authentication on the session. After changing a policy, apply it with a soft reset (\"clear ip bgp <peer> soft in\" or \"out\") instead of resetting the session.",
+     "keyPoints": [
+      "Filter inbound and outbound on every external session",
+      "Outbound: only your own prefixes (do not become transit)",
+      "Inbound: block your own, private and bogon space and unexpected prefixes",
+      "Prefix lists, route maps, AS-path filters, communities",
+      "Maximum-prefix limit, authentication, and soft reset after changes"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What does the \"no-export\" community do?",
+       "keyPoints": [
+        "A neighbor that receives the route with this tag will not advertise it to eBGP peers outside its AS",
+        "Used to keep a route local to the neighbor's AS"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bg-nexthop",
+     "kind": "mc",
+     "area": "bgp",
+     "topic": "iBGP next hop",
+     "difficulty": "medium",
+     "text": "Router R1 and R2 are iBGP peers inside AS 65001. R1 learned 198.51.100.0/24 from an external peer at 203.0.113.1 and advertised it to R2. On R2, \"show ip bgp\" shows the route but it is not marked as the best path and the next hop 203.0.113.1 is \"inaccessible\". What is the usual fix?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Change the AS number on R2"
+      },
+      {
+       "id": "B",
+       "text": "Configure \"next-hop-self\" on R1 for the iBGP neighbor, or make the external next hop reachable in the IGP"
+      },
+      {
+       "id": "C",
+       "text": "Increase the hold timer"
+      },
+      {
+       "id": "D",
+       "text": "Disable BGP synchronization on the external peer"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "iBGP does not change the next hop. R2 receives the route with a next hop of 203.0.113.1 (the external peer's address), which it cannot reach, so it cannot use the route. The fix is to have R1 advertise itself as the next hop (\"neighbor <R2> next-hop-self\") or to advertise the external link's subnet into the IGP (as passive) so R2 can reach it. The AS number and hold timer are unrelated to this symptom.",
+     "optionNotes": {
+      "A": "The AS number is correct for iBGP and unrelated to reachability.",
+      "B": "Correct: set next-hop-self on the router at the edge, or carry the link into the IGP.",
+      "C": "A timer does not make an unreachable next hop reachable.",
+      "D": "Synchronization is not the issue and is off by default in modern software."
+     }
+    },
+    {
+     "id": "bg-show",
+     "kind": "recall",
+     "area": "bgp",
+     "topic": "BGP commands",
+     "difficulty": "medium",
+     "text": "Which commands do you use to check BGP, and how do you read \"show ip bgp summary\"?",
+     "answer": "\"show ip bgp summary\" gives one line per neighbor. Example (made-up): Neighbor 203.0.113.1, V 4, AS 64500, MsgRcvd 2105, MsgSent 1987, TblVer 120, InQ 0, OutQ 0, Up/Down 5d02h, State/PfxRcd 842. Read it like this: V is the BGP version; AS is the neighbor's AS number; the message counters should keep growing; InQ and OutQ should be 0 (a queue that stays high means trouble); Up/Down is how long the session has been in its current state (a short time means recent flapping); State/PfxRcd shows a number (prefixes received) when Established, or a word such as Idle or Active when it is not. A number of 0 on an Established session means no routes are received: check the policy.\n\nOther commands: \"show ip bgp\" (the BGP table, with \">\" for the best path and \"*\" for valid), \"show ip bgp <prefix>\" (all paths and attributes), \"show ip bgp neighbors <ip>\" (detailed state, last error, timers; with \"advertised-routes\", \"routes\" (what was accepted) and \"received-routes\" (only with soft-reconfiguration inbound)), \"show ip route bgp\", and \"clear ip bgp <ip> soft in|out\" to re-apply policy without dropping the session.",
+     "keyPoints": [
+      "\"show ip bgp summary\": neighbor, AS, counters, Up/Down, State/PfxRcd",
+      "A number means Established; a word means it is not",
+      "InQ and OutQ should be 0; short Up/Down means flapping",
+      "\"show ip bgp <prefix>\" shows all paths and which is best",
+      "\"clear ip bgp ... soft\" re-applies policy without a reset"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The session is Established with 0 prefixes received. What do you check?",
+       "keyPoints": [
+        "An inbound filter or route map on your side",
+        "Whether the neighbor is advertising anything at all (ask the provider, or check what it should send)",
+        "Address family configuration and the \"network\" statements on the other side"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bg-rr",
+     "kind": "recall",
+     "area": "bgp",
+     "topic": "Route reflectors",
+     "difficulty": "hard",
+     "text": "What problem do route reflectors solve in iBGP?",
+     "answer": "Because an iBGP router will not pass a route learned from one iBGP peer to another iBGP peer, every iBGP router in the AS would need a session with every other one (a full mesh). With n routers that is n(n-1)/2 sessions: 10 routers need 45, 100 routers need 4,950. That does not scale.\n\nA route reflector (RR) is allowed to break the rule: it receives routes from its clients and reflects them to the other clients and to non-client peers. Clients only peer with the reflector (or a pair of them for redundancy), so the number of sessions drops to roughly one or two per router. To prevent loops, reflected routes carry an originator ID and a cluster list, and routers reject routes that already contain their own. Route reflectors should themselves be placed carefully and are often deployed as redundant pairs with the same cluster ID.\n\nThe alternative is confederations (splitting the AS into smaller sub-ASes). In practice route reflectors are the common choice.",
+     "keyPoints": [
+      "iBGP split horizon forces a full mesh",
+      "Full mesh needs n(n-1)/2 sessions",
+      "A route reflector passes routes between its clients",
+      "Originator ID and cluster list prevent loops",
+      "Confederations are the alternative; use redundant reflectors"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How many iBGP sessions does a full mesh of 20 routers need?",
+       "keyPoints": [
+        "20 x 19 / 2 = 190 sessions",
+        "With two route reflectors it can be about 2 sessions per client"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bg-bfd",
+     "kind": "recall",
+     "area": "bgp",
+     "topic": "Detecting failures quickly",
+     "difficulty": "medium",
+     "text": "BGP can take minutes to notice a dead neighbor. How do you speed up failure detection?",
+     "answer": "By default a BGP session is declared dead only when no KEEPALIVE or UPDATE arrives within the hold time (180 seconds, with keepalives every 60). If a link fails but the interface stays up (for example a carrier circuit with a problem further away), BGP can keep using a dead path for up to three minutes.\n\nOptions:\n- Lower the BGP timers (\"neighbor <ip> timers 10 30\"). Simple, but still coarse and adds load.\n- Fast external fallover (default on for directly connected eBGP): the session resets as soon as the interface goes down.\n- BFD (Bidirectional Forwarding Detection): a lightweight protocol that sends very fast hellos between two routers (for example every 300 ms, declaring failure after three misses, so about 1 second). It does not replace BGP; BGP (and OSPF, EIGRP, static route tracking) simply asks BFD to tell it when the path dies. Both ends must support and be configured for BFD (\"neighbor <ip> fall-over bfd\").\n\nFor static routes (which have no neighbor to notice a failure): tie the route to a tracked object (IP SLA ping) so it is withdrawn when the target stops answering.\n\nThe trade-off is stability: too aggressive timers on a flaky circuit cause constant flapping.",
+     "keyPoints": [
+      "Default: 60-second keepalives and 180-second hold time",
+      "Lower BGP timers (coarse) or use fast fallover for directly connected links",
+      "BFD detects failure in about a second or less (timers are configurable) for BGP, OSPF, EIGRP",
+      "IP SLA tracking can withdraw static routes",
+      "Too aggressive settings cause flapping"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Is BFD a routing protocol?",
+       "keyPoints": [
+        "No. It only detects forwarding failures between two devices and notifies the routing protocol",
+        "The routing protocol then reacts (removes routes, resets the neighbor)"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "bg-private",
+     "kind": "mc",
+     "area": "bgp",
+     "topic": "AS numbers",
+     "difficulty": "easy",
+     "text": "Which AS number range is reserved for private use (the 16-bit range)?",
+     "options": [
+      {
+       "id": "A",
+       "text": "100 to 999"
+      },
+      {
+       "id": "B",
+       "text": "1 to 1023"
+      },
+      {
+       "id": "C",
+       "text": "64512 to 65534"
+      },
+      {
+       "id": "D",
+       "text": "65536 to 4199999999"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "Private 16-bit AS numbers are 64512 to 65534, and the 32-bit private range is 4200000000 to 4294967294 (RFC 6996). They are for use inside an organization or between a customer and a provider who does not require a public AS. Providers normally strip private AS numbers before sending routes to the internet. Public AS numbers are assigned by the regional internet registries.",
+     "optionNotes": {
+      "A": "These are public numbers.",
+      "B": "Low numbers are public assignments.",
+      "C": "Correct: 64512 to 65534.",
+      "D": "65536 and up are 32-bit numbers, and the private 32-bit block starts at 4200000000."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-engineer",
+   "id": "net-multicast-qos",
+   "title": "6. Multicast and QoS",
+   "description": "IGMP, PIM, the RPF check and the rendezvous point; QoS marking, queuing, policing and shaping.",
+   "questions": [
+    {
+     "id": "mq-basics",
+     "kind": "recall",
+     "area": "multicast-qos",
+     "topic": "Multicast basics",
+     "difficulty": "easy",
+     "text": "What is multicast, how does it differ from unicast and broadcast, and what address ranges should you know?",
+     "answer": "Unicast is one sender to one receiver. Broadcast is one sender to everyone on the local segment. Multicast is one sender to a group of interested receivers: the source sends a single stream, and the network copies it only where there are receivers. That saves bandwidth for things like video distribution, market data, software distribution and some voice paging.\n\nIPv4 multicast uses class D addresses, 224.0.0.0 to 239.255.255.255 (224.0.0.0/4). Know these blocks: 224.0.0.0/24 is link-local control traffic that routers never forward (224.0.0.1 all hosts, 224.0.0.2 all routers, 224.0.0.5 and .6 OSPF, 224.0.0.9 RIPv2, 224.0.0.10 EIGRP, 224.0.0.13 PIM, 224.0.0.18 VRRP); 232.0.0.0/8 is for source-specific multicast; 239.0.0.0/8 is administratively scoped (the private multicast space for use inside an organization).\n\nOn Ethernet, a multicast IP address maps to a MAC address starting with 01:00:5e followed by the low 23 bits of the IP address. Hosts join groups with IGMP; routers build distribution trees with PIM.",
+     "keyPoints": [
+      "Multicast = one stream to a group, copied only where needed",
+      "Range 224.0.0.0/4; 224.0.0.0/24 is link-local, never forwarded",
+      "239.0.0.0/8 is private (administratively scoped); 232.0.0.0/8 is SSM",
+      "Layer 2 mapping: 01:00:5e plus the low 23 bits",
+      "Hosts use IGMP to join; routers use PIM between them"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Which multicast addresses do OSPF and EIGRP use?",
+       "keyPoints": [
+        "OSPF: 224.0.0.5 (all OSPF routers) and 224.0.0.6 (DR and BDR)",
+        "EIGRP: 224.0.0.10"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mq-igmp",
+     "kind": "recall",
+     "area": "multicast-qos",
+     "topic": "IGMP",
+     "difficulty": "medium",
+     "text": "What does IGMP do and how do the versions differ?",
+     "answer": "IGMP (Internet Group Management Protocol) is how hosts tell their local router which multicast groups they want to receive. A host sends a membership report for the group, and the router starts forwarding that group onto the segment. A router acts as the querier and periodically sends general queries (to 224.0.0.1) to find out which groups still have listeners. IGMP is its own IP protocol (protocol number 2).\n\nVersions: IGMPv1 has no way to leave a group, so the router has to time the membership out. IGMPv2 adds an explicit Leave Group message (to 224.0.0.2), a faster leave, and querier election (the router with the lowest IP address becomes the querier). IGMPv3 adds source filtering, so a host can say \"give me group G only from source S\", which is what source-specific multicast (SSM) needs.\n\nIGMP works only between hosts and their first-hop router. Between routers, PIM carries the information.",
+     "keyPoints": [
+      "Hosts report group membership to the local router",
+      "A querier sends general queries to 224.0.0.1",
+      "v2 adds leave messages and querier election; v3 adds source filtering",
+      "IGMP is IP protocol 2",
+      "IGMP is host-to-router; PIM is router-to-router"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A host does not receive a multicast stream although the source is sending. How does IGMP figure in the checks?",
+       "keyPoints": [
+        "Check that the host sends membership reports and the router sees them: \"show ip igmp groups\"",
+        "Check IGMP versions are compatible and a querier exists on the VLAN",
+        "Check IGMP snooping on the switches is not blocking the group"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mq-snooping",
+     "kind": "mc",
+     "area": "multicast-qos",
+     "topic": "IGMP snooping",
+     "difficulty": "medium",
+     "text": "What does IGMP snooping do on a switch?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Converts multicast into unicast between VLANs"
+      },
+      {
+       "id": "B",
+       "text": "Blocks all multicast traffic from untrusted ports"
+      },
+      {
+       "id": "C",
+       "text": "Encrypts multicast traffic between hosts"
+      },
+      {
+       "id": "D",
+       "text": "Listens to IGMP messages so the switch sends multicast only to ports with interested receivers instead of flooding it to every port in the VLAN"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "Without snooping, a layer 2 switch treats multicast like broadcast and floods it to every port in the VLAN. With IGMP snooping, the switch watches the IGMP reports and queries that cross it and builds a table of which ports have listeners for which groups, then forwards the stream only there. A VLAN that has no multicast router needs an IGMP querier configured on the switch so memberships keep refreshing. The feature is on by default on most Cisco switches.",
+     "optionNotes": {
+      "A": "It does not convert multicast to unicast.",
+      "B": "It filters delivery, it does not block by trust level.",
+      "C": "Snooping does not encrypt anything.",
+      "D": "Correct: it limits multicast to ports that asked for it."
+     }
+    },
+    {
+     "id": "mq-pim",
+     "kind": "recall",
+     "area": "multicast-qos",
+     "topic": "PIM",
+     "difficulty": "medium",
+     "text": "What is PIM and what are its modes?",
+     "answer": "PIM (Protocol Independent Multicast) builds the multicast distribution trees between routers. \"Protocol independent\" means it uses the existing unicast routing table (from OSPF, EIGRP, BGP or static routes) to learn where sources are, instead of running its own routing protocol. PIM is IP protocol 103, with hellos to 224.0.0.13.\n\nModes:\n- Dense mode: assume everyone wants the traffic. Flood the stream everywhere, and let routers without receivers send prune messages. Simple, but wasteful, and rarely used today.\n- Sparse mode: traffic is forwarded only where a receiver explicitly asks for it (a join). It uses a Rendezvous Point (RP) as the meeting point for sources and receivers. This is the standard choice.\n- Source-specific multicast (SSM): receivers name both the group and the source (IGMPv3, range 232.0.0.0/8), so no RP is needed.\n- Bidirectional PIM: a shared tree for many-to-many applications.\n\nEnable it per interface (\"ip pim sparse-mode\") and turn on multicast routing (\"ip multicast-routing\"). Verify neighbors with \"show ip pim neighbor\" and routes with \"show ip mroute\".",
+     "keyPoints": [
+      "Builds trees between routers using the unicast routing table",
+      "IP protocol 103, hellos to 224.0.0.13",
+      "Dense: flood and prune. Sparse: explicit joins through an RP",
+      "SSM uses source and group; no RP needed",
+      "Check \"show ip pim neighbor\" and \"show ip mroute\""
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why must unicast routing work before multicast does?",
+       "keyPoints": [
+        "PIM uses the unicast table for the reverse path check (RPF) and to find the source and the RP",
+        "A unicast routing problem shows up as multicast failure"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mq-rpf",
+     "kind": "recall",
+     "area": "multicast-qos",
+     "topic": "Reverse path forwarding",
+     "difficulty": "hard",
+     "text": "What is the RPF check and why does it cause multicast problems?",
+     "answer": "Reverse Path Forwarding (RPF) is the loop-prevention rule of multicast. When a multicast packet arrives, the router looks at the packet's source address and checks its unicast routing table: \"which interface would I use to send traffic back to this source?\" If the packet arrived on that interface, the RPF check passes and the packet is forwarded out the other interfaces in the tree. If it arrived on any other interface, the router drops it, because it is probably a duplicate or a loop.\n\nSo multicast packets travel away from the source and are accepted only on the interface that is the best unicast path back to the source (or to the RP, for shared-tree traffic).\n\nTypical failure: the unicast routing path to the source differs from the path the multicast actually takes (for example because of equal-cost paths, a tunnel, a static route or asymmetric routing), so packets arrive on the \"wrong\" interface and are dropped. Fixes: correct the unicast routing, or add a static multicast route (\"ip mroute\") that tells the router where to expect the source's traffic. Tools: \"show ip rpf <source>\", and the \"RPF failures\" counters in \"show ip mroute count\".",
+     "keyPoints": [
+      "Accept a multicast packet only on the interface leading back to the source",
+      "Prevents loops and duplicate streams",
+      "RPF failure = packets dropped because they arrived on a different interface",
+      "Causes: asymmetric or equal-cost paths, tunnels, static routes",
+      "\"show ip rpf <source>\"; fix routing or add \"ip mroute\""
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you check the RPF interface for a source?",
+       "keyPoints": [
+        "\"show ip rpf 198.51.100.20\" shows the interface and neighbor the router would use toward that source",
+        "Compare it with the interface the stream actually arrives on"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mq-rp-trees",
+     "kind": "recall",
+     "area": "multicast-qos",
+     "topic": "PIM sparse mode and the RP",
+     "difficulty": "hard",
+     "text": "Explain the rendezvous point and the shared tree versus the source tree in PIM sparse mode.",
+     "answer": "In sparse mode receivers and sources do not know about each other, so they meet at a Rendezvous Point (RP), a router chosen for each group range.\n\n1. A receiver sends an IGMP join. Its last-hop router sends a PIM (*,G) join hop by hop toward the RP, building the shared tree (RPT) rooted at the RP. The (*,G) means \"any source for group G\".\n2. A source starts sending. Its first-hop router wraps the first packets in unicast PIM Register messages to the RP. The RP then joins a source-specific path (S,G) toward the source and the stream arrives at the RP.\n3. The RP forwards the stream down the shared tree to receivers.\n4. A last-hop router that notices the stream can switch to the shortest path tree (SPT): it sends an (S,G) join directly toward the source, takes the better path, and prunes itself off the shared tree. On Cisco routers the switch happens at the first packet by default.\n\nThe RP can be configured statically, learned with Auto-RP (Cisco) or BSR (standard), and anycast RP with MSDP gives redundancy. If the RP is missing or unreachable, new sources and receivers cannot find each other.",
+     "keyPoints": [
+      "Receivers send (*,G) joins toward the RP: shared tree",
+      "Sources register with the RP",
+      "Last-hop router can switch to the (S,G) shortest path tree",
+      "RP learned statically, by Auto-RP or by BSR",
+      "Check \"show ip pim rp mapping\" and \"show ip mroute\""
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What do (*,G) and (S,G) mean in \"show ip mroute\"?",
+       "keyPoints": [
+        "(*,G): any source for group G, on the shared tree toward the RP",
+        "(S,G): traffic from a specific source S for group G, on the shortest path tree"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mq-sparse",
+     "kind": "mc",
+     "area": "multicast-qos",
+     "topic": "PIM sparse mode",
+     "difficulty": "medium",
+     "text": "In PIM sparse mode, a new receiver joins group 239.1.1.1. Toward where does its last-hop router send the first PIM join?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Toward the rendezvous point (RP) for that group"
+      },
+      {
+       "id": "B",
+       "text": "To the default gateway"
+      },
+      {
+       "id": "C",
+       "text": "To 224.0.0.1"
+      },
+      {
+       "id": "D",
+       "text": "Toward the multicast source"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "In sparse mode the receiver's router does not know the source. It sends a (*,G) join toward the RP for that group, building the shared tree. After the first packets arrive, the router can learn the source and switch to the shortest path tree with an (S,G) join toward the source. Joins are sent hop by hop to the next PIM neighbor toward the RP, not to a default gateway, and 224.0.0.1 is the all-hosts group used by IGMP queries.",
+     "optionNotes": {
+      "A": "Correct: the first join goes toward the RP.",
+      "B": "Joins follow the RPF path to the RP, not to a default gateway.",
+      "C": "224.0.0.1 is the all-hosts address, not a join target.",
+      "D": "The source is unknown at first; it is learned from the traffic."
+     }
+    },
+    {
+     "id": "mq-qos",
+     "kind": "recall",
+     "area": "multicast-qos",
+     "topic": "QoS basics",
+     "difficulty": "medium",
+     "text": "What is QoS, and what are its main building blocks?",
+     "answer": "Quality of Service lets the network treat traffic differently when there is not enough bandwidth, so that important or delay-sensitive traffic such as voice gets through while less important traffic waits or is dropped. It does not create bandwidth; it decides who suffers when links are congested. Voice and video are sensitive to delay, jitter (variation in delay) and loss; file transfers are not.\n\nBuilding blocks, in order:\n1. Classification: identify the traffic (by ACL, port, protocol, application recognition, or an existing marking).\n2. Marking: set a value in the packet so every later device can recognize the class: DSCP in the IP header (6 bits), CoS in the 802.1Q tag (3 bits) at layer 2.\n3. Queuing and scheduling: put classes in different queues. A low-latency queue (LLQ, strict priority) is used for voice; class-based weighted fair queuing (CBWFQ) gives other classes guaranteed shares.\n4. Congestion avoidance: WRED starts dropping lower-priority packets early so TCP flows slow down before queues overflow.\n5. Policing and shaping: limit traffic to a rate (see the policing and shaping card).\n\nBest practice: mark as close to the source as possible and trust markings only from devices you control (the \"trust boundary\", often the IP phone or the access switch), and apply a consistent policy end to end. Check with \"show policy-map interface\".",
+     "keyPoints": [
+      "Prioritizes traffic only when there is congestion",
+      "Classify, mark, queue, avoid congestion, police or shape",
+      "DSCP at layer 3 (6 bits) and CoS at layer 2 (3 bits)",
+      "LLQ (priority queue) for voice; CBWFQ for guaranteed shares",
+      "Mark near the source, set a trust boundary, keep policy consistent"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Where do you set the trust boundary?",
+       "keyPoints": [
+        "At the device you control closest to the user, for example the access switch or the IP phone",
+        "Remark or ignore markings that arrive from untrusted devices"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mq-dscp",
+     "kind": "mc",
+     "area": "multicast-qos",
+     "topic": "DSCP markings",
+     "difficulty": "medium",
+     "text": "Which DSCP value is normally used for voice media (the RTP audio stream)?",
+     "options": [
+      {
+       "id": "A",
+       "text": "EF (46)"
+      },
+      {
+       "id": "B",
+       "text": "AF41 (34)"
+      },
+      {
+       "id": "C",
+       "text": "CS3 (24)"
+      },
+      {
+       "id": "D",
+       "text": "Default (0)"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "EF (Expedited Forwarding), decimal 46, is the standard marking for voice bearer traffic and is serviced by a strict-priority queue. AF41 (34) is commonly used for interactive video, CS3 (24, and AF31 in some designs) is commonly used for call signaling, and 0 (default, best effort) is for everything not otherwise classified. Match your organization's QoS policy, since markings are a convention shared by the devices.",
+     "optionNotes": {
+      "A": "Correct: voice media is EF, 46.",
+      "B": "AF41 is typically interactive video.",
+      "C": "CS3 is typically call signaling (SIP, SCCP), not the audio.",
+      "D": "Default would put voice in the same queue as bulk data."
+     }
+    },
+    {
+     "id": "mq-police-shape",
+     "kind": "recall",
+     "area": "multicast-qos",
+     "topic": "Policing and shaping",
+     "difficulty": "medium",
+     "text": "What is the difference between policing and shaping?",
+     "answer": "Both limit traffic to a configured rate, but they react to excess traffic differently.\n\nPolicing drops (or re-marks to a lower class) the traffic that exceeds the rate. It does not buffer, so it adds no delay, but it can cause drops and TCP retransmissions in bursts. It can be applied inbound or outbound and is typical for enforcing what a customer may send in, or limiting a class.\n\nShaping buffers the excess traffic in a queue and sends it later at the configured rate. That smooths the traffic and avoids drops (up to the buffer size) but adds delay and jitter, and it only works outbound. A typical use: a WAN circuit that is 50 Mbps but is delivered on a 1 Gbps Ethernet handoff. The router shapes to 50 Mbps so that the router's own queues and priorities decide what is delayed, instead of the provider's policer dropping packets at random.\n\nRule of thumb: police when you want to enforce a limit, shape when you want to stay below the provider's limit.",
+     "keyPoints": [
+      "Policing: drop or re-mark excess, no buffering, no added delay",
+      "Shaping: buffer and delay excess, smoother, outbound only",
+      "Shape toward a provider's committed rate so your QoS stays in control",
+      "Policing can cause bursty TCP loss",
+      "Verify with \"show policy-map interface\""
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A 1 Gbps handoff with a 100 Mbps committed rate shows poor voice quality during peaks. What would you do?",
+       "keyPoints": [
+        "Shape outbound traffic to 100 Mbps and apply LLQ for voice inside the shaper",
+        "Check that markings are preserved across the carrier network",
+        "Check \"show policy-map interface\" for drops in each class"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-engineer",
+   "id": "net-wan",
+   "title": "7. WAN and circuits",
+   "description": "T1 and DS3, multiplexers, demarc and loopbacks, alarms, serial links, MPLS, Ethernet circuits, working with carriers and redundancy.",
+   "questions": [
+    {
+     "id": "wn-overview",
+     "kind": "recall",
+     "area": "wan",
+     "topic": "WAN basics",
+     "difficulty": "easy",
+     "text": "What kinds of WAN connections exist and how are they different from a LAN?",
+     "answer": "A LAN is a network you own inside a building or campus. A WAN connects sites over distance, usually using circuits and services you lease from a carrier, so you do not control the path, you rely on the provider's equipment and you are bound by the service agreement (bandwidth, availability, repair times).\n\nCommon WAN types:\n- Leased lines and TDM circuits (T1, DS3 and similar): dedicated, fixed bandwidth, predictable and very reliable, but expensive per megabit and mostly legacy.\n- Metro Ethernet and Ethernet over fiber: Ethernet handed off by the carrier, from 10 Mbps to 100 Gbps, the common choice now.\n- MPLS VPN (layer 3 VPN): the carrier connects all your sites in a private routed cloud with QoS options.\n- Internet circuits with VPN (IPsec) or SD-WAN: cheap and flexible, with less guaranteed performance.\n- Wireless, satellite and cellular backup for remote locations.\n\nWAN work is different from LAN work: you troubleshoot with the carrier (tickets, circuit IDs, loopback tests), you monitor bandwidth and latency, and many problems are on equipment you do not own.",
+     "keyPoints": [
+      "LAN: owned, short distance. WAN: leased, long distance, carrier-dependent",
+      "Leased and TDM circuits, Metro Ethernet, MPLS VPN, internet VPN, wireless",
+      "Service agreement defines bandwidth and repair times",
+      "Troubleshooting involves carrier tickets and circuit IDs",
+      "Monitor bandwidth, latency and errors"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why do WAN links need QoS more than LAN links?",
+       "keyPoints": [
+        "WAN bandwidth is much smaller and more expensive than LAN bandwidth, so congestion happens there first",
+        "Voice and critical traffic must be protected when the link fills up"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wn-t1-ds3",
+     "kind": "recall",
+     "area": "wan",
+     "topic": "T1 and DS3",
+     "difficulty": "medium",
+     "text": "Explain T1, DS1, DS0 and DS3. How do they relate?",
+     "answer": "The digital signal hierarchy in North America:\n- DS0: one 64 kbps channel (one digitized voice call).\n- DS1 (carried on a T1 line): 24 DS0 channels = 1.536 Mbps of payload plus 8 kbps of framing = 1.544 Mbps total.\n- DS3 (carried on a T3 line): 28 DS1s = 672 DS0s, 44.736 Mbps.\nOutside North America the equivalent of a T1 is the E1: 2.048 Mbps, 32 time slots (30 for traffic).\n\nA T1 uses two copper pairs (transmit and receive). Typical settings you must match with the carrier: framing (ESF is common; D4 is older) and line coding (B8ZS is common; AMI is older). A framing or line coding mismatch gives errors and frame or signal loss; wrong clocking gives slips. A T1 can be split into channels (a \"fractional T1\") or used as a single clear-channel 1.544 Mbps pipe.\n\nOptical carriers (SONET) run faster: OC-3 is 155.52 Mbps, OC-12 is 622.08 Mbps and OC-48 is about 2.5 Gbps.",
+     "keyPoints": [
+      "DS0 = 64 kbps; DS1 (T1) = 24 DS0s = 1.544 Mbps",
+      "DS3 (T3) = 28 T1s = 672 DS0s = 44.736 Mbps",
+      "E1 = 2.048 Mbps, 32 slots (30 usable)",
+      "Framing (ESF or D4) and line coding (B8ZS or AMI) must match the carrier",
+      "OC-3 155.52, OC-12 622.08 Mbps"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A T1 is up but shows errors and slips. What would you check?",
+       "keyPoints": [
+        "Framing and line coding match what the carrier delivers",
+        "Clock source (line clock from the carrier, not internal)",
+        "Cabling, smartjack and the loop from the carrier"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wn-ds3",
+     "kind": "mc",
+     "area": "wan",
+     "topic": "T1 and DS3",
+     "difficulty": "easy",
+     "text": "How many T1 (DS1) circuits fit in a DS3?",
+     "options": [
+      {
+       "id": "A",
+       "text": "672"
+      },
+      {
+       "id": "B",
+       "text": "4"
+      },
+      {
+       "id": "C",
+       "text": "24"
+      },
+      {
+       "id": "D",
+       "text": "28"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "A DS3 carries 28 DS1s (T1s), which equals 672 DS0 channels of 64 kbps each (28 x 24), for a total of 44.736 Mbps. 24 is the number of DS0 channels in one T1. 672 is the DS0 count in a DS3, not the T1 count.",
+     "optionNotes": {
+      "A": "672 counts DS0 channels, not T1 circuits.",
+      "B": "Four is the number of DS1s in a DS2, an older level.",
+      "C": "24 is the DS0 channels inside one T1.",
+      "D": "Correct: 28 T1s in one DS3."
+     }
+    },
+    {
+     "id": "wn-mux",
+     "kind": "recall",
+     "area": "wan",
+     "topic": "Multiplexers",
+     "difficulty": "medium",
+     "text": "What is a multiplexer and where do you encounter one on a WAN?",
+     "answer": "A multiplexer (mux) combines several lower-speed signals into one higher-speed signal, and separates them again at the far end, so many channels share one physical path.\n\nTime-division multiplexing (TDM) gives each channel a fixed time slot in a repeating frame. Examples: a channel bank splits a T1 into 24 DS0 channels for phones or data; an M13 multiplexer combines 28 T1s into one DS3 (M13 stands for multiplexing DS1 to DS2 to DS3); SONET add-drop multiplexers (ADMs) place and pull lower-rate circuits onto a fiber ring (OC-3, OC-12, OC-48) so a site can drop off some circuits and pass the rest through. Wavelength-division multiplexing (WDM) puts many light colors on one fiber.\n\nOperational points: each channel keeps its own bandwidth (no sharing of unused capacity in plain TDM), clocking and timing must be consistent across the chain, an alarm on the multiplexer tells you which tributary or line failed, and when something breaks you check the mux's alarm and status display and test with loopbacks. Many older government and carrier networks still use TDM equipment alongside newer Ethernet transport.",
+     "keyPoints": [
+      "Combines many low-speed channels onto one higher-speed path",
+      "TDM: fixed time slots (channel banks, M13, SONET ADM)",
+      "WDM: many wavelengths on one fiber",
+      "Timing and clocking must be consistent",
+      "Troubleshoot with the mux alarm panel and loopbacks"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How would you tell whether a failure is on a tributary (one T1) or on the DS3 line?",
+       "keyPoints": [
+        "One T1 alarm with the DS3 healthy points to that tributary or its cabling",
+        "DS3 line alarms (loss of signal or frame) with every T1 down point to the line side or the carrier"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wn-demarc",
+     "kind": "recall",
+     "area": "wan",
+     "topic": "Demarcation point",
+     "difficulty": "medium",
+     "text": "What is the demarc, and what do a smartjack and a CSU/DSU do?",
+     "answer": "The demarcation point (demarc) is where the carrier's responsibility ends and yours begins, typically a jack or a box at the customer's building (an NID or a smartjack for a T1; an Ethernet handoff on a fiber circuit). The carrier is responsible for the circuit up to the demarc. You are responsible for the cabling and equipment beyond it, and the carrier will usually not troubleshoot your side.\n\nA smartjack (network interface unit) is the carrier's test device at the demarc. It lets the carrier loop the circuit back remotely from their office, to prove the circuit works up to your building without sending a technician.\n\nA CSU/DSU is the customer-side device that terminates a digital circuit. The CSU handles line termination, protection and loopbacks; the DSU converts between the line format and the router's serial or Ethernet interface, and provides clocking. Many routers have the CSU/DSU built into a T1 interface card.\n\nWhy it matters in troubleshooting: if the carrier can loop the smartjack and see their signal return, the circuit is fine to your door and the fault is on your side (cable, CSU/DSU, router interface). If they cannot, you open a ticket for them to fix.",
+     "keyPoints": [
+      "Demarc = boundary of carrier and customer responsibility",
+      "Smartjack lets the carrier loop the circuit remotely",
+      "CSU/DSU terminates the circuit and provides clocking and loopbacks",
+      "Carrier loop passes: look at your side. Fails: ticket for the carrier",
+      "Label and document the demarc location and circuit ID"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Who is responsible when a T1 fails between the smartjack and your router?",
+       "keyPoints": [
+        "You are: the wiring and equipment beyond the demarc belong to the customer",
+        "Prove it with a loopback at the smartjack before blaming your own gear or the carrier"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wn-loopback",
+     "kind": "recall",
+     "area": "wan",
+     "topic": "Loopback testing",
+     "difficulty": "medium",
+     "text": "Explain how loopback tests are used to find where a circuit is broken.",
+     "answer": "A loopback sends the signal back where it came from. By looping at one point at a time and checking whether your own test pattern or traffic returns, you narrow the fault to a segment.\n\nTypical order for a failed T1 or other point-to-point circuit:\n1. Local: loop your own interface (or a plug in the port) to prove the router interface and cable are fine.\n2. Your side of the demarc: loop at the CSU/DSU or smartjack to test your cabling and equipment up to the carrier hand-off.\n3. The carrier loops the smartjack at your end: if their signal returns, the carrier circuit reaches your building.\n4. Loop at the far end and at points in between (the far smartjack, the carrier's office equipment) to isolate the failing segment.\n5. Compare results with the far site, which does the same.\n\nOn a Cisco router the controller or serial interface can be placed in loopback (for example \"loopback\" under the T1 controller, or a line loopback requested through the CSU/DSU) and you test with ping or bit-error test patterns. Always remember to remove loopbacks afterwards, and coordinate: a looped interface takes the circuit out of service, so you do it in a maintenance window or with permission, and the carrier must know you are testing.",
+     "keyPoints": [
+      "Loop one point at a time and see whether the signal returns",
+      "Work outward: your interface, your CSU/DSU, the smartjack, the carrier, the far end",
+      "Compare results with the other end",
+      "Looped circuits are out of service: coordinate first",
+      "Remove loopbacks when you finish"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The circuit shows looped (interface says \"looped\") but you did not configure a loopback. Why?",
+       "keyPoints": [
+        "The carrier or the far end may have put a loop on the circuit for testing or left one behind",
+        "Call to confirm and have it removed; it also happens when a carrier test is not cleared"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wn-alarms",
+     "kind": "mc",
+     "area": "wan",
+     "topic": "T1 alarms",
+     "difficulty": "medium",
+     "text": "A router's T1 controller reports a \"yellow alarm\" (remote alarm indication). What does it mean?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The line is fine, but the cable is too long"
+      },
+      {
+       "id": "B",
+       "text": "The circuit is carrying an unframed all-ones signal, usually sent when the equipment upstream lost its input"
+      },
+      {
+       "id": "C",
+       "text": "Your receiver sees a loss of signal from the carrier"
+      },
+      {
+       "id": "D",
+       "text": "The far end is reporting that it has lost the signal or framing coming from your direction"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "T1 alarms: Red alarm (also LOS or LOF) is a local alarm: your equipment is not receiving a usable signal or framing. Yellow alarm (remote alarm indication, RAI) means the device at the other end has a red alarm, in other words it is not receiving your signal properly, so the problem is in the path from you to them. Blue alarm (AIS) is an unframed all-ones signal sent downstream by equipment that has lost its input; it tells you the problem is upstream, not on your span. Reading which alarm appears on which end helps decide which direction of the circuit is broken, and it is the information the carrier needs on a ticket.",
+     "optionNotes": {
+      "A": "Cable length produces errors, not a yellow alarm.",
+      "B": "That describes a blue alarm (AIS).",
+      "C": "That describes a red alarm (local loss of signal).",
+      "D": "Correct: yellow means the far end has a red alarm for the signal it receives from you."
+     }
+    },
+    {
+     "id": "wn-serial",
+     "kind": "mc",
+     "area": "wan",
+     "topic": "Interface status",
+     "difficulty": "medium",
+     "text": "A router shows \"Serial0/0/0 is up, line protocol is down\". What does this tell you?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The physical layer is working, but the data link layer is not (for example an encapsulation mismatch, no keepalives from the far end, clocking problems or the far end is down)"
+      },
+      {
+       "id": "B",
+       "text": "The interface has been shut down by an administrator"
+      },
+      {
+       "id": "C",
+       "text": "The interface is working normally"
+      },
+      {
+       "id": "D",
+       "text": "There is no physical signal on the line"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "The first status is layer 1 and the second is layer 2. \"Up, line protocol down\" means the router detects a signal, but the layer 2 protocol is failing: keepalives are not being received, the two ends use different encapsulations (HDLC versus PPP), clocking is wrong, or the far-end router is down or misconfigured. \"Down, down\" means no physical connection or signal (cable, CSU/DSU, carrier). \"Administratively down\" means someone used \"shutdown\". On a T1 also check the controller state with \"show controllers t1\".",
+     "optionNotes": {
+      "A": "Correct: layer 1 detected, layer 2 failing.",
+      "B": "An administrative shutdown is shown as \"administratively down\".",
+      "C": "A healthy interface shows up and up.",
+      "D": "No signal would be \"down, down\"."
+     }
+    },
+    {
+     "id": "wn-encap",
+     "kind": "recall",
+     "area": "wan",
+     "topic": "Serial encapsulation",
+     "difficulty": "medium",
+     "text": "What are HDLC and PPP on a serial link, and what do you need to match?",
+     "answer": "Serial point-to-point links need a layer 2 encapsulation, and both ends must use the same one.\n\nHDLC: on Cisco routers the default is Cisco's own HDLC, which is not compatible with other vendors' HDLC and has no authentication. It is simple and has low overhead.\n\nPPP (Point-to-Point Protocol): the standard, so it works between different vendors. It adds authentication (PAP, which sends the password in clear text, or CHAP, which uses a challenge and hashed response and is much better), link quality monitoring, compression options and multilink PPP (bundling several links into one). Typical setup:\n  interface Serial0/0/0\n   encapsulation ppp\n   ppp authentication chap\n\nTroubleshooting: if one end is HDLC and the other PPP, the interface shows \"up, line protocol down\". Use \"show interfaces serial\" to see the encapsulation and, with PPP, the LCP and IPCP states (\"LCP Open\" and \"IPCP Open\" mean the link is negotiated). Older WAN encapsulations such as Frame Relay and X.25 are legacy and rare now.",
+     "keyPoints": [
+      "Both ends must use the same encapsulation",
+      "Cisco HDLC is the default and proprietary",
+      "PPP is the standard: CHAP authentication, multilink, LCP and IPCP",
+      "A mismatch gives up/down status",
+      "Check with \"show interfaces serial\""
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "PPP authentication fails on a new link. What do you check?",
+       "keyPoints": [
+        "Same authentication method on both ends (CHAP or PAP)",
+        "Usernames and passwords match: the password is the same on both routers, and each side has the other's hostname as username",
+        "\"debug ppp authentication\" shows the exchange (use carefully)"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wn-mpls",
+     "kind": "recall",
+     "area": "wan",
+     "topic": "MPLS VPN",
+     "difficulty": "hard",
+     "text": "Explain MPLS layer 3 VPNs as a customer of a carrier would see them, and the basic terms.",
+     "answer": "An MPLS VPN is a private routed network built by a carrier on top of its shared backbone. The carrier keeps each customer's routing separate, so customers see something like one big private router connecting all their sites.\n\nTerms:\n- CE (customer edge): your router at a site.\n- PE (provider edge): the carrier router the CE connects to.\n- P (provider): the carrier's core routers, which switch packets by label and know nothing about customer routes.\n- Labels: short tags that MPLS adds to packets so the core forwards by label (swap, swap, remove) instead of looking up IP addresses at every hop.\n- VRF: a separate virtual routing table on the PE, one for each customer, so overlapping address ranges do not clash. Route distinguishers and route targets keep customer routes apart and decide which sites share routes.\n\nWhat you configure: the CE and PE exchange routes with a routing protocol, a static route, OSPF, EIGRP or most often eBGP. The carrier's PEs carry the routes between each other with MP-BGP. QoS: the carrier can honor your DSCP markings in a few service classes (check the service agreement), so you map your own classes to theirs.\n\nTroubleshooting: from the customer side the question is whether the CE-PE link is up and the routing session is Established, whether your site's prefixes are being received at the other sites, and whether the carrier sees the same. The rest is the carrier's ticket.",
+     "keyPoints": [
+      "Carrier-built private routed network, separate per customer",
+      "CE (yours), PE (carrier edge), P (carrier core)",
+      "MPLS labels in the core; VRFs separate customers",
+      "CE-PE routing with static, OSPF, EIGRP or BGP; MP-BGP between PEs",
+      "Map your QoS classes to the carrier's classes"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Two of your sites cannot reach each other over the MPLS WAN, but both reach the internet. Where do you start?",
+       "keyPoints": [
+        "Check the CE-PE session and routes at both sites (\"show ip bgp summary\", \"show ip route\")",
+        "See whether each site receives the other's prefix; if not, open a ticket with the carrier with both circuit IDs and the evidence"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wn-metro",
+     "kind": "recall",
+     "area": "wan",
+     "topic": "Ethernet circuits",
+     "difficulty": "medium",
+     "text": "What should you know about Ethernet circuits from a carrier (Metro Ethernet)?",
+     "answer": "A carrier delivers an Ethernet service over fiber (or sometimes copper or radio) and hands it off at your site on a standard port such as 1000BASE-LX or 10GBASE-LR, usually on a small box called a network interface device (NID).\n\nService types (Metro Ethernet Forum terms): E-Line is a point-to-point circuit between two sites (like a leased line), E-LAN is a multipoint layer 2 service that behaves like one big switch across sites, and E-Access provides a connection to another provider.\n\nPractical points:\n- Speed and duplex: some handoffs are fixed and need your port set to match; many are auto.\n- VLAN tags: some services are delivered tagged with a VLAN ID you must use, and some carriers carry your own VLAN tags inside theirs (Q-in-Q). Get the details in writing.\n- MTU: your frames may need to be a bit smaller or the carrier must support larger ones; tagging eats into the MTU.\n- Bandwidth: the handoff may be 1 Gbps while the contracted rate is 100 Mbps. Shape to the contracted rate so your QoS works (see the shaping card).\n- Your own layer 2: do not extend spanning tree across a carrier circuit without agreement; and the carrier may block or pass protocols like CDP, LLDP or BPDUs differently.\n- Testing: ask for or run a throughput test (such as RFC 2544 or Y.1564) when the circuit is turned up.",
+     "keyPoints": [
+      "E-Line (point to point), E-LAN (multipoint), standard Ethernet handoff on a NID",
+      "Confirm speed, duplex, VLAN tagging and MTU in writing",
+      "Contracted rate may be lower than the port speed: shape",
+      "Be careful extending layer 2 and spanning tree over carrier links",
+      "Acceptance test when the circuit is turned up"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A new carrier Ethernet circuit is up but traffic does not pass. What do you check?",
+       "keyPoints": [
+        "Whether the carrier expects a specific VLAN tag or untagged traffic",
+        "Speed and duplex settings and light levels on the fiber",
+        "IP addressing of the point-to-point link and routing",
+        "Ask the carrier for a loopback or test from their side"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wn-carrier",
+     "kind": "recall",
+     "area": "wan",
+     "topic": "Working with carriers",
+     "difficulty": "medium",
+     "text": "How do you work with a carrier (or a provider such as DISA) to resolve a circuit outage?",
+     "answer": "A carrier ticket moves faster when it contains everything the carrier needs, so prepare before calling:\n1. Identify the circuit: circuit ID, site names and addresses, the service type and the carrier's name, plus the site contact.\n2. Prove it is not your equipment: state of the interface and controller (up/down, alarms), results of loopbacks and cable checks, the far end's status, timestamps of when it started, and any recent changes on your side.\n3. Open the ticket by phone or portal with a clear severity, symptoms and the evidence, and record the ticket number, the person you spoke to and the time.\n4. Ask for the estimated restoration time and a callback point, and agree on how often updates will come (in line with the severity).\n5. Keep your own people informed and update the internal ticket each time something changes.\n6. Escalate by the carrier's process if the commitments are not met (supervisor, escalation list, account team), politely and with the facts.\n7. After restoration, verify from both ends (interfaces up, routing converged, traffic and ping tests, error counters clean), get the carrier's reason for outage, and close out your records.\n\nWhen the carrier says \"no trouble found\", ask for specific test results and keep your evidence (counters, alarms and logs with timestamps) ready.",
+     "keyPoints": [
+      "Prepare: circuit ID, site, contact, evidence and timestamps",
+      "Open the ticket with severity and symptoms; write down the ticket number and contact",
+      "Agree on update times and escalation steps",
+      "Keep internal stakeholders informed",
+      "Verify restoration from both ends and document the cause"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The carrier closes the ticket as \"no trouble found\" but the circuit still fails. What do you do?",
+       "keyPoints": [
+        "Give them proof: error counters, alarms and logs with times, plus loopback results",
+        "Reopen with those details, ask for a specific test or a technician at the demarc, and escalate if needed"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wn-fhrp",
+     "kind": "recall",
+     "area": "wan",
+     "topic": "First hop redundancy",
+     "difficulty": "medium",
+     "text": "What are HSRP and VRRP and why use them?",
+     "answer": "Hosts have a single default gateway address. If that router dies, every host on the subnet loses its way out, even though a second router could take over. First hop redundancy protocols (FHRPs) solve this by giving two or more routers a shared virtual IP address and a virtual MAC address. Hosts use the virtual IP as their gateway. One router is the active (HSRP) or master (VRRP) router and answers for the virtual address; if it fails, the standby or backup takes over the virtual IP and MAC within seconds, and hosts notice nothing.\n\nHSRP is Cisco's protocol: priorities (default 100, higher wins), hello every 3 seconds and hold time 10 seconds, preemption is off by default (the original active router does not take back control unless \"preempt\" is configured), and it uses UDP port 1985 with multicast 224.0.0.2 (version 1) or 224.0.0.102 (version 2). VRRP is the open standard (RFC 5798): master and backup, preemption on by default, multicast 224.0.0.18 over IP protocol 112. GLBP (Cisco) adds load sharing among several routers.\n\nTip: pair \"preempt\" with tracking an uplink (\"track\" and a priority decrement) so the active router steps down when its WAN link fails; otherwise it can remain the gateway while having no path out. Check with \"show standby brief\" (HSRP) or \"show vrrp brief\".",
+     "keyPoints": [
+      "Shared virtual IP and MAC used as the hosts' default gateway",
+      "HSRP (Cisco): active and standby, priority 100, hello 3 and hold 10 by default",
+      "VRRP (standard): master and backup, preempt on by default",
+      "Track the uplink so the active role moves when the WAN fails",
+      "\"show standby brief\" or \"show vrrp brief\""
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Both routers say they are active. What does that suggest?",
+       "keyPoints": [
+        "They cannot hear each other's hellos: a layer 2 problem between them, a blocked multicast, a VLAN or trunk mismatch or an ACL",
+        "Check the link between the routers and that the group numbers and virtual IP match"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wn-backup",
+     "kind": "recall",
+     "area": "wan",
+     "topic": "WAN redundancy",
+     "difficulty": "medium",
+     "text": "How would you design or check redundancy for a remote site's WAN link?",
+     "answer": "Think in layers of failure:\n- Link failure: add a second circuit, ideally from a different carrier on a physically diverse path (different fiber path and building entrance). Two circuits from one carrier on the same conduit can fail together.\n- Device failure: a pair of routers with a first hop redundancy protocol on the LAN, and redundant power.\n- Detection: routing protocols and BFD notice a dead neighbor; for static routes use IP SLA probes with route tracking so a route is removed when the target stops answering, since a carrier circuit can fail while the local interface stays up.\n- Path preference: use metrics, floating static routes (a higher administrative distance for the backup) or BGP policy so the primary is used when healthy and the backup takes over automatically.\n- Capacity: size the backup for the critical traffic at least, and use QoS so voice and key applications still work on a smaller link.\n- Testing and monitoring: test the failover on a schedule (in a maintenance window), alert when the backup is in use and when the primary has been down too long, and document it.\n\nA common mistake is to find out during an outage that the backup route was never tested or that both paths shared a failure point.",
+     "keyPoints": [
+      "Diverse carriers and physical paths, not just two circuits",
+      "Redundant routers with FHRP on the LAN",
+      "Detection: routing protocol timers, BFD, IP SLA tracking",
+      "Floating static routes or routing policy for preference",
+      "Test failover, size the backup for critical traffic and monitor"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The primary circuit's interface is up but traffic is dropped by the carrier, and the floating static route never takes over. Why?",
+       "keyPoints": [
+        "The primary static route stays in the table because the interface is up",
+        "Use IP SLA tracking on a remote target so the route is withdrawn when the target is unreachable"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-engineer",
+   "id": "net-security",
+   "title": "8. Network security",
+   "description": "ACLs, firewalls, NAT, IPsec, AAA, hardening, STIGs, classified-network handling and network encryptors at a general level.",
+   "questions": [
+    {
+     "id": "sc-acl",
+     "kind": "recall",
+     "area": "security",
+     "topic": "Access control lists",
+     "difficulty": "easy",
+     "text": "How do access control lists work on a router or switch, and what are the types?",
+     "answer": "An ACL is an ordered list of permit and deny statements that a device checks packets against. Rules:\n- Top-down, first match wins: the device stops at the first line that matches.\n- There is an invisible \"deny all\" at the end (implicit deny), so a list with only deny lines blocks everything, and a packet that matches nothing is dropped.\n- An ACL does nothing until it is applied: to an interface in one direction (\"ip access-group WEB-IN in\"), to the VTY lines for management access (\"access-class\"), to NAT, route filtering, QoS classification and so on.\n- Standard ACLs (numbers 1 to 99 and 1300 to 1999) match only the source address. Extended ACLs (100 to 199 and 2000 to 2699) match protocol, source, destination and ports. Named ACLs can be either type and can be edited line by line using sequence numbers.\n- They use wildcard masks (the inverse of a subnet mask): 0.0.0.255 means \"match the first three octets, ignore the last\".\n- Traditional ACLs (standard and extended) are stateless: they do not know about connections, so return traffic has to be permitted by its own rule (or use the \"established\" keyword on an extended TCP ACL, or a stateful firewall).\n\nExample: \"ip access-list extended WEB-IN\" / \"permit tcp 192.0.2.0 0.0.0.255 host 198.51.100.10 eq 443\" / \"deny ip any any log\".",
+     "keyPoints": [
+      "Ordered, first match wins, implicit deny at the end",
+      "Must be applied to an interface and direction (or a VTY line)",
+      "Standard: source only. Extended: protocol, addresses and ports",
+      "Wildcard masks are the inverse of subnet masks",
+      "ACLs are stateless; plan for return traffic"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you add a line to the middle of a named ACL?",
+       "keyPoints": [
+        "Use a sequence number (for example \"15 permit ...\") so it lands between lines 10 and 20",
+        "\"show access-lists\" shows the sequence numbers and hit counters"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sc-acl-place",
+     "kind": "recall",
+     "area": "security",
+     "topic": "ACL placement and direction",
+     "difficulty": "medium",
+     "text": "Where should you place standard and extended ACLs, and what do \"in\" and \"out\" mean?",
+     "answer": "Direction is from the router's point of view: \"in\" filters packets as they arrive on the interface, before the routing decision; \"out\" filters packets after the routing decision, as they leave the interface.\n\nPlacement rule of thumb:\n- Extended ACLs go as close to the source as possible, because they are specific enough to stop unwanted traffic early and save bandwidth on the rest of the path.\n- Standard ACLs go as close to the destination as possible, because they match only the source and would block that source from everything if placed too early.\n\nOther practical points: apply inbound where you can (the router drops the traffic before doing any routing work); only one ACL per protocol per direction per interface; ACLs do not filter traffic that the router itself originates when applied outbound; always test with a second path to the device or a scheduled reload (\"reload in 5\") so a mistake cannot lock you out; and use \"log\" on the final deny only for troubleshooting because logging can load the CPU.",
+     "keyPoints": [
+      "\"in\" filters before routing; \"out\" filters after routing",
+      "Extended near the source; standard near the destination",
+      "One ACL per protocol, per direction, per interface",
+      "Router-originated traffic is not filtered by outbound ACLs",
+      "Have a safety net (second path, \"reload in\") when changing ACLs remotely"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "After applying a new ACL on a remote router interface you lose your management session. What should you have done?",
+       "keyPoints": [
+        "Permit your management traffic first and place the ACL in a way that does not cut your session",
+        "Use \"reload in 5\" (and cancel it with \"reload cancel\" when you have verified the change) or a console or out-of-band path"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sc-wildcard",
+     "kind": "mc",
+     "area": "security",
+     "topic": "Wildcard masks",
+     "difficulty": "medium",
+     "text": "Which ACL line matches exactly the hosts in 192.0.2.0/26 (192.0.2.0 through 192.0.2.63)?",
+     "options": [
+      {
+       "id": "A",
+       "text": "permit ip 192.0.2.0 0.0.0.255 any"
+      },
+      {
+       "id": "B",
+       "text": "permit ip 192.0.2.0 0.0.0.63 any"
+      },
+      {
+       "id": "C",
+       "text": "permit ip 192.0.2.0 255.255.255.192 any"
+      },
+      {
+       "id": "D",
+       "text": "permit ip 192.0.2.0 0.0.0.31 any"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "The wildcard mask is the inverse of the subnet mask. A /26 mask is 255.255.255.192, so the wildcard is 0.0.0.63 (255 - 192 = 63). That matches 192.0.2.0 to 192.0.2.63. 0.0.0.255 would match the whole /24. A subnet mask written in the wildcard position is a common mistake. 0.0.0.31 matches only a /27 (32 addresses).",
+     "optionNotes": {
+      "A": "0.0.0.255 matches the entire /24, 256 addresses.",
+      "B": "Correct: 0.0.0.63 covers 64 addresses.",
+      "C": "A subnet mask is not a wildcard mask; it would match a very different range.",
+      "D": "0.0.0.31 matches only 32 addresses (a /27)."
+     }
+    },
+    {
+     "id": "sc-acl-order",
+     "kind": "mc",
+     "area": "security",
+     "topic": "ACL order",
+     "difficulty": "medium",
+     "text": "An extended ACL has these lines in order: 10 deny ip 198.51.100.0 0.0.0.255 any / 20 permit ip host 198.51.100.7 any / 30 permit ip any any. Host 198.51.100.7 cannot reach anything through the interface. Why?",
+     "options": [
+      {
+       "id": "A",
+       "text": "ACLs only work for TCP"
+      },
+      {
+       "id": "B",
+       "text": "Line 30 should be a deny"
+      },
+      {
+       "id": "C",
+       "text": "The implicit deny at the end applies first"
+      },
+      {
+       "id": "D",
+       "text": "Line 10 matches host 198.51.100.7 first (it is inside the denied /24), so the permit on line 20 is never reached"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "ACLs are processed top-down and the first matching line decides. 198.51.100.7 is inside 198.51.100.0/24, so line 10 matches and drops it. Line 20 is never evaluated. Fix: put the more specific permit before the broader deny (for example change the order so the host permit is sequence 5, or rewrite the list). The implicit deny is the last line and applies only if nothing matched.",
+     "optionNotes": {
+      "A": "Extended ACLs match ip, tcp, udp, icmp and other protocols.",
+      "B": "Line 30 is a permit and it is not the problem.",
+      "C": "The implicit deny is evaluated last, not first.",
+      "D": "Correct: the broader deny comes before the specific permit."
+     }
+    },
+    {
+     "id": "sc-firewall",
+     "kind": "recall",
+     "area": "security",
+     "topic": "Firewalls",
+     "difficulty": "medium",
+     "text": "How does a stateful firewall differ from an ACL, and what else do firewalls do?",
+     "answer": "A basic ACL looks at each packet on its own. A stateful firewall remembers connections: when a user inside opens a connection to a server outside, the firewall records it in a state table and automatically allows the matching return traffic, while unsolicited traffic from outside is dropped unless a rule permits it. That is simpler and safer than writing return rules, and it can also check that packets belong to a legitimate session (sequence numbers, protocol behavior).\n\nTypical features: security zones or levels (inside, outside, DMZ) with policies between zones, NAT and PAT, VPN termination, application inspection (looking inside protocols such as FTP, SIP or DNS), logging, and in newer next-generation firewalls identification of applications and users, intrusion prevention, URL filtering and malware inspection.\n\nTroubleshooting a blocked connection: identify the zones and direction, check the rule order and hit counts, check NAT (a missing or wrong translation breaks things silently), use the firewall's packet tracer or capture, and read the logs for the drop reason. The most common causes of \"it worked yesterday\" are a changed rule, a changed address and a state table entry timing out.",
+     "keyPoints": [
+      "Stateful: tracks connections and allows return traffic automatically",
+      "Zones and policies between them",
+      "NAT, VPN, inspection, logging; newer firewalls add application awareness",
+      "Troubleshoot with rule order, hit counts, NAT, packet tracer and logs",
+      "Idle sessions can time out"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A long-lived database connection drops after being idle, only across the firewall. Why?",
+       "keyPoints": [
+        "The firewall removes idle connections from its state table after a timeout",
+        "Fix with keepalives on the application or a longer timeout for that traffic"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sc-nat",
+     "kind": "recall",
+     "area": "security",
+     "topic": "NAT and PAT",
+     "difficulty": "medium",
+     "text": "Explain NAT and PAT and the four address terms Cisco uses.",
+     "answer": "Network Address Translation rewrites IP addresses as packets cross a device, mainly so private addresses (RFC 1918) can use a few public ones.\n\n- Static NAT: one private address is permanently mapped to one public address (for a server that must be reachable from outside).\n- Dynamic NAT: private addresses are mapped to a pool of public addresses as needed.\n- PAT (port address translation, also called NAT overload): many private addresses share one public address, with the device telling the conversations apart by source port. This is what a home router or an office does. Cisco: \"ip nat inside source list 1 interface GigabitEthernet0/0 overload\".\n\nTerms: inside local (the host's real private address), inside global (how the inside host looks from outside, its public address), outside global (the outside host's real address) and outside local (how the outside host looks from inside, usually the same as outside global).\n\nCheck with \"show ip nat translations\" and \"show ip nat statistics\". Common problems: the inside and outside interfaces are not marked (\"ip nat inside\" and \"ip nat outside\"), the ACL for the translation does not match the traffic, an overlapping address range, and protocols that embed addresses in their payload (some voice and VPN traffic), which need special handling.",
+     "keyPoints": [
+      "Static, dynamic and PAT (overload)",
+      "PAT shares one public address using port numbers",
+      "Inside local and inside global; outside global and outside local",
+      "Mark interfaces inside and outside",
+      "\"show ip nat translations\" shows what is active"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Internal users cannot reach the internet but the router can. What NAT checks do you do?",
+       "keyPoints": [
+        "Interfaces are marked inside and outside correctly",
+        "The translation ACL matches the users' subnets",
+        "\"show ip nat translations\" and statistics show whether translations are created",
+        "Routing from the users to the router and back is correct"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sc-ipsec",
+     "kind": "recall",
+     "area": "security",
+     "topic": "IPsec VPNs",
+     "difficulty": "hard",
+     "text": "Explain how a site-to-site IPsec VPN is built and how you check it.",
+     "answer": "IPsec protects IP traffic with encryption, integrity and authentication. A site-to-site VPN builds an encrypted tunnel between two gateways across an untrusted network such as the internet.\n\nTwo phases (IKEv1 terms; IKEv2 is similar, in a streamlined exchange):\n- Phase 1 (IKE SA, the management tunnel): the peers authenticate each other (pre-shared key or certificates), agree on encryption (such as AES), hashing (SHA-2) and a Diffie-Hellman group, and create a secure channel. It uses UDP port 500, and UDP 4500 when NAT is detected (NAT traversal).\n- Phase 2 (IPsec SA, the data tunnel): inside that channel the peers agree on the transform set and which traffic to protect (the \"interesting traffic\", defined by an ACL or the routes through a tunnel interface), and create the IPsec security associations. The data is carried by ESP (IP protocol 50, encrypts and authenticates); AH (protocol 51) authenticates only and is rarely used.\n- Modes: tunnel mode wraps the whole original packet (used between gateways); transport mode protects only the payload (host to host).\n\nVerification: \"show crypto isakmp sa\" (state QM_IDLE means phase 1 is up) or \"show crypto ikev2 sa\", and \"show crypto ipsec sa\" (look at the packet counters: encapsulated and decrypted should both increase). If only one counter rises, traffic goes in one direction only.\n\nThe most common causes of failure are mismatched parameters (encryption, hash, DH group, lifetime), a wrong pre-shared key, an interesting-traffic ACL that does not mirror on the two ends, and a firewall blocking UDP 500 and 4500 or ESP.",
+     "keyPoints": [
+      "IKE phase 1 (management SA) then phase 2 (IPsec data SA)",
+      "UDP 500, UDP 4500 for NAT traversal, ESP protocol 50",
+      "Tunnel mode between gateways; transport mode host to host",
+      "\"show crypto isakmp sa\" (QM_IDLE) and \"show crypto ipsec sa\" (counters)",
+      "Failures: mismatched proposals, wrong key, mismatched traffic ACLs, blocked ports"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Phase 1 is up but no traffic passes. What do you suspect?",
+       "keyPoints": [
+        "Phase 2 proposals or the interesting-traffic definition do not match the two ends",
+        "Routing or NAT is sending the traffic around the tunnel or translating it before it is matched",
+        "Check \"show crypto ipsec sa\" counters and the logs"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sc-ipsec-mc",
+     "kind": "mc",
+     "area": "security",
+     "topic": "IPsec VPNs",
+     "difficulty": "hard",
+     "text": "\"show crypto isakmp sa\" shows the peer in state QM_IDLE, but \"show crypto ipsec sa\" shows packets encrypted increasing and packets decrypted staying at zero. What does this tell you?",
+     "options": [
+      {
+       "id": "A",
+       "text": "This router is encrypting and sending, but nothing valid is coming back from the peer (a one-way problem at the peer, in routing or by a firewall)"
+      },
+      {
+       "id": "B",
+       "text": "The pre-shared keys do not match"
+      },
+      {
+       "id": "C",
+       "text": "Phase 1 has failed"
+      },
+      {
+       "id": "D",
+       "text": "The tunnel is working in both directions"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "QM_IDLE means phase 1 is established. Packets \"encaps\" rising means this router is sending protected traffic. Packets \"decaps\" at zero means nothing has come back and been decrypted. Likely causes are on the other side or in between: the peer did not build matching phase 2 (or its interesting-traffic ACL does not mirror), the return traffic is not routed back through the tunnel, or a firewall or ISP drops ESP or UDP 4500 in one direction. A wrong pre-shared key would stop phase 1 from completing in the first place.",
+     "optionNotes": {
+      "A": "Correct: one-way traffic, so look at the peer, return routing and firewalls.",
+      "B": "A key mismatch fails phase 1, which is up here.",
+      "C": "QM_IDLE shows phase 1 is up.",
+      "D": "Zero decrypted packets shows it is not working in both directions."
+     }
+    },
+    {
+     "id": "sc-aaa",
+     "kind": "recall",
+     "area": "security",
+     "topic": "AAA, TACACS+ and RADIUS",
+     "difficulty": "medium",
+     "text": "What is AAA, and how do TACACS+ and RADIUS compare?",
+     "answer": "AAA stands for authentication (who are you?), authorization (what are you allowed to do?) and accounting (what did you do?). Central AAA servers let you manage administrator and user accounts in one place instead of local accounts on every device, enforce password rules and group permissions, remove access in one step when someone leaves, and keep an audit trail.\n\nTACACS+ (Cisco-originated, TCP port 49): separates authentication, authorization and accounting, encrypts the entire packet body, and supports per-command authorization, which is why it is the usual choice for administrator logins to routers and switches (an operator can be allowed \"show\" commands only).\n\nRADIUS (open standard, UDP 1812 for authentication and 1813 for accounting; older systems use 1645 and 1646): combines authentication and authorization, encrypts only the password, and is the usual choice for network access (VPN, Wi-Fi, 802.1X on wired ports). Both are commonly provided by the same policy server product.\n\nGood practice on devices: configure AAA with the server list and fall back to a local account if the servers are unreachable (\"aaa authentication login default group tacacs+ local\"), keep one emergency local account with a strong password, and use accounting to log configuration commands.",
+     "keyPoints": [
+      "Authentication, authorization, accounting",
+      "TACACS+: TCP 49, encrypts the whole body, per-command authorization (device admin)",
+      "RADIUS: UDP 1812 and 1813, encrypts only the password, network access (VPN, 802.1X)",
+      "Fall back to a local account if servers are unreachable",
+      "Accounting gives an audit trail of commands"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Nobody can log into the switches after the TACACS+ server went down. What should have been in place?",
+       "keyPoints": [
+        "A fallback method (\"local\") in the login method list and an emergency local account",
+        "Redundant AAA servers and console or out-of-band access"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sc-hardening",
+     "kind": "recall",
+     "area": "security",
+     "topic": "Device hardening",
+     "difficulty": "medium",
+     "text": "What do you do to harden a router or switch?",
+     "answer": "Hardening is reducing what an attacker can use and making attacks visible:\n- Management access: SSH version 2 only (no Telnet or plain HTTP), an ACL on the VTY lines so only the management network can connect, a short session timeout, login attempt limits, and AAA with a central server.\n- Credentials: strong passwords, \"enable secret\" with a strong hash (not \"enable password\"), and note that \"service password-encryption\" (type 7) is only weak obfuscation, not real protection.\n- Services: turn off what you do not use (HTTP server, finger, source routing, unused protocols), turn off CDP and LLDP where they are not needed, and shut down unused ports and put them in an unused VLAN.\n- Monitoring: send logs to a central syslog server, set accurate time with authenticated NTP, use SNMPv3 (not v1 or v2c community strings) and keep configuration backups.\n- Layer 2 and layer 3 controls: port security or 802.1X, DHCP snooping, dynamic ARP inspection, BPDU guard, control plane protection and anti-spoofing filters.\n- Legal banners and documentation of the baseline.\n- Patch management: keep the operating system at a supported, patched release and track vendor security advisories.\n\nAfterwards, verify against a checklist (such as the DISA STIG for that platform) and re-check after every change.",
+     "keyPoints": [
+      "SSH v2 only, ACL on VTY, AAA, timeouts",
+      "Strong secrets; type 7 is only obfuscation",
+      "Disable unused services and shut unused ports",
+      "Central logging, NTP, SNMPv3, config backups",
+      "Patch regularly and verify against a checklist"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why not use Telnet for management?",
+       "keyPoints": [
+        "It sends everything, including passwords, in clear text",
+        "SSH encrypts the session and can use keys and AAA"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sc-stig",
+     "kind": "recall",
+     "area": "security",
+     "topic": "STIGs and compliance",
+     "difficulty": "medium",
+     "text": "What is a STIG and how does it show up in network operations?",
+     "answer": "A STIG (Security Technical Implementation Guide) is a configuration standard published by DISA (the Defense Information Systems Agency) for the Department of Defense. Each STIG lists checks for a product or technology, for example a router, a switch, a firewall, an operating system or a web server, and explains how to test them and how to fix a finding. Findings are rated by severity: Category I (highest, could directly lead to compromise), II and III (lower). Public versions are available on the DoD Cyber Exchange.\n\nIn day-to-day work: when you build or change a device you follow the applicable STIG baseline; you run checks (manually, from a checklist or with automated scanning) and keep a record of results and approved exceptions with a plan of action; you apply patches and operating system upgrades that fix known vulnerabilities by the dates in the vulnerability notices and tasking orders you receive; and you verify configuration changes and ACLs after the work, because \"compliance\" is about the device actually matching the standard.\n\nGood habits to describe in an interview, if they are true for you: documenting what you changed, comparing before and after configurations, and escalating anything that cannot be fixed on time with a clear risk description instead of ignoring it.",
+     "keyPoints": [
+      "STIG = DISA configuration standard per technology",
+      "Checks with severity categories I, II and III",
+      "Used when building, changing and auditing devices",
+      "Patching and upgrades are driven by vulnerability notices and deadlines",
+      "Document changes, verify afterwards and escalate exceptions with risk"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A required fix cannot be applied before the deadline. What do you do?",
+       "keyPoints": [
+        "Tell the right people early with the reason and a risk description",
+        "Document an exception or plan of action, apply compensating controls where possible, and track it to closure"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sc-8570",
+     "kind": "recall",
+     "area": "security",
+     "topic": "DoD workforce requirements",
+     "difficulty": "easy",
+     "text": "What are DoD 8570 and 8140, and why is Security+ on many job postings?",
+     "answer": "DoD 8570 (the directive 8570.01 and its manual 8570.01-M) required personnel with privileged access to DoD systems to hold an approved industry certification that matched their job category and level, for example IAT Level I, II or III for information assurance technicians. CompTIA Security+ CE met the baseline for IAT Level II, which is why many DoD contractor postings still ask for it. A person also had to keep the certification current with continuing education.\n\nDoD Manual 8140.03 (the Cyberspace Workforce Qualification and Management Program, effective February 15, 2023) cancelled the 8570 manual and replaced the category-and-level model with work roles from the DoD Cyberspace Workforce Framework. Qualification can come from education, training, certification or a combination, depending on the role. The phase-in deadlines were February 2025 for the cybersecurity workforce element and February 2026 for the IT and other elements, so the 8140 qualification rules now apply. For contractors, the qualification must be in place when work begins, so the employer will check it before giving privileged access. The 8570 certifications carried over, and Security+ is on the approved list for several work roles, such as network operations specialist and system administrator (check the current DoD list for the exact role and level, because it is updated).\n\nMany postings and contracts still say \"8570\" or \"IAT II\" out of habit or because the contract text is older. The safe interview answer is to state exactly which certification you hold, say that it met IAT Level II under 8570 and is an approved qualification for several roles under 8140, and say you would follow whatever the contract requires.\n\nFor an employer the certification is a compliance gate: you may not be given privileged access until your qualification is verified.",
+     "keyPoints": [
+      "8570: certifications by IA category and level (IAT I, II, III), continuing education to keep them",
+      "Security+ CE met IAT Level II",
+      "8140.03 (effective Feb 15, 2023) cancelled 8570.01-M and uses work roles",
+      "Phase-in deadlines: Feb 2025 (cybersecurity roles) and Feb 2026 (IT and other roles); contractors qualified when work begins",
+      "Say what you hold; follow the contract's wording; check the approved list for the role"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is the difference between the old and new approach?",
+       "keyPoints": [
+        "8570: a list of certifications per category and level",
+        "8140: work roles with qualification options that can combine education, training and certification",
+        "Existing 8570 certifications carried over"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sc-classification",
+     "kind": "recall",
+     "area": "security",
+     "topic": "Classified and unclassified networks",
+     "difficulty": "medium",
+     "text": "In general terms, how are networks at different classification levels handled, and what does \"multi-classification\" mean for a network administrator?",
+     "answer": "Public, high-level knowledge only: government networks are separated by the sensitivity of the information they carry. The best known examples are NIPRNet (unclassified), SIPRNet (Secret) and JWICS (Top Secret/SCI). Each level has its own network, its own equipment and its own accredited rooms and procedures, and they are not connected to each other. Moving data between levels is not done casually: it happens only through approved, controlled methods such as accredited cross-domain solutions, and handling rules for removable media, labeling and reporting apply.\n\nA \"multi-classification\" environment is a site or operations center that operates and supports more than one of these networks side by side. For the administrator this means: discipline about which console, workstation and cable belongs to which network (labels, color coding, separate workstations), never connecting or bridging them, knowing the rules for what can be taken between rooms, following change control on each network separately, and reporting mistakes (such as data on the wrong network, a \"spillage\") immediately instead of trying to fix them quietly.\n\nA clearance gives you eligibility, not access: you also need a need-to-know and the system access granted by the program.\n\nIn interviews, speak at this level and do not describe specific sites, configurations or procedures.",
+     "keyPoints": [
+      "Separate networks by classification: NIPRNet, SIPRNet, JWICS",
+      "Never bridged; cross-domain only through approved solutions",
+      "Multi-classification = operating several of them side by side",
+      "Discipline: labels, separate equipment, correct network for each task, report mistakes at once",
+      "Clearance is eligibility; access also needs need-to-know and approval"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "You realize you plugged something into the wrong network. What do you do?",
+       "keyPoints": [
+        "Stop, do not try to quietly fix it, and report it to the security officer and supervisor immediately",
+        "Follow the incident procedure; speed and honesty matter more than embarrassment"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sc-crypto",
+     "kind": "recall",
+     "area": "security",
+     "topic": "Network encryption devices and keying",
+     "difficulty": "medium",
+     "text": "In general terms, what is a high-assurance network encryptor and what does \"keying\" it mean?",
+     "answer": "Public, high-level knowledge only. A network encryptor (a family of \"HAIPE\" devices, such as the TACLANE line from General Dynamics) sits between a protected network and an untrusted one. It encrypts IP traffic so it can cross the untrusted network, and decrypts it at the other end, much like an IPsec gateway but with government-approved algorithms and tamper protection. The protected side is called the red (plaintext) side and the unprotected side is the black (ciphertext) side.\n\nTo work, the device needs cryptographic keys. \"Keying\" or \"loading keys\" means putting the approved key material into the device so it can set up secure tunnels with its peers. Key material is controlled: it is tracked, issued, inventoried and destroyed under strict COMSEC (communications security) accounting rules by designated COMSEC custodians (an account holder with local-element custodians and alternates). Devices can be protected so they do not operate without an authorized user token (such as a crypto ignition key), and they can erase keys on tamper (\"zeroize\").\n\nWhy it matters for network operations: if a device is not keyed, its key has expired or its peer settings are wrong, the encrypted link stays down even though the underlying circuit is fine. Troubleshooting is therefore \"is the circuit up? is the device keyed and in the right state? do the peers match?\", and any key or device issue is handled by the authorized COMSEC personnel, never improvised.",
+     "keyPoints": [
+      "Encrypts IP traffic across an untrusted network (HAIPE: red side, black side)",
+      "Needs approved key material loaded (\"keying\")",
+      "COMSEC custodians account for and control the keys",
+      "Devices can zeroize keys; tokens (CIK) restrict who can use them",
+      "Down link: check circuit, keying state and peer settings, then involve the COMSEC personnel"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "An encrypted link is down but the carrier circuit tests fine. What do you check first?",
+       "keyPoints": [
+        "Whether the encryptor is online and keyed (not expired, not zeroized) and in the expected state",
+        "Peer settings and whether the far end is up",
+        "Escalate key problems to the COMSEC custodian"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sc-l2attacks",
+     "kind": "recall",
+     "area": "security",
+     "topic": "Layer 2 security",
+     "difficulty": "medium",
+     "text": "What layer 2 attacks do you know and what are the defenses?",
+     "answer": "Common attacks on a switched network and their standard defenses:\n- MAC flooding (filling the MAC table so the switch floods traffic like a hub): port security limits MAC addresses per port.\n- DHCP starvation and rogue DHCP servers: DHCP snooping marks trusted ports (where legitimate servers are) and drops DHCP server messages from other ports.\n- ARP spoofing (poisoning caches so traffic passes through the attacker): Dynamic ARP Inspection checks ARP packets against the DHCP snooping table. IP Source Guard blocks spoofed source addresses.\n- VLAN hopping: switch spoofing (disable DTP and set ports to access mode) and double tagging (keep the native VLAN off access VLANs and unused).\n- Spanning tree attacks (a rogue switch becoming root): BPDU guard and root guard.\n- Unauthorized devices: 802.1X port-based authentication so a port only works after the device or user authenticates (with RADIUS), plus disabling unused ports.\n- Information leakage: turn off CDP and LLDP on untrusted ports.\n\nThey work together: DHCP snooping builds the binding table that DAI and IP Source Guard rely on.",
+     "keyPoints": [
+      "MAC flooding: port security",
+      "Rogue DHCP: DHCP snooping",
+      "ARP spoofing: Dynamic ARP Inspection (uses the snooping table)",
+      "VLAN hopping: no DTP, safe native VLAN",
+      "STP attacks: BPDU guard and root guard; unauthorized devices: 802.1X"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why must DHCP snooping be enabled before Dynamic ARP Inspection?",
+       "keyPoints": [
+        "DAI validates ARP packets against the DHCP snooping binding table (IP to MAC to port)",
+        "Hosts with static addresses need static bindings or ARP ACLs"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sc-mgmt",
+     "kind": "mc",
+     "area": "security",
+     "topic": "Secure management",
+     "difficulty": "medium",
+     "text": "Which is the most secure way to give administrators access to a router's command line?",
+     "options": [
+      {
+       "id": "A",
+       "text": "SSH version 2 with AAA authentication, restricted to the management network by an ACL on the VTY lines"
+      },
+      {
+       "id": "B",
+       "text": "HTTP management with the default credentials changed"
+      },
+      {
+       "id": "C",
+       "text": "SNMP version 2c with a read-write community string"
+      },
+      {
+       "id": "D",
+       "text": "Telnet on the VTY lines with a long password"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "SSH version 2 encrypts the session, AAA gives central control, per-user accounts and logging, and an ACL on the VTY lines limits who may even try to connect. Telnet and HTTP send credentials and commands in clear text. SNMP v2c community strings are sent in clear text and are effectively shared passwords; if SNMP is needed use version 3 with authentication and encryption, and make it read-only.",
+     "optionNotes": {
+      "A": "Correct: encrypted, authenticated through AAA and limited by source.",
+      "B": "Plain HTTP exposes credentials; use HTTPS if a web interface is needed.",
+      "C": "v2c read-write is a serious risk: clear text and full control.",
+      "D": "Telnet sends the password in clear text, however long it is."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-engineer",
+   "id": "net-voice",
+   "title": "9. Voice and VoIP",
+   "description": "Signaling and media, codecs, voice quality, the phone boot process, PoE, SIP and gateways.",
+   "questions": [
+    {
+     "id": "vo-overview",
+     "kind": "recall",
+     "area": "voice",
+     "topic": "VoIP basics",
+     "difficulty": "easy",
+     "text": "What are the main pieces of a VoIP system and what does the network team have to provide?",
+     "answer": "VoIP (voice over IP) carries phone calls as packets over the data network. The main pieces:\n- IP phones (hardware phones or software clients) that turn speech into digital packets.\n- Call control: a server or router that knows which phones exist, their numbers and how to route calls. In a Cisco environment this is Cisco Unified Communications Manager (CUCM, sometimes called CallManager), or a router running Unified CME for a small site. Other vendors have their own and many systems use SIP.\n- Gateways to the traditional phone network (the PSTN) through analog lines or digital T1 and E1 trunks, or a SIP trunk to a provider.\n- A survivability option for branches (SRST) so local phones can still call out if the WAN to the call control server fails.\n\nWhat the network has to provide: a separate voice VLAN, power over Ethernet to the phones, an addressing and boot service (DHCP and TFTP), QoS so voice is protected from other traffic, enough bandwidth, low delay and loss, and reachability between phones, call control and gateways. When voice has problems, they usually show up first as one-way audio, choppy audio, delays or phones that will not register, and most of them trace back to the network.",
+     "keyPoints": [
+      "Phones, call control (such as CUCM), gateways to the PSTN, branch survivability",
+      "Network provides voice VLAN, PoE, DHCP and TFTP, QoS, bandwidth",
+      "Symptoms: no registration, one-way audio, choppy audio, delay",
+      "Most voice problems come from the network underneath",
+      "SRST lets branch phones keep working without the WAN"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A voice call is choppy only during busy hours. Where do you look?",
+       "keyPoints": [
+        "QoS policy and queue drops on the congested link",
+        "Bandwidth use at peak, jitter and packet loss counters",
+        "Whether voice traffic is marked EF and put in the priority queue"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vo-signaling-media",
+     "kind": "recall",
+     "area": "voice",
+     "topic": "Signaling and media",
+     "difficulty": "medium",
+     "text": "Explain the difference between voice signaling and media, and name the common protocols and ports.",
+     "answer": "Signaling sets up, changes and ends calls (who is calling whom, which codec, which ports). Media is the actual audio stream.\n\nSignaling protocols: SIP (Session Initiation Protocol, the open standard and the most common; UDP or TCP port 5060, TLS on 5061), SCCP (Cisco's \"Skinny\" protocol used by many Cisco phones; TCP 2000), H.323 (older; TCP 1720) and MGCP (gateway control; UDP 2427). Signaling travels between each phone and the call control server.\n\nMedia: RTP (Real-time Transport Protocol) over UDP carries the digitized voice, usually in a packet every 20 ms, directly between the two endpoints (or via a gateway). Cisco devices use a UDP port range of 16384 to 32767 by default. RTCP (the control companion) carries quality statistics. Secure versions are SRTP (encrypted media) and TLS (encrypted signaling).\n\nWhy it matters: signaling and media take different paths and need different things. Signaling can work (the phone rings, the call connects) while the media is blocked, giving no audio or one-way audio. A firewall or ACL must allow both, QoS marks them differently (media EF, signaling CS3), and NAT can break the addresses embedded in the signaling.",
+     "keyPoints": [
+      "Signaling: SIP (5060/5061), SCCP (TCP 2000), H.323, MGCP",
+      "Media: RTP over UDP, often 20 ms packets; SRTP when encrypted",
+      "RTCP carries quality statistics",
+      "Signaling and media take different paths",
+      "Connected call with no audio points to blocked or misrouted media"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why can a call ring and connect but have no audio?",
+       "keyPoints": [
+        "Signaling succeeded but the RTP media is blocked or sent to the wrong address (firewall, ACL, NAT or routing)",
+        "Check RTP ports in the firewall and ACLs and trace the path between the two endpoints"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vo-rtp",
+     "kind": "mc",
+     "area": "voice",
+     "topic": "Signaling and media",
+     "difficulty": "easy",
+     "text": "Which protocol carries the actual voice audio between two IP phones?",
+     "options": [
+      {
+       "id": "A",
+       "text": "SIP"
+      },
+      {
+       "id": "B",
+       "text": "RTP over UDP"
+      },
+      {
+       "id": "C",
+       "text": "TCP port 80"
+      },
+      {
+       "id": "D",
+       "text": "DHCP"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "RTP (Real-time Transport Protocol) carries the digitized audio, over UDP so that late packets are skipped instead of retransmitted (a retransmitted voice packet would arrive too late to be useful). SIP is signaling and sets up the call. DHCP gives the phone its address. Web traffic uses TCP 80 and is unrelated.",
+     "optionNotes": {
+      "A": "SIP sets up and ends the call; it does not carry the audio.",
+      "B": "Correct: RTP over UDP carries the audio.",
+      "C": "Port 80 is HTTP.",
+      "D": "DHCP provides addresses and options at boot."
+     }
+    },
+    {
+     "id": "vo-codecs",
+     "kind": "recall",
+     "area": "voice",
+     "topic": "Codecs and bandwidth",
+     "difficulty": "medium",
+     "text": "What is a codec, and how much bandwidth does a call use?",
+     "answer": "A codec (coder-decoder) converts analog voice into digital data and back, and decides how much it is compressed. Common ones:\n- G.711: uncompressed, 64 kbps of audio, toll quality; the standard on a LAN. A packet every 20 ms carries 160 bytes of audio.\n- G.729: compressed to 8 kbps, good quality for the size; used across slow WAN links. Needs more CPU on the device (and licensing on some systems).\n- G.722: wideband (HD) audio at 64 kbps.\n- Opus and others in newer systems.\n\nThe actual bandwidth is more than the codec rate because every packet also carries RTP (12 bytes), UDP (8), IP (20) and layer 2 headers. With 20 ms packets, G.711 uses about 80 kbps at layer 3, and about 87 kbps on Ethernet. G.729 uses about 24 kbps at layer 3 and 31 kbps on Ethernet. So the packet header overhead is a big share for G.729.\n\nPlanning: multiply the per-call number by the maximum simultaneous calls, add signaling, and keep voice within a limited share of the link (often no more than a third) with a priority queue. Both phones must agree on a codec (negotiated at call setup); a transcoder is needed if they do not share one. Voice activity detection can reduce the bandwidth during silence.",
+     "keyPoints": [
+      "Codec = digitizes and compresses voice",
+      "G.711: 64 kbps (about 80 kbps at layer 3, 87 kbps on Ethernet)",
+      "G.729: 8 kbps (about 24 kbps at layer 3, 31 kbps on Ethernet)",
+      "Header overhead (RTP, UDP, IP, layer 2) matters",
+      "Size the link for peak simultaneous calls; both ends must agree on a codec"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Ten simultaneous G.711 calls cross a WAN link. About how much bandwidth is that?",
+       "keyPoints": [
+        "About 800 kbps at layer 3 (10 x 80 kbps), a bit more with layer 2 overhead",
+        "Plus signaling, and the link must also guarantee the priority queue for it"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vo-qos-reqs",
+     "kind": "recall",
+     "area": "voice",
+     "topic": "Voice quality requirements",
+     "difficulty": "medium",
+     "text": "What network conditions does voice need, and how do you meet them?",
+     "answer": "Common design targets for good voice quality (from Cisco's QoS guidance):\n- One-way delay (latency) no more than 150 ms.\n- Jitter (variation in delay) no more than 30 ms.\n- Packet loss no more than 1%.\n\nWhy: audio is played out as it arrives, so delay makes conversation awkward, jitter forces the phone's jitter buffer to grow (adding delay) or to discard late packets, and lost packets become clipped or choppy audio. Voice packets are small and regular, so voice is hurt much more than file transfers by queuing behind large packets.\n\nHow to meet them:\n- Separate the voice VLAN from data.\n- Mark voice media as DSCP EF (46) and signaling as CS3 (24) close to the phone, and trust those markings only from the phone.\n- Use a low latency (priority) queue for EF on every link that can congest, and limit its share so it cannot starve other traffic.\n- Provide enough bandwidth, avoid slow links without QoS, keep the number of hops down and shape traffic to a carrier's committed rate.\n- Monitor: phone and gateway call-quality reports (jitter, loss, MOS scores), interface drops and queue statistics.",
+     "keyPoints": [
+      "Delay at most 150 ms one way, jitter at most 30 ms, loss at most 1%",
+      "Delay, jitter and loss each hurt differently",
+      "Voice VLAN; EF for media, CS3 for signaling; trust boundary at the phone",
+      "Priority queue on every congestible link",
+      "Monitor call quality (MOS, jitter, loss) and queue drops"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Voice quality is poor only on calls to one remote site. What would you check?",
+       "keyPoints": [
+        "The WAN link to that site: utilization, drops in the voice queue, latency and loss",
+        "Markings arriving at and leaving the carrier, and the shaping rate versus contracted rate",
+        "The codec in use for that site"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vo-boot",
+     "kind": "recall",
+     "area": "voice",
+     "topic": "IP phone boot process",
+     "difficulty": "hard",
+     "text": "Walk me through what an IP phone does from power-up to being ready to make calls.",
+     "answer": "1. Power: the phone is powered by PoE from the switch (or a power brick) and starts up.\n2. Link and VLAN: the phone connects to the switch. The switch port is configured as an access port with a voice VLAN (\"switchport access vlan 10\" for the PC data, \"switchport voice vlan 110\" for the phone). Through CDP or LLDP-MED the switch tells the phone which voice VLAN to use, and the phone then tags its own traffic with that VLAN while the PC behind it stays untagged.\n3. IP address: the phone sends a DHCP request in the voice VLAN. The DHCP reply carries the address, mask, gateway and, for Cisco phones, option 150, the address of the TFTP server (option 66 is the standard way to name one for other vendors).\n4. Configuration: the phone downloads its configuration file from the TFTP server (for a Cisco phone a file named after its MAC address, such as SEP<MAC>.cnf.xml), plus firmware if an upgrade is due. The file tells it which call controller to use.\n5. Registration: the phone registers with the call controller (SCCP on TCP 2000, or SIP), is assigned its number and appears as registered.\n6. Ready: it shows the line and can call. The PC port on the back of the phone passes data traffic to the data VLAN.\n\nWhere it breaks: no power (PoE), wrong or missing voice VLAN, no DHCP lease or wrong option 150, TFTP unreachable (routing or ACLs), device not added to the call controller or wrong MAC, or the controller unreachable.",
+     "keyPoints": [
+      "PoE power, then link",
+      "CDP or LLDP-MED tells the phone the voice VLAN",
+      "DHCP in the voice VLAN with option 150 (TFTP server)",
+      "TFTP downloads the config (and firmware); then it registers with the call controller",
+      "Break points: PoE, VLAN, DHCP option, TFTP reachability, registration"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A phone shows \"Configuring IP\" and then \"Registering\" forever. Which step failed?",
+       "keyPoints": [
+        "It has an IP address, so DHCP and the voice VLAN worked",
+        "It is failing to get the config or reach the call controller: check option 150 and TFTP reachability, ACLs and routing, and whether the phone is defined on the controller"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vo-no-tftp",
+     "kind": "mc",
+     "area": "voice",
+     "topic": "Phone registration",
+     "difficulty": "medium",
+     "text": "A newly installed Cisco IP phone is powered, gets an IP address in the voice VLAN, but then shows an error and never downloads its configuration. DHCP is working. What is the most likely missing piece?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The PC port on the phone is shut down"
+      },
+      {
+       "id": "B",
+       "text": "The phone needs a static route"
+      },
+      {
+       "id": "C",
+       "text": "DHCP option 150 (TFTP server) is missing or points to an unreachable server"
+      },
+      {
+       "id": "D",
+       "text": "The access port needs spanning tree portfast disabled"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "After getting an address, a Cisco phone must find its TFTP server to download its configuration file, and the DHCP scope in the voice VLAN has to supply it with option 150 (or option 66). If the option is missing, wrong or the server is not reachable through the network (routing, ACL), the phone cannot register. Portfast does not stop DHCP from working here, the phone does not use static routes, and the PC port is irrelevant to the phone's own registration.",
+     "optionNotes": {
+      "A": "The PC port passes data for the PC, unrelated to the phone's registration.",
+      "B": "Phones do not use static routes; they use the DHCP gateway.",
+      "C": "Correct: no TFTP address or an unreachable TFTP server stops the config download.",
+      "D": "Portfast is recommended on phone ports and does not cause this."
+     }
+    },
+    {
+     "id": "vo-poe",
+     "kind": "recall",
+     "area": "voice",
+     "topic": "Power over Ethernet",
+     "difficulty": "easy",
+     "text": "What is PoE and what standards and power levels should you know?",
+     "answer": "Power over Ethernet sends electrical power over the same twisted-pair cable that carries data, so devices such as IP phones, wireless access points and cameras need no separate power adapter. The switch (power sourcing equipment, PSE) detects whether a device that wants power (powered device, PD) is attached, classifies how much it needs and then supplies it.\n\nStandards (watts at the switch port): 802.3af (PoE), up to 15.4 W per port (about 12.95 W available to the device); 802.3at (PoE+), up to 30 W (about 25.5 W at the device); 802.3bt (PoE++ or 4PPoE): Type 3 up to 60 W and Type 4 up to 90 W per port. Cisco also has its own earlier inline power and UPOE (60 W).\n\nPlanning: every switch has a total PoE budget (for example 370 W), so the number of high-power devices is limited by the budget, not by the number of ports. Commands: \"show power inline\" shows each port's status and consumption and the total budget remaining. If a device does not get power: check the cable (all pairs in good condition), the PoE budget, whether PoE is disabled on the port, the device class and the switch's power supply.",
+     "keyPoints": [
+      "Power and data over one cable; switch is the PSE, device is the PD",
+      "802.3af 15.4 W, 802.3at 30 W, 802.3bt 60 W (Type 3) and 90 W (Type 4)",
+      "The switch has a total power budget",
+      "\"show power inline\" shows usage and remaining budget",
+      "No power: cable, budget, port setting, device class"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Phones on one switch randomly reboot when more people arrive. What might be happening?",
+       "keyPoints": [
+        "The PoE budget is oversubscribed, so the switch removes power from some ports",
+        "Check \"show power inline\" for the used and remaining power and plan more capacity or a bigger power supply"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vo-registration",
+     "kind": "recall",
+     "area": "voice",
+     "topic": "Phone registration problems",
+     "difficulty": "medium",
+     "text": "Name the common reasons a phone will not register, in the order you would check.",
+     "answer": "Work from the bottom up:\n1. Power and link: does the phone power on (PoE budget, cable)? Is the port up in \"show interfaces status\"?\n2. Voice VLAN: is the port configured with the correct voice VLAN, and does that VLAN exist and reach the DHCP server (trunk allowed lists, SVI)?\n3. IP address: does the phone get a lease from the right scope? Is the pool exhausted? Is DHCP relay (ip helper-address) configured for the voice VLAN?\n4. Option 150 or option 66: does the lease include the TFTP server?\n5. Reachability: can the phone reach the TFTP server and the call controller (routing, ACLs, firewall rules, and the controller's own network)?\n6. Configuration on the call controller: is the phone added with the right MAC address, is auto-registration allowed, are the device pool and security profile right, are there licenses left?\n7. Security and certificates: does the phone trust the controller's certificate, is the time correct, and is 802.1X or port security blocking the phone's MAC (a phone plus PC may need a higher MAC limit)?\n8. Firmware or load mismatch: has the phone received the right firmware?\n\nUse the phone's own Status menu (network configuration, status messages) and the switch's logs. Document what you found for the next person.",
+     "keyPoints": [
+      "Power and link, then voice VLAN, then DHCP lease and option 150",
+      "Reachability to TFTP and the call controller",
+      "Phone defined correctly on the controller (MAC, pool, licenses)",
+      "Security: certificates, time, port security and 802.1X",
+      "Use the phone's status messages and the switch logs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Only phones on one floor fail to register after a switch replacement. What do you suspect?",
+       "keyPoints": [
+        "The new switch configuration: voice VLAN, trunk allowed list, DHCP relay or PoE settings were not copied correctly",
+        "Compare with a working floor's port configuration and trunk"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vo-sip",
+     "kind": "recall",
+     "area": "voice",
+     "topic": "SIP call flow",
+     "difficulty": "medium",
+     "text": "Describe a basic SIP call and what SDP does.",
+     "answer": "A simplified SIP call between A and B (through a proxy or call controller):\n1. A sends INVITE to B. The INVITE carries an SDP body that describes A's media: IP address, UDP port and the codecs A supports.\n2. B (or the proxy) answers 100 Trying (request received) and then 180 Ringing (B's phone is ringing).\n3. When B answers, it sends 200 OK with its own SDP: the codec chosen and the address and port B wants to receive audio on.\n4. A sends ACK. The call is set up and RTP audio flows in both directions.\n5. Either side ends it with BYE, answered by 200 OK.\n\nSDP (Session Description Protocol) is the part that makes audio work: it tells each side where to send media and which codec to use. If the address in the SDP is wrong (a private address behind NAT, for example), the other side sends audio to the wrong place, causing one-way or no audio. That is why SIP through NAT or firewalls often needs a session border controller or an application layer gateway.\n\nUseful response codes: 4xx are client errors (404 not found, 403 forbidden, 408 timeout), 5xx are server errors, 486 Busy Here, 503 Service Unavailable.",
+     "keyPoints": [
+      "INVITE, 100 Trying, 180 Ringing, 200 OK, ACK, then RTP; BYE to end",
+      "SDP carries codecs, IP address and ports for media",
+      "Wrong address in SDP gives one-way or no audio",
+      "NAT and firewalls break SIP: use SBCs or an ALG",
+      "Response codes: 4xx client errors, 5xx server errors"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A SIP trunk call returns 503. What does that mean?",
+       "keyPoints": [
+        "The service is unavailable at the other end (overloaded, down or not accepting calls)",
+        "Check the trunk status, carrier status and call capacity limits"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vo-oneway",
+     "kind": "mc",
+     "area": "voice",
+     "topic": "One-way audio",
+     "difficulty": "medium",
+     "text": "A caller on the internal network can hear a customer on an outside line, but the customer cannot hear the caller. Signaling works. What is the most likely cause?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The phone's volume is turned down"
+      },
+      {
+       "id": "B",
+       "text": "DHCP leases have expired"
+      },
+      {
+       "id": "C",
+       "text": "The codec is too compressed"
+      },
+      {
+       "id": "D",
+       "text": "The RTP stream in one direction is blocked or sent to the wrong address (for example a firewall, NAT or routing problem for the media)"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "One-way audio with working signaling is almost always a media path problem. Media travels separately from signaling, and a firewall or NAT that blocks or rewrites only one direction of RTP, a wrong media address in the SDP (a private address advertised to the outside), asymmetric routing, or an ACL missing the RTP port range leaves one direction broken. Test by checking firewall logs and NAT translations for the RTP ports, look at the media address in the signaling, and capture packets on both sides to see where the RTP stops. A codec that is compressed would reduce quality, not remove one direction.",
+     "optionNotes": {
+      "A": "A volume setting would affect the phone itself, not a customer on the far end.",
+      "B": "Expired DHCP leases would stop the phone working altogether.",
+      "C": "Compression lowers quality but does not remove one direction.",
+      "D": "Correct: one RTP direction is blocked or misaddressed."
+     }
+    },
+    {
+     "id": "vo-gateways",
+     "kind": "recall",
+     "area": "voice",
+     "topic": "Voice gateways and trunks",
+     "difficulty": "medium",
+     "text": "What do FXS, FXO and PRI mean, and how does a voice gateway connect IP voice to the phone network?",
+     "answer": "A voice gateway converts between IP voice and the traditional phone network (the PSTN) or older equipment.\n- FXS (Foreign Exchange Station): the port that gives service to an analog device, like a wall jack: it provides dial tone and ring power to an analog phone or fax.\n- FXO (Foreign Exchange Office): the port that connects to an analog line from the phone company (or a PBX extension), acting like a phone plugged into the wall.\n- Digital trunks: T1 or E1 lines. In North America a T1 PRI carries 23 B-channels (64 kbps voice channels) and one D-channel (signaling); an E1 PRI carries 30 B and one D. Some T1s use channel-associated signaling instead (CAS).\n- SIP trunk: voice delivered over IP from a provider, replacing physical lines; needs the internet or a private connection, enough bandwidth, a session border controller or firewall and QoS.\n\nOn the gateway you configure the dial plan (which numbers go to which trunk), number manipulation (adding or stripping digits) and the codecs. Troubleshooting: the status of the T1 controller or SIP trunk, the D-channel state (up means signaling works), and \"debug\" or logs of call setup to find the rejection reason, with the carrier's help for the provider side.",
+     "keyPoints": [
+      "FXS serves an analog phone; FXO connects to a phone line",
+      "T1 PRI = 23 B channels + 1 D channel; E1 PRI = 30 B + 1 D",
+      "SIP trunk delivers voice over IP from a provider",
+      "Dial plan and digit manipulation route and format numbers",
+      "Check controller or trunk state, D-channel and call-setup logs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Calls out through the PRI fail but the T1 controller is up. What do you check next?",
+       "keyPoints": [
+        "The D-channel state (is signaling up?) and the PRI configuration matching the carrier (switch type, framing, line code)",
+        "The dial plan and number format sent to the carrier; ask the carrier whether they see the calls"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-engineer",
+   "id": "net-operations",
+   "title": "10. Operations",
+   "description": "IOS upgrades, configuration backups, change management, MOPs and SOPs, SNMP, syslog, NetFlow, capacity planning, NTP and documentation.",
+   "questions": [
+    {
+     "id": "op-ios-upgrade",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "IOS upgrades",
+     "difficulty": "medium",
+     "text": "Describe how you upgrade the operating system (IOS) on a router or switch, and why each step matters.",
+     "answer": "An upgrade is a planned change, not just a file copy.\n\nBefore: read the release notes and security advisory for the target version (is it the recommended release, any known bugs, any feature or hardware compatibility issues, a required ROMMON or FPGA update?); check the device has enough flash space and memory (\"dir flash:\", \"show version\"); take a backup of the running and startup configuration; note the current version and the current boot setting so you know how to go back; schedule a maintenance window, get approval and write the backout plan.\n\nDuring: copy the new image to the device (TFTP, FTP, SCP or USB; \"copy scp: flash:\" is preferred because it is encrypted); verify the file is intact by comparing its hash with the one the vendor publishes (\"verify /md5 flash:<image> <hash>\"; a corrupt image can fail to boot); set the device to boot from the new image (\"boot system flash:<image>\"); save the configuration (\"copy running-config startup-config\"); and reload (\"reload\"), with console or out-of-band access ready. On newer IOS-XE platforms an install-mode workflow (\"install add file ... activate commit\") does the same in a controlled way.\n\nAfter: confirm the version (\"show version\"), that interfaces, routing neighbors, VPNs and services are back and match the pre-change checklist, check the logs for errors, update the documentation and keep the old image in flash until you are sure.\n\nBackout: if the device does not come up or something is wrong, boot the old image (change the boot variable, or from ROMMON), restore the saved configuration and report the failure.",
+     "keyPoints": [
+      "Plan: release notes, space and memory, backups, window, approval, backout",
+      "Copy the image (SCP preferred) and verify its hash",
+      "Set the boot variable, save the config, reload with console access",
+      "Verify version, interfaces, routing, VPNs and logs afterwards",
+      "Backout: boot the old image and restore the saved config"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why verify the checksum?",
+       "keyPoints": [
+        "A corrupted or incomplete image can fail to boot or run unpredictably",
+        "It also shows the file matches what the vendor published (compare against the vendor page itself, and use SHA-512 or the signature check where available)"
+       ]
+      },
+      {
+       "text": "What do you do if the device does not boot the new image?",
+       "keyPoints": [
+        "From the console, it may fall into ROMMON: boot the old image from flash or load one with TFTP",
+        "Then restore the configuration, document what happened and report it"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "op-ios-steps",
+     "kind": "walkthrough",
+     "area": "operations",
+     "topic": "IOS upgrades",
+     "difficulty": "medium",
+     "text": "You are asked to upgrade a branch router's IOS image overnight. Say your steps, in order.",
+     "steps": [
+      "Confirm the scope, the target version and the change approval, and read the release notes and security advisory for that version",
+      "Check the device: current version, flash space, memory and hardware, and the current boot setting (\"show version\", \"dir flash:\", \"show boot\")",
+      "Back up the running configuration and note the current state: interfaces, routing neighbors, VPNs, and a few test results to compare afterwards",
+      "Make sure you have console or out-of-band access, and tell the stakeholders (and the monitoring team) that the window is starting",
+      "Copy the new image to flash (SCP, FTP or TFTP) and verify its hash against the vendor's published value",
+      "Set the boot variable to the new image, keep the old one in flash, and save the configuration",
+      "Reload inside the approved window (schedule it with \"reload at hh:mm\", or run \"reload\" with console access ready) and watch the console for the boot",
+      "Verify: version, interfaces, routing neighbors, VPN tunnels, voice and key services, logs and monitoring",
+      "If anything is wrong, execute the backout plan: boot the old image and restore the saved configuration",
+      "Document the result, update the records and notify the stakeholders that the window is closed"
+     ],
+     "answer": "Plan, back up, verify the image, change the boot setting, reload with a way back, verify against your pre-change checks, and always know your backout before you start."
+    },
+    {
+     "id": "op-ios-verify",
+     "kind": "mc",
+     "area": "operations",
+     "topic": "IOS upgrades",
+     "difficulty": "medium",
+     "text": "You copied a new IOS image to a router's flash. What should you do before telling the router to boot from it?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Verify the image's checksum against the value published by the vendor"
+      },
+      {
+       "id": "B",
+       "text": "Delete the old image to free space"
+      },
+      {
+       "id": "C",
+       "text": "Erase the startup configuration"
+      },
+      {
+       "id": "D",
+       "text": "Reload the router immediately to test it"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "A transfer can silently fail or corrupt the file, and a router that reloads into a bad image may not come back without a visit or console work. Verify the hash first (for example \"verify /md5 flash:<image>\" and compare with the published value). Only then set the boot variable, save the configuration and reload. Do not delete the old image until the new one has proven itself, because it is your fastest backout.",
+     "optionNotes": {
+      "A": "Correct: confirm the file is intact before it becomes the boot image.",
+      "B": "Deleting the old image removes your backout path.",
+      "C": "Erasing the startup configuration destroys the device configuration.",
+      "D": "Reloading before verifying risks an outage if the image is bad."
+     }
+    },
+    {
+     "id": "op-config-backup",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Configuration management",
+     "difficulty": "medium",
+     "text": "How do you keep configuration backups and track changes on network devices?",
+     "answer": "Principles: every device has a current backup stored off the device, every change is recorded, and you can show what changed and who changed it.\n\nTechniques:\n- Running versus startup configuration: changes made at the prompt are in the running configuration and are lost at reload unless saved (\"copy running-config startup-config\"). Know which one you changed and whether it was saved.\n- Manual backup before any change: \"copy running-config tftp:\" or scp to a server, or a text capture of \"show running-config\" with a date in the file name.\n- Automated backup: a configuration management tool (open-source ones like RANCID or Oxidized, or commercial network management systems) logs in on a schedule, saves the configuration to a repository and shows differences between versions. Version control (such as Git) gives history.\n- Device features: the \"archive\" feature saves a copy after each save or on a timer (\"show archive config differences\" compares two); \"configure replace\" can roll the device back to an earlier saved config.\n- Logging of commands through AAA accounting shows who typed what.\n- A golden or baseline configuration per device type so new devices match the standard, and a regular compliance check that configurations still match it.\n\nAlso protect the backups: they contain sensitive information (keys, community strings, topology), so control access and store them securely.",
+     "keyPoints": [
+      "Backups stored off the device, taken before each change",
+      "Running versus startup: save or lose it at reload",
+      "Automated backups with diffs and version history",
+      "Rollback features: archive and \"configure replace\"",
+      "Protect backups; keep a baseline per device type"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A router lost a configuration change after a power outage. What likely happened?",
+       "keyPoints": [
+        "The change was made in the running configuration but never saved to the startup configuration",
+        "Restore from the last backup and re-apply; make saving part of the procedure"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "op-change",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Change management",
+     "difficulty": "medium",
+     "text": "What is change management and what does a good change look like?",
+     "answer": "Change management is the process that lets you change production systems in a controlled way, so changes are planned, reviewed, approved, communicated and reversible. Most outages come from changes, so this is where reliability is won.\n\nA good change record contains: what is being changed and why; which systems and users are affected and the risk level; the implementation plan with exact steps (the MOP, below); the test or verification plan; the backout plan with the point at which you decide to back out; who is doing it and who approves it; and the maintenance window.\n\nTypical flow: request, review of risk and impact (often by a change advisory board, CAB), approval, scheduling, communication to users and monitoring, implementation, verification, closing the change with the result, and a review if it failed. Types: standard (pre-approved, low risk, repeatable), normal (reviewed and approved), and emergency (to restore service or fix a critical vulnerability, approved quickly and documented afterwards).\n\nGood habits: do not change anything without a ticket or approval, one change at a time, check the result against what you expected, update the documentation, and be honest in the record if something went differently.",
+     "keyPoints": [
+      "Controlled, reviewed, approved, communicated and reversible changes",
+      "The record: what, why, impact, steps, tests, backout, window, approver",
+      "Standard, normal and emergency changes",
+      "Review by a change board for risk",
+      "Verify, close the change and update the documentation"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "You are asked to make an urgent change without a ticket. What do you do?",
+       "keyPoints": [
+        "Ask for the emergency change process or approval from the right authority, and record it",
+        "If it is truly urgent, do it with the approval of your lead and document immediately afterward"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "op-mop",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Method of Procedure",
+     "difficulty": "medium",
+     "text": "What is a MOP (method of procedure) and what should it contain?",
+     "answer": "A MOP is a detailed, step-by-step script for one change, written so that someone else could carry it out at 3 a.m. and so that a reviewer can see exactly what will happen. It removes guesswork during the window.\n\nContents:\n1. Purpose, scope and the devices or services affected; the maintenance window and the people involved, with contact numbers.\n2. Prerequisites and pre-checks: access, backups, approvals, and the \"before\" state (commands to run and the output expected).\n3. The steps, numbered, with the exact commands to type, in order, with the expected result after each one.\n4. Verification: how you prove the change worked (commands, ping tests, application checks) and the expected values.\n5. Backout plan: the exact steps to undo, and the time or condition at which you decide to stop and undo.\n6. Communications: who to notify at start, on problems and at the end.\n7. Sign-off: result, times, who performed and who verified.\n\nExample step: \"4. On RTR1: configure terminal, interface GigabitEthernet0/1, description UPLINK-TO-CORE, end. Expect: no errors. Check: show running-config interface GigabitEthernet0/1.\"\n\nA MOP is reviewed by a second person, and it is updated if reality differs on the night.",
+     "keyPoints": [
+      "Step-by-step script for one change",
+      "Pre-checks and the expected \"before\" state",
+      "Exact commands with expected results for each step",
+      "Verification and backout with a decision point",
+      "Communications, sign-off, and a second reviewer"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How is a MOP different from an SOP?",
+       "keyPoints": [
+        "A MOP is for one specific change; an SOP describes a repeatable routine task",
+        "Both are written so someone else can follow them"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "op-sop",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Standard operating procedures",
+     "difficulty": "medium",
+     "text": "What is an SOP, and how would you write a good one?",
+     "answer": "A standard operating procedure (SOP) is a written, approved description of how a routine task is done, so that everyone does it the same, correct and safe way, and a new person can do it without guessing. Examples: how to open a carrier ticket, how to do the shift handoff, how to add a VLAN, how to respond to a link-down alert.\n\nWriting one:\n1. Say the purpose and when it applies, and who is responsible.\n2. List what is needed first: access, tools, approvals.\n3. Write numbered steps, short, one action per step, with the exact commands, screens or contacts. Use the same words the people use.\n4. Add the check for each key step (what you should see) and what to do if you see something else (a troubleshooting or escalation step).\n5. Include warnings where mistakes are costly, and the safety or security rules that apply.\n6. Add the references: related procedures, diagrams and contacts.\n7. Control it: an owner, version number, date and a review date, and a place where everyone finds the current copy.\n\nTest it by having someone who has not done the task follow it and note where they get stuck, then fix the text. Keep it short enough to be used. An outdated or unread SOP is worse than none, so update it whenever the process changes.",
+     "keyPoints": [
+      "Routine task, written so anyone follows it the same way",
+      "Purpose, prerequisites, numbered steps, checks, escalation",
+      "Exact commands and contacts, plain words",
+      "Version, owner and review date",
+      "Test with someone new; keep it current"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How would you find out whether an SOP is any good?",
+       "keyPoints": [
+        "Have a newcomer follow it exactly and watch where they stop or guess",
+        "Review it after real incidents and update it"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "op-snmp",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "SNMP monitoring",
+     "difficulty": "medium",
+     "text": "What is SNMP and how is it used to monitor network devices?",
+     "answer": "SNMP (Simple Network Management Protocol) lets a management system collect data from and receive alerts from network devices.\n\nParts: the manager (the monitoring system), the agent (software on the device), and the MIB (a tree of objects the device exposes, each named by an OID, such as interface counters, CPU, memory, temperature and power supply status).\n\nHow it is used:\n- Polling: the manager asks the agent for values on a schedule (UDP port 161) and stores them to build graphs and thresholds, for example interface bytes in and out every 5 minutes gives utilization, error counters show a failing cable, CPU and memory trend toward trouble.\n- Traps and informs: the device sends an unsolicited message to the manager (UDP port 162) when something happens, such as a link down or a power supply failure. Informs are acknowledged; traps are not.\n\nVersions: v1 and v2c use a community string as a shared password in clear text; use read-only communities and limit access with an ACL if you must. v3 adds real authentication and encryption (security levels noAuthNoPriv, authNoPriv and authPriv) and per-user access, and is the right choice for new setups.\n\nCheck on a Cisco device with \"show snmp\", and test from the manager with a simple \"snmpwalk\".",
+     "keyPoints": [
+      "Manager, agent, MIB and OIDs",
+      "Polling on UDP 161; traps and informs on UDP 162",
+      "v1 and v2c: clear-text community strings; v3: authentication and encryption",
+      "Monitors utilization, errors, CPU, memory, power, temperature",
+      "Restrict access and prefer read-only"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why graph interface errors as well as utilization?",
+       "keyPoints": [
+        "Errors show physical and duplex problems that utilization hides",
+        "A link at 5% utilization with rising CRC errors still causes slowness and retransmissions"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "op-syslog",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Syslog and logs",
+     "difficulty": "medium",
+     "text": "How does syslog work and what are the severity levels?",
+     "answer": "Syslog is the standard way for devices to send log messages to a central server (UDP port 514, or TCP and TLS for reliability). Central logging means that when a device fails or is compromised, the evidence is somewhere else, and you can search events across all devices in one place.\n\nSeverity levels (0 is the most severe): 0 Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notice, 6 Informational, 7 Debug. A device sends messages at or more severe than the configured level, which means numbers at or below it: \"logging trap 5\" sends levels 0 to 5. A Cisco message looks like \"%LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down\": the facility is LINK, the severity is 3 and the mnemonic is UPDOWN.\n\nPractice: send logs to one or more syslog servers (\"logging host <ip>\"), keep a local buffer too (\"logging buffered\"), turn on timestamps with the date and time and make sure the clocks are right with NTP (otherwise you cannot line up events), and avoid debug level on production devices. Review logs after changes and set alerts for important patterns.\n\nExample: a message \"%LINEPROTO-5-UPDOWN\" is severity 5 (notice), and \"%OSPF-5-ADJCHG\" tells you a neighbor changed state.",
+     "keyPoints": [
+      "Central logging, UDP 514 (or TCP and TLS)",
+      "Levels 0 to 7: Emergency, Alert, Critical, Error, Warning, Notice, Informational, Debug",
+      "Message format: %FACILITY-SEVERITY-MNEMONIC",
+      "Timestamps plus NTP so events line up",
+      "Keep a local buffer and avoid debug in production"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "You need to find what happened at 02:14 across ten devices. What makes that possible?",
+       "keyPoints": [
+        "Central syslog with accurate time from NTP",
+        "Search all devices' logs around that timestamp for link, routing and configuration events"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "op-syslog-level",
+     "kind": "mc",
+     "area": "operations",
+     "topic": "Syslog and logs",
+     "difficulty": "medium",
+     "text": "The message \"%LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down\" has a severity of 3. Which statement is correct?",
+     "options": [
+      {
+       "id": "A",
+       "text": "It is severity \"Error\" and is more severe than a \"Warning\" (level 4) message"
+      },
+      {
+       "id": "B",
+       "text": "It is severity \"Notice\" and informational only"
+      },
+      {
+       "id": "C",
+       "text": "It is the most severe level that a device can send"
+      },
+      {
+       "id": "D",
+       "text": "The number 3 is the port number"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "The number between the facility and the mnemonic is the severity: 0 Emergency, 1 Alert, 2 Critical, 3 Error, 4 Warning, 5 Notice, 6 Informational, 7 Debug. A lower number is more severe, so 3 (Error) is more severe than 4 (Warning). Level 0 is the most severe. The port is named in the message text, not in the severity number.",
+     "optionNotes": {
+      "A": "Correct: 3 means Error, which is more severe than Warning (4).",
+      "B": "Notice is level 5.",
+      "C": "The most severe level is 0 (Emergency).",
+      "D": "The port is named in the text, not by this number."
+     }
+    },
+    {
+     "id": "op-netflow",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Flow monitoring",
+     "difficulty": "medium",
+     "text": "What is NetFlow (or IPFIX), and how does it differ from SNMP?",
+     "answer": "NetFlow (Cisco; the standard version is IPFIX) records conversations (\"flows\") passing through a router or switch: source and destination address, ports, protocol, bytes, packets, and the interfaces. The device exports summaries of flows to a collector, where an analysis tool shows them.\n\nSNMP counters tell you how much traffic crossed an interface. Flow data tells you who and what: which host talked to which, which application used the bandwidth, when a particular flow started. Uses: find the top talkers when a link is saturated, plan capacity by application, detect odd behavior (a host scanning or a data transfer at night), investigate security incidents, and check that QoS and routing match expectations.\n\nTrade-offs: flow export uses some CPU on the device and bandwidth to the collector, and sampling (looking at one in N packets) reduces the load on fast links. Packet contents are not recorded, only the headers' details, which is easier on privacy and storage than packet capture.\n\nUse SNMP for health and trends, flow data for explaining traffic, and a packet capture only when you need the details.",
+     "keyPoints": [
+      "Flow records: addresses, ports, protocol, bytes, packets",
+      "Exported to a collector (NetFlow, IPFIX, sFlow)",
+      "Answers who and what, SNMP answers how much",
+      "Great for top talkers, capacity and security",
+      "Sampling reduces load; no payload is recorded"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A WAN link is at 95% and users complain. How do you find the cause?",
+       "keyPoints": [
+        "Check flow data for the top talkers and applications in that period",
+        "Look for a backup, update or transfer; apply QoS or schedule it differently; consider more bandwidth if the use is legitimate"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "op-capacity",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Capacity planning",
+     "difficulty": "medium",
+     "text": "How do you do capacity planning for network links and devices?",
+     "answer": "Capacity planning is making sure the network has enough bandwidth, ports, CPU, memory and licenses before users feel a shortage.\n\n1. Measure: collect utilization over time for links (in and out), device CPU and memory, port counts, circuit counts and VPN sessions. Use the peak and a high percentile (the 95th percentile ignores the very rare spike) rather than only the average, because averages hide busy periods.\n2. Baseline and trend: find the normal pattern (daily, weekly, month-end) and the growth rate, for example \"this link grows 3% a month\".\n3. Set thresholds: a common rule of thumb is to plan an upgrade when sustained peak use passes about 70 to 80% of capacity, depending on the traffic (voice and critical traffic need more headroom).\n4. Forecast: project when the thresholds will be crossed, and add known changes (new site, new application, more users).\n5. Lead times: circuits and equipment can take weeks or months to order and install, so plan early. This is the main reason capacity planning matters.\n6. Options: more bandwidth, QoS, compression, caching, better routing, moving traffic to off-peak, or removing unwanted traffic.\n7. Document and report: a short summary with data, the forecast and a recommendation with cost, to the decision makers. Review it regularly.\n\nShort-range planning covers the next weeks and months from trends; long-range planning covers the next years and budgets.",
+     "keyPoints": [
+      "Measure peaks and the 95th percentile, not only averages",
+      "Baseline, trend and growth rate",
+      "Thresholds (for example 70 to 80% sustained) trigger planning",
+      "Lead times for circuits and equipment are long",
+      "Report with data, forecast and a recommendation"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A link averages 30% utilization. Is it safe?",
+       "keyPoints": [
+        "Not necessarily: the peak may be near 100% for short periods and hurt voice and applications",
+        "Check peak and 95th percentile values, drops and queue statistics"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "op-ntp",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Time synchronization",
+     "difficulty": "easy",
+     "text": "Why does accurate time matter on network devices, and how is it kept?",
+     "answer": "Time is used everywhere: log entries must line up across devices to reconstruct an incident, certificates and VPN authentication check validity dates, Kerberos and other authentication protocols reject tickets when clocks differ by more than a few minutes, scheduled jobs and backups depend on it, and audits require reliable timestamps.\n\nNTP (Network Time Protocol, UDP port 123) synchronizes clocks to a hierarchy of time sources. Stratum describes the distance from the reference clock: stratum 0 is the reference itself (such as GPS or an atomic clock), stratum 1 servers are connected to it, stratum 2 get time from them, and so on up to 15; 16 means unsynchronized.\n\nGood practice: use two or more internal NTP servers (themselves synced from trusted sources), configure all devices to use them (\"ntp server <ip>\"), set the correct time zone, use NTP authentication where required, and check with \"show ntp status\" and \"show ntp associations\" (an asterisk marks the source the device is synced to). Include timestamps in logs (\"service timestamps log datetime msec\").",
+     "keyPoints": [
+      "Logs, certificates, authentication and audits depend on time",
+      "NTP uses UDP 123; stratum shows distance from the source (16 = unsynchronized)",
+      "Use two or more internal servers for all devices",
+      "Check \"show ntp status\" and \"show ntp associations\"",
+      "Timestamps with date and time in logs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A router's logs are six minutes off from the others. What does it affect?",
+       "keyPoints": [
+        "Event correlation across devices, certificate and VPN checks, and Kerberos-based logins",
+        "Fix NTP reachability and check \"show ntp associations\""
+       ]
+      }
+     ]
+    },
+    {
+     "id": "op-docs",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Network documentation",
+     "difficulty": "easy",
+     "text": "What documentation should exist for a network and how do you keep it useful?",
+     "answer": "Documentation is part of the job: it speeds up troubleshooting, protects against loss of knowledge when people leave and supports audits and planning.\n\nWhat to have:\n- Topology diagrams: physical (devices, links, rooms) and logical (VLANs, subnets, routing).\n- IP address plan and VLAN list: who uses what, subnets, gateways, DHCP scopes.\n- Device inventory: model, serial number, software version, location, support contract.\n- Circuit inventory: circuit ID, carrier, bandwidth, endpoints, demarc, support phone number, contract dates.\n- Port and patch panel maps and cable labels.\n- Configurations and backups, change records and as-built documents after projects.\n- Procedures: SOPs, MOPs, escalation lists and contacts.\n\nKeeping it useful: one agreed place to store it, an owner for each document, updates as part of every change (a change is not closed until the documents are updated), version dates, and regular spot checks against the real network. Wrong documentation is dangerous, so say what is unverified.\n\nSensitive material (addresses, passwords, key information) is stored and shared only through approved, controlled means.",
+     "keyPoints": [
+      "Topology, IP plan and VLANs, device and circuit inventory, port maps",
+      "Configs, change records, SOPs, MOPs and contacts",
+      "Update the documents as part of every change",
+      "One place and an owner per document",
+      "Wrong documentation is worse than none; protect sensitive details"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "You find the diagram does not match the network. What do you do?",
+       "keyPoints": [
+        "Verify the real state (CDP or LLDP neighbors, configs), correct the diagram or mark it unverified, and tell the owner",
+        "Avoid relying on the old diagram for changes until it is checked"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "op-monitor",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Monitoring",
+     "difficulty": "medium",
+     "text": "What would you monitor on a WAN router and how do you avoid alarm overload?",
+     "answer": "What to watch:\n- Availability: reachability (ping), interface and circuit state, routing neighbors (OSPF, EIGRP, BGP session state), VPN tunnel state, first-hop redundancy state.\n- Performance: interface utilization in and out, errors and drops, latency, jitter and loss (IP SLA probes), QoS queue drops, voice quality.\n- Health: CPU, memory, temperature, power supplies and fans, flash space.\n- Changes: configuration change events, reloads (uptime reset), software version.\n- Security: authentication failures, access from unexpected sources, ACL hits.\n- Carrier: alarms on controllers for T1 and optical circuits.\n\nAvoiding alarm overload: set thresholds from baselines instead of guesses, use severity levels so only urgent items wake someone, alert on conditions that need action (circuit down, session down, utilization above a sustained threshold) and not on every blip, add time conditions (alert after 5 minutes of high CPU), group related alerts (one device down is one alert, not fifty), and review noisy alerts regularly to fix or retune them. For each alert, have a short runbook: what it means, how to check it and who to call.",
+     "keyPoints": [
+      "Availability, performance, health, change and security signals",
+      "Include routing and VPN state and carrier alarms",
+      "Thresholds from baselines; severity levels",
+      "Alert only on actionable conditions; add time conditions",
+      "Runbook per alert; retune noisy alerts"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The monitoring system sends 200 alerts after one WAN circuit fails. What is the problem?",
+       "keyPoints": [
+        "No dependency or grouping: one root cause creates many symptoms",
+        "Configure dependencies (parent and child), correlate alerts and alert on the root cause"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "op-safe-remote",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Safe changes on remote devices",
+     "difficulty": "medium",
+     "text": "You must change a configuration on a remote router over its only connection. How do you avoid locking yourself out?",
+     "answer": "The risk: a mistake on the interface or ACL you are using for management cuts your own session, and the device is hours away or at an unmanned site.\n\nSafeguards:\n- Have a second path: console or out-of-band management (a console server, a separate management network, a cellular modem), or a colleague on site.\n- Set a timed reload before the risky change: \"reload in 10\". If the change goes wrong and you lose access, the device reboots into the saved startup configuration, which is still the old working one (so do not save the running configuration until you have confirmed the change worked). After checking, cancel with \"reload cancel\" and then save.\n- Use configuration rollback features: \"configure terminal revert timer 10\" (a timed rollback that you cancel with \"configure confirm\"; it needs the archive feature set up with an archive path) or \"configure replace\" to go back to a saved copy, where the platform supports it.\n- Make changes in a safe order (for example add the new route or permit line before removing the old one) and keep each step small.\n- Back up the configuration first and prepare the exact commands in advance (a MOP).\n- Make the change in a maintenance window, tell the people who will be affected, and verify afterwards from a second device.\n\nIn an interview, a strong answer is to say that you would set a reload timer and have a backout ready before a risky remote change, and to explain why.",
+     "keyPoints": [
+      "Have a second path: console, out-of-band or someone on site",
+      "\"reload in\" timer before risky changes; do not save until confirmed",
+      "Rollback features: revert timer, \"configure replace\"",
+      "Small steps, safe order, backup and prepared commands",
+      "Verify from another device and then cancel the timer"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "You set \"reload in 10\" and the change works. What do you do next?",
+       "keyPoints": [
+        "Verify the result, cancel the reload with \"reload cancel\", then save the configuration",
+        "Document what you changed"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-engineer",
+   "id": "net-troubleshooting",
+   "title": "11. Troubleshooting walkthroughs",
+   "description": "Say your steps, reveal the checklist, tick what you named.",
+   "questions": [
+    {
+     "id": "tr-single-host",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Basic connectivity",
+     "difficulty": "easy",
+     "text": "One user says \"the network is down\" at their desk. Everyone around them is working. What do you do?",
+     "steps": [
+      "Get the exact symptom: no network at all, no internet, one application, one server? Since when, and did anything change (moved desk, new cable, update)?",
+      "Check layer 1: link light, cable and wall jack, and try another cable or port; on the switch \"show interfaces status\" for the port (connected, notconnect, err-disabled)",
+      "Check the port settings: right VLAN, speed and duplex, no port-security violation, and error counters rising",
+      "Check the PC's IP configuration: address, mask, gateway and DNS (a 169.254.x.x address means DHCP failed)",
+      "Ping in order: its own address, the default gateway, a device on another subnet, then a name (separates local, gateway, routing and DNS problems)",
+      "Check the switch MAC address table for the PC's MAC on the expected port and VLAN (\"show mac address-table interface ...\")",
+      "If DHCP failed: check the scope and relay (ip helper-address) for that VLAN",
+      "Fix the cause, test from the user's PC, confirm with the user and document"
+     ],
+     "answer": "Work bottom up: link, port, IP configuration, gateway, remote address, name. Isolating which step first fails tells you the layer to fix."
+    },
+    {
+     "id": "tr-site-down",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Outage scope",
+     "difficulty": "medium",
+     "text": "A whole branch site is unreachable from the main site. What is your approach?",
+     "steps": [
+      "Confirm the scope and impact: is it the whole site or one service, since when, and who reported it (and tell the right people you are on it)",
+      "Check monitoring and logs: when did the WAN link, routing neighbor or VPN go down, and was there a recent change or maintenance",
+      "Check from your side: can you ping the branch router's WAN address, and the next hop (the carrier side)? What does \"show ip route\" say about the branch network?",
+      "Check the local WAN interface and routing neighbors toward the branch (\"show interfaces\", \"show ip ospf neighbor\" or \"show ip bgp summary\")",
+      "Check the circuit: controller alarms, errors, loopback test results; if the carrier circuit is down, open a ticket with the circuit ID, symptoms and evidence",
+      "Try an out-of-band path or backup circuit to reach the branch router (console server, cellular or secondary link) and check its state",
+      "Contact someone on site to check power, cabling, lights and any recent work",
+      "Restore service (fail over to the backup, fix the configuration or get the carrier to repair), verify routing and applications from both ends",
+      "Keep stakeholders updated at agreed intervals and document the cause and the timeline"
+     ],
+     "answer": "Establish scope, find the first thing that is down on the path (circuit, routing, device, power), use the carrier and out-of-band access, then restore and verify from both ends."
+    },
+    {
+     "id": "tr-vlan",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "VLANs and trunks",
+     "difficulty": "medium",
+     "text": "Two hosts in the same VLAN, on different switches, cannot reach each other. Hosts on the same switch can. What do you check?",
+     "steps": [
+      "Confirm the VLAN, IP addresses and mask of both hosts (same subnet, same VLAN, no duplicate address)",
+      "Check both access ports are in the right VLAN (\"show vlan brief\", \"show interfaces status\")",
+      "Check the VLAN exists on both switches and on every switch in between",
+      "Check the trunk between the switches is up (\"show interfaces trunk\"): status trunking, native VLAN matches on both ends",
+      "Check the VLAN is in the allowed list on the trunk at both ends and in the \"forwarding\" list",
+      "Check spanning tree for that VLAN is not blocking the only path (\"show spanning-tree vlan <id>\")",
+      "Check the MAC address table on each switch learns the host MACs on the expected ports and trunk",
+      "Fix the cause (for example add the VLAN to the allowed list, fix the native VLAN or create the VLAN), then test again and clear the ARP caches if needed"
+     ],
+     "answer": "Find where the path stops: access VLAN, VLAN existence, trunk status, allowed list, native VLAN, spanning tree, MAC learning."
+    },
+    {
+     "id": "tr-ospf",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "OSPF",
+     "difficulty": "medium",
+     "text": "An OSPF neighbor will not come up, or stays in a state short of Full. What do you check?",
+     "steps": [
+      "Check the exact state (\"show ip ospf neighbor\"): nothing listed, Init, 2-Way, ExStart or Exchange; the state points to the cause",
+      "Nothing listed: check layer 1 and 2 and IP reachability to the neighbor (\"show interfaces\", ping), the interface is not passive, OSPF is enabled on it (network statement or \"ip ospf\") and nothing blocks protocol 89 or 224.0.0.5",
+      "Compare \"show ip ospf interface\" on both routers: area, hello and dead timers, network type, subnet and mask",
+      "Check authentication type and key, and the stub or NSSA flags of the area",
+      "Check router IDs are unique (\"show ip ospf\")",
+      "Init (one-way): look for ACLs, filters or a Layer 2 problem that blocks Hellos in one direction",
+      "Stuck in ExStart or Exchange: compare the interface MTU on both sides (or the tunnel MTU)",
+      "2-Way on a LAN: normal between two DROthers; only a problem if the DR or BDR is not Full",
+      "Fix the mismatch, confirm Full and check the routes appear (\"show ip route ospf\")"
+     ],
+     "answer": "Let the neighbor state guide you: no neighbor or Init means Hello problems (timers, area, authentication, filters); ExStart or Exchange means MTU; 2-Way is normal between DROthers."
+    },
+    {
+     "id": "tr-eigrp",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "EIGRP",
+     "difficulty": "medium",
+     "text": "An EIGRP neighbor keeps going down and up. What do you check?",
+     "steps": [
+      "Read the log message for the reason (\"hold time expired\", \"retry limit exceeded\", \"K-value mismatch\", \"authentication mismatch\")",
+      "Check the neighbor details: uptime, hold time and Q Cnt in \"show ip eigrp neighbors\"",
+      "Check the interface: errors, drops, duplex and utilization; a lossy or congested link drops hellos and updates",
+      "Check the basic requirements: AS number, K values, authentication, primary addresses in the same subnet, not passive",
+      "Check the MTU and try larger pings across the link (large updates may be dropped while small hellos pass)",
+      "Check for a filter or ACL that sometimes blocks multicast 224.0.0.10 or unicast replies, and for a flapping layer 2 path (spanning tree changes)",
+      "Check CPU and memory on both routers and for route flapping or huge updates",
+      "Fix the cause, watch the neighbor stay up and the routes remain stable, and document"
+     ],
+     "answer": "The log message gives the reason; flapping with retry or hold-time messages usually points to a lossy link, MTU or congestion rather than configuration."
+    },
+    {
+     "id": "tr-bgp",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "BGP",
+     "difficulty": "hard",
+     "text": "A BGP session with the carrier is down. What is your approach?",
+     "steps": [
+      "Check the state (\"show ip bgp summary\"): Idle, Active, Connect, or Established with 0 prefixes; when did it change (Up/Down) and what does the log say",
+      "Check the circuit and interface to the carrier are up, and ping the neighbor address from the right source",
+      "Check the neighbor configuration: neighbor IP, remote AS number, update source, authentication, and ebgp-multihop if not directly connected",
+      "Check nothing blocks TCP 179 in either direction (ACLs, firewall) and that the carrier's side has the right peer address and AS",
+      "\"show ip bgp neighbors <ip>\" for the last error (NOTIFICATION messages show the reason, for example bad peer AS or hold timer expired)",
+      "If Established with 0 prefixes: check inbound filters and route maps, and ask whether the carrier is advertising anything",
+      "If the session is up but your prefixes are not seen: check the network statement, the matching route in the table, outbound filters and maximum-prefix limits",
+      "Open a ticket with the carrier with the evidence if the problem is on their side, and use the backup path meanwhile",
+      "After restoring, verify prefixes sent and received and that traffic uses the expected path; document"
+     ],
+     "answer": "First prove the TCP path and the circuit, then compare the session parameters on both ends, then read the last error and the policy."
+    },
+    {
+     "id": "tr-wan",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "WAN circuits",
+     "difficulty": "medium",
+     "text": "A T1 or Ethernet WAN circuit is down. Say your steps.",
+     "steps": [
+      "Check the interface and controller state: \"up/up\", \"up/down\" (layer 2) or \"down/down\" (layer 1), and any alarms (red, yellow, blue) or light levels on fiber (\"show interfaces\", \"show controllers\")",
+      "Check recent changes on your side and whether the far end router is up and reachable another way",
+      "Check your own side first: cable, patch panel, CSU/DSU or optic, port, and swap a known good cable or module",
+      "Check the encapsulation, framing and line code (T1) or speed and duplex (Ethernet) match what the carrier provided",
+      "Use loopback tests: loop your own interface, then the smartjack or NID (the carrier can loop it remotely) to find which segment fails",
+      "Open a carrier ticket with the circuit ID, site address, alarms, loopback results and timestamps, and record the ticket number and contact",
+      "Switch to the backup path if one exists, and inform the stakeholders about the impact and the estimated time",
+      "When restored, verify the interface, routing, error counters, and traffic from both ends, then close the ticket and document"
+     ],
+     "answer": "Prove your side with the alarms and loopbacks, then give the carrier the evidence; keep the business running on the backup path while it is fixed."
+    },
+    {
+     "id": "tr-acl",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "ACLs and firewalls",
+     "difficulty": "medium",
+     "text": "A new application cannot connect through the network. You suspect an ACL or firewall. How do you find out?",
+     "steps": [
+      "Get the exact flow: source and destination addresses, protocol and port, direction, and the time it started working or failing",
+      "Confirm basic connectivity first: ping and routing both ways (a missing return route looks like a block)",
+      "Find every device in the path (routers, firewalls, layer 3 switches) with \"traceroute\" and the routing tables",
+      "On each, look at the ACLs on the interfaces in the right direction (\"show ip interface <int>\" shows the ACLs applied; \"show access-lists\" shows the lines and hit counters)",
+      "Trace the flow through the ACL in order: which line matches first, and remember the implicit deny at the end",
+      "On a firewall, use the packet tracer or logs for the flow and check NAT and the zone policy",
+      "Test with a temporary logging permit or a packet capture to see whether packets arrive and which side is silent",
+      "Make the narrowest permit that fits (specific source, destination and port), apply it through change control, and retest",
+      "Document the rule with the reason and the requester"
+     ],
+     "answer": "Describe the exact flow, check routing both ways, then follow the packet through each filter in order; fix with the narrowest rule."
+    },
+    {
+     "id": "tr-phone",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Voice",
+     "difficulty": "medium",
+     "text": "An IP phone will not register. What do you check?",
+     "steps": [
+      "Check the phone's status messages (Settings, Status) for the specific error, and whether it has power and a link light",
+      "Check the switch port: up, PoE delivered (\"show power inline\"), correct access VLAN and voice VLAN (\"show interfaces <int> switchport\")",
+      "Check the phone gets an IP address from the voice VLAN scope (DHCP lease, relay, free addresses) and that the lease includes option 150 (TFTP server)",
+      "Check the VLAN is carried over the trunks to the DHCP server and call controller and that routing allows the phone to reach the TFTP server and the call controller",
+      "Check ACLs and firewalls permit TFTP, SCCP or SIP, and the HTTPS services the phone uses",
+      "Check the call controller: the phone is defined with the right MAC address, the right device pool and profile, auto-registration is allowed and licenses are available",
+      "Check time and certificates if the phone uses security, and the firmware load assigned to the phone",
+      "Move the phone to a known good port, or swap in a known good phone, to separate a port problem from a phone problem",
+      "Fix, confirm the phone registers and can place and receive a call, and document"
+     ],
+     "answer": "Power, VLAN, DHCP with option 150, reachability to TFTP and the controller, then the controller configuration; a known good port or phone separates the causes."
+    },
+    {
+     "id": "tr-ios",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Failed upgrade",
+     "difficulty": "hard",
+     "text": "A router did not come back after an IOS upgrade. What do you do?",
+     "steps": [
+      "Connect to the console (or out-of-band) and read what the router is doing: boot messages, a \"rommon\" prompt, a boot loop or a missing image error",
+      "Confirm the cause from the messages: wrong or missing image file name, corrupt image, insufficient memory, or an incompatible image for the hardware",
+      "If at the ROMMON prompt: check the boot variable and the files in flash, and boot the old image directly (for example \"boot flash:<old-image>\")",
+      "If the old image is gone or damaged: load an image over TFTP from ROMMON (set the IP address, gateway and file name), or from USB, using your verified copy",
+      "When it boots, check \"show version\" and the saved configuration (if the configuration is missing, restore it from the backup)",
+      "Set the boot variable to the working image and save the configuration so it survives a reload",
+      "Verify interfaces, routing neighbors, VPNs and services against the pre-change checklist",
+      "Tell the stakeholders the upgrade was backed out, keep the failed image and the console log for the vendor or the next attempt, and document the lesson (verify the hash, check the file name, keep the old image)"
+     ],
+     "answer": "Console in, find out why, boot the old image, restore the configuration, then record the lesson. Verifying the hash and keeping the old image prevent most of this."
+    },
+    {
+     "id": "tr-loss",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Performance",
+     "difficulty": "medium",
+     "text": "Users report intermittent slowness and packet loss between two sites. How do you find the cause?",
+     "steps": [
+      "Define the problem: which users and applications, which direction, when it happens (time of day) and how bad (ping loss percentage, latency, throughput)",
+      "Reproduce and measure: extended ping with a range of sizes and traceroute from both ends to see where loss or delay starts",
+      "Check interface counters on every link on the path: errors (CRC, input errors), drops (output drops, queue drops), utilization and rate of change; clear counters and watch",
+      "Check duplex and speed settings, cabling and optics on any link with errors",
+      "Check QoS policy and queue statistics (\"show policy-map interface\") for drops in the voice or default class",
+      "Check for congestion from a large transfer or backup using flow data (top talkers), and check the shaping rate against the carrier's committed rate",
+      "Check CPU and memory on the devices, and routing for flapping or an asymmetric path",
+      "Ask the carrier for an end-to-end test if the evidence points to their segment",
+      "Fix the cause, monitor to confirm, and record the baseline"
+     ],
+     "answer": "Measure first, find which hop or link introduces the loss using counters on every hop, then decide between a physical, configuration, congestion or carrier cause."
+    },
+    {
+     "id": "tr-storm",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Layer 2 loops",
+     "difficulty": "hard",
+     "text": "The whole network suddenly becomes slow or unreachable, switch CPUs are high and link lights blink constantly. What do you suspect and do?",
+     "steps": [
+      "Suspect a layer 2 loop or broadcast storm; check recent changes (a new cable, a switch added, or a PortFast port with BPDU Guard turned off)",
+      "Get a view from a device you can still reach (console or management network): CPU, interface utilization and which interfaces show a huge rate of broadcast or multicast packets",
+      "Look for MAC address flapping in the logs (\"%SW_MATM-4-MACFLAP_NOTIF\") or \"show mac address-table\" entries that keep moving between ports",
+      "Check \"show spanning-tree\" for a recent topology change and where it came from, and who the root is",
+      "Isolate: shut down the suspected ports (the newly connected cable or switch, or the ports with the highest rates) until the storm stops, and disconnect the redundant link if needed",
+      "Find the loop: trace the physical path or use CDP and LLDP neighbors to see which devices connect where; look for a switch or hub plugged in twice or a cable between two ports on the same switch",
+      "Restore the ports one by one and confirm the network is stable",
+      "Prevent a repeat: BPDU guard and PortFast on access ports, root guard where needed, storm control on ports, loop guard on uplinks, a known root bridge priority and documentation of cabling",
+      "Report the cause and time to the stakeholders and document"
+     ],
+     "answer": "Stop the storm first by isolating suspect ports, then find the loop through MAC flapping and spanning tree, then add protections so one cable cannot take down the network."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-engineer",
+   "id": "net-nightwatch",
+   "title": "12. Night watch, NOSC and your experience",
+   "description": "Operations-center work, shift handoff, escalation, honest answers about experience and gaps, clearance wording and questions to ask. Fill in the [brackets] with your own examples.",
+   "questions": [
+    {
+     "id": "nw-noc",
+     "kind": "recall",
+     "area": "nightwatch",
+     "topic": "NOC and NOSC work",
+     "difficulty": "easy",
+     "text": "What does a network operations center (NOC, or NOSC) do, and what does the night watch contribute?",
+     "answer": "A network operations center monitors the health of the network around the clock and is the first line of response when something breaks. Typical work: watching monitoring tools and alerts for links, devices, routing and services; triaging each event (is it real, how big, who is affected); doing first troubleshooting with standard checks; opening and updating tickets; escalating to the right engineers, vendors and carriers; communicating status to stakeholders; carrying out approved changes and maintenance; and keeping records and procedures current.\n\nA \"NOSC\" adds the security side: the center that operates the network and also watches and protects it, so network events and security events are handled together and reported through the proper channels.\n\nThe night watch covers the hours when most staff are away. That means working with less help close at hand, so you need to know the procedures well, make sound decisions inside your authority, escalate early with good information (not at the last minute), and leave a clean handoff for the day shift. Reliability, calm communication and good judgment matter more than heroics.",
+     "keyPoints": [
+      "Monitor, triage, first response, ticket, escalate, communicate",
+      "NOSC also covers security monitoring and reporting",
+      "Night shift: fewer people, so procedures and judgment matter",
+      "Escalate early with good information",
+      "Leave a clean handoff"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is the difference between an incident and a problem in IT service management?",
+       "keyPoints": [
+        "Incident: an interruption or degradation right now; goal is to restore service quickly",
+        "Problem: the underlying cause of one or more incidents; goal is to find and fix the root cause so it does not repeat"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "nw-handoff",
+     "kind": "recall",
+     "area": "nightwatch",
+     "topic": "Shift handoff",
+     "difficulty": "easy",
+     "text": "What makes a good shift handoff?",
+     "answer": "The next shift should be able to pick up exactly where you left off without having to ask you anything. A good handoff covers:\n- Open incidents: what happened, current status, what has been tried, what is next, and the ticket numbers.\n- Waiting items: carrier or vendor tickets with the contact, the time promised and what to do if it is missed.\n- Planned work: changes or maintenance coming up, with times, approvals and the plan.\n- Things to watch: devices or links behaving oddly, even if no ticket exists yet, and why I am concerned.\n- Changes made during the shift, including anything I did not finish and anything temporary that must be undone.\n- Notices received: new instructions, alerts, security notices or orders from leadership.\n- Contacts reached or needed.\n\nHow: a written log or form that is consistent every time, plus a short verbal walk-through at the changeover where the incoming person can ask questions, and a confirmation that they have the information. Facts, times and ticket numbers rather than impressions, and I read the previous shift's notes first when I arrive.",
+     "keyPoints": [
+      "Open incidents with status, steps taken, next step and ticket numbers",
+      "Waiting items: who, when promised, what if missed",
+      "Planned work, things to watch, temporary changes to undo",
+      "Written log plus a verbal walk-through",
+      "Facts and times; read the last shift's notes when you arrive"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "You arrive and the handoff note is vague about an open outage. What do you do?",
+       "keyPoints": [
+        "Contact the previous shift if possible, read the ticket history and monitoring to rebuild the status",
+        "Confirm it with the people involved, then update the ticket so the record is clear"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "nw-escalate",
+     "kind": "recall",
+     "area": "nightwatch",
+     "topic": "Escalation",
+     "difficulty": "medium",
+     "text": "When and how do you escalate a problem?",
+     "answer": "Escalate when the problem is beyond your authority or skill, when the impact is bigger than you can handle, when a deadline in the procedure is about to pass, or when I have tried the standard steps without progress. The mistake to avoid is waiting too long out of pride or hoping it will fix itself: at night especially, a problem that grows unseen costs more than a call that turned out to be unneeded.\n\nHow to do it:\n1. Follow the documented escalation path and severity levels: who to call first, and who next if there is no answer, with the time limits.\n2. Give the information that lets the other person act at once: what is happening and since when, who or what is affected, what I checked and what I found, what I changed (if anything), the ticket number, and what I need from them.\n3. Stay on it: I keep investigating and keep the ticket updated while I wait, and I tell my own supervisor.\n4. Hand over cleanly: when the expert takes over, I stay available and note the outcome.\n5. Afterwards I record what happened and suggest improvements, so the next escalation is faster.\n\nI also know what I may fix myself and which changes need approval, and I do not make unapproved changes to production just because it is quiet.",
+     "keyPoints": [
+      "Escalate when beyond authority or skill, when impact grows, or when a time limit passes",
+      "Follow the documented path and severity levels",
+      "Give a complete summary: what, since when, impact, checks done, ticket, ask",
+      "Keep working and keep the ticket updated while waiting",
+      "Respect authority limits and approvals"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "You called the on-call engineer twice and got no answer. What now?",
+       "keyPoints": [
+        "Go to the next person on the escalation list, then the supervisor, following the documented time limits",
+        "Note every attempt with times in the ticket"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "nw-comms",
+     "kind": "recall",
+     "area": "nightwatch",
+     "topic": "Outage communication",
+     "difficulty": "medium",
+     "text": "How do you communicate during an outage?",
+     "answer": "Good communication reduces panic and lets people make decisions. A good pattern during an outage:\n- First notice, quickly: what is affected, the impact in plain language, that we are working on it, and when the next update will come. I do not wait until I know the cause.\n- Regular updates on the promised schedule (even \"no change yet\" is an update), each one short: status, what is being done, the next step and the next update time. I stick to what is known and avoid guesses about the cause or the time to fix.\n- The right audience: the users and their leaders get impact and workarounds; technical teams get detail; management gets status, risk and decisions needed.\n- A single channel for the facts (for example the incident ticket or the bridge), so nobody works from rumors.\n- Resolution notice: what was fixed, how services were verified, any follow-up work.\n- Afterwards: a short written summary with the timeline and cause, and actions to prevent a repeat, shared with the right people.\n\nThe tone is calm and factual. If you made a mistake, say so early.",
+     "keyPoints": [
+      "Early first notice with impact and the next update time",
+      "Updates on schedule, even if unchanged; facts, not guesses",
+      "Tailor to the audience; one source of truth",
+      "Resolution notice and a short written summary afterward",
+      "Calm tone; admit mistakes early"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A senior leader asks for the cause and the fix time five minutes into the outage. What do you say?",
+       "keyPoints": [
+        "What is known now: the impact and what we are doing",
+        "That the cause is not confirmed yet, and the time of the next update; I do not promise a fix time I cannot support"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "nw-3am",
+     "kind": "walkthrough",
+     "area": "nightwatch",
+     "topic": "Night shift scenario",
+     "difficulty": "medium",
+     "text": "It is 3 a.m. An alert shows the WAN link to a remote site is down. The site has no one on duty. What do you do?",
+     "steps": [
+      "Check that the alert is real: is the monitoring itself working, are other devices at that site down, and is this a known maintenance window (check the log and the change calendar)",
+      "Look at the data you have: when it started, the state of the interface and routing neighbor on your side, any alarm or error counters, and whether the backup path took over",
+      "Check the impact: which services and users depend on the link and whether the backup is carrying the load, and decide the severity from the procedure",
+      "Try the quick approved checks: ping the far side and the carrier next hop, check the interface status, and reach the site router through the out-of-band path if one exists",
+      "Open or update the ticket right away with the evidence and times, and start the carrier ticket with the circuit ID if the circuit looks down",
+      "Escalate according to the severity: notify the on-call engineer or the supervisor with the facts, and the site's point of contact if the procedure says so",
+      "Keep working within your authority (for example confirm the backup works, collect logs) and avoid unapproved changes",
+      "Update stakeholders on the promised schedule and note every contact, with times, in the ticket",
+      "After restoration, verify from both ends, record what happened and put it in the handoff for the day shift"
+     ],
+     "answer": "Verify the alert, gather facts, decide severity, open tickets, escalate on time with good information, stay within authority, and leave a clear record."
+    },
+    {
+     "id": "nw-exp-network",
+     "kind": "recall",
+     "area": "nightwatch",
+     "topic": "Your network experience",
+     "difficulty": "medium",
+     "text": "Tell me about your hands-on network experience.",
+     "answer": "Use only what is true for you. Based on my résumé, I can say:\n\n\"I spent almost six years supporting the Navy Marine Corps Intranet (NMCI). The last stretch I was a Network Technician supporting the network across a Navy base: troubleshooting layer 1 to 3 problems such as connectivity, ports and VLANs, and configuring switches and routers on Cisco and Brocade equipment, including Ethernet and fiber optic cabling. Before that, for about five and a half years, my role was Tier 3 System Administrator in the Client Services team, supporting the whole network, working with Active Directory, Exchange, proxies and firewall rules (Blue Coat), DNS, load balancing and web traffic flow, so I understand how applications and users depend on the network. I hold a CCNA and Security+. [Add one short example of a problem you found and fixed, and how: what you checked first, what it was, and the result.]\"\n\nThen be ready for the follow-up: \"What did you configure yourself?\" Answer exactly: for example the switch and router configuration you actually did, and say plainly which advanced topics (such as dynamic routing protocols) you have studied but not run in production.",
+     "keyPoints": [
+      "Almost six years on the NMCI network (Navy Marine Corps Intranet)",
+      "Network Technician: layer 1 to 3 troubleshooting, VLANs, ports, switches and routers, Cisco and Brocade, Ethernet and fiber",
+      "Tier 3 System Administrator before that: AD, Exchange, proxies, DNS, load balancing",
+      "CCNA and Security+",
+      "[Your own example: problem, steps, result] and honest limits"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What did you configure yourself, as opposed to observed or supported?",
+       "keyPoints": [
+        "[Your real list: for example switch and router configuration tasks you performed]",
+        "Be exact; do not claim protocols or equipment you have not configured"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "nw-exp-secure",
+     "kind": "recall",
+     "area": "nightwatch",
+     "topic": "Secure network experience",
+     "difficulty": "medium",
+     "text": "Tell me about your experience with secure or DoD networks.",
+     "answer": "Use only what is true for you. Based on my résumé, I can say:\n\n\"I worked on a DoD enterprise network for almost six years and held a Secret clearance, which is current. [State your clearance status exactly as it is today.] I meet the DoD 8570 IAT Level II baseline with Security+. My technical skills include working with both unclassified (NIPRNet) and classified (SIPRNet) networks, and with network access control using CPPM and TACACS. As a Network Technician I was an alternate COMSEC Local Element custodian for TACLANE encryption devices: I configured routes on them, upgraded firmware, handled crypto ignition keys and checked logs, following the COMSEC rules. [Add one sentence about what that discipline taught you, for example care with accountability and procedures.]\"\n\nKeep it at that level in an interview: you do not need to describe sites, configurations or operations, and it is better not to.",
+     "keyPoints": [
+      "Almost six years on a DoD enterprise network; Secret clearance (state its status exactly)",
+      "DoD 8570 IAT Level II with Security+",
+      "NIPRNet and SIPRNet; network access control with CPPM and TACACS",
+      "Alternate COMSEC Local Element custodian for TACLANE devices: routes, firmware, CIKs, logs",
+      "No details about sites or operations"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What does being an alternate COMSEC custodian involve?",
+       "keyPoints": [
+        "Backing up the primary custodian with accountable handling of key material and devices under the COMSEC rules",
+        "[Say what you actually did, and keep to the rules about what you may discuss]"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "nw-gap",
+     "kind": "recall",
+     "area": "nightwatch",
+     "topic": "Honest answers about gaps",
+     "difficulty": "medium",
+     "text": "The job asks for OSPF, EIGRP, BGP and WAN circuit experience. Have you worked with them hands-on?",
+     "answer": "The honest, strong answer separates what you did from what you know, and shows how you learn:\n\n\"Not hands-on in production. My experience is in switching, VLANs, ports, and troubleshooting layers 1 to 3 on a large DoD network, plus a CCNA, which covers routing fundamentals such as OSPF. I have studied how they work in depth: for example how OSPF forms neighbors and what the states mean, why routers get stuck in ExStart, how EIGRP picks successors, how BGP selects paths, and how I would troubleshoot each one with the show commands. [Add anything you have actually seen or done, even small, such as reading routing tables or checking neighbor states.] On a new platform I start with the documentation and the existing configurations, follow the procedures, ask the senior engineers and verify before I change anything. I learn fast. [Add a true example of learning an unfamiliar system quickly.]\"\n\nRules: never claim experience you do not have; do not apologize or ramble; say what you do know with precision; and show a plan to close the gap.",
+     "keyPoints": [
+      "State plainly: not hands-on in production",
+      "Say what you do have: switching, VLANs, layer 1 to 3 troubleshooting, CCNA",
+      "Show real understanding with a specific example of how you would troubleshoot",
+      "[Anything small you have actually done]",
+      "Show how you learn and verify before changing"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The interviewer asks: \"So how would you handle a BGP session that is down?\"",
+       "keyPoints": [
+        "Check the circuit and reachability to the neighbor, then the neighbor configuration (IP, AS, source), TCP 179 not blocked, then the last error from \"show ip bgp neighbors\"",
+        "Open a carrier ticket with evidence if the problem looks external; this is where the study pays off"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "nw-grow",
+     "kind": "recall",
+     "area": "nightwatch",
+     "topic": "Learning plan",
+     "difficulty": "medium",
+     "text": "Which skills in this job will you need to grow in, and how will you do it?",
+     "answer": "Be specific and honest. Using the skills listed for a role like this, a good answer is:\n\n\"The areas I will need to build up the most are dynamic routing in production (OSPF, EIGRP and BGP), WAN circuits and working with carriers, VoIP, and writing and maintaining procedures. I already understand the concepts, and I will build experience safely: learn the site's own procedures and diagrams first; read the existing device configurations to see how routing and WAN are set up; shadow experienced engineers during troubleshooting and changes and ask them to explain; handle the lower-risk tasks first and work under review until I am trusted with more; keep my own notes and checklists of commands and what the output means; and keep studying, for example Cisco documentation and the topics I have been preparing. I have done this before: [your example of picking up something unfamiliar quickly].\"\n\nWhy this works: it names the gaps, shows realistic steps that do not depend on risky shortcuts, and makes clear that you will ask before changing production.",
+     "keyPoints": [
+      "Name the gaps: dynamic routing in production, WAN and carriers, VoIP, SOP writing",
+      "Start with procedures and diagrams; read existing configs",
+      "Shadow and ask; take low-risk tasks first; work under review",
+      "Keep your own notes and keep studying",
+      "[An example of learning something unfamiliar quickly]"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What would you do in your first 30 days?",
+       "keyPoints": [
+        "Learn the network, tools, procedures and escalation paths; shadow shifts; read the documentation and recent incident tickets",
+        "Take on monitoring, ticket handling and low-risk tasks, and ask questions"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "nw-shift",
+     "kind": "recall",
+     "area": "nightwatch",
+     "topic": "Nights, weekends and the Panama schedule",
+     "difficulty": "easy",
+     "text": "This role has 12-hour night shifts, including weekends, on a Panama schedule. How do you feel about that, and how will you manage it?",
+     "answer": "First, know the schedule. A Panama (2-2-3) schedule uses 12-hour shifts in a 14-day cycle: two on, two off, three on, two off, two on, three off. That is 7 shifts every 14 days, an average of 3.5 shifts (42 hours) a week. If the cycle starts on the first day of the pay week, a long week (5 shifts, 60 hours) alternates with a short week (2 shifts, 24 hours), and every other weekend is a full weekend off. A different start day changes the split (for example 4 and 3 shifts), so confirm the exact rotation, start times, weekend coverage and the pay week with the employer.\n\nA good answer: \"I am willing and available for nights and weekends. I have thought through how to manage it: [your sleep and daily plan in your own words: for example when you sleep on work days and off days, how you handle the drive, how you keep a consistent pattern]. I understand that fatigue is a safety and quality issue, so I treat sleep as part of the job and I would raise it if something is not working.\"\n\nPoints to check before you accept: how long and what time is the drive home after a night shift (drowsy driving is a real risk), the pay (including any shift differential, whether you are paid hourly or salaried, and how overtime is handled in the long weeks), time off patterns and holiday coverage, and whether the schedule is fixed or rotates.",
+     "keyPoints": [
+      "Panama (2-2-3): 12-hour shifts, 14-day cycle, 7 shifts (42 hours a week on average): long weeks of 5 shifts alternate with short weeks of 2, alternate weekends off (confirm the pay week and start day)",
+      "Confirm the actual rotation and weekend coverage",
+      "[Your own sleep and daily plan]",
+      "Fatigue is a safety issue: say you treat sleep as part of the job",
+      "Check the commute after a night shift, the pay (differential, overtime, salary or hourly) and how the 60-hour weeks are paid"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Is there anything about nights that worries you?",
+       "keyPoints": [
+        "Be honest and constructive: name one concern and what you do about it",
+        "For example sleep consistency and the drive home, and how you plan to manage them"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "nw-clearance",
+     "kind": "recall",
+     "area": "nightwatch",
+     "topic": "Clearance status",
+     "difficulty": "easy",
+     "text": "Do you hold an active security clearance?",
+     "answer": "Be exact and short. The words matter in this world: \"active\" and \"current\" are different.\n\nA suggested answer: \"I hold a Secret clearance that is current but not active right now, because I am not in a role that requires access at the moment. A sponsoring employer's security office can reactivate it. [State the facts you know about your own case, for example the date of your last access, and confirm the reinstatement window with the employer's security officer.]\"\n\nBackground: a clearance is granted at the end of an investigation and adjudication. It is \"current\" while the investigation and eligibility remain valid. It is \"active\" while an employer sponsors you and you have access to the system. Reinstatement (re-sponsoring) when access has lapsed is generally possible within a defined window after the last access ends (24 months has been the commonly cited window for a break in service, but the rule has been under review, so confirm the current figure with the employer's facility security officer). Reactivation is done by the sponsoring company's facility security officer, not by you.\n\nNever overstate: if the form asks \"active clearance?\", answer according to the exact status.",
+     "keyPoints": [
+      "\"Current\" is not the same as \"active\"",
+      "Say it plainly: Secret, current, not active at the moment",
+      "Reactivation is done by the sponsoring employer's security office",
+      "Reinstatement window: 24 months is commonly cited, but confirm the current figure with the employer's security officer",
+      "Never overstate on forms or in interviews"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What do you need for the employer to reactivate it?",
+       "keyPoints": [
+        "A job that requires the clearance and sponsorship by the employer",
+        "Your personal information for their security office; they verify status and reinstate it"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "nw-motivation",
+     "kind": "recall",
+     "area": "nightwatch",
+     "topic": "Why this role",
+     "difficulty": "medium",
+     "text": "Why are you interested in this role, and where do you want to go from here?",
+     "answer": "Only you can supply the real reasons, so this card gives the structure and a safe frame.\n\nStructure (about 45 to 60 seconds):\n1. The link to your background: \"I have almost six years on a DoD enterprise network, most recently as a Network Technician, and I have a CCNA and Security+. This role builds directly on that.\" (true statements from your résumé)\n2. What attracts you to the role itself: [your honest reasons: for example the operations center environment, working with carriers and routing at a larger scale, the mission, the team].\n3. What you bring: reliability, calm troubleshooting, procedural discipline with sensitive systems, and the habit of learning unfamiliar systems.\n4. Where you want to go: [your honest direction: for example deeper networking and security, and later cloud networking, which builds on routing, addressing and security fundamentals].\n\nRules: say true things; do not criticize past employers or say the role is \"just a stepping stone\"; if you also have cloud certifications, you can frame them as the direction you are growing in, but make clear you want to do this job well.",
+     "keyPoints": [
+      "Link to your real background (years, titles, CCNA, Security+)",
+      "[Your honest reasons for this role]",
+      "What you bring: reliability, troubleshooting, procedure discipline, learning speed",
+      "[Your honest direction]",
+      "Positive and true; no criticism, no \"stepping stone\" language"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "You also hold AWS and Azure certifications. Will you leave for a cloud job soon?",
+       "keyPoints": [
+        "Be honest about direction without overpromising: you want to do this job well and grow; cloud networking builds on the same fundamentals",
+        "[Your honest answer]"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "nw-questions",
+     "kind": "recall",
+     "area": "nightwatch",
+     "topic": "Questions to ask the interviewer",
+     "difficulty": "easy",
+     "text": "What questions should you ask at the end of an interview for a network operations center role?",
+     "answer": "Good questions show you care about doing the job well and about the conditions you will work in. Pick four or five that are not already answered:\n- What does a typical shift look like, and how many people are on shift (and who is the senior person on call for escalations)?\n- What tools do you use for monitoring and ticketing, and what training is provided on them?\n- How are escalation and change procedures documented, and how do new people get trained and reviewed in the first months?\n- Is the shift schedule fixed or rotating, how are weekends and holidays covered, and how is overtime handled?\n- What are the biggest operational challenges the team faces right now?\n- What does success look like in the first 90 days?\n- What happens when the contract period ends or is re-competed, and how are employees affected? (a fair question for contract work)\n- What are the requirements for clearance and certifications, and how does the process of reactivating or verifying them work?\n- What is the next step in the hiring process and the timeline?\n\nAvoid asking about things you could easily find yourself, and avoid leading with pay or time off. Save compensation details for the right moment with the recruiter or HR.",
+     "keyPoints": [
+      "Shift structure, team size and who handles escalations",
+      "Tools and training; how new people are onboarded",
+      "Schedule, weekend and holiday coverage, overtime",
+      "What success looks like in the first 90 days",
+      "Contract period and recompete (for contract work), clearance process, next steps"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The interviewer says \"we covered everything\". What do you ask?",
+       "keyPoints": [
+        "Ask what a strong first 90 days looks like, and about the biggest challenge the team has now",
+        "And ask about next steps and the timeline"
+       ]
+      }
+     ]
     }
    ]
   }
