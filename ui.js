@@ -8,7 +8,7 @@
   let db = C.createEmptyDb();
   const QL = window.QuickLogic;
   const ML = window.MobileLogic;
-  const APP_BUILD = '1.3.6';
+  const APP_BUILD = '1.3.7';
   const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
   let view = { name: 'home' };
   let attempt = null; // the attempt being taken (also lives in db.attempts)
@@ -205,7 +205,7 @@
   const areaName = (p, id) => (p.areas.find((d) => d.id === id) || allAreas().find((d) => d.id === id) || { name: id }).name;
   const themeName = (id) => (C.STORY_THEMES.find((t) => t.id === id) || { name: id }).name;
   const kindPill = (kind) => h('span', { class: 'pill kind-' + kind }, KIND_LABEL[kind] || kind);
-  const KIND_NAMES = { quick: 'Quick study', topic: 'By topic', 'keep-missing': 'Keep missing', mock: 'Mock interview', retake: 'Retake', normal: 'Set run' };
+  const KIND_NAMES = { quick: 'Quick study', topic: 'By topic', 'keep-missing': 'Keep missing', rotation: 'In rotation', mock: 'Mock interview', retake: 'Retake', normal: 'Set run' };
   const attemptLabel = (a) => KIND_NAMES[a.kind || (a.retakeOf ? 'retake' : 'normal')] || 'Set run';
   // wording of a result status for one card
   function statusText(it) {
@@ -414,6 +414,7 @@
       h('button', { id: 'topicBtn', disabled: !C.topicSummary(db, p.id).total, onclick: () => openTopicStudy(p) }, 'Study by topic'),
       h('button', { onclick: () => go({ name: 'history', trackId: p.id, setId: 'all' }) }, 'History and trends'),
       h('button', { disabled: !kmCount, onclick: () => go({ name: 'history', trackId: p.id, setId: 'all', focus: 'keep' }) }, 'Cards I keep missing (' + kmCount + ')'),
+      h('button', { id: 'rotationBtn', onclick: () => go({ name: 'history', trackId: p.id, setId: 'all', focus: 'rotation' }) }, 'Cards I\'m keeping (' + C.keptCards(db, p.id).length + ')'),
       h('button', { id: 'trackReviewBtn', onclick: () => go({ name: 'review', trackId: p.id }) }, 'Night-before review'),
       h('button', { id: 'claudeBtn', onclick: () => openPromptPack(p) }, 'Practice with Claude (optional)')));
 
@@ -882,7 +883,7 @@
     root.appendChild(head);
 
     const left = h('div', { class: 'card' });
-    left.appendChild(h('div', { class: 'row small muted' }, kindPill(kind), C.phaseOf(q) !== 'technical' ? h('span', { class: 'pill', id: 'stagePill' }, C.PHASE_LABEL[C.phaseOf(q)]) : null, h('span', null, areaName(p, q.area)), q.topic && q.topic !== areaName(p, q.area) ? h('span', null, '/ ' + q.topic) : null));
+    left.appendChild(h('div', { class: 'row small muted' }, kindPill(kind), C.isKept(db, a, q) ? h('span', { class: 'pill good', id: 'keptPill' }, 'In rotation') : null, C.phaseOf(q) !== 'technical' ? h('span', { class: 'pill', id: 'stagePill' }, C.PHASE_LABEL[C.phaseOf(q)]) : null, h('span', null, areaName(p, q.area)), q.topic && q.topic !== areaName(p, q.area) ? h('span', null, '/ ' + q.topic) : null));
     left.appendChild(h('div', { class: 'qtext', id: 'qtext' }, q.text));
 
     if (kind === 'mc') {
@@ -932,6 +933,7 @@
       h('button', { disabled: a.currentIndex === 0, onclick: () => move(-1) }, 'Previous'),
       h('button', { disabled: a.currentIndex === c.total - 1, onclick: () => move(1) }, 'Next'),
       h('button', { onclick: () => { C.toggleFlag(a, q); persist(); render(true); startTimerKeep(); } }, a.flagged[q.id] ? 'Unflag' + kbd(' (F)') : 'Flag for review' + kbd(' (F)')),
+      h('button', { id: 'keepBtn', 'aria-pressed': C.isKept(db, a, q) ? 'true' : 'false', onclick: () => { keepToggle(a, q); startTimerKeep(); } }, C.isKept(db, a, q) ? 'Kept in rotation: remove' + kbd(' (K)') : 'Keep in rotation' + kbd(' (K)')),
       kind === 'mc' && !checked ? h('button', { onclick: () => { C.clearAnswer(a, q); persist(); render(true); startTimerKeep(); } }, 'Clear answer') : null,
       kind !== 'mc' && sel.length ? h('button', { id: 'clearRatingBtn', onclick: () => { C.clearAnswer(a, q); persist(); render(true); startTimerKeep(); } }, 'Clear rating') : null,
       a.mode === 'study' && kind === 'mc' && !checked ? h('button', { class: 'primary', disabled: !sel.length, onclick: () => { C.checkQuestion(a, q); persist(); render(true); startTimerKeep(); } }, 'Check answer' + kbd(' (Enter)')) : null);
@@ -948,7 +950,7 @@
     });
     right.appendChild(grid);
     right.appendChild(h('div', { class: 'small muted legend', style: 'margin-top:10px' }, 'Blue = answered or rated. Flag mark = flagged.'));
-    if (!TOUCH) right.appendChild(h('div', { class: 'small muted', style: 'margin-top:8px' }, (kind === 'mc' ? 'Keys: A-H or 1-8 choose, Enter checks (study), ' : 'Keys: Enter reveals, 1 2 3 rate, S stopwatch, ' + ((Array.isArray(q.themes) && q.themes.length) || C.hintCardKind(q) ? 'H hint, ' : '')) + '← → move, F flag' + (a.pauseAllowed ? ', P pause' : '') + '.'));
+    if (!TOUCH) right.appendChild(h('div', { class: 'small muted', style: 'margin-top:8px' }, (kind === 'mc' ? 'Keys: A-H or 1-8 choose, Enter checks (study), ' : 'Keys: Enter reveals, 1 2 3 rate, S stopwatch, ' + ((Array.isArray(q.themes) && q.themes.length) || C.hintCardKind(q) ? 'H hint, ' : '')) + '← → move, F flag, K keep' + (a.pauseAllowed ? ', P pause' : '') + '.'));
 
     root.appendChild(h('div', { class: 'take' }, left, right));
 
@@ -979,6 +981,13 @@
   }
 
   function persist() { if (attempt) { C.tick(attempt, Date.now()); C.saveAttempt(db, attempt); save(); } }
+  // "Keep in rotation": keeps or un-keeps the card without touching its rating.
+  function keepToggle(a, q) {
+    const r = C.toggleKept(db, a, q, Date.now());
+    if (r === null) { toast('This card is not in your library any more (or was edited), so it cannot be kept.'); return; }
+    toast(r ? 'Kept in rotation.' : 'Removed from rotation.');
+    persist(); render(true);
+  }
   function pick(q, id) {
     if (!attempt.clock.running) return;
     C.toggleOption(attempt, q, id);
@@ -1053,6 +1062,11 @@
         ' Partly counts as missed when the app picks cards for you to review.' +
         (a.shuffle && ((a.shuffle.questions) || (a.shuffle.options && a.questions.some((q) => C.kindOf(q) === 'mc'))) ? ' Order was shuffled (' + [a.shuffle.questions ? 'cards' : null, (a.shuffle.options && a.questions.some((q) => C.kindOf(q) === 'mc')) ? 'multiple-choice answers' : null].filter(Boolean).join(' and ') + ').' : ''))));
 
+    if (a.rotationOut && a.rotationOut.length) {
+      root.appendChild(h('div', { class: 'card', id: 'rotationOut' }, h('strong', null, a.rotationOut.length === 1 ? 'One card left your rotation' : a.rotationOut.length + ' cards left your rotation'),
+        h('div', { class: 'small muted' }, 'You got ' + (a.rotationOut.length === 1 ? 'it' : 'them') + ' enough times in a row. Open a card below and tap Keep in rotation to put it back.'),
+        h('ul', null, a.rotationOut.map((x) => h('li', null, x.text.length > 120 ? x.text.slice(0, 120) + '...' : x.text)))));
+    }
     if (s.perKind.length > 1) {
       root.appendChild(h('h2', null, 'By type'));
       root.appendChild(h('div', { class: 'card' }, h('table', null, h('thead', null, h('tr', null, ['Type', 'Got it', 'Partly', 'Cards'].map((x) => h('th', null, x)))),
@@ -1093,8 +1107,10 @@
         h('div', { class: 'row' }, h('strong', null, 'Card ' + (it.index + 1)), kindPill(it.kind),
           h('span', { class: 'pill ' + statusClass(it) }, statusText(it)),
           it.flagged ? h('span', { class: 'pill' }, 'flagged') : null,
+          C.isKept(db, a, q) ? h('span', { class: 'pill good' }, 'in rotation') : null,
           h('span', { class: 'muted small' }, areaName(p, q.area) + (q.topic && q.topic !== areaName(p, q.area) ? ' / ' + q.topic : ''))),
-        h('div', { class: 'qtext' }, q.text));
+        h('div', { class: 'qtext' }, q.text),
+        h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'keepResultBtn', 'data-i': String(it.index), onclick: () => { const r = C.toggleKept(db, a, q, Date.now()); if (r === null) toast('This card is not in your library any more (or was edited), so it cannot be kept.'); else { save(); render(true); } } }, C.isKept(db, a, q) ? 'Remove from rotation' : 'Keep in rotation')));
       if (it.kind === 'mc') {
         q.options.forEach((o, oi) => {
           const isC = q.correct.includes(o.id);
@@ -1265,6 +1281,31 @@
         h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Delete this feedback?', 'It will be removed from your history.', 'Delete', 'danger')) { C.deleteSession(db, x.id); save(); render(true); } } }, 'Delete')),
       h('div', { class: 'qtext' }, x.feedback))));
     root.appendChild(h('div', { class: 'row', style: 'margin-bottom:8px' }, h('button', { onclick: () => openPromptPack(p) }, 'Practice with Claude (optional)')));
+
+    // kept cards (Keep in rotation)
+    const kept = C.keptCards(db, p.id);
+    const autoSel = h('select', { id: 'rotationAuto', 'aria-label': 'Remove automatically', onchange: (e) => { C.setTrackPref(db, p.id, 'rotationAutoRemove', Number(e.target.value)); save(); render(true); } },
+      C.ROTATION_AUTO_CHOICES.map((n) => h('option', { value: String(n) }, n === 0 ? 'Never remove automatically' : 'Remove after ' + n + ' Got-its in a row')));
+    autoSel.value = String(prefs.rotationAutoRemove);
+    const rotSection = h('div', { id: 'rotationSection' }, h('h2', null, 'Cards I\'m keeping'),
+      h('div', { class: 'row', style: 'margin-bottom:8px' }, autoSel, h('span', { class: 'muted small' }, 'Tap Keep in rotation on a card to keep it, whatever you rate it. Partly or Missed starts the count over.')));
+    if (!kept.length) rotSection.appendChild(h('p', { class: 'muted' }, 'Nothing right now. Tap "Keep in rotation" on a card while you practice to keep it here.'));
+    else {
+      const rotCount = h('input', { type: 'number', min: '1', max: String(kept.length), value: String(Math.min(20, kept.length)), 'aria-label': 'How many', id: 'rotCount', style: 'width:70px' });
+      const goRot = (mode) => {
+        const n = Math.max(1, Math.min(kept.length, Math.floor(Number(rotCount.value)) || 1));
+        start(p, C.buildRotationSet(kept.slice(0, n)), mode, { kind: 'rotation' });
+      };
+      rotSection.appendChild(h('div', { class: 'row', style: 'margin-bottom:8px' }, h('span', null, 'Practice the first'), rotCount, h('span', null, 'of ' + kept.length + ':'),
+        h('button', { class: 'primary', id: 'rotStudyBtn', onclick: () => goRot('study') }, 'Study mode'), h('button', { id: 'rotMockBtn', onclick: () => goRot('mock') }, 'Mock mode')));
+      kept.slice(0, 50).forEach((r) => rotSection.appendChild(h('div', { class: 'card rotItem', 'data-key': r.key },
+        h('div', { class: 'qtext' }, r.question.text.length > 160 ? r.question.text.slice(0, 160) + '...' : r.question.text),
+        h('div', { class: 'row small muted' }, h('span', null, KIND_LABEL[C.kindOf(r.question)]), h('span', null, areaName(p, r.area) + (r.topic ? ' / ' + r.topic : '')), h('span', null, 'Got it in a row: ' + r.gots)),
+        h('div', { class: 'row', style: 'margin-top:6px' }, h('button', { class: 'rotRemove', onclick: () => { C.removeKept(db, r.key); save(); render(true); } }, 'Remove')))));
+      if (kept.length > 50) rotSection.appendChild(h('p', { class: 'muted small' }, 'Showing 50 of ' + kept.length + '.'));
+    }
+    root.appendChild(rotSection);
+    if (view.focus === 'rotation') { view.focus = null; setTimeout(() => { if (rotSection.scrollIntoView) rotSection.scrollIntoView(); }, 0); }
 
     // keep missing (uses every finished attempt, including retakes)
     const minSel = h('select', { 'aria-label': 'Minimum misses', onchange: (e) => { C.setTrackPref(db, p.id, 'keepMissingMinMisses', Number(e.target.value)); save(); render(true); } },
@@ -2011,6 +2052,7 @@
     if (k === 'arrowright') { move(1); e.preventDefault(); }
     else if (k === 'arrowleft') { move(-1); e.preventDefault(); }
     else if (k === 'f') { C.toggleFlag(attempt, q); persist(); render(true); }
+    else if (k === 'k') { keepToggle(attempt, q); startTimerKeep(); }
     else if (k === 'p' && attempt.pauseAllowed) doPause();
     else if (k === 's' && kind !== 'mc' && !attempt.checked[q.id]) swToggle(q);
     else if (k === 'h' && kind !== 'mc' && !attempt.checked[q.id] && ((Array.isArray(q.themes) && q.themes.length) || C.hintCardKind(q))) {

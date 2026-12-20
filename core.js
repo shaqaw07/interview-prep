@@ -14,7 +14,7 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.3.6';
+  const APP_VERSION = '1.3.7';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
   const SEED_LEVEL = 11; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
@@ -802,10 +802,10 @@
   }
 
   // ---------- library (db) ----------
-  const DEFAULT_TRACK_PREFS = { pauseAllowed: true, showStudyTimer: false, shuffleQuestions: true, shuffleOptions: true, keepMissingMinMisses: 2 };
+  const DEFAULT_TRACK_PREFS = { pauseAllowed: true, showStudyTimer: false, shuffleQuestions: true, shuffleOptions: true, keepMissingMinMisses: 2, rotationAutoRemove: 3 };
 
   function createEmptyDb() {
-    return { dbVersion: DB_VERSION, appVersion: APP_VERSION, seeded: false, seedLevel: 0, tracks: {}, sets: {}, attempts: {}, prefs: {}, trackPrefs: {}, stories: {}, answers: {}, sessions: {}, picks: {}, interview: emptyInterview() };
+    return { dbVersion: DB_VERSION, appVersion: APP_VERSION, seeded: false, seedLevel: 0, tracks: {}, sets: {}, attempts: {}, prefs: {}, trackPrefs: {}, stories: {}, answers: {}, sessions: {}, picks: {}, rotation: {}, interview: emptyInterview() };
   }
 
   function normalizeDb(db) {
@@ -815,7 +815,9 @@
     base.seeded = !!db.seeded;
     base.seedLevel = typeof db.seedLevel === 'number' ? db.seedLevel : 0;
     ['tracks', 'sets', 'attempts', 'prefs', 'trackPrefs', 'stories', 'answers', 'sessions', 'picks'].forEach((k) => { if (isObj(db[k])) base[k] = db[k]; });
+    base.rotation = cleanRotation(db.rotation);
     pruneStoryPicks(base);
+    pruneRotation(base);
     base.interview = cleanInterview(db.interview);
     return base;
   }
@@ -1051,6 +1053,7 @@
 
   function saveAttempt(db, attempt) {
     db.attempts[attempt.id] = attempt;
+    if (attempt.status === 'finished' && !attempt.rotationDone) recordRotation(db, attempt); // once per finished attempt
   }
 
   function deleteAttempt(db, id) {
@@ -1657,6 +1660,8 @@
     });
     // picks are the person's own choices: restore replaces them with the backup's, merge keeps yours and adds the backup's for questions you have no pick for
     Object.keys(incoming.picks).forEach((key) => { if (mode === 'replace' || !out.picks[key]) out.picks[key] = clone(incoming.picks[key]); });
+    // kept cards are the person's own choices too: restore replaces them with the backup's, merge keeps yours and adds the backup's
+    Object.keys(incoming.rotation).forEach((key) => { if (mode === 'replace' || !out.rotation[key]) out.rotation[key] = clone(incoming.rotation[key]); });
     Object.keys(incoming.sessions).forEach((id) => {
       const s = incoming.sessions[id];
       if (isObj(s) && s.id === id && nonEmpty(s.feedback) && out.tracks[s.trackId]) out.sessions[id] = clone(s);
@@ -1676,6 +1681,7 @@
       out.interview = cur;
     }
     pruneStoryPicks(out);
+    pruneRotation(out);
     migrateDb(out);
     return { ok: true, db: out, warnings };
   }
@@ -1792,6 +1798,107 @@
       title: 'Cards I keep missing',
       questions: list.map((r, i) => Object.assign(clone(r.question), { id: 'km' + (i + 1), origin: r.origin, fp: r.question.fp || fingerprint(r.question) }))
     };
+  }
+
+  // ---------- keep in rotation ----------
+  // db.rotation: { "trackId::setId::qid::fingerprint": { addedAt, gots } }. The same key a card has in history (questionKey), so an edited card
+  // starts fresh. gots = Got-its in a row since the card was added (or since it was last rated partly or missed).
+  // A kept card is the person's own choice; it is separate from the rating, from flags and from "Cards I keep missing".
+  const ROTATION_AUTO_CHOICES = [0, 2, 3, 4, 5]; // 0 = never remove automatically
+
+  function cleanRotation(raw) {
+    const out = {};
+    if (!isObj(raw)) return out;
+    Object.keys(raw).forEach((k) => {
+      const e = raw[k];
+      if (k.split('::').length !== 4 || !isObj(e)) return;
+      out[k] = { addedAt: typeof e.addedAt === 'number' && isFinite(e.addedAt) ? e.addedAt : 0, gots: Number.isInteger(e.gots) && e.gots > 0 ? e.gots : 0 };
+    });
+    return out;
+  }
+
+  // The current card for a rotation key, or null when its set or card is gone or the card was edited since.
+  function rotationCard(db, key) {
+    const parts = String(key).split('::');
+    if (parts.length !== 4) return null;
+    const q = findQuestion(db, parts[0], parts[1], parts[2]);
+    return q && fingerprint(q) === parts[3] ? q : null;
+  }
+
+  // Removes entries whose card no longer exists (deleted set, edited card). Returns how many were removed.
+  function pruneRotation(db) {
+    if (!db || !isObj(db.rotation)) return 0;
+    let n = 0;
+    Object.keys(db.rotation).forEach((key) => { if (!rotationCard(db, key)) { delete db.rotation[key]; n += 1; } });
+    return n;
+  }
+
+  function isKept(db, attempt, q) {
+    return !!(db.rotation && db.rotation[questionKey(attempt, q)]);
+  }
+
+  // Adds the card to rotation, or takes it out. Returns true when it is now kept, false when it is not, null when it cannot be kept
+  // (the card is no longer in your library, or was edited). Works in an attempt and on the results screen.
+  function toggleKept(db, attempt, q, now) {
+    if (!isObj(db.rotation)) db.rotation = {};
+    const key = questionKey(attempt, q);
+    if (db.rotation[key]) { delete db.rotation[key]; return false; }
+    if (!rotationCard(db, key)) return null;
+    db.rotation[key] = { addedAt: typeof now === 'number' ? now : Date.now(), gots: 0 };
+    return true;
+  }
+
+  function removeKept(db, key) {
+    if (!db.rotation || !db.rotation[key]) return false;
+    delete db.rotation[key];
+    return true;
+  }
+
+  // Kept cards a track covers (a role track covers itself plus shared tracks), fewest Got-its in a row first, then newest first.
+  function keptCards(db, trackId) {
+    const scope = scopeTrackIds(db, trackId);
+    const out = [];
+    Object.keys(db.rotation || {}).forEach((key) => {
+      const q = rotationCard(db, key);
+      const parts = key.split('::');
+      if (!q || scope.indexOf(parts[0]) < 0) return;
+      const e = db.rotation[key];
+      out.push({ key, question: q, origin: { trackId: parts[0], setId: parts[1], qid: parts[2] }, addedAt: e.addedAt, gots: e.gots, area: q.area, topic: q.topic || '' });
+    });
+    return out.sort((a, b) => a.gots - b.gots || b.addedAt - a.addedAt);
+  }
+
+  // A synthetic set of copies of the given keptCards entries (ids renumbered; origin keeps the history keys).
+  function buildRotationSet(list) {
+    return {
+      id: 'rotation',
+      title: 'Cards I\'m keeping',
+      questions: list.map((r, i) => Object.assign(clone(r.question), { id: 'kr' + (i + 1), origin: r.origin, fp: fingerprint(r.question) }))
+    };
+  }
+
+  // Called once when an attempt is finished. For each kept card in it: a Got it adds one to the count, partly or missed starts the count over,
+  // unanswered changes nothing. A card reaching the track's "remove after" number leaves rotation. Stores what left on the attempt (rotationOut).
+  function recordRotation(db, attempt) {
+    if (!attempt || attempt.status !== 'finished' || attempt.rotationDone) return [];
+    attempt.rotationDone = true;
+    attempt.rotationOut = [];
+    if (!isObj(db.rotation) || !Object.keys(db.rotation).length) return [];
+    attempt.questions.forEach((q) => {
+      const key = questionKey(attempt, q);
+      const e = db.rotation[key];
+      if (!e) return;
+      const o = gradeQuestion(q, attempt.answers[q.id]).outcome;
+      if (o === 'got') e.gots += 1;
+      else if (o === 'partly' || o === 'missed') e.gots = 0;
+      else return;
+      const after = Number(getTrackPrefs(db, cardTrackId(attempt, q)).rotationAutoRemove);
+      if (after > 0 && e.gots >= after) {
+        delete db.rotation[key];
+        attempt.rotationOut.push({ key, text: String(q.text || '').slice(0, 160) });
+      }
+    });
+    return attempt.rotationOut;
   }
 
   // ---------- batch import helpers ----------
@@ -2231,6 +2338,14 @@
     attemptsForTrack,
     inProgressAttempts,
     saveAttempt,
+    ROTATION_AUTO_CHOICES,
+    isKept,
+    toggleKept,
+    removeKept,
+    keptCards,
+    buildRotationSet,
+    recordRotation,
+    pruneRotation,
     deleteAttempt,
     deleteSet,
     deleteTrack,
