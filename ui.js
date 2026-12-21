@@ -8,7 +8,7 @@
   let db = C.createEmptyDb();
   const QL = window.QuickLogic;
   const ML = window.MobileLogic;
-  const APP_BUILD = '1.3.7';
+  const APP_BUILD = '1.3.8';
   const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
   let view = { name: 'home' };
   let attempt = null; // the attempt being taken (also lives in db.attempts)
@@ -267,6 +267,7 @@
     render();
   }
 
+  let study = null; // the study timer (see the end of this file)
   const VIEWS = {};
   function render(keepScroll) {
     const main = $('main');
@@ -305,6 +306,32 @@
 
   // ---------- home ----------
   let featureResume = true; // the Resume card is shown the first time the home screen appears after the app opens
+  // The Home "Study time" card: today, the last 7 days, the total, the last 14 days with Remove, and the idle setting.
+  function studyCard() {
+    const now = Date.now();
+    const st = C.studyTotals(db, now);
+    const pending = study ? Math.max(0, study.state().todayMs - st.today) : 0; // counted today but not written to the library yet
+    const stat = (label, ms, id) => h('div', { class: 'studystat' }, h('div', { class: 'small muted' }, label), h('div', { class: 'big', id }, C.formatStudyTime(ms)));
+    const card = h('div', { class: 'card', id: 'studyCard' }, h('h3', { style: 'margin-top:0' }, 'Study time'),
+      h('div', { class: 'row', style: 'gap:16px' }, stat('Today', st.today + pending, 'studyTodayBig'), stat('Last 7 days', st.last7 + pending, 'studyWeekBig'), stat('Total', st.total + pending, 'studyTotalBig')),
+      h('p', { class: 'small muted' }, 'Use the Start button under the top bar. It pauses when you pause a practice run, and after a while with no activity (that idle time is not counted).'));
+    const sel = h('select', { id: 'studyIdle', 'aria-label': 'Pause the timer after no activity for', onchange: () => { if (study) study.setIdleMin(Number(sel.value)); } },
+      C.IDLE_CHOICES.map((m) => h('option', { value: String(m) }, m === 0 ? 'Never pause when idle' : 'Pause after ' + m + ' min with no activity')));
+    sel.value = String(study ? study.idleMin() : 10);
+    card.appendChild(h('div', { class: 'row', style: 'margin-bottom:8px' }, sel));
+    if (st.days.length) {
+      const list = h('details', { id: 'studyDays' }, h('summary', null, 'Days with study time (' + Math.min(14, st.days.length) + ' most recent)'));
+      st.days.slice(0, 14).forEach((d) => {
+        const p = d.date.split('-').map(Number);
+        const label = new Date(p[0], p[1] - 1, p[2]).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+        list.appendChild(h('div', { class: 'row between studyday', 'data-date': d.date, style: 'margin:4px 0' }, h('span', null, label + ': ' + C.formatStudyTime(d.ms)),
+          h('button', { class: 'studyRemove', onclick: async () => { if (await confirmBox('Remove this day?', 'Remove the study time for ' + label + ' (' + C.formatStudyTime(d.ms) + ')? This also removes it from the sync file.', 'Remove', 'danger')) { C.removeStudyDay(db, d.date, Date.now()); save(); render(true); } } }, 'Remove')));
+      });
+      card.appendChild(list);
+    }
+    return card;
+  }
+
   VIEWS.home = function renderHome() {
     const root = h('div');
     root.appendChild(h('h1', null, 'Your tracks'));
@@ -363,6 +390,7 @@
     const picksSet = picksList.filter((q) => { const k = C.getPick(db, q.trackId, q.setId, q.id); return k && k.story; }).length;
     const nAnswers = C.answersList(db).filter((a) => a.text.trim()).length;
     const itv = C.getInterview(db);
+    root.appendChild(studyCard());
     root.appendChild(h('h2', null, 'Your own prep'));
     root.appendChild(h('div', { class: 'card' },
       h('p', { class: 'small muted', style: 'margin-top:0' }, 'These belong to you, not to a track. They stay when you remove a track.'),
@@ -1006,8 +1034,8 @@
   }
   function move(d) { if (!attempt.clock.running) return; C.goTo(attempt, attempt.currentIndex + d); persist(); render(); }
   function jump(i) { if (!attempt.clock.running) return; C.goTo(attempt, i); persist(); render(); }
-  function doPause() { swStop(); if (C.pauseAttempt(attempt, Date.now())) { persist(); render(true); } }
-  function doResume() { if (C.resumeAttempt(attempt, Date.now())) { persist(); render(true); startTimerKeep(); } }
+  function doPause() { swStop(); if (C.pauseAttempt(attempt, Date.now())) { if (study) study.runPaused(); persist(); render(true); } }
+  function doResume() { if (C.resumeAttempt(attempt, Date.now())) { if (study) study.runResumed(); persist(); render(true); startTimerKeep(); } }
 
   async function finishFlow() {
     if (!attempt.clock.running) return;
@@ -2013,6 +2041,51 @@
     modal('Quick Tips', body, [{ label: 'Close', value: true, kind: 'primary' }]);
   }
 
+  // ---------- sync file (1.3.8) ----------
+  function fmtWhen(ms) { return ms ? new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'never'; }
+  function syncBox() {
+    const s = getSettings();
+    const last = h('p', { class: 'small muted', id: 'syncLast' }, 'Last saved: ' + fmtWhen(s.syncSavedAt) + '. Last loaded: ' + fmtWhen(s.syncLoadedAt) + (s.syncLoadedFrom ? ' (from the ' + s.syncLoadedFrom + ')' : '') + '.');
+    return h('div', { id: 'syncBox', style: 'margin:10px 0' }, h('h3', { style: 'margin:8px 0 4px' }, 'Sync with your other device'),
+      h('p', { class: 'small muted', style: 'margin:0 0 6px' }, 'A sync file carries only practice data: your results, the cards you keep, and study time. It does not carry your stories or answers (use Save backup file for those). Save one here, open it on the other device with Load sync file, and do the same the other way. Loading always merges and is safe to repeat.'),
+      h('div', { class: 'row' }, h('button', { id: 'saveSyncBtn', onclick: saveSyncFile }, 'Save sync file'), h('button', { id: 'loadSyncBtn', onclick: loadSyncFile }, 'Load sync file...')), last);
+  }
+  function saveSyncFile() {
+    if (study) study.flush();
+    saveNow();
+    download('InterviewPrep-sync-phone-' + stamp() + '.json', JSON.stringify(C.buildSyncFile(db, Date.now(), 'phone')), 'application/json', () => {
+      setSettings({ syncSavedAt: Date.now() });
+      const el = $('syncLast'); if (el) { const s = getSettings(); el.textContent = 'Last saved: ' + fmtWhen(s.syncSavedAt) + '. Last loaded: ' + fmtWhen(s.syncLoadedAt) + (s.syncLoadedFrom ? ' (from the ' + s.syncLoadedFrom + ')' : '') + '.'; }
+      toast('Sync file saved. Put it where your other device can open it (Files, iCloud Drive, OneDrive...), then use Load sync file there.');
+    });
+  }
+  function loadSyncFile() {
+    if (view.name === 'take') return toast('Finish or pause the attempt before loading a sync file.');
+    if (readOnly) return toast('Saving is OFF. Restore a backup first.');
+    const inp = h('input', { type: 'file', accept: '.json,application/json' });
+    inp.addEventListener('change', () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      const fr = new FileReader();
+      fr.onload = () => { let obj = null; try { obj = JSON.parse(String(fr.result)); } catch (e) { /* handled below */ } applySync(obj); };
+      fr.onerror = () => applySync(null);
+      fr.readAsText(f);
+    });
+    inp.click();
+  }
+  // Merges a sync file (already parsed) into the library and tells the person what changed. Returns the result (also used by the tests).
+  async function applySync(obj) {
+    document.querySelectorAll('.modal-back').forEach((m) => m.remove());
+    if (study) study.flush();
+    const r = obj ? C.applySyncFile(db, obj) : { ok: false, errors: ['That file could not be read. Pick a sync file made by Interview Prep.'] };
+    if (!r.ok) { await modal('Sync file not loaded', h('p', null, r.errors.join(' ')), [{ label: 'OK', value: true, kind: 'primary' }]); return r; }
+    db = r.db; saveNow();
+    setSettings({ syncLoadedAt: Date.now(), syncLoadedFrom: r.summary.from });
+    if (view.name !== 'take') render(true);
+    await modal('Sync file loaded', h('div', null, C.syncSummaryText(r.summary).map((t) => h('p', { class: 'syncline' }, t)), r.warnings.map((w) => h('p', { class: 'small muted' }, w))), [{ label: 'OK', value: true, kind: 'primary' }]);
+    return r;
+  }
+
   function openData() {
     const body = h('div', null,
       h('p', null, 'Everything (tracks, interview sets, results, unfinished attempts, your stories, your answers and any saved Claude feedback) is stored on this phone by the app. Save a backup file now and then.'),
@@ -2021,6 +2094,7 @@
         h('button', { onclick: () => { document.querySelectorAll('.modal-back').forEach((m) => m.remove()); openImport(); } }, 'Restore from file...')),
       h('p', { class: 'small', id: 'lastBackupLine' }, getMeta().lastBackupAt ? 'Last backup: ' + dateText(getMeta().lastBackupAt) + '.' : 'No backup saved yet.'),
       h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.3 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
+      syncBox(),
       textSizeBox(),
       h('p', { class: 'small ' + (storageOk && !readOnly ? 'muted' : ''), style: storageOk && !readOnly ? '' : 'color:var(--bad)' }, readOnly ? 'Saving is OFF because your saved data could not be used. Choose Start fresh or restore a backup.' : storageOk ? 'Storage: working.' : 'Storage: NOT working. Progress may be lost when the app closes. Save a backup.'));
     modal('Backup / Restore', body, [{ label: 'Close', value: true }]);
@@ -2076,10 +2150,10 @@
     }
   });
 
-  function flushAll() { if (attempt && attempt.status === 'in-progress') { C.tick(attempt, Date.now()); C.saveAttempt(db, attempt); } saveNow(); }
+  function flushAll() { if (attempt && attempt.status === 'in-progress') { C.tick(attempt, Date.now()); C.saveAttempt(db, attempt); } if (study) study.flush(); saveNow(); }
   window.addEventListener('beforeunload', flushAll);
   window.addEventListener('pagehide', flushAll);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (study) study.hidden(); flushAll(); } else if (study) study.tick(); });
 
   $('homeBtn').addEventListener('click', async () => {
     if (view.name === 'take' && attempt && attempt.status === 'in-progress') {
@@ -2093,8 +2167,54 @@
   $('dataBtn').addEventListener('click', openData);
 
   load();
+
+  // ---------- the study timer (1.3.8): a strip under the top bar; the logic is in core.js (createStudyController) ----------
+  let devId = null;
+  function deviceId() {
+    if (devId) return devId;
+    const s = getSettings().deviceId;
+    if (typeof s === 'string' && /^[a-z0-9]{6,20}$/.test(s)) devId = s;
+    else { devId = 'd' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); setSettings({ deviceId: devId }); }
+    return devId;
+  }
+  (function buildStudyStrip() {
+    const strip = $('studyStrip');
+    const clock = h('span', { class: 'studyclock', id: 'studyClock' }, '0:00:00');
+    const toggle = h('button', { class: 'primary', id: 'studyToggle', onclick: () => study.toggle() }, 'Start');
+    const stop = h('button', { id: 'studyStop', onclick: () => study.stop() }, 'Stop');
+    const note = h('span', { class: 'small muted', id: 'studyNote' });
+    const today = h('span', { class: 'small muted grow', id: 'studyToday', style: 'text-align:right' });
+    [h('span', { class: 'label' }, 'Study timer'), clock, toggle, stop, note, today].forEach((el) => strip.appendChild(el));
+    function paint() {
+      if (!study) return;
+      const s = study.state();
+      clock.textContent = C.formatClock(s.elapsedMs);
+      toggle.textContent = s.status === 'running' ? 'Pause' : s.status === 'paused' ? 'Resume' : 'Start';
+      toggle.setAttribute('aria-label', s.status === 'running' ? 'Pause the study timer' : s.status === 'paused' ? 'Resume the study timer' : 'Start the study timer');
+      stop.hidden = s.status === 'stopped';
+      note.textContent = s.status !== 'paused' ? '' : s.reason === 'run' ? 'Paused with your run' : s.reason === 'idle' ? 'Paused: you were away' : 'Paused';
+      today.textContent = 'Today ' + C.formatStudyTime(s.todayMs);
+      strip.setAttribute('data-status', s.status);
+    }
+    study = C.createStudyController({
+      now: () => Date.now(), db: () => db, saveSoon: save, deviceId,
+      get: (k) => getSettings()[k], set: (k, v) => setSettings({ [k]: v }), onChange: paint
+    });
+    paint();
+    setInterval(() => study.tick(), 1000);
+    const touch = () => { if (study) study.touch(); };
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach((ev) => document.addEventListener(ev, touch, { capture: true, passive: true }));
+    document.addEventListener('scroll', touch, { capture: true, passive: true });
+    // T starts or pauses the timer when a keyboard is attached (not while typing, and not with a dialog open)
+    document.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() !== 't' || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.modal-back')) return;
+      const el = e.target || {};
+      if (el.isContentEditable || /^(TEXTAREA|INPUT|SELECT)$/.test(el.tagName || '')) return;
+      study.toggle();
+    });
+  })();
   render();
 
   // test hook
-  window.__app = { get db() { return db; }, get attempt() { return attempt; }, get view() { return view; }, get readOnly() { return readOnly; }, go, start, finish, resume, reveal, rate, handleText, importTexts, importFiles, openImport, openTopicStudy, openQuickStudy, openMock, openPromptPack, practiceArea, goBack, applyTextSize, getSettings, save, saveNow, load };
+  window.__app = { applySync, get study() { return study; },  get db() { return db; }, get attempt() { return attempt; }, get view() { return view; }, get readOnly() { return readOnly; }, go, start, finish, resume, reveal, rate, handleText, importTexts, importFiles, openImport, openTopicStudy, openQuickStudy, openMock, openPromptPack, practiceArea, goBack, applyTextSize, getSettings, save, saveNow, load };
 })();

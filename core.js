@@ -14,7 +14,7 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.3.7';
+  const APP_VERSION = '1.3.8';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
   const SEED_LEVEL = 11; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
@@ -342,6 +342,9 @@
     if (obj.format === 'interview-backup') {
       const v = validateBackup(obj);
       return { ok: v.ok, kind: 'backup', data: obj, errors: v.errors, warnings: [] };
+    }
+    if (obj.format === 'interview-sync') {
+      return { ok: false, errors: ['This is a sync file. Use "Load sync file" in Backup / Restore: it merges your practice data between your computer and your phone. Import and Restore are for other file types.'], warnings: [] };
     }
     if (obj.format === 'exam-profile' || obj.format === 'question-set' || obj.format === 'backup') {
       return { ok: false, errors: ['This is an Exam Prep file ("' + obj.format + '"). Interview Prep uses its own file types ("track", "interview-set" and "interview-backup") and a separate library, so it cannot import Exam Prep files.'], warnings: [] };
@@ -805,7 +808,7 @@
   const DEFAULT_TRACK_PREFS = { pauseAllowed: true, showStudyTimer: false, shuffleQuestions: true, shuffleOptions: true, keepMissingMinMisses: 2, rotationAutoRemove: 3 };
 
   function createEmptyDb() {
-    return { dbVersion: DB_VERSION, appVersion: APP_VERSION, seeded: false, seedLevel: 0, tracks: {}, sets: {}, attempts: {}, prefs: {}, trackPrefs: {}, stories: {}, answers: {}, sessions: {}, picks: {}, rotation: {}, interview: emptyInterview() };
+    return { dbVersion: DB_VERSION, appVersion: APP_VERSION, seeded: false, seedLevel: 0, tracks: {}, sets: {}, attempts: {}, prefs: {}, trackPrefs: {}, stories: {}, answers: {}, sessions: {}, picks: {}, rotation: {}, rotationGone: {}, study: { log: {} }, interview: emptyInterview() };
   }
 
   function normalizeDb(db) {
@@ -816,6 +819,8 @@
     base.seedLevel = typeof db.seedLevel === 'number' ? db.seedLevel : 0;
     ['tracks', 'sets', 'attempts', 'prefs', 'trackPrefs', 'stories', 'answers', 'sessions', 'picks'].forEach((k) => { if (isObj(db[k])) base[k] = db[k]; });
     base.rotation = cleanRotation(db.rotation);
+    base.rotationGone = cleanGone(db.rotationGone);
+    base.study = cleanStudy(db.study);
     pruneStoryPicks(base);
     pruneRotation(base);
     base.interview = cleanInterview(db.interview);
@@ -1661,7 +1666,8 @@
     // picks are the person's own choices: restore replaces them with the backup's, merge keeps yours and adds the backup's for questions you have no pick for
     Object.keys(incoming.picks).forEach((key) => { if (mode === 'replace' || !out.picks[key]) out.picks[key] = clone(incoming.picks[key]); });
     // kept cards are the person's own choices too: restore replaces them with the backup's, merge keeps yours and adds the backup's
-    Object.keys(incoming.rotation).forEach((key) => { if (mode === 'replace' || !out.rotation[key]) out.rotation[key] = clone(incoming.rotation[key]); });
+    if (mode === 'replace') { out.rotation = clone(incoming.rotation); out.rotationGone = clone(incoming.rotationGone); out.study = clone(incoming.study); }
+    else { mergeRotation(out, incoming.rotation, incoming.rotationGone); mergeStudy(out, incoming.study); }
     Object.keys(incoming.sessions).forEach((id) => {
       const s = incoming.sessions[id];
       if (isObj(s) && s.id === id && nonEmpty(s.feedback) && out.tracks[s.trackId]) out.sessions[id] = clone(s);
@@ -1842,16 +1848,57 @@
   function toggleKept(db, attempt, q, now) {
     if (!isObj(db.rotation)) db.rotation = {};
     const key = questionKey(attempt, q);
-    if (db.rotation[key]) { delete db.rotation[key]; return false; }
+    const at = typeof now === 'number' ? now : Date.now();
+    if (db.rotation[key]) { delete db.rotation[key]; noteGone(db, key, at); return false; }
     if (!rotationCard(db, key)) return null;
-    db.rotation[key] = { addedAt: typeof now === 'number' ? now : Date.now(), gots: 0 };
+    db.rotation[key] = { addedAt: at, gots: 0 };
     return true;
   }
 
-  function removeKept(db, key) {
+  function removeKept(db, key, now) {
     if (!db.rotation || !db.rotation[key]) return false;
     delete db.rotation[key];
+    noteGone(db, key, typeof now === 'number' ? now : Date.now());
     return true;
+  }
+
+  // Removal records: { key: removedAt }. They let a removal travel in a sync file or a merged backup, so a card you took out on one device does not come
+  // back from the other device's older copy. A card is kept after a merge only if it was added after its newest removal.
+  const GONE_MAX = 500;
+  function noteGone(db, key, at) {
+    if (!isObj(db.rotationGone)) db.rotationGone = {};
+    if (!(db.rotationGone[key] >= at)) db.rotationGone[key] = at;
+    const keys = Object.keys(db.rotationGone);
+    if (keys.length > GONE_MAX) keys.sort((a, b) => db.rotationGone[b] - db.rotationGone[a]).slice(GONE_MAX).forEach((k) => { delete db.rotationGone[k]; });
+  }
+
+  function cleanGone(raw) {
+    const out = {};
+    if (!isObj(raw)) return out;
+    Object.keys(raw).forEach((k) => { if (k.split('::').length === 4 && typeof raw[k] === 'number' && isFinite(raw[k])) out[k] = raw[k]; });
+    Object.keys(out).sort((a, b) => out[b] - out[a]).slice(GONE_MAX).forEach((k) => { delete out[k]; });
+    return out;
+  }
+
+  // Merges another copy's kept cards and removal records into out (used by sync files and by Restore > Merge). Same card kept twice: the later
+  // keep wins (same keep on both devices: the larger Got-it count). Removal records: the later one wins. Kept only if added after its removal.
+  function mergeRotation(out, inRot, inGone) {
+    if (!isObj(out.rotation)) out.rotation = {};
+    if (!isObj(out.rotationGone)) out.rotationGone = {};
+    const rot = isObj(inRot) ? inRot : {};
+    Object.keys(isObj(inGone) ? inGone : {}).forEach((k) => { if (!(out.rotationGone[k] >= inGone[k])) out.rotationGone[k] = inGone[k]; });
+    const keys = {};
+    Object.keys(out.rotation).concat(Object.keys(rot)).forEach((k) => { keys[k] = true; });
+    Object.keys(keys).forEach((k) => {
+      const a = out.rotation[k], b = rot[k];
+      let e = a || b;
+      if (a && b) e = b.addedAt > a.addedAt ? b : a.addedAt > b.addedAt ? a : { addedAt: a.addedAt, gots: Math.max(a.gots, b.gots) };
+      const gone = out.rotationGone[k];
+      if (typeof gone === 'number' && e.addedAt <= gone) delete out.rotation[k];
+      else out.rotation[k] = { addedAt: e.addedAt, gots: e.gots };
+    });
+    Object.keys(out.rotationGone).sort((x, y) => out.rotationGone[y] - out.rotationGone[x]).slice(GONE_MAX).forEach((k) => { delete out.rotationGone[k]; });
+    return out;
   }
 
   // Kept cards a track covers (a role track covers itself plus shared tracks), fewest Got-its in a row first, then newest first.
@@ -1895,10 +1942,338 @@
       const after = Number(getTrackPrefs(db, cardTrackId(attempt, q)).rotationAutoRemove);
       if (after > 0 && e.gots >= after) {
         delete db.rotation[key];
+        noteGone(db, key, attempt.finishedAt || Date.now());
         attempt.rotationOut.push({ key, text: String(q.text || '').slice(0, 160) });
       }
     });
     return attempt.rotationOut;
+  }
+
+  // ---------- study time (1.3.8) ----------
+  // db.study.log: { 'YYYY-MM-DD' (local date): { <deviceId>: { ms, at } } }. One entry per device per day, so merging two copies never counts the
+  // same time twice; the entry with the later `at` wins (so removing a day also travels). The running timer itself is NOT in the library (it is
+  // per install, in the app's settings); only finished minutes are written here.
+  const DAY_MS = 86400000;
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+  function cleanStudy(raw) {
+    const out = { log: {} };
+    const log = isObj(raw) && isObj(raw.log) ? raw.log : {};
+    Object.keys(log).forEach((d) => {
+      if (!DATE_RE.test(d) || !isObj(log[d])) return;
+      Object.keys(log[d]).forEach((dev) => {
+        const e = log[d][dev];
+        if (!dev || dev.length > 40 || !isObj(e) || typeof e.ms !== 'number' || !isFinite(e.ms)) return;
+        if (!out.log[d]) out.log[d] = {};
+        out.log[d][dev] = { ms: Math.max(0, Math.min(DAY_MS, Math.round(e.ms))), at: typeof e.at === 'number' && isFinite(e.at) ? e.at : 0 };
+      });
+    });
+    return out;
+  }
+
+  function dateKey(ms) {
+    const d = new Date(ms);
+    const p = (n) => (n < 10 ? '0' : '') + n;
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function nextLocalMidnight(ms) { const d = new Date(ms); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime(); }
+
+  // Adds the span [from, to] (ms) to this device's log, split at local midnights. Returns the ms added.
+  function addStudySpan(db, deviceId, from, to, now) {
+    if (!isObj(db.study) || !isObj(db.study.log)) db.study = { log: {} };
+    let added = 0, t = from;
+    while (t < to) {
+      const end = Math.min(to, nextLocalMidnight(t));
+      const k = dateKey(t);
+      if (!db.study.log[k]) db.study.log[k] = {};
+      const e = db.study.log[k][deviceId] || { ms: 0, at: 0 };
+      const room = Math.max(0, DAY_MS - e.ms);
+      const add = Math.min(end - t, room);
+      db.study.log[k][deviceId] = { ms: e.ms + add, at: typeof now === 'number' ? now : to };
+      added += add;
+      t = end;
+    }
+    return added;
+  }
+
+  function dayMs(db, date) {
+    const d = db.study && db.study.log && db.study.log[date];
+    return d ? Object.keys(d).reduce((n, dev) => n + d[dev].ms, 0) : 0;
+  }
+
+  // Study time for the Home card: today, the last 7 days (today and the 6 before), the total, and the days that have time, newest first.
+  function studyTotals(db, now) {
+    const log = (db.study && db.study.log) || {};
+    const today = dateKey(now);
+    // walk local days (a day can be 23 or 25 hours around daylight saving time)
+    let probe = new Date(now); const wk = {};
+    for (let i = 0; i < 7; i++) { wk[dateKey(probe.getTime())] = true; probe = new Date(probe.getFullYear(), probe.getMonth(), probe.getDate() - 1, 12); }
+    let total = 0, last7 = 0;
+    const days = [];
+    Object.keys(log).sort().reverse().forEach((d) => {
+      const ms = dayMs(db, d);
+      if (ms <= 0) return;
+      total += ms;
+      if (wk[d]) last7 += ms;
+      days.push({ date: d, ms });
+    });
+    return { today: dayMs(db, today), last7, total, days };
+  }
+
+  // Removes a whole day (every device's entry for it is set to 0, newer than before, so the removal also travels in a sync file).
+  function removeStudyDay(db, date, now) {
+    const d = db.study && db.study.log && db.study.log[date];
+    if (!d) return false;
+    Object.keys(d).forEach((dev) => { d[dev] = { ms: 0, at: typeof now === 'number' ? now : Date.now() }; });
+    return true;
+  }
+
+  function mergeStudy(out, inStudy) {
+    if (!isObj(out.study) || !isObj(out.study.log)) out.study = { log: {} };
+    const inc = cleanStudy(inStudy).log;
+    Object.keys(inc).forEach((d) => {
+      Object.keys(inc[d]).forEach((dev) => {
+        if (!out.study.log[d]) out.study.log[d] = {};
+        const a = out.study.log[d][dev], b = inc[d][dev];
+        if (!a || b.at > a.at || (b.at === a.at && b.ms > a.ms)) out.study.log[d][dev] = { ms: b.ms, at: b.at };
+      });
+    });
+    return out;
+  }
+
+  // ---------- the study timer: a plain state object, saved per install (not in the library) ----------
+  // status: 'stopped' | 'running' | 'paused'; reason (when paused): 'manual' | 'run' | 'idle'.
+  // accMs: time counted this session. lastActivity: the last tap or key (or start/resume). Time between two activities counts only when the gap
+  // is within the idle limit (idleMs; 0 = no limit); the time since lastActivity is shown while it runs but is only counted when the next activity
+  // proves the person was there. spans: counted time not yet written to the library (written by timerCommit).
+  const IDLE_CHOICES = [0, 5, 10, 15, 30]; // minutes; 0 = Off
+  function timerNew() { return { status: 'stopped', reason: null, accMs: 0, lastActivity: 0, spans: [] }; }
+
+  function timerCredit(t, from, to) {
+    if (!(to > from)) return;
+    t.accMs += to - from;
+    const last = t.spans[t.spans.length - 1];
+    if (last && last[1] === from) last[1] = to; else t.spans.push([from, to]);
+  }
+
+  // Something happened (a tap, a key, the page being hidden, or an explicit action). Returns true if the timer was running and is still running.
+  function timerTouch(t, now, idleMs) {
+    if (t.status !== 'running') return false;
+    const gap = now - t.lastActivity;
+    if (idleMs > 0 && gap > idleMs) { t.status = 'paused'; t.reason = 'idle'; return false; }
+    timerCredit(t, t.lastActivity, now);
+    t.lastActivity = now;
+    return true;
+  }
+
+  // Called about once a second and when the app comes back: pauses (without counting the away time) once the idle limit has passed.
+  function timerTick(t, now, idleMs) {
+    if (t.status === 'running' && idleMs > 0 && now - t.lastActivity > idleMs) { t.status = 'paused'; t.reason = 'idle'; }
+    return t;
+  }
+
+  function timerStart(t, now) {
+    if (t.status === 'running') return t;
+    if (t.status === 'stopped') { t.accMs = 0; t.spans = []; }
+    t.status = 'running'; t.reason = null; t.lastActivity = now;
+    return t;
+  }
+
+  function timerPause(t, now, idleMs, reason) {
+    if (t.status !== 'running') return false;
+    if (timerTouch(t, now, idleMs)) { t.status = 'paused'; t.reason = reason || 'manual'; }
+    return true;
+  }
+
+  function timerResume(t, now) {
+    if (t.status !== 'paused') return false;
+    t.status = 'running'; t.reason = null; t.lastActivity = now;
+    return true;
+  }
+
+  // The run's own Pause: pauses a running timer (reason 'run'). Resuming the run resumes the timer only if the run paused it.
+  function timerRunPaused(t, now, idleMs) { return timerPause(t, now, idleMs, 'run'); }
+  function timerRunResumed(t, now) { return t.status === 'paused' && t.reason === 'run' ? timerResume(t, now) : false; }
+
+  function timerStop(t, now, idleMs) {
+    timerTouch(t, now, idleMs);
+    t.status = 'stopped'; t.reason = null;
+    return t;
+  }
+
+  // Time to show: what is counted plus, while it runs, the time since the last activity (up to the idle limit).
+  function timerElapsed(t, now, idleMs) {
+    if (t.status !== 'running') return t.accMs;
+    let extra = Math.max(0, now - t.lastActivity);
+    if (idleMs > 0) extra = Math.min(extra, idleMs);
+    return t.accMs + extra;
+  }
+
+  // Writes the counted time that is not in the library yet. Returns the ms written.
+  function timerCommit(t, db, deviceId, now) {
+    let n = 0;
+    t.spans.forEach((s) => { n += addStudySpan(db, deviceId, s[0], s[1], now); });
+    t.spans = [];
+    return n;
+  }
+
+  function cleanTimer(raw) {
+    const t = timerNew();
+    if (!isObj(raw)) return t;
+    if (raw.status === 'running' || raw.status === 'paused') t.status = raw.status;
+    if (t.status === 'paused') t.reason = raw.reason === 'run' || raw.reason === 'idle' ? raw.reason : 'manual';
+    t.accMs = typeof raw.accMs === 'number' && isFinite(raw.accMs) && raw.accMs > 0 ? raw.accMs : 0;
+    t.lastActivity = typeof raw.lastActivity === 'number' && isFinite(raw.lastActivity) ? raw.lastActivity : 0;
+    if (Array.isArray(raw.spans)) raw.spans.forEach((s) => { if (Array.isArray(s) && s.length === 2 && isFinite(s[0]) && isFinite(s[1]) && s[1] > s[0]) t.spans.push([s[0], s[1]]); });
+    if (t.status !== 'stopped' && !t.lastActivity) { t.status = 'stopped'; t.reason = null; }
+    return t;
+  }
+
+  // ---------- the timer controller: keeps the timer's state, saves it per install, writes counted time to the library ----------
+  // env: { now(), db() (the current library), saveSoon(), get(key), set(key, value), deviceId(), onChange() }. No screen code here.
+  function formatClock(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    const p = (n) => (n < 10 ? '0' : '') + n;
+    return Math.floor(s / 3600) + ':' + p(Math.floor((s % 3600) / 60)) + ':' + p(s % 60);
+  }
+  function formatStudyTime(ms) {
+    const m = Math.round(Math.max(0, ms) / 60000);
+    if (m < 1) return ms >= 1000 ? 'under 1 min' : '0 min';
+    return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60 < 10 ? '0' : '') + (m % 60) + ' min';
+  }
+
+  function createStudyController(env) {
+    let t = cleanTimer(env.get('studyTimer'));
+    let lastPersist = 0, lastCommit = env.now();
+    const idleMin = () => { const m = Number(env.get('studyIdleMin')); return IDLE_CHOICES.indexOf(m) >= 0 && env.get('studyIdleMin') != null ? m : 10; };
+    const idleMs = () => idleMin() * 60000;
+    function persist(force) { const n = env.now(); if (force || n - lastPersist >= 3000) { env.set('studyTimer', clone(t)); lastPersist = n; } }
+    function commit() {
+      const n = env.now(), db = env.db();
+      lastCommit = n;
+      if (!db || !t.spans.length) return 0;
+      const ms = timerCommit(t, db, env.deviceId(), n);
+      if (ms > 0) env.saveSoon();
+      return ms;
+    }
+    function changed(forcePersist) { persist(forcePersist !== false); if (env.onChange) env.onChange(); }
+    function sinceStart() { // after a restart: pause if the idle limit passed while the app was closed; write time counted before the app closed
+      timerTick(t, env.now(), idleMs());
+      commit();
+      persist(true);
+    }
+    sinceStart();
+    const api = {
+      timer: () => t,
+      idleMin,
+      setIdleMin(m) { env.set('studyIdleMin', IDLE_CHOICES.indexOf(Number(m)) >= 0 ? Number(m) : 10); changed(); },
+      state() {
+        const n = env.now(), db = env.db();
+        const elapsedMs = timerElapsed(t, n, idleMs());
+        const pendingMs = t.spans.reduce((a, s) => a + (s[1] - s[0]), 0) + (elapsedMs - t.accMs);
+        return { status: t.status, reason: t.reason, elapsedMs, todayMs: (db ? dayMs(db, dateKey(n)) : 0) + pendingMs, idleMin: idleMin() };
+      },
+      start() { timerStart(t, env.now()); changed(); },
+      pause() { timerPause(t, env.now(), idleMs(), 'manual'); commit(); changed(); },
+      resume() { timerResume(t, env.now()); changed(); },
+      stop() { timerStop(t, env.now(), idleMs()); commit(); changed(); },
+      toggle() { if (t.status === 'running') api.pause(); else if (t.status === 'paused') api.resume(); else api.start(); },
+      // a tap, a key press, or the page being hidden or shown
+      touch() {
+        if (t.status !== 'running') return;
+        const n = env.now();
+        if (!timerTouch(t, n, idleMs())) { commit(); changed(); return; }
+        if (n - lastCommit >= 60000) commit();
+        persist(false);
+      },
+      tick() {
+        const n = env.now();
+        const was = t.status;
+        timerTick(t, n, idleMs());
+        if (was === 'running' && t.status === 'paused') { commit(); persist(true); }
+        else if (t.status === 'running' && n - lastCommit >= 60000) commit();
+        if (env.onChange) env.onChange();
+      },
+      runPaused() { if (timerRunPaused(t, env.now(), idleMs())) { commit(); changed(); } },
+      runResumed() { if (timerRunResumed(t, env.now())) changed(); },
+      hidden() { api.touch(); commit(); persist(true); },
+      flush() { commit(); persist(true); }
+    };
+    return api;
+  }
+
+  // ---------- the sync file (1.3.8) ----------
+  // Practice data only: finished attempts, kept cards (with removal records) and study time. Never tracks, sets, stories, answers, picks, interview
+  // details or settings; the two devices keep their own of those. Loading always merges and can be repeated safely.
+  const SYNC_FORMAT = 'interview-sync';
+  const SYNC_VERSION = 1;
+
+  function buildSyncFile(db, now, device) {
+    const attempts = {};
+    Object.keys(db.attempts || {}).forEach((id) => { const a = db.attempts[id]; if (isObj(a) && a.status === 'finished') attempts[id] = clone(a); });
+    return {
+      format: SYNC_FORMAT, formatVersion: SYNC_VERSION, appVersion: APP_VERSION, createdAt: new Date(now).toISOString(), device: String(device || 'device').slice(0, 20),
+      data: { attempts, rotation: clone(db.rotation || {}), rotationGone: clone(db.rotationGone || {}), study: clone(db.study || { log: {} }) }
+    };
+  }
+
+  function validateSyncFile(f) {
+    const errors = [];
+    if (isObj(f) && f.format === 'interview-backup') errors.push('This is a full backup file, not a sync file. Use "Restore from file" for backups.');
+    else if (!isObj(f) || f.format !== SYNC_FORMAT) errors.push('This is not an Interview Prep sync file.');
+    else if (typeof f.formatVersion !== 'number' || !Number.isInteger(f.formatVersion) || f.formatVersion < 1) errors.push('The sync file has no valid format number.');
+    else if (f.formatVersion > SYNC_VERSION) errors.push('This sync file was made by a newer version of the app (format ' + f.formatVersion + '). Update this app first.');
+    else if (!isObj(f.data)) errors.push('The sync file has no data.');
+    return { ok: !errors.length, errors };
+  }
+
+  // Merges a sync file into a copy of db. Returns { ok, db, summary, warnings } and never changes the db it was given.
+  function applySyncFile(db, file) {
+    const v = validateSyncFile(file);
+    if (!v.ok) return { ok: false, errors: v.errors, db };
+    const out = normalizeDb(clone(db));
+    const d = file.data;
+    const warnings = [];
+    const keptBefore = Object.keys(out.rotation);
+    const studyBefore = JSON.stringify(out.study.log);
+    let added = 0, had = 0, skipped = 0;
+    Object.keys(isObj(d.attempts) ? d.attempts : {}).forEach((id) => {
+      const a = d.attempts[id];
+      if (!(isObj(a) && a.id === id && a.status === 'finished' && Array.isArray(a.questions) && isObj(a.clock) && isObj(a.answers))) { skipped += 1; return; }
+      if (out.attempts[id]) { had += 1; return; }
+      if (!out.tracks[a.trackId]) { skipped += 1; return; }
+      out.attempts[id] = Object.assign(clone(a), { rotationDone: true }); // its kept-card counts were applied on the device that made it
+      added += 1;
+    });
+    mergeRotation(out, cleanRotation(d.rotation), cleanGone(d.rotationGone));
+    mergeStudy(out, d.study);
+    pruneRotation(out);
+    const keptAfter = Object.keys(out.rotation);
+    const logA = out.study.log, logB = JSON.parse(studyBefore);
+    const studyDays = Object.keys(logA).filter((k) => JSON.stringify(logA[k]) !== JSON.stringify(logB[k])).length;
+    if (skipped) warnings.push(skipped + ' attempt(s) were skipped (not finished, damaged, or for a track this library does not have).');
+    return {
+      ok: true, db: out, warnings,
+      summary: {
+        attemptsAdded: added, attemptsAlreadyHere: had,
+        keptAdded: keptAfter.filter((k) => keptBefore.indexOf(k) < 0).length,
+        keptRemoved: keptBefore.filter((k) => keptAfter.indexOf(k) < 0).length,
+        studyDays, from: typeof file.device === 'string' ? file.device : '', createdAt: file.createdAt || ''
+      }
+    };
+  }
+
+  // What a loaded sync file changed, as short lines for the person (nothing is changed beyond practice data).
+  function syncSummaryText(sm) {
+    const n = (c, one, many) => c + ' ' + (c === 1 ? one : many);
+    const out = [];
+    if (sm.attemptsAdded) out.push('Added ' + n(sm.attemptsAdded, 'finished practice run', 'finished practice runs') + ' to your history.');
+    if (sm.keptAdded) out.push(n(sm.keptAdded, 'card', 'cards') + ' added to Cards I\'m keeping.');
+    if (sm.keptRemoved) out.push(n(sm.keptRemoved, 'card was', 'cards were') + ' taken out of Cards I\'m keeping (removed on the other device).');
+    if (sm.studyDays) out.push('Study time updated for ' + n(sm.studyDays, 'day', 'days') + '.');
+    if (!out.length) out.push('Everything in this file was already here, so nothing changed.');
+    out.push('Your stories, answers, tracks and settings were not touched.');
+    return out;
   }
 
   // ---------- batch import helpers ----------
@@ -2339,6 +2714,37 @@
     inProgressAttempts,
     saveAttempt,
     ROTATION_AUTO_CHOICES,
+    mergeRotation,
+    cleanGone,
+    noteGone,
+    IDLE_CHOICES,
+    SYNC_FORMAT,
+    SYNC_VERSION,
+    cleanStudy,
+    dateKey,
+    addStudySpan,
+    studyTotals,
+    removeStudyDay,
+    mergeStudy,
+    timerNew,
+    timerTouch,
+    timerTick,
+    timerStart,
+    timerPause,
+    timerResume,
+    timerRunPaused,
+    timerRunResumed,
+    timerStop,
+    timerElapsed,
+    timerCommit,
+    cleanTimer,
+    formatClock,
+    formatStudyTime,
+    createStudyController,
+    buildSyncFile,
+    validateSyncFile,
+    applySyncFile,
+    syncSummaryText,
     isKept,
     toggleKept,
     removeKept,

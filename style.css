@@ -27,6 +27,14 @@ th{font-size:13px;color:var(--muted);font-weight:600}
 .bar{height:8px;background:#e6eaf0;border-radius:4px;overflow:hidden;min-width:80px}
 .bar>i{display:block;height:100%;background:var(--accent)}
 .bar.low>i{background:var(--bad)}.bar.high>i{background:var(--good)}
+.studystrip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 16px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px}
+.studystrip .label{color:var(--muted)}
+.studystrip .studyclock{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;min-width:4.2em}
+.studystrip[data-status=running] .studyclock{color:var(--accent)}
+.studystrip button{padding:6px 14px;font-size:14px}
+.studystrip .grow{flex:1}
+.studystat{min-width:110px}.studystat .big{font-size:20px;font-weight:600}
+@media (max-width:520px){.studystrip{padding:6px 10px;gap:6px}.studystrip .grow{flex:1 1 100%;text-align:left!important}.studystat{min-width:90px}.studystat .big{font-size:18px}}
 /* taking */
 .take{display:grid;grid-template-columns:1fr 240px;gap:16px}
 .take-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
@@ -144,7 +152,7 @@ details.card summary{font-weight:600}
 #suggestList li{margin:4px 0}
 @media print{
   html,body{height:auto;display:block;background:#fff}
-  #topbar,#toastRoot,.live-tools,.live-chips,.live-note,.live-questions,.live-question,.live-fullbtn,.live-full,.live-blank{display:none!important}
+  #topbar,#studyStrip,#toastRoot,.live-tools,.live-chips,.live-note,.live-questions,.live-question,.live-fullbtn,.live-full,.live-blank{display:none!important}
   main{overflow:visible;max-width:none;padding:0}
   .live-panel{display:block!important}
   .live-item{border:none;border-bottom:1px solid #bbb;border-radius:0;break-inside:avoid;margin:0 0 6px}
