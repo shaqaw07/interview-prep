@@ -123,6 +123,210 @@ window.SEED = {
      "name": "Night watch and your experience"
     }
    ]
+  },
+  {
+   "format": "track",
+   "formatVersion": 1,
+   "id": "sysadmin-essentials",
+   "name": "System Administrator Interview Essentials",
+   "shortName": "Sys Admin Essentials",
+   "description": "A short list of the technical questions most often asked in system administrator interviews: Windows Server and Active Directory, Group Policy, DNS and DHCP, Exchange and Microsoft 365 mail, Entra ID, patching and backup, PowerShell, Linux basics and troubleshooting walkthroughs. Technical only, 73 cards.",
+   "areas": [
+    {
+     "id": "active-directory",
+     "name": "Windows Server and Active Directory"
+    },
+    {
+     "id": "gpo-dns-dhcp",
+     "name": "Group Policy, DNS and DHCP"
+    },
+    {
+     "id": "accounts",
+     "name": "Accounts, permissions and file services"
+    },
+    {
+     "id": "exchange",
+     "name": "Exchange and Microsoft 365 mail"
+    },
+    {
+     "id": "entra",
+     "name": "Identity: Entra ID"
+    },
+    {
+     "id": "patch-backup",
+     "name": "Patching, backup and recovery"
+    },
+    {
+     "id": "powershell",
+     "name": "PowerShell and automation"
+    },
+    {
+     "id": "operations",
+     "name": "Operations, monitoring and security"
+    },
+    {
+     "id": "linux",
+     "name": "Linux basics"
+    },
+    {
+     "id": "troubleshooting",
+     "name": "Troubleshooting"
+    }
+   ]
+  },
+  {
+   "format": "track",
+   "formatVersion": 1,
+   "id": "azure-essentials",
+   "name": "Microsoft Azure Interview Essentials",
+   "shortName": "Azure Essentials",
+   "description": "A short list of the technical questions most often asked in Azure administrator and cloud engineer interviews: how Azure is organized, identity and RBAC, virtual machines and platform services, networking, storage, hybrid and migration, monitoring and governance, backup and security, automation and infrastructure as code, and troubleshooting walkthroughs. Technical only, 68 cards.",
+   "areas": [
+    {
+     "id": "fundamentals",
+     "name": "Azure fundamentals"
+    },
+    {
+     "id": "identity",
+     "name": "Identity and access"
+    },
+    {
+     "id": "compute",
+     "name": "Compute"
+    },
+    {
+     "id": "networking",
+     "name": "Networking"
+    },
+    {
+     "id": "storage",
+     "name": "Storage"
+    },
+    {
+     "id": "hybrid",
+     "name": "Hybrid and migration"
+    },
+    {
+     "id": "monitoring-governance",
+     "name": "Monitoring and governance"
+    },
+    {
+     "id": "backup-security",
+     "name": "Backup, recovery and security"
+    },
+    {
+     "id": "automation",
+     "name": "Automation and infrastructure as code"
+    },
+    {
+     "id": "troubleshooting",
+     "name": "Troubleshooting"
+    }
+   ]
+  },
+  {
+   "format": "track",
+   "formatVersion": 1,
+   "id": "aws-essentials",
+   "name": "AWS Interview Essentials",
+   "shortName": "AWS Essentials",
+   "description": "A short list of the technical questions most often asked in AWS cloud engineer and administrator interviews: fundamentals, IAM, compute, networking, storage, databases, security, serverless and messaging, operations, disaster recovery and cost, and troubleshooting walkthroughs. It sits alongside the larger AWS Cloud Engineer track. Technical only, 50 cards.",
+   "areas": [
+    {
+     "id": "fundamentals",
+     "name": "AWS fundamentals"
+    },
+    {
+     "id": "iam",
+     "name": "Identity and access (IAM)"
+    },
+    {
+     "id": "compute",
+     "name": "Compute"
+    },
+    {
+     "id": "networking",
+     "name": "Networking"
+    },
+    {
+     "id": "storage",
+     "name": "Storage"
+    },
+    {
+     "id": "databases",
+     "name": "Databases"
+    },
+    {
+     "id": "security",
+     "name": "Security"
+    },
+    {
+     "id": "serverless",
+     "name": "Serverless and integration"
+    },
+    {
+     "id": "operations",
+     "name": "Operations and disaster recovery"
+    },
+    {
+     "id": "cost",
+     "name": "Cost"
+    },
+    {
+     "id": "troubleshooting",
+     "name": "Troubleshooting"
+    }
+   ]
+  },
+  {
+   "format": "track",
+   "formatVersion": 1,
+   "id": "network-essentials",
+   "name": "Network Interview Essentials",
+   "shortName": "Network Essentials",
+   "description": "A short list of the technical questions most often asked in network engineer and administrator interviews: fundamentals, IP addressing, switching, routing, network services, wireless, security, WAN, cloud and QoS, operations and automation, and troubleshooting walkthroughs. Technical only, 50 cards.",
+   "areas": [
+    {
+     "id": "fundamentals",
+     "name": "Network fundamentals"
+    },
+    {
+     "id": "addressing",
+     "name": "IP addressing"
+    },
+    {
+     "id": "switching",
+     "name": "Switching and VLANs"
+    },
+    {
+     "id": "routing",
+     "name": "Routing"
+    },
+    {
+     "id": "services",
+     "name": "Network services"
+    },
+    {
+     "id": "wireless",
+     "name": "Wireless"
+    },
+    {
+     "id": "security",
+     "name": "Network security"
+    },
+    {
+     "id": "wan",
+     "name": "WAN, cloud and QoS"
+    },
+    {
+     "id": "operations",
+     "name": "Operations and automation"
+    },
+    {
+     "id": "troubleshooting",
+     "name": "Troubleshooting"
+    }
+   ]
   }
  ],
  "sets": [
@@ -401,10 +605,10 @@ window.SEED = {
      "phase": "behavioral",
      "topic": "Teamwork",
      "difficulty": "medium",
-     "text": "Tell me about a time you worked with a team to get something done.",
-     "answer": "Show what you actually did as part of the team: your part, how you kept the others informed and aligned, how you handled a handoff or a gap between people, and the result for the team, not only for you. Use \"we\" for the team and \"I\" for your own part.",
+     "text": "Tell me about a time you worked with your team to get something done.",
+     "answer": "Show what you actually did as part of your own team: your part, how you kept the others informed and aligned, how you covered a handoff or a gap between people, and the result for the team, not only for you. Use \"we\" for the team and \"I\" for your own part.",
      "keyPoints": [
-      "The goal and who was on the team (your team, other teams or other tiers)",
+      "The goal and who was on your team",
       "Your own part, clearly separate from the team's",
       "How you communicated and kept people aligned",
       "A handoff or gap you covered, or a problem you raised early",
@@ -417,6 +621,31 @@ window.SEED = {
      ],
      "themes": [
       "teamwork"
+     ]
+    },
+    {
+     "id": "beh-cross-team",
+     "kind": "recall",
+     "area": "g-behavioral",
+     "phase": "behavioral",
+     "topic": "Working with another team",
+     "difficulty": "medium",
+     "text": "Tell me about a time you worked with another team to get something done.",
+     "answer": "Show how you work across a boundary between teams: who owned what, what you checked before you asked for help, how you made your case, what you did meanwhile so the customer or the work was not stuck, and how it ended. Use \"I\" for your part and name each team as \"they\" or \"their team\".",
+     "keyPoints": [
+      "The goal and which other team you needed",
+      "Who owned what (clear lines of responsibility between the teams)",
+      "What you checked first, so you did not hand over a guess",
+      "How you made your case: what you found and why you thought it was theirs",
+      "What you did in the meantime to protect the customer or the work",
+      "The result, and how you kept the people involved informed"
+     ],
+     "targetSeconds": [
+      60,
+      90
+     ],
+     "themes": [
+      "crossteam"
      ]
     },
     {
@@ -487,6 +716,176 @@ window.SEED = {
       75
      ],
      "answerRef": "why-hire"
+    },
+    {
+     "id": "gen-dont-know",
+     "kind": "recall",
+     "area": "g-behavioral",
+     "phase": "behavioral",
+     "topic": "Not knowing an answer",
+     "difficulty": "medium",
+     "text": "A technical question comes up and you do not know the answer. What do you do?",
+     "answer": "Say so honestly, then show how you think. Tell them you do not have the answer, say what you do know that is close, and explain how you would go about getting the answer. Never bluff: they can tell, and trust matters more than one answer.",
+     "keyPoints": [
+      "Say plainly that you do not know it offhand: no bluffing and no long apology",
+      "Say what you do know that is close or related",
+      "Explain how you would find out: vendor documentation, a test in a lab, logs and ticket history, or a senior teammate",
+      "Stay calm and offer to come back to it",
+      "A model sentence: \"I don't have an answer for that, but I'll explain how I would go about getting the answer.\""
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "gen-vague-question",
+     "kind": "recall",
+     "area": "g-behavioral",
+     "phase": "behavioral",
+     "topic": "Vague questions",
+     "difficulty": "medium",
+     "text": "They ask a technical or scenario question that is vague. What do you do?",
+     "answer": "Ask one short clarifying question before you answer: the scope, the environment, what outcome they want. If they will not narrow it, say your assumption out loud and answer on it.",
+     "keyPoints": [
+      "One or two short questions, not an interrogation",
+      "Ask about the scope or the environment",
+      "Ask what a good result looks like",
+      "If they will not narrow it, say your assumption out loud and answer on it",
+      "It shows how you work when requirements are unclear"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "gen-part-answer",
+     "kind": "recall",
+     "area": "g-behavioral",
+     "phase": "behavioral",
+     "topic": "Knowing part of an answer",
+     "difficulty": "medium",
+     "text": "You know part of the answer but not all of it. What do you do?",
+     "answer": "Give the part you know, label the part you do not, and say how you would close the gap. Do not blur the two.",
+     "keyPoints": [
+      "Start with what you know, stated plainly",
+      "Say clearly where your knowledge stops",
+      "Say how you would fill the gap: documentation, a lab, a teammate",
+      "Do not guess the missing part as if it were fact"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "gen-unused-tool",
+     "kind": "recall",
+     "area": "g-behavioral",
+     "phase": "behavioral",
+     "topic": "Tools you have not used",
+     "difficulty": "medium",
+     "text": "They ask about a tool or technology you have not used. What do you say?",
+     "answer": "Say so directly. Name the closest tool you really have used and what carries over, and say how you would learn the new one. Never claim experience you do not have.",
+     "keyPoints": [
+      "Say you have not used it: no bluffing",
+      "Name the closest tool you have actually used and what carries over",
+      "Say how you would learn it (documentation, labs, a teammate)",
+      "Never claim experience you do not have"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "gen-troubleshoot",
+     "kind": "walkthrough",
+     "area": "g-behavioral",
+     "phase": "behavioral",
+     "topic": "Troubleshooting method",
+     "difficulty": "medium",
+     "text": "Walk me through how you would troubleshoot a problem (for example, a user cannot reach a server or an application).",
+     "answer": "Describe a method, not one fix: understand the problem, check the simple things, find where it breaks, change one thing at a time, confirm the fix, write it down, and escalate with what you tried.",
+     "keyPoints": [],
+     "targetSeconds": [
+      45,
+      90
+     ],
+     "steps": [
+      "Clarify the symptom and the scope: who is affected, what exactly fails, since when, and what changed",
+      "Check the simple things first: power, link, the account, the obvious",
+      "Reproduce it or find evidence: error messages, logs, monitoring",
+      "Split the problem to find where it breaks: the user, the device, the network, the server, the application",
+      "Change one thing at a time, and note what you changed",
+      "Verify the fix with the person who reported it",
+      "Document what you found and what fixed it",
+      "Escalate when you are stuck or the impact grows, and hand over what you already tried"
+     ]
+    },
+    {
+     "id": "gen-why-cloud",
+     "kind": "recall",
+     "area": "g-behavioral",
+     "phase": "behavioral",
+     "topic": "Why cloud",
+     "difficulty": "medium",
+     "text": "Why do you want to move into cloud?",
+     "answer": "Give your real reason and keep it honest: say what you have actually done (study and certification), not what you have not. Write yours in My answers.",
+     "keyPoints": [
+      "Why it matters: where IT is going and how much of IT it covers",
+      "What you know from your IT background that carries over",
+      "What you have done toward it (study, certification)",
+      "What you want to do next"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "answerRef": "why-cloud"
+    },
+    {
+     "id": "gen-five-years",
+     "kind": "recall",
+     "area": "g-behavioral",
+     "phase": "behavioral",
+     "topic": "Five years",
+     "difficulty": "medium",
+     "text": "Where do you see yourself in five years?",
+     "answer": "Name a direction that fits the role: more skill in this area, more responsibility, and a reason to stay. Do not name a job title that is not at this company. Write yours in My answers.",
+     "keyPoints": [
+      "More depth in this area",
+      "A direction that fits this role",
+      "Helping others",
+      "A reason to stay: not just passing through"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "answerRef": "five-years"
+    },
+    {
+     "id": "gen-pressure",
+     "kind": "recall",
+     "area": "g-behavioral",
+     "phase": "behavioral",
+     "topic": "Pressure",
+     "difficulty": "medium",
+     "text": "How do you handle pressure?",
+     "answer": "Get organized first: split the work, tell the right person early if a deadline is at risk, and keep working the list. Then give one short real example. Write yours in My answers.",
+     "keyPoints": [
+      "Stay organized: prioritize and split the work",
+      "Communicate early if a deadline is at risk",
+      "Keep working the list",
+      "One short real example, with the result"
+     ],
+     "targetSeconds": [
+      45,
+      75
+     ],
+     "answerRef": "pressure"
     },
     {
      "id": "gen-questions",
@@ -7296,6 +7695,7476 @@ window.SEED = {
        ]
       }
      ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "sysadmin-essentials",
+   "id": "sa-ad",
+   "title": "1. Windows Server and Active Directory",
+   "description": "What AD is, forests and domains, FSMO roles, the global catalog, Kerberos, group scopes, replication and where the database lives.",
+   "questions": [
+    {
+     "id": "sa-ad-what",
+     "kind": "recall",
+     "area": "active-directory",
+     "topic": "What Active Directory is",
+     "difficulty": "easy",
+     "text": "What is Active Directory, and what does it do in a Windows network?",
+     "answer": "Active Directory Domain Services (AD DS) is Microsoft's directory service for a Windows network. It keeps a database of objects (users, computers, groups, printers) on servers called domain controllers. It does three jobs: authentication (proving who a user or computer is, mostly with Kerberos), authorization (deciding what they can reach, through group membership and permissions) and central management (Group Policy and one place to create, change and disable accounts). Clients find domain controllers through DNS, so a healthy AD needs healthy DNS. Several domain controllers each hold a copy of the database and replicate changes to each other, so one failing does not stop logons.",
+     "keyPoints": [
+      "A directory of users, computers and groups stored on domain controllers",
+      "Authentication (Kerberos) and authorization (groups and permissions)",
+      "Central management with Group Policy",
+      "Depends on DNS to locate domain controllers",
+      "Multiple domain controllers replicate for availability"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is a domain controller?",
+       "keyPoints": [
+        "A server running AD DS that holds a copy of the directory database",
+        "Answers logon (Kerberos) and LDAP requests",
+        "Have at least two per domain so one can fail"
+       ]
+      },
+      {
+       "text": "How is AD DS different from Entra ID?",
+       "keyPoints": [
+        "AD DS is on-premises: Kerberos, LDAP, Group Policy, domain join",
+        "Entra ID is the cloud identity service for Microsoft 365 and cloud apps",
+        "Many companies run both and sync them"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-ad-structure",
+     "kind": "recall",
+     "area": "active-directory",
+     "topic": "Forest, domain, OU and site",
+     "difficulty": "easy",
+     "text": "Explain the difference between a forest, a domain, an OU and a site.",
+     "answer": "A forest is the top level: one or more domains that share a schema, a configuration and a global catalog, and it is the real security boundary. A domain is a partition inside the forest that holds its own objects and shares a database and policies; it is a unit of replication and administration. An organizational unit (OU) is a container inside a domain that you use to organize objects, delegate administration and link Group Policy. A site is something different: it describes the physical network, defined by IP subnets, and controls how clients find the nearest domain controller and how replication runs over slow links. OUs and domains are logical; sites are physical. Most organizations use one domain with many OUs.",
+     "keyPoints": [
+      "Forest: shared schema, configuration and global catalog; the security boundary",
+      "Domain: administrative and replication partition",
+      "OU: container to organize, delegate and link Group Policy",
+      "Site: physical network defined by subnets, controls replication and DC selection",
+      "Most companies: one domain, many OUs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "When would you create a separate domain instead of an OU?",
+       "keyPoints": [
+        "Rarely today",
+        "A different replication or administrative boundary is required",
+        "Password policies can be separated with fine-grained policies instead"
+       ]
+      },
+      {
+       "text": "Why do sites matter to users?",
+       "keyPoints": [
+        "Clients use the site to pick a nearby domain controller",
+        "A subnet missing from a site can send logons across the WAN"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-ad-fsmo",
+     "kind": "recall",
+     "area": "active-directory",
+     "topic": "FSMO roles",
+     "difficulty": "medium",
+     "text": "What are the FSMO roles? Name them and say what each one does.",
+     "answer": "There are five Flexible Single Master Operation roles, because a few jobs must be done by exactly one domain controller at a time. Two are forest-wide: the Schema Master (the only DC that accepts schema changes) and the Domain Naming Master (adds and removes domains). Three are per domain: the RID Master (hands out blocks of relative IDs so every new object gets a unique SID), the PDC Emulator (the time source for the domain, handles password changes and lockouts quickly, and is the default place to edit Group Policy) and the Infrastructure Master (keeps references to objects in other domains up to date). You can see the holders with netdom query fsmo. If a holder is healthy you transfer a role; you only seize a role when the old holder is gone for good and will never come back online.",
+     "keyPoints": [
+      "Forest: Schema Master and Domain Naming Master",
+      "Domain: RID Master, PDC Emulator, Infrastructure Master",
+      "PDC Emulator matters most day to day: time, lockouts, password changes",
+      "netdom query fsmo shows the holders",
+      "Transfer when healthy, seize only if the old holder is permanently lost"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What goes wrong if the PDC Emulator is offline?",
+       "keyPoints": [
+        "Time sync in the domain drifts, which can break Kerberos",
+        "Password changes and lockouts are slow to take effect",
+        "Default Group Policy editing and some tools point at it"
+       ]
+      },
+      {
+       "text": "Transfer or seize?",
+       "keyPoints": [
+        "Transfer: graceful move to a healthy DC",
+        "Seize: forced, when the old DC is dead; never bring that DC back online afterward"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-ad-gc",
+     "kind": "mc",
+     "area": "active-directory",
+     "topic": "Global catalog",
+     "difficulty": "medium",
+     "text": "What does a global catalog server hold?",
+     "options": [
+      {
+       "id": "A",
+       "text": "A full copy of its own domain plus a partial, read-only copy of every other domain in the forest"
+      },
+      {
+       "id": "B",
+       "text": "Only the DNS zones for the forest"
+      },
+      {
+       "id": "C",
+       "text": "Only the schema and configuration partitions"
+      },
+      {
+       "id": "D",
+       "text": "A full copy of every object in every domain of the forest"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "A global catalog (GC) server holds a full writable copy of its own domain and a partial, read-only copy (the most searched attributes) of every object in the other domains of the forest. That makes forest-wide searches possible, is used to resolve UPN logons, and is needed to read universal group membership at logon. Exchange also uses it for address lists. In a multi-domain forest every site should have a GC, so logons do not depend on the WAN.",
+     "optionNotes": {
+      "A": "Correct: full copy of its own domain, partial copy of the rest.",
+      "B": "DNS zones are separate (they can be stored in AD, but that is not the GC).",
+      "C": "The schema and configuration are replicated to every DC; the GC adds the partial domain data.",
+      "D": "No: it holds a partial copy of other domains, not everything."
+     }
+    },
+    {
+     "id": "sa-ad-kerberos",
+     "kind": "recall",
+     "area": "active-directory",
+     "topic": "Kerberos",
+     "difficulty": "medium",
+     "text": "How does Kerberos authenticate a user in a domain, and what usually breaks it?",
+     "answer": "When you log on, your computer proves who you are to the Key Distribution Center on a domain controller, using a timestamp encrypted with a key derived from your password, so the password itself never crosses the network. The DC returns a Ticket Granting Ticket (TGT). When you then open a service such as a file share, your computer shows the TGT to the DC and gets a service ticket for that specific service, found through its service principal name (SPN). Your computer presents that service ticket to the server, which can read it with its own key, and you are in. Kerberos uses port 88. The common failures are clock skew (more than five minutes by default), broken DNS, missing or duplicate SPNs, and connecting by IP address, which makes Windows fall back to NTLM.",
+     "keyPoints": [
+      "Logon returns a Ticket Granting Ticket (TGT) from the KDC on a DC",
+      "The TGT is traded for a service ticket for each service (found by SPN)",
+      "The password never crosses the network",
+      "Time must be within five minutes by default",
+      "Common breaks: time skew, DNS, SPN problems; IP address access falls back to NTLM"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why does time matter so much?",
+       "keyPoints": [
+        "Tickets carry timestamps to stop replay attacks",
+        "A skew above the allowed tolerance (five minutes by default) causes authentication failures",
+        "Domain members sync time from the domain hierarchy, with the PDC Emulator at the top"
+       ]
+      },
+      {
+       "text": "Kerberos versus NTLM?",
+       "keyPoints": [
+        "Kerberos: tickets, mutual authentication, preferred",
+        "NTLM: older challenge-response, used when Kerberos is not possible, and being phased out"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-ad-groups",
+     "kind": "recall",
+     "area": "active-directory",
+     "topic": "Group scopes and AGDLP",
+     "difficulty": "medium",
+     "text": "Explain group scopes in Active Directory and the AGDLP practice.",
+     "answer": "Groups have a type (security groups get permissions, distribution groups only send mail) and a scope. A global group can hold members from its own domain and can be used anywhere in the forest. A domain local group can hold members from anywhere but can only be used to assign permissions in its own domain. A universal group can hold members from any domain and be used anywhere, but it is stored in the global catalog, so keep its membership stable. AGDLP is the standard pattern: Accounts go into Global groups (by role, such as Finance Staff), global groups go into Domain Local groups (by resource access, such as Finance Share Modify) and the Permissions are given to the domain local group. Never assign permissions to individual users, because you cannot audit or change it cleanly later.",
+     "keyPoints": [
+      "Global: members from its own domain, usable anywhere in the forest",
+      "Domain local: members from anywhere, permissions only in its own domain",
+      "Universal: members and use anywhere, replicated to the global catalog",
+      "AGDLP: Accounts, Global groups, Domain Local groups, Permissions",
+      "Assign permissions to groups, not users"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Security group versus distribution group?",
+       "keyPoints": [
+        "Security groups can be given permissions and also used for email",
+        "Distribution groups are only for email lists and cannot be used for access control"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-ad-replication",
+     "kind": "recall",
+     "area": "active-directory",
+     "topic": "Replication, sites and subnets",
+     "difficulty": "medium",
+     "text": "How does Active Directory replication work, and what are sites and subnets for?",
+     "answer": "AD uses multi-master replication: any domain controller accepts changes and passes them to the others, and each DC tracks what it has with update sequence numbers so only the changes are sent. The Knowledge Consistency Checker (KCC) builds the replication topology automatically. Inside a site, DCs notify each other of changes within moments. Between sites, replication runs over site links on a schedule (the default interval is 180 minutes) and is compressed to save WAN bandwidth. Sites are made of IP subnets: the subnet is how a client learns which site it is in, so it can pick a DC nearby. If a subnet is not mapped to a site, clients may log on against a DC across the WAN and feel slow. To check health I use repadmin /replsummary, repadmin /showrepl and dcdiag.",
+     "keyPoints": [
+      "Multi-master: any DC accepts changes, changes replicate to the others",
+      "KCC builds the topology; intra-site is fast, inter-site is scheduled and compressed",
+      "Subnets map clients to sites so they use a nearby DC",
+      "An unmapped subnet means logons may cross the WAN",
+      "Check with repadmin /replsummary, repadmin /showrepl, dcdiag"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Users at a branch say logons got slow. What would you look at in AD?",
+       "keyPoints": [
+        "Which DC the client used (echo %logonserver%)",
+        "Is the branch subnet defined and mapped to the branch site?",
+        "Is the local DC up and replicating, and is DNS pointing to the right servers?"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-ad-files",
+     "kind": "mc",
+     "area": "active-directory",
+     "topic": "AD database and SYSVOL",
+     "difficulty": "easy",
+     "text": "Where do a domain controller's Active Directory database and its Group Policy files live by default?",
+     "options": [
+      {
+       "id": "A",
+       "text": "In the registry under HKLM\\SAM"
+      },
+      {
+       "id": "B",
+       "text": "In C:\\Windows\\NTDS\\ntds.dit (database) and C:\\Windows\\SYSVOL (Group Policy and scripts)"
+      },
+      {
+       "id": "C",
+       "text": "In C:\\Windows\\System32\\config\\SAM"
+      },
+      {
+       "id": "D",
+       "text": "In C:\\ProgramData\\ActiveDirectory"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "The directory database is NTDS.dit with its transaction logs, by default in C:\\Windows\\NTDS. The SYSVOL folder, shared on the network as \\\\domain\\SYSVOL, holds Group Policy templates and logon scripts and is replicated between domain controllers (with DFS Replication on current systems). The SAM database is the local accounts database of a member computer, not the domain database. Back up a DC with its system state, which includes both.",
+     "optionNotes": {
+      "A": "The SAM hive holds local accounts, not the domain directory.",
+      "B": "Correct: NTDS.dit for the directory, SYSVOL for policies and scripts.",
+      "C": "That SAM file is the local account database of a workstation or member server.",
+      "D": "No such location exists for AD."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "sysadmin-essentials",
+   "id": "sa-gpo-dns-dhcp",
+   "title": "2. Group Policy, DNS and DHCP",
+   "description": "How GPOs apply and are filtered, DNS for AD and record types, zones and resolution, DHCP scopes and the 169.254 address.",
+   "questions": [
+    {
+     "id": "sa-gpo-apply",
+     "kind": "recall",
+     "area": "gpo-dns-dhcp",
+     "topic": "How Group Policy applies",
+     "difficulty": "easy",
+     "text": "What is Group Policy, and in what order are GPOs applied?",
+     "answer": "Group Policy lets you push settings (security, desktop, software, scripts, drive mappings) to many users and computers at once. A Group Policy Object (GPO) is linked to a site, a domain or an OU, and it has a Computer Configuration part (applied at startup) and a User Configuration part (applied at logon). Order is local policy first, then site, then domain, then OU, often remembered as LSDOU. The last one applied wins a conflict, so the policy closest to the object wins. Two exceptions: Enforced on a link makes it win over lower levels, and Block Inheritance on an OU stops policies from above (except enforced ones). Clients refresh policy about every 90 minutes with a random offset; gpupdate /force refreshes now, and gpresult shows what actually applied.",
+     "keyPoints": [
+      "GPO = settings pushed from AD; computer part at startup, user part at logon",
+      "Order: Local, Site, Domain, OU (LSDOU); closest wins",
+      "Enforced beats lower levels; Block Inheritance blocks higher ones (not enforced)",
+      "Default refresh about every 90 minutes; gpupdate /force",
+      "gpresult /r or the Group Policy Results wizard shows what applied"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is the difference between Enforced and Block Inheritance?",
+       "keyPoints": [
+        "Enforced is set on a link: it overrides lower-level settings and cannot be blocked",
+        "Block Inheritance is set on an OU: it stops non-enforced policies from above"
+       ]
+      },
+      {
+       "text": "How would you check what GPOs a user actually received?",
+       "keyPoints": [
+        "gpresult /r (or /h report.html) on the computer",
+        "Group Policy Results in the Group Policy Management console",
+        "Look for applied versus denied GPOs and the reason"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-gpo-filter",
+     "kind": "recall",
+     "area": "gpo-dns-dhcp",
+     "topic": "Security filtering, WMI filters and loopback",
+     "difficulty": "medium",
+     "text": "How can you limit which users or computers a GPO applies to? What are security filtering, WMI filters and loopback?",
+     "answer": "By default a GPO applies to Authenticated Users in the scope of its link. Security filtering narrows that: you give the Apply Group Policy permission to a specific group and remove it from Authenticated Users. Keep Read permission for Authenticated Users or Domain Computers, because since a 2016 security update the computer account needs to read the GPO even when it targets users, otherwise it silently fails. A WMI filter applies the GPO only if a WMI query is true, for example a certain operating system version; it works but adds processing time. Loopback processing applies the user settings of the computer's OU no matter who logs on, which is used for kiosks, shared and remote desktop servers; Merge mode adds them to the user's own settings and Replace mode ignores the user's own.",
+     "keyPoints": [
+      "Security filtering: Apply Group Policy permission for a chosen group only",
+      "Keep Read for Authenticated Users or Domain Computers so the GPO can still be read",
+      "WMI filter: applies only if a query is true; slower",
+      "Loopback: user settings come from the computer's OU (Merge or Replace)",
+      "Item-level targeting is the finer tool for Group Policy Preferences"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A GPO aimed at a group stopped applying after someone removed Authenticated Users from it. Why?",
+       "keyPoints": [
+        "Computers need Read permission on the GPO to process it",
+        "Give Read to Authenticated Users or Domain Computers and keep Apply for the group"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-dns-ad",
+     "kind": "recall",
+     "area": "gpo-dns-dhcp",
+     "topic": "DNS and Active Directory",
+     "difficulty": "medium",
+     "text": "Why does Active Directory depend on DNS, and what are SRV records?",
+     "answer": "Clients do not know where the domain controllers are; they ask DNS. When a DC starts, its Netlogon service registers service (SRV) records, such as _ldap._tcp.dc._msdcs.domain and _kerberos._tcp.domain, and clients query those records to find a DC for LDAP and Kerberos, preferably in their own site. So domain members must use internal DNS servers (usually the DCs) and not a public resolver; public DNS cannot answer those records, and the symptom is that a computer cannot join the domain or logons are slow. Zones are usually AD-integrated: stored in AD, replicated with it, and updated securely. Internal DNS uses forwarders for names outside the company.",
+     "keyPoints": [
+      "Clients find DCs through SRV records in DNS",
+      "DCs register the records themselves (Netlogon)",
+      "Domain members must point to internal DNS, not a public resolver",
+      "AD-integrated zones: stored in AD, replicated, secure dynamic updates",
+      "Forwarders handle external names"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A computer cannot join the domain. What is the first thing you check?",
+       "keyPoints": [
+        "Its DNS server setting: it must point to a DC or internal DNS",
+        "nslookup for the domain name and the SRV record",
+        "Then connectivity and time"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-dns-records",
+     "kind": "mc",
+     "area": "gpo-dns-dhcp",
+     "topic": "DNS record types",
+     "difficulty": "easy",
+     "text": "Which DNS record type maps an IP address back to a host name, as used in reverse lookups?",
+     "options": [
+      {
+       "id": "A",
+       "text": "MX"
+      },
+      {
+       "id": "B",
+       "text": "A"
+      },
+      {
+       "id": "C",
+       "text": "CNAME"
+      },
+      {
+       "id": "D",
+       "text": "PTR"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "A PTR (pointer) record lives in a reverse lookup zone (in-addr.arpa for IPv4) and maps an IP address to a name. The others: A maps a name to an IPv4 address (AAAA for IPv6), CNAME makes one name an alias of another, MX names the mail servers for a domain and their priority, SRV locates services such as domain controllers, NS lists a zone's name servers, TXT holds text such as SPF records.",
+     "optionNotes": {
+      "A": "MX identifies the mail servers for a domain.",
+      "B": "A is the forward record: name to IPv4 address.",
+      "C": "CNAME is an alias from one name to another name.",
+      "D": "Correct: PTR maps an address back to a name."
+     }
+    },
+    {
+     "id": "sa-dns-zones",
+     "kind": "recall",
+     "area": "gpo-dns-dhcp",
+     "topic": "DNS zones and resolution",
+     "difficulty": "medium",
+     "text": "Explain forward and reverse lookup zones, forwarders, and what happens when a client resolves a name.",
+     "answer": "A forward lookup zone maps names to addresses; a reverse lookup zone maps addresses back to names. When a client wants a name, it checks its own cache and the hosts file, then asks its configured DNS server. That server answers from a zone it hosts or from its cache. If it does not know, it uses a forwarder (often the ISP or a cloud resolver) or its root hints to work down from the root servers, then caches the answer for the record's TTL. A conditional forwarder sends queries for one specific domain, such as a partner's, to a chosen server. Stale records are cleaned by scavenging. For troubleshooting I use nslookup or Resolve-DnsName, ipconfig /flushdns and ipconfig /displaydns.",
+     "keyPoints": [
+      "Forward zone: name to IP; reverse zone: IP to name",
+      "Order: client cache and hosts file, then its DNS server",
+      "Server answers from zone or cache, else forwarder or root hints",
+      "TTL controls how long answers are cached",
+      "Tools: nslookup, Resolve-DnsName, ipconfig /flushdns"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "You changed a DNS record but some users still reach the old address. Why?",
+       "keyPoints": [
+        "Caches hold the old answer until the TTL expires",
+        "Flush the client cache; lower the TTL before planned changes",
+        "Check the record exists on every server that hosts the zone"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-dhcp-dora",
+     "kind": "mc",
+     "area": "gpo-dns-dhcp",
+     "topic": "DHCP process",
+     "difficulty": "easy",
+     "text": "In what order do the messages go when a client gets an address from DHCP?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Offer, Discover, Acknowledge, Request"
+      },
+      {
+       "id": "B",
+       "text": "Discover, Request, Offer, Acknowledge"
+      },
+      {
+       "id": "C",
+       "text": "Discover, Offer, Request, Acknowledge"
+      },
+      {
+       "id": "D",
+       "text": "Request, Offer, Discover, Acknowledge"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "DORA: the client broadcasts a Discover, a DHCP server replies with an Offer, the client broadcasts a Request for the offered address, and the server sends an Acknowledge that confirms the lease. It uses UDP ports 67 (server) and 68 (client). Because Discover is a broadcast, a router must relay it (a DHCP relay or IP helper address) when the server is on another subnet.",
+     "optionNotes": {
+      "A": "Offer cannot come before the client's Discover.",
+      "B": "The Offer comes before the Request.",
+      "C": "Correct: Discover, Offer, Request, Acknowledge.",
+      "D": "The client always speaks first, so Request cannot come before Discover."
+     }
+    },
+    {
+     "id": "sa-dhcp-scopes",
+     "kind": "recall",
+     "area": "gpo-dns-dhcp",
+     "topic": "DHCP scopes, reservations and failover",
+     "difficulty": "medium",
+     "text": "How does DHCP work in a Windows network? Cover scopes, reservations, lease times, relay and failover.",
+     "answer": "A scope is a range of addresses for one subnet, with a mask and options such as the default gateway (option 3), DNS servers (option 6) and the domain name (option 15). You can exclude addresses that are statically assigned, and make a reservation to always give a particular device the same address by its MAC address. The lease time controls how long a client keeps an address; long for desktops, short for guest wireless. A Windows DHCP server in a domain must be authorized in AD, which stops rogue servers. Clients on other subnets reach the server through a DHCP relay (IP helper) on the router. For availability, DHCP failover lets two servers share a scope, in load balance or hot standby mode, replacing the old split-scope design. Watch scope utilization so you do not run out of addresses.",
+     "keyPoints": [
+      "Scope: range, mask, options (gateway, DNS, domain)",
+      "Exclusions for static addresses; reservations by MAC address",
+      "Lease time chosen to fit the clients",
+      "Authorized in AD; relay (IP helper) for other subnets",
+      "Failover: load balance or hot standby between two servers"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Devices on a new VLAN are not getting addresses, but the DHCP server is fine. What is missing?",
+       "keyPoints": [
+        "A relay (IP helper-address) on the VLAN's gateway, or a scope for that subnet",
+        "Check that the scope exists, is active and has free addresses"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-dhcp-apipa",
+     "kind": "recall",
+     "area": "gpo-dns-dhcp",
+     "topic": "Client has a 169.254 address",
+     "difficulty": "easy",
+     "text": "A computer has an address starting with 169.254. What does that mean, and what do you do?",
+     "answer": "That is an APIPA address, a link-local address that Windows gives itself when it is set to DHCP and gets no answer from a server. It means the computer is not reaching DHCP, not that the network card is broken. I would check the physical side first (cable, port, Wi-Fi connection, correct VLAN), then whether the DHCP server and service are running, whether the scope is full or inactive, and whether a relay is configured if the server is on another subnet. On the client I would try ipconfig /release and ipconfig /renew and look at the DHCP client events. If other devices on the same switch get addresses, the problem is that port or VLAN or the device; if nobody does, it is the server or relay.",
+     "keyPoints": [
+      "169.254.x.x = APIPA: client got no DHCP answer",
+      "Check cable, port, VLAN or Wi-Fi first",
+      "Check DHCP server, service, scope active and not exhausted, relay",
+      "ipconfig /release and /renew; read client events",
+      "One device versus many separates client from server problem"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "sysadmin-essentials",
+   "id": "sa-accounts",
+   "title": "3. Accounts, permissions and file services",
+   "description": "NTFS and share permissions, onboarding and offboarding, lockouts, password policy, service accounts and LAPS.",
+   "questions": [
+    {
+     "id": "sa-acct-ntfs-share",
+     "kind": "mc",
+     "area": "accounts",
+     "topic": "NTFS and share permissions",
+     "difficulty": "easy",
+     "text": "A user has Full Control in the NTFS permissions of a folder, but the share permission for that user is Read. What can the user do when connecting over the network?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Read only: when both apply, the most restrictive one wins"
+      },
+      {
+       "id": "B",
+       "text": "Nothing: the permissions cancel each other out"
+      },
+      {
+       "id": "C",
+       "text": "Read and write: the two permissions are added together"
+      },
+      {
+       "id": "D",
+       "text": "Everything: NTFS always wins"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "Over the network both layers apply, and the effective permission is the more restrictive of the two, so this user can only read. Someone logged on locally to the server is only subject to NTFS. A common best practice is to give a broad share permission (for example Authenticated Users with Change) and manage real access with NTFS groups, which keeps one place to maintain. Within one layer permissions are cumulative, but an explicit Deny overrides an Allow.",
+     "optionNotes": {
+      "A": "Correct: the most restrictive of share and NTFS applies.",
+      "B": "They do not cancel; the lower one applies.",
+      "C": "Layers are not added together; within a layer they are.",
+      "D": "NTFS does not override the share when connecting remotely."
+     }
+    },
+    {
+     "id": "sa-acct-lifecycle",
+     "kind": "recall",
+     "area": "accounts",
+     "topic": "Onboarding and offboarding accounts",
+     "difficulty": "easy",
+     "text": "Walk me through how you handle a new employee and a departing employee in Active Directory and Microsoft 365.",
+     "answer": "For a new hire I start from an approved request from the manager or HR, then create the account from a template using the naming convention, in the right OU. Access comes from group membership by role, not by copying another person's groups. I assign the Microsoft 365 license and mailbox, set a temporary password with change at next logon, have the user register for MFA, prepare their equipment and document it in the ticket. For a departure I act on the HR date: disable the account (not delete), reset the password, revoke sessions and MFA tokens, remove group memberships, hand the mailbox and files to the manager or convert the mailbox to shared under the retention policy, recover devices and licenses, and move the account to a disabled OU. Deletion happens later, after the retention period. Disable first, delete later, and keep the ticket as the audit record.",
+     "keyPoints": [
+      "Approved request first; account from a template, right OU, naming convention",
+      "Access by role through groups",
+      "License, mailbox, MFA registration, equipment",
+      "Offboarding: disable, reset, revoke sessions, remove groups, hand over data",
+      "Delete only after the retention period; document everything"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A manager says someone must lose access immediately. What do you do first?",
+       "keyPoints": [
+        "Disable the account and revoke sessions and tokens right away",
+        "Then handle mail, files and devices in the normal order",
+        "Record who asked, who approved and the time"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-acct-lockout",
+     "kind": "recall",
+     "area": "accounts",
+     "topic": "Account lockouts",
+     "difficulty": "medium",
+     "text": "A user keeps getting locked out of their account. How do you find the cause?",
+     "answer": "A lockout means bad passwords were sent more times than the policy allows (the threshold) inside the observation window. First I confirm the account is locked (Get-ADUser with the LockedOut property, or Search-ADAccount -LockedOut) and unlock it. Then I find the source: the lockout event 4740 on the PDC Emulator lists the caller computer name. On that computer I look at what keeps using the old password: mapped drives, scheduled tasks, services, saved credentials in Credential Manager, a phone's mail app, a disconnected remote desktop session or another device. I update or remove the stale credential and watch that the lockout does not return. If the cause is outside, such as password spraying, I involve security and look at the failed logon events (4625) and sign-in logs.",
+     "keyPoints": [
+      "Confirm locked and unlock it (Unlock-ADAccount)",
+      "Event 4740 on the PDC Emulator shows the caller computer",
+      "Typical causes: mapped drives, services, tasks, saved credentials, phones",
+      "Fix the stale credential, then verify",
+      "Repeated failures from many accounts can be an attack: escalate"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What controls when an account locks?",
+       "keyPoints": [
+        "Lockout threshold, lockout duration and observation window in the account lockout policy",
+        "Set in the domain password policy, or in a fine-grained policy for selected users"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-acct-password-policy",
+     "kind": "recall",
+     "area": "accounts",
+     "topic": "Password policy",
+     "difficulty": "medium",
+     "text": "How do you set password rules in Active Directory, and what do you think a good policy looks like today?",
+     "answer": "The domain's password and lockout policy comes from the Default Domain Policy and applies to every user in the domain. For groups that need different rules, such as administrators or service accounts, a fine-grained password policy (a Password Settings Object) can be applied to users or global security groups. The settings are minimum length, complexity, maximum and minimum age, history and the lockout values. Current guidance, such as NIST 800-63B, favors length over forced complexity, no routine forced resets without a reason, checking passwords against lists of breached passwords, and MFA on top. In a hybrid setup the same ideas apply to the cloud accounts through Entra ID.",
+     "keyPoints": [
+      "Default Domain Policy sets the domain-wide policy",
+      "Fine-grained policy (PSO) for chosen users or groups",
+      "Length, complexity, age, history, lockout",
+      "Modern guidance: longer passphrases, banned breached passwords, MFA",
+      "Do not force frequent resets without a reason"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "sa-acct-service-accounts",
+     "kind": "recall",
+     "area": "accounts",
+     "topic": "Service accounts and gMSA",
+     "difficulty": "medium",
+     "text": "How should service accounts be managed, and what is a group managed service account?",
+     "answer": "Service accounts are risky because they often have a shared, never-changed password and too many rights. Good practice is least privilege, a named owner, the right to log on as a service but not interactively, no use for sign-in by people and documented use. A group managed service account (gMSA) fixes the password problem: Active Directory generates and rotates a very long random password automatically (every 30 days by default), and several servers can use the same account, for example in a cluster or web farm. It needs a KDS root key in the domain; you create it with New-ADServiceAccount, allow the servers to retrieve the password and install it on each server with Install-ADServiceAccount. Windows Server 2025 adds delegated managed service accounts (dMSA) to help migrate old service accounts.",
+     "keyPoints": [
+      "Risks: static passwords, excess rights, no owner",
+      "Least privilege, log on as a service only, document the owner",
+      "gMSA: AD manages and rotates the password (30 days by default)",
+      "Usable on several servers; needs a KDS root key",
+      "Server 2025 adds dMSA to migrate legacy service accounts"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What do you do when an application cannot use a gMSA?",
+       "keyPoints": [
+        "Use a normal service account with a long random password stored in a vault",
+        "Restrict where it can log on and monitor its use",
+        "Rotate it on a schedule"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-acct-laps",
+     "kind": "recall",
+     "area": "accounts",
+     "topic": "Local administrator passwords (LAPS)",
+     "difficulty": "medium",
+     "text": "How do you manage the local administrator password across hundreds of computers?",
+     "answer": "Windows LAPS, the Local Administrator Password Solution. It is built into current Windows (with the April 2023 updates and later) and gives every computer its own random local administrator password, rotates it on a schedule and stores it in Active Directory or in Entra ID, where only authorized people can read it. That stops one stolen password from working on every machine, which is what makes lateral movement easy. In AD you extend the schema (Update-LapsADSchema), grant the computers rights to write the password, set the policy with Group Policy, and an authorized technician retrieves a password with Get-LapsADPassword or the Entra portal. The older Microsoft LAPS product did the same job but is replaced by Windows LAPS.",
+     "keyPoints": [
+      "Unique random local admin password per computer",
+      "Automatic rotation; stored in AD or Entra ID",
+      "Built into Windows since the April 2023 updates",
+      "Only authorized people can read it (audited)",
+      "Stops one password from opening every machine"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "sysadmin-essentials",
+   "id": "sa-exchange",
+   "title": "4. Exchange and Microsoft 365 mail",
+   "description": "Mail flow, connectors, message trace, SPF, DKIM and DMARC, hybrid, mailbox types and permissions, and Exchange versions today.",
+   "questions": [
+    {
+     "id": "sa-mail-inbound",
+     "kind": "recall",
+     "area": "exchange",
+     "topic": "How inbound mail flows",
+     "difficulty": "easy",
+     "text": "Explain how an email from outside reaches a user's mailbox.",
+     "answer": "The sender's mail server looks up the MX record of the recipient's domain in DNS and connects to the server it names over SMTP (port 25). In Microsoft 365 that is Exchange Online Protection, on premises it is the Exchange server or a mail gateway. The receiving side checks the sender (SPF, DKIM and DMARC), runs connection filtering, anti-spam and anti-malware and applies mail flow rules. It then checks that the domain is an accepted domain and that the recipient exists, routes the message and delivers it to the mailbox. Inside Exchange this is the transport pipeline: submission, categorization, routing, delivery. If any step rejects it, the sender gets a non-delivery report (NDR) with a status code.",
+     "keyPoints": [
+      "DNS MX record decides where the sender connects",
+      "Checks: SPF/DKIM/DMARC, spam and malware filtering, mail flow rules",
+      "Accepted domain and recipient must exist",
+      "Transport pipeline: submission, categorization, routing, delivery",
+      "Failures produce an NDR with a code"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Where does Exchange Online Protection sit in this path?",
+       "keyPoints": [
+        "It is the cloud filtering layer in front of mailboxes; the MX record points to it",
+        "It scans for spam, phishing and malware before delivery"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-mail-connectors",
+     "kind": "recall",
+     "area": "exchange",
+     "topic": "Connectors and accepted domains",
+     "difficulty": "medium",
+     "text": "What are accepted domains and connectors in Exchange, and when do you need a connector?",
+     "answer": "An accepted domain is an SMTP domain the organization receives mail for. It can be authoritative (all recipients are in this organization), internal relay (some recipients are elsewhere) or external relay. A connector tells Exchange how mail moves to or from somewhere specific. In Exchange Online, inbound and outbound connectors are used for hybrid mail flow with on-premises Exchange, for a partner that requires TLS, for a third-party filtering or archive service and for scanners and applications that must send through a specific path. On Exchange Server these are send connectors and receive connectors; applications that relay mail commonly use a receive connector limited to their IP address. Common mistakes are mail loops, a wrong smart host, a certificate name mismatch, and a connector that is too open.",
+     "keyPoints": [
+      "Accepted domain: the domains the organization receives mail for",
+      "Connector: a defined path to or from a partner, on-premises server or service",
+      "Used for hybrid, TLS partners, third-party gateways, application relay",
+      "On-premises: send and receive connectors",
+      "Watch for loops, certificate names and open relays"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "sa-mail-trace",
+     "kind": "walkthrough",
+     "area": "exchange",
+     "topic": "Message trace",
+     "difficulty": "medium",
+     "text": "A user says they never received an email that an outside person sent to them. How do you find out what happened?",
+     "steps": [
+      "Get the details: sender and recipient addresses, approximate time, subject and whether the sender got a bounce message",
+      "Have the user check Junk, Quarantine and the deleted folder, and rules or forwarding on the mailbox",
+      "Run a message trace in the Exchange admin center (Mail flow, Message trace) or with Get-MessageTraceV2: a query covers up to 10 days, within the last 90 days",
+      "Read the status: Delivered, Failed, Quarantined, Filtered as spam, Pending, Expanded (distribution group)",
+      "Delivered but not seen: look in the mailbox rules, Junk, delegates or a shared mailbox, and search the mailbox; Failed or quarantined: read the reason and the policy that acted",
+      "Not in the trace at all: it never reached us, so check the sender's side, the MX record, connectors and, for hybrid, the on-premises hop",
+      "Review mail flow rules, spam policies and the allow and block lists, and the message headers and SPF, DKIM and DMARC results",
+      "Fix the cause, release from quarantine if safe, tell the user and document it"
+     ],
+     "answer": "Scope it, trace it, then follow the status: delivered means look in the mailbox, filtered means read the policy, absent means it never arrived."
+    },
+    {
+     "id": "sa-mail-spf-dkim-dmarc",
+     "kind": "recall",
+     "area": "exchange",
+     "topic": "SPF, DKIM and DMARC",
+     "difficulty": "medium",
+     "text": "Explain SPF, DKIM and DMARC and how they fit together.",
+     "answer": "All three are DNS-based ways to fight forged email. SPF is a TXT record that lists the servers allowed to send mail for a domain; the receiver checks the sending server against it. DKIM adds a digital signature to each message, made with a private key at the sender, and the receiver checks it with the public key published in DNS; it proves the message was not changed and was signed by that domain. DMARC ties them together: it says the message must pass SPF or DKIM and the passing domain must align with the visible From address, and tells receivers what to do when it fails (none, quarantine or reject) and where to send reports. A domain can have only one SPF record. A safe rollout starts at p=none to read the reports, then quarantine, then reject.",
+     "keyPoints": [
+      "SPF: which servers may send for the domain (TXT record)",
+      "DKIM: signature checked with a public key in DNS",
+      "DMARC: requires aligned SPF or DKIM, sets the policy and reporting",
+      "Only one SPF record per domain",
+      "Roll out DMARC gradually: none, quarantine, reject"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why can forwarding break SPF but not DKIM?",
+       "keyPoints": [
+        "A forwarder sends from its own server, which is not in the original SPF record",
+        "The DKIM signature travels with the message and stays valid if the content is unchanged"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-mail-mx",
+     "kind": "mc",
+     "area": "exchange",
+     "topic": "MX records",
+     "difficulty": "easy",
+     "text": "What does an MX record do?",
+     "options": [
+      {
+       "id": "A",
+       "text": "It maps a host name to an IPv4 address"
+      },
+      {
+       "id": "B",
+       "text": "It names the mail servers that accept mail for the domain, with a priority"
+      },
+      {
+       "id": "C",
+       "text": "It lists the servers allowed to send mail for the domain"
+      },
+      {
+       "id": "D",
+       "text": "It publishes the key used to sign messages"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "An MX (mail exchanger) record tells sending servers which hosts accept mail for a domain. Each has a priority number, and the sender tries the lowest number first and falls back to higher ones. With Microsoft 365 the MX record points to Exchange Online Protection. An A record maps a name to an address, an SPF record (TXT) lists allowed senders and a DKIM key is also published in DNS.",
+     "optionNotes": {
+      "A": "That is an A record.",
+      "B": "Correct: MX names the receiving mail servers, lowest priority number first.",
+      "C": "That is the job of the SPF record.",
+      "D": "That is a DKIM public key record."
+     }
+    },
+    {
+     "id": "sa-mail-hybrid",
+     "kind": "recall",
+     "area": "exchange",
+     "topic": "Hybrid Exchange",
+     "difficulty": "hard",
+     "text": "What is a hybrid Exchange deployment, and why would a company use one?",
+     "answer": "A hybrid deployment connects an on-premises Exchange organization with Exchange Online so they work as one. The Hybrid Configuration Wizard sets up the connectors, certificates and organization relationship. With directory synchronization (Microsoft Entra Connect) the address book is shared; users see each other's free/busy information; mail between the two sides flows securely; and mailboxes can be moved to the cloud and back. Companies use it to migrate gradually instead of all at once, or to keep some mailboxes on premises, for example for an application, compliance or location reason. Most hybrid organizations also keep an on-premises Exchange server to manage the synced recipients. It must be kept updated, which today means Exchange Server Subscription Edition.",
+     "keyPoints": [
+      "Connects on-premises Exchange and Exchange Online",
+      "Hybrid Configuration Wizard, connectors and certificates",
+      "Shared address list, free/busy, secure mail flow between both sides",
+      "Mailboxes can move to the cloud and back",
+      "Used for gradual migration or to keep some mailboxes on premises"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What identity piece does hybrid depend on?",
+       "keyPoints": [
+        "Directory synchronization from on-premises AD to Entra ID with Entra Connect",
+        "Synced users must exist in both places, with one source of authority on premises"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-mail-mailbox-types",
+     "kind": "mc",
+     "area": "exchange",
+     "topic": "Mailbox types",
+     "difficulty": "easy",
+     "text": "A support team needs one mailbox that several people can read and send from, without anyone signing in to it directly. Which mailbox type fits?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Equipment mailbox"
+      },
+      {
+       "id": "B",
+       "text": "User mailbox"
+      },
+      {
+       "id": "C",
+       "text": "Shared mailbox"
+      },
+      {
+       "id": "D",
+       "text": "Room mailbox"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "A shared mailbox is built for this: team members get access through permissions (Full Access and Send As or Send on Behalf), and nobody signs in as the mailbox. It does not need a license of its own while it stays under Microsoft's size limit (50 GB at the time of writing; check the current limit), but features such as larger storage or litigation hold need a license. A room or equipment mailbox is a resource that people book on a calendar, and a user mailbox belongs to one person with a sign-in.",
+     "optionNotes": {
+      "A": "An equipment mailbox is for booking items such as a projector.",
+      "B": "A user mailbox belongs to one person who signs in.",
+      "C": "Correct: a shared mailbox is used by a team through permissions.",
+      "D": "A room mailbox is for booking a meeting room."
+     }
+    },
+    {
+     "id": "sa-mail-flow-rules",
+     "kind": "recall",
+     "area": "exchange",
+     "topic": "Mail flow rules",
+     "difficulty": "medium",
+     "text": "What are mail flow (transport) rules, and what should you watch for when you create them?",
+     "answer": "A mail flow rule is an if-then policy applied to messages in transit. It has conditions (sender, recipient, words in the subject, attachment type, size, where the message came from), optional exceptions and actions (add a disclaimer or a warning banner for external senders, redirect or reject, send to quarantine, apply encryption, set a header). Rules run in priority order, one after another, and a rule can stop processing the rest, so the order matters. I test with the rule in a test or audit mode first, keep the scope narrow and write a clear name and comment. Be careful with rules that bypass spam filtering for a domain: forged mail from that domain would then get straight through, so combine them with authentication checks and review them regularly.",
+     "keyPoints": [
+      "Conditions, exceptions, actions",
+      "Priority order matters; a rule can stop further processing",
+      "Typical uses: disclaimers, external sender banner, block or redirect, encryption",
+      "Test first; narrow scope; clear names",
+      "A spam-bypass rule for a domain is risky"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A message is being blocked and you do not know why. How can a rule be involved?",
+       "keyPoints": [
+        "The message trace details show which rule acted",
+        "Check rule priority and any exception that is missing"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-mail-permissions",
+     "kind": "mc",
+     "area": "exchange",
+     "topic": "Mailbox permissions",
+     "difficulty": "medium",
+     "text": "A manager's assistant must be able to open the manager's mailbox and send mail that appears to come directly from the manager. Which permissions give that?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Full Access plus Send As"
+      },
+      {
+       "id": "B",
+       "text": "Reviewer permission on the Inbox only"
+      },
+      {
+       "id": "C",
+       "text": "Full Access only"
+      },
+      {
+       "id": "D",
+       "text": "Send on Behalf only"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "Full Access lets a person open the mailbox and read and manage everything in it, but it does not allow sending as that person. Send As lets the delegate send so the message appears to come from the mailbox owner with no sign of the delegate. Send on Behalf also lets them send, but the message shows \"on behalf of\", naming both people. Folder permissions such as Reviewer only give read access to one folder. Together, Full Access and Send As give the assistant what is described.",
+     "optionNotes": {
+      "A": "Correct: Full Access opens the mailbox, Send As sends as the owner.",
+      "B": "No: Reviewer is read access to a folder only.",
+      "C": "No: Full Access does not include sending.",
+      "D": "No: Send on Behalf shows the assistant's name too and does not open the mailbox."
+     }
+    },
+    {
+     "id": "sa-mail-exchange-versions",
+     "kind": "mc",
+     "area": "exchange",
+     "topic": "Exchange versions today",
+     "difficulty": "medium",
+     "text": "As of December 2026, which on-premises Exchange Server release is still supported with security updates from Microsoft?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Exchange Server 2019"
+      },
+      {
+       "id": "B",
+       "text": "Exchange Server Subscription Edition (SE)"
+      },
+      {
+       "id": "C",
+       "text": "Exchange Server 2013"
+      },
+      {
+       "id": "D",
+       "text": "Exchange Server 2016"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "Exchange Server Subscription Edition became generally available on July 1, 2025 and is now the only supported on-premises Exchange. Exchange 2016 and 2019 reached end of support on October 14, 2025; Microsoft sold two limited paid extended-update periods, and the final updates under that program shipped in October 2026, after which there are no more updates for 2016 or 2019. Exchange 2013 ended in April 2023. SE follows a continuous (modern) lifecycle with regular cumulative updates and needs a subscription license; an Exchange 2019 server on CU14 or CU15 can be upgraded in place by installing the SE update. Microsoft recommends moving to Exchange Online or to SE. Dates as of December 2026; confirm in Microsoft's lifecycle pages.",
+     "optionNotes": {
+      "A": "Same: 2019 is out of support and its extended updates have ended.",
+      "B": "Correct: SE is the only supported on-premises version.",
+      "C": "2013 has been out of support since April 2023.",
+      "D": "2016 left support in October 2025 and its paid extended updates ended in October 2026."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "sysadmin-essentials",
+   "id": "sa-entra",
+   "title": "5. Identity: Entra ID",
+   "description": "Entra ID versus AD, syncing and sign-in methods, Conditional Access, MFA, roles and least privilege, join types and Intune.",
+   "questions": [
+    {
+     "id": "sa-entra-vs-ad",
+     "kind": "recall",
+     "area": "entra",
+     "topic": "Entra ID versus Active Directory",
+     "difficulty": "easy",
+     "text": "What is Microsoft Entra ID, and how is it different from on-premises Active Directory?",
+     "answer": "Microsoft Entra ID (the new name, since 2023, for Azure Active Directory) is Microsoft's cloud identity and access service. It signs people in to Microsoft 365, Azure and thousands of other cloud applications. On-premises AD DS is built for a company network: Kerberos and LDAP, domain-joined computers, OUs and Group Policy. Entra ID is built for the internet: it uses modern protocols (OpenID Connect, OAuth 2.0, SAML), has a flat structure with no OUs or Group Policy, is managed through the portal, PowerShell and the Graph API, and offers MFA, Conditional Access and device management with Intune. It is not simply \"AD in the cloud\". Most companies run both and synchronize them. Microsoft Entra Domain Services is a separate managed service for apps that still need a traditional domain.",
+     "keyPoints": [
+      "Entra ID = cloud identity (formerly Azure AD)",
+      "AD DS = on-premises: Kerberos, LDAP, OUs, Group Policy",
+      "Entra ID: OAuth, OpenID Connect, SAML, flat, Graph API",
+      "MFA, Conditional Access, Intune device management",
+      "Hybrid: both, kept in sync"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Can you apply Group Policy to Entra ID users?",
+       "keyPoints": [
+        "No. Use Intune configuration profiles and Conditional Access instead",
+        "Hybrid-joined computers can still receive Group Policy from the on-premises domain"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-entra-connect",
+     "kind": "recall",
+     "area": "entra",
+     "topic": "Syncing identities and sign-in methods",
+     "difficulty": "medium",
+     "text": "How do on-premises accounts get to Entra ID, and what are the sign-in options?",
+     "answer": "Microsoft Entra Connect Sync (the former Azure AD Connect) copies users, groups and devices from on-premises AD to Entra ID on a schedule (a delta sync about every 30 minutes by default; Start-ADSyncSyncCycle -PolicyType Delta runs one on demand). Synced objects are managed in on-premises AD, which stays the source of authority. Microsoft Entra Cloud Sync is a lighter, agent-based option that handles multiple or disconnected forests and is intended to replace Connect Sync over time. There are three sign-in methods. Password hash synchronization sends a hash of the password hash to the cloud: simple and resilient, and it works even if the on-premises side is down. Pass-through authentication checks the password against a domain controller through an agent. Federation (AD FS) hands sign-in to an on-premises federation server: the most complex, and the sign-in then depends on it. Password hash sync is the usual recommendation.",
+     "keyPoints": [
+      "Entra Connect Sync copies users, groups, devices; delta about every 30 minutes",
+      "Source of authority stays on premises for synced objects",
+      "Cloud Sync: lightweight agent, multi-forest, the newer option",
+      "Password hash sync, pass-through authentication, federation",
+      "Hash sync: simplest and most resilient"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A new user is not in Microsoft 365 yet. What do you check?",
+       "keyPoints": [
+        "Is the user in a synced OU and not filtered out?",
+        "Run a delta sync and read the sync errors",
+        "Check the user's attributes for duplicates or bad characters"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-entra-ca",
+     "kind": "recall",
+     "area": "entra",
+     "topic": "Conditional Access",
+     "difficulty": "medium",
+     "text": "What is Conditional Access and how would you use it?",
+     "answer": "Conditional Access is the policy engine in Entra ID that decides at sign-in whether to allow access. A policy has assignments (which users or groups, which apps, which conditions such as location, device platform, device state and sign-in risk) and access controls (block, require MFA, require a compliant or hybrid-joined device, require a terms-of-use acceptance, limit the session). Typical policies: require MFA for administrators and for everyone, block legacy authentication, require a compliant device for company email and block sign-ins from countries where nobody works. I start new policies in report-only mode to see their effect, exclude at least one emergency break-glass account so I cannot lock the whole tenant out, and use the sign-in logs and the What If tool to explain why someone was blocked. It needs Entra ID P1 licensing; security defaults are the free baseline.",
+     "keyPoints": [
+      "Signals (user, app, location, device, risk) lead to a decision (block, MFA, compliant device)",
+      "Common: MFA for admins, block legacy authentication, compliant devices",
+      "Report-only mode before enforcing",
+      "Always exclude emergency break-glass accounts",
+      "Sign-in logs and What If explain results"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "sa-entra-mfa",
+     "kind": "recall",
+     "area": "entra",
+     "topic": "MFA",
+     "difficulty": "easy",
+     "text": "What is multifactor authentication, which methods are strongest, and why does it matter?",
+     "answer": "MFA requires two or more kinds of proof: something you know (a password), something you have (a phone, a security key) and something you are (a fingerprint or face). It matters because passwords get stolen, reused and guessed, and a second factor stops most account takeovers even when the password is known. Methods from weaker to stronger: SMS or voice call codes, then authenticator app codes, then push approval with number matching in the Microsoft Authenticator app, and the strongest, phishing-resistant methods: FIDO2 security keys and passkeys, and Windows Hello for Business. Plain push approval can be abused by fatigue attacks, which is why number matching exists. For administrators I want phishing-resistant methods, and the help desk needs a verified process before it resets someone's MFA.",
+     "keyPoints": [
+      "Something you know, have, are",
+      "Stops most takeovers even after a password is stolen",
+      "SMS weakest; authenticator app better; FIDO2, passkeys, Windows Hello strongest",
+      "Number matching helps against push fatigue",
+      "Verify identity before resetting MFA"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "sa-entra-roles",
+     "kind": "recall",
+     "area": "entra",
+     "topic": "Roles, RBAC and least privilege",
+     "difficulty": "medium",
+     "text": "How do administrator roles work in Microsoft 365 and Azure, and what is least privilege?",
+     "answer": "Entra roles control the directory and Microsoft 365 services: for example Global Administrator (everything), User Administrator, Helpdesk Administrator, Exchange Administrator and Security Reader. Azure role-based access control (RBAC) is a separate system that controls Azure resources, assigned at a scope such as a management group, subscription, resource group or single resource (roles such as Reader, Contributor and Owner). Least privilege means giving each person the smallest role that does the job, for the shortest time. In practice: keep very few Global Administrators, give admins separate accounts for admin work, use Privileged Identity Management (PIM) so roles are activated just in time with approval and logging, and review who holds which role regularly.",
+     "keyPoints": [
+      "Entra roles: directory and Microsoft 365 administration",
+      "Azure RBAC: Azure resources, at a scope (subscription, group, resource)",
+      "Least privilege: smallest role, shortest time",
+      "Few Global Administrators; separate admin accounts",
+      "PIM for just-in-time roles and access reviews"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "sa-entra-join",
+     "kind": "mc",
+     "area": "entra",
+     "topic": "Device join types",
+     "difficulty": "medium",
+     "text": "A company laptop is joined to the on-premises Active Directory domain and is also registered with Entra ID as a company-managed device. What is this called?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Microsoft Entra joined"
+      },
+      {
+       "id": "B",
+       "text": "Microsoft Entra hybrid joined"
+      },
+      {
+       "id": "C",
+       "text": "Microsoft Entra registered"
+      },
+      {
+       "id": "D",
+       "text": "Workgroup"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "Hybrid joined means the device is joined to on-premises AD and also known to Entra ID, so it gets Group Policy and also works with cloud features such as Conditional Access. Entra joined devices belong only to the cloud (no domain controller needed) and are managed with Intune. Entra registered is for personal (BYOD) devices where the user adds a work account. For new cloud-first deployments Entra join with Autopilot is usually preferred; hybrid join is common while migrating.",
+     "optionNotes": {
+      "A": "Entra joined is cloud-only, with no on-premises domain membership.",
+      "B": "Correct: joined to both on-premises AD and Entra ID.",
+      "C": "Entra registered is for personal devices that add a work account.",
+      "D": "A workgroup computer has no directory join at all."
+     }
+    },
+    {
+     "id": "sa-entra-intune",
+     "kind": "recall",
+     "area": "entra",
+     "topic": "Intune and device compliance",
+     "difficulty": "medium",
+     "text": "What does Microsoft Intune do, and how does device compliance connect to Conditional Access?",
+     "answer": "Intune is the cloud service for managing devices and apps. A device is enrolled (new Windows devices can enroll automatically with Autopilot at first setup), then Intune pushes configuration profiles (settings such as encryption, firewall and Wi-Fi), deploys applications, manages update rings and can remotely lock, retire or wipe a device. Compliance policies define what a healthy device must be: encryption on, a minimum OS version, antivirus running, a screen lock. Each device reports compliant or not, and Conditional Access can require a compliant device to open company email or files, so an unmanaged or out-of-date device is blocked or limited. For personal phones, app protection policies can protect company data inside apps without managing the whole phone.",
+     "keyPoints": [
+      "Enroll devices (Autopilot for new Windows devices)",
+      "Configuration profiles, app deployment, update rings, remote wipe",
+      "Compliance policy: encryption, OS version, antivirus, screen lock",
+      "Conditional Access can require a compliant device",
+      "App protection policies for personal devices"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "sysadmin-essentials",
+   "id": "sa-patch-backup",
+   "title": "6. Patching, backup and recovery",
+   "description": "The patching process, WSUS and its successors, 3-2-1, restoring Active Directory, the Recycle Bin, RPO and RTO.",
+   "questions": [
+    {
+     "id": "sa-patch-process",
+     "kind": "recall",
+     "area": "patch-backup",
+     "topic": "Patching process",
+     "difficulty": "easy",
+     "text": "Describe how you would run patching for a group of Windows servers and workstations.",
+     "answer": "Start with an inventory and a baseline of what is installed and which patches are missing. Microsoft releases security updates on the second Tuesday of each month (Patch Tuesday); I read the release notes, rank updates by severity and whether they are being exploited, and test first on a lab or a small pilot group. Then I deploy in rings: pilot, then the broad population, then the most critical servers last, inside an announced maintenance window, with a backup or snapshot and a rollback plan. After the reboot I verify that services, applications and monitoring are healthy, and I report compliance (what percent is patched) and chase the failures. Emergency patches for actively exploited flaws follow a faster path. Third-party software, firmware and drivers need the same discipline, not only Windows.",
+     "keyPoints": [
+      "Inventory, then test on a pilot group",
+      "Prioritize by severity and active exploitation",
+      "Rings: pilot, broad, critical servers last",
+      "Maintenance window, backup, rollback plan, communication",
+      "Verify after reboot and report compliance"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A patch breaks an application. What do you do?",
+       "keyPoints": [
+        "Stop the rollout, confirm the patch is the cause",
+        "Roll back or uninstall on the affected systems and tell the owner",
+        "Raise it with the vendor, record the issue, retest before resuming"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-patch-tools",
+     "kind": "mc",
+     "area": "patch-backup",
+     "topic": "WSUS and its successors",
+     "difficulty": "medium",
+     "text": "As of December 2026, which statement about WSUS is correct?",
+     "options": [
+      {
+       "id": "A",
+       "text": "WSUS was renamed Azure Update Manager"
+      },
+      {
+       "id": "B",
+       "text": "WSUS was removed from every supported Windows Server version in 2024"
+      },
+      {
+       "id": "C",
+       "text": "WSUS has been deprecated since September 2024 (still supported, no new features) and Microsoft announced its removal from Windows Server 2028"
+      },
+      {
+       "id": "D",
+       "text": "WSUS gets major new features every year, so it is the recommended tool for all new deployments"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "Microsoft deprecated WSUS in September 2024: it still works and is supported on current releases (including Windows Server 2025 for its lifecycle) but gets no new features. In November 2026 Microsoft confirmed the WSUS server role is removed from Windows Server 2028, while a WSUS server on an earlier supported release can still manage updates for supported clients and servers, including Server 2028. Microsoft points to Windows Autopatch and Intune for Windows clients, and Azure Update Manager for servers. WSUS remains common, and still matters in disconnected networks, so you should be able to administer it. Dates as of December 2026.",
+     "optionNotes": {
+      "A": "Azure Update Manager is a different, newer service, not a rename.",
+      "B": "Not removed: it still works and is supported on current releases.",
+      "C": "Correct: deprecated, still supported, removal from Server 2028 announced.",
+      "D": "No new features are planned and it is not recommended for new cloud-managed deployments."
+     }
+    },
+    {
+     "id": "sa-backup-321",
+     "kind": "mc",
+     "area": "patch-backup",
+     "topic": "Backup types and the 3-2-1 rule",
+     "difficulty": "easy",
+     "text": "What does the 3-2-1 backup rule mean?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Three backups a day, kept for two weeks, tested once a year"
+      },
+      {
+       "id": "B",
+       "text": "Three servers, two sites and one backup administrator"
+      },
+      {
+       "id": "C",
+       "text": "3 full backups, 2 incremental backups and 1 differential backup"
+      },
+      {
+       "id": "D",
+       "text": "Three copies of the data, on two different kinds of storage, with one copy offsite"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "3-2-1 means keeping three copies of your data (the original plus two backups), on two different media or storage types, with one copy offsite so a fire, flood or ransomware at the main site cannot take all of them. Modern advice adds an immutable or offline copy that ransomware cannot encrypt or delete, and regular restore tests, because a backup you have not restored is only a hope. Backup types: a full copy of everything; an incremental copy of only what changed since the last backup of any kind (small, but restore needs the chain); a differential copy of everything changed since the last full (bigger, simpler restore).",
+     "optionNotes": {
+      "A": "Frequency, retention and testing matter, but that is not 3-2-1.",
+      "B": "Infrastructure counts are not what the rule describes.",
+      "C": "Those are backup types, not the 3-2-1 rule.",
+      "D": "Correct: three copies, two kinds of storage, one offsite."
+     }
+    },
+    {
+     "id": "sa-backup-ad-restore",
+     "kind": "recall",
+     "area": "patch-backup",
+     "topic": "Authoritative and non-authoritative restore",
+     "difficulty": "hard",
+     "text": "Explain authoritative and non-authoritative restore of Active Directory, and why you cannot restore a very old domain controller backup.",
+     "answer": "To restore a domain controller you boot into Directory Services Restore Mode and restore its system state backup. A non-authoritative restore is the default: the DC comes back with the old data and then catches up by replicating the newer changes from its partners. It is used to recover a failed DC, although with several DCs it is often faster to build a new one and promote it. An authoritative restore is used when something was deleted by mistake: after restoring, you mark the objects as authoritative with ntdsutil so their version wins and replicates out to the other DCs instead of being deleted again. You cannot use a backup older than the tombstone lifetime, 180 days by default: deleted objects have already been purged on the other DCs, and restoring would bring back lingering objects and break replication. The AD Recycle Bin is the easier route for deleted objects, and virtual DCs should only be restored from a snapshot on a platform that supports VM-GenerationID.",
+     "keyPoints": [
+      "Restore in Directory Services Restore Mode from a system state backup",
+      "Non-authoritative: restore, then replicate newer changes in",
+      "Authoritative: mark objects with ntdsutil so they overwrite the other DCs",
+      "Backups older than the tombstone lifetime (180 days by default) are unusable",
+      "Recycle Bin is easier; be careful with VM snapshots of DCs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is a lingering object?",
+       "keyPoints": [
+        "An object deleted in AD that a DC restored from an old backup still holds and reintroduces",
+        "It causes replication errors; it is cleaned with repadmin /removelingeringobjects"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-ad-recycle-bin",
+     "kind": "recall",
+     "area": "patch-backup",
+     "topic": "AD Recycle Bin",
+     "difficulty": "medium",
+     "text": "A user (or an entire OU) was deleted by mistake. How do you get it back?",
+     "answer": "If the Active Directory Recycle Bin is enabled, deleted objects are kept with all their attributes for the deleted object lifetime (180 days by default) and can be restored without a backup or a restart. I look up the object with Get-ADObject -Filter 'isDeleted -eq $true' -IncludeDeletedObjects, and restore it with Restore-ADObject. For an OU, I restore the OU first and then the objects inside it, because children need their parent. If the Recycle Bin is not enabled (it is enabled once per forest with Enable-ADOptionalFeature, and cannot be turned off), the options are tombstone reanimation, which loses some attributes, or an authoritative restore from backup. To prevent the problem, the OUs should have \"Protect from accidental deletion\" turned on, and I would enable the Recycle Bin proactively.",
+     "keyPoints": [
+      "Recycle Bin keeps deleted objects with all attributes",
+      "Get-ADObject -IncludeDeletedObjects, then Restore-ADObject",
+      "Restore the parent OU before its children",
+      "Enable once per forest with Enable-ADOptionalFeature; it cannot be undone",
+      "Otherwise: reanimation (loses attributes) or authoritative restore"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "sa-rpo-rto",
+     "kind": "mc",
+     "area": "patch-backup",
+     "topic": "RPO and RTO",
+     "difficulty": "easy",
+     "text": "What do RPO and RTO mean in disaster recovery?",
+     "options": [
+      {
+       "id": "A",
+       "text": "RPO is how much data loss, measured in time, is acceptable; RTO is how long the service may be down"
+      },
+      {
+       "id": "B",
+       "text": "RPO is the backup retention; RTO is the backup window"
+      },
+      {
+       "id": "C",
+       "text": "Both mean how fast the restore runs"
+      },
+      {
+       "id": "D",
+       "text": "RPO is how long the recovery may take; RTO is how much data may be lost"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "Recovery Point Objective (RPO) is the maximum acceptable data loss, measured as time back from the failure: an RPO of 4 hours means backups or replication must happen at least every 4 hours. Recovery Time Objective (RTO) is the maximum acceptable time to restore the service after a failure. The business sets them from the cost of downtime and data loss, and they decide the design: a short RPO needs frequent backups or replication; a short RTO needs standby systems, automation and tested runbooks.",
+     "optionNotes": {
+      "A": "Correct: RPO is data loss in time, RTO is downtime.",
+      "B": "Retention and backup window are different settings.",
+      "C": "Neither is about restore speed alone.",
+      "D": "The meanings are reversed."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "sysadmin-essentials",
+   "id": "sa-powershell",
+   "title": "7. PowerShell and automation",
+   "description": "Objects and the pipeline, Active Directory cmdlets, safe scripting, bulk user creation, remoting, error handling and Microsoft 365 automation.",
+   "questions": [
+    {
+     "id": "sa-ps-what",
+     "kind": "recall",
+     "area": "powershell",
+     "topic": "What PowerShell is",
+     "difficulty": "easy",
+     "text": "What is PowerShell, and how is it different from the old command prompt?",
+     "answer": "PowerShell is Microsoft's command shell and scripting language, built on .NET. The big difference from cmd is that commands pass objects, not plain text, so you can filter and sort on real properties instead of parsing output. Commands are cmdlets named Verb-Noun (Get-Service, Set-ADUser, Restart-Computer), which makes them easy to discover and consistent. It supports variables, loops, functions, error handling, modules and remoting, so it is used for both quick one-liners and full automation. Windows PowerShell 5.1 is built into Windows; PowerShell 7 is the newer cross-platform version that installs side by side. To learn a command I use Get-Command to find it, Get-Help to read it and Get-Member to see what an object contains.",
+     "keyPoints": [
+      "Object-based pipeline, not text",
+      "Cmdlets named Verb-Noun",
+      "Scripting, modules, remoting, error handling",
+      "Windows PowerShell 5.1 (built in) and PowerShell 7 (cross-platform)",
+      "Get-Command, Get-Help, Get-Member to discover"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you find out what a cmdlet does and which parameters it takes?",
+       "keyPoints": [
+        "Get-Help <cmdlet> -Examples (or -Full)",
+        "Get-Command -Module <name> to list what a module offers",
+        "Update-Help if the help files are missing"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-ps-pipeline",
+     "kind": "recall",
+     "area": "powershell",
+     "topic": "Objects and the pipeline",
+     "difficulty": "medium",
+     "text": "Explain the PowerShell pipeline. How would you list the five processes using the most CPU?",
+     "answer": "The pipeline connects commands with the | symbol, and each command passes full objects (with properties and methods) to the next one. For the five busiest processes: Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Name, CPU, Id. Get-Process emits process objects, Sort-Object orders them by the CPU property, Select-Object keeps the first five and chooses which properties to show. Where-Object filters by a condition, for example Get-Service | Where-Object Status -eq 'Stopped'. Two habits matter: filter as early as possible (use a command's own -Filter parameter when it has one, because it is faster than getting everything and filtering afterward), and keep formatting commands such as Format-Table for the very end, because they turn objects into display text. Export-Csv and ConvertTo-Json turn results into files.",
+     "keyPoints": [
+      "| passes objects, not text",
+      "Sort-Object, Select-Object, Where-Object are the workhorses",
+      "Filter left: use -Filter on the source command when possible",
+      "Format-* only at the end",
+      "Export-Csv or ConvertTo-Json for output files"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "sa-ps-get-aduser",
+     "kind": "mc",
+     "area": "powershell",
+     "topic": "Active Directory cmdlets",
+     "difficulty": "medium",
+     "text": "Which command lists the Active Directory user accounts that are disabled?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Get-ADUser -Disabled"
+      },
+      {
+       "id": "B",
+       "text": "Get-ADUser -Filter 'Enabled -eq $false'"
+      },
+      {
+       "id": "C",
+       "text": "Get-ADUser -Filter {Enabled == false}"
+      },
+      {
+       "id": "D",
+       "text": "Get-User -Status Disabled"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "Get-ADUser (from the ActiveDirectory module, part of RSAT or installed with AD DS tools) takes a -Filter written in PowerShell expression syntax, such as 'Enabled -eq $false'. Search-ADAccount -AccountDisabled -UsersOnly also works. By default Get-ADUser returns only a small set of properties, so add -Properties (for example LastLogonDate, Department or PasswordLastSet) to see more. Because the filter runs on the domain controller, it is much faster than fetching all users and using Where-Object.",
+     "optionNotes": {
+      "A": "There is no -Disabled parameter on Get-ADUser.",
+      "B": "Correct: -Filter with PowerShell syntax, evaluated on the DC.",
+      "C": "== is not a PowerShell operator; it uses -eq.",
+      "D": "That is not the Active Directory cmdlet; it is not a valid command."
+     }
+    },
+    {
+     "id": "sa-ps-safe",
+     "kind": "recall",
+     "area": "powershell",
+     "topic": "Safe scripting",
+     "difficulty": "medium",
+     "text": "How do you make sure a script that changes many things does not cause damage?",
+     "answer": "I treat a change script like a change to production. First I read and understand what it does, and I test it in a lab or on one object or a test OU. Many cmdlets support -WhatIf, which shows what would happen without doing it, and -Confirm, which asks before each action; I use both while developing, and I write my own scripts with [CmdletBinding(SupportsShouldProcess)] so they can do the same. Before changing anything I export the current state (Export-Csv), so I can reverse it. During the run I log what was changed and what failed, using try/catch with -ErrorAction Stop so errors are caught rather than skipped. I run with the least privileges needed, keep scripts in version control with a review, and for production there is a ticket, a window and a rollback plan. Scripts that can be run twice with the same result (idempotent) are safer.",
+     "keyPoints": [
+      "Test on one object or a lab first",
+      "-WhatIf and -Confirm; SupportsShouldProcess in your own scripts",
+      "Export the current state before changing it",
+      "try/catch with -ErrorAction Stop, and log results",
+      "Least privilege, version control, ticket and rollback plan"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why use -ErrorAction Stop inside try/catch?",
+       "keyPoints": [
+        "Most cmdlet errors are non-terminating and do not trigger catch",
+        "-ErrorAction Stop turns them into terminating errors that catch can handle"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-ps-bulk-users",
+     "kind": "walkthrough",
+     "area": "powershell",
+     "topic": "Create users from a CSV",
+     "difficulty": "medium",
+     "text": "You are given a CSV file with 50 new employees. How would you create the Active Directory accounts with PowerShell?",
+     "steps": [
+      "Inspect the CSV: required columns (first name, last name, username, department, OU or title, manager), spelling, duplicates and blank rows",
+      "Import it with Import-Csv and check one row on screen to confirm the column names match what the script uses",
+      "Check whether each account already exists (Get-ADUser) so the script is safe to run twice",
+      "Create the user with New-ADUser: Name, GivenName, Surname, SamAccountName, UserPrincipalName, Path (the target OU), Department, Title, a generated temporary password passed as a secure string, Enabled and ChangePasswordAtLogon",
+      "Add them to the role groups with Add-ADGroupMember (not by copying another person's groups)",
+      "Wrap the work in try/catch, log each success and failure to a file, and run the whole thing first with -WhatIf, then on one user, then on all",
+      "Assign the Microsoft 365 license and create the mailbox through the sync or the Graph module if that is part of the process",
+      "Deliver the temporary passwords securely to the manager or by the agreed process, and keep the result file with the ticket"
+     ],
+     "answer": "Validate the data, make it safe to rerun, test with -WhatIf and one user, create with New-ADUser into the right OU and groups, log everything, hand over credentials securely."
+    },
+    {
+     "id": "sa-ps-remoting",
+     "kind": "recall",
+     "area": "powershell",
+     "topic": "PowerShell remoting",
+     "difficulty": "medium",
+     "text": "How can you run PowerShell commands on many remote servers at once?",
+     "answer": "PowerShell remoting uses WinRM (WS-Management). It is enabled by default on current Windows Server and with Enable-PSRemoting elsewhere; HTTP listens on port 5985 and HTTPS on 5986, and inside a domain authentication is Kerberos. Enter-PSSession -ComputerName SERVER01 gives an interactive session on one machine. Invoke-Command -ComputerName SERVER01, SERVER02 -ScriptBlock { Get-Service -Name Spooler } runs the same script block on many computers in parallel and returns the objects to you, tagged with the computer name. You can read the list from a file with Get-Content servers.txt. The account needs rights on the target, usually membership of Administrators or Remote Management Users. CIM sessions (Get-CimInstance) are the modern replacement for old WMI calls.",
+     "keyPoints": [
+      "Based on WinRM; HTTP 5985, HTTPS 5986; Kerberos in the domain",
+      "Enter-PSSession for one interactive session",
+      "Invoke-Command for many computers in parallel",
+      "Needs administrative rights or Remote Management Users",
+      "Get-CimInstance for inventory-style queries"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "sa-ps-errors-graph",
+     "kind": "recall",
+     "area": "powershell",
+     "topic": "Error handling and Microsoft 365 automation",
+     "difficulty": "hard",
+     "text": "How do you handle errors in a PowerShell script, and how would you automate a bulk task in Microsoft 365, such as assigning licenses?",
+     "answer": "For errors I use try, catch and finally. Most cmdlet errors are non-terminating, so I set -ErrorAction Stop on the commands inside try so that catch runs; in catch I log the error (it is in $_) with the item that failed and continue or stop on purpose. For Microsoft 365, the supported module for Exchange is ExchangeOnlineManagement (Connect-ExchangeOnline) and for users, groups and licenses it is the Microsoft Graph PowerShell SDK (Connect-MgGraph with the minimum scopes, then cmdlets such as Get-MgUser and Set-MgUserLicense). The older MSOnline and AzureAD modules are being retired and should not be used for new work; check the current status in Microsoft's documentation. For a bulk license job I would read a CSV, check that each user exists and has a usage location, assign the license, handle failures per user, log the result and run unattended tasks with an app registration and a certificate instead of a person's password.",
+     "keyPoints": [
+      "try/catch/finally with -ErrorAction Stop",
+      "Log the item and the error; decide to continue or stop",
+      "ExchangeOnlineManagement and Microsoft Graph PowerShell are the current modules",
+      "MSOnline and AzureAD modules are retired or retiring",
+      "Unattended runs: app registration with a certificate, least privilege scopes"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A license assignment fails for some users. What is a common reason?",
+       "keyPoints": [
+        "The user has no usage location set",
+        "No licenses of that type are left, or a conflicting service plan"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "sysadmin-essentials",
+   "id": "sa-ops",
+   "title": "8. Operations, monitoring and security",
+   "description": "Key event IDs, monitoring, hardening, certificates, tickets and change management, snapshots versus backups.",
+   "questions": [
+    {
+     "id": "sa-ops-event-ids",
+     "kind": "mc",
+     "area": "operations",
+     "topic": "Key Windows event IDs",
+     "difficulty": "medium",
+     "text": "Which Windows Security event ID records a failed logon attempt?",
+     "options": [
+      {
+       "id": "A",
+       "text": "4768"
+      },
+      {
+       "id": "B",
+       "text": "4624"
+      },
+      {
+       "id": "C",
+       "text": "4625"
+      },
+      {
+       "id": "D",
+       "text": "4740"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "4625 is \"An account failed to log on\" and is the first place to look for bad passwords and brute-force attempts. 4624 is a successful logon, 4740 is an account lockout (logged on the domain controller, with the caller computer name), 4768 is a Kerberos ticket (TGT) request, and 4771 is a failed Kerberos pre-authentication. Other IDs worth knowing: 4720 user created, 4728 and 4732 member added to a security group, 1074 (System log) a shutdown or restart started by a process or user, 41 (Kernel-Power) the system rebooted without a clean shutdown, 6005 and 6006 the event log service started and stopped, 7036 a service changed state.",
+     "optionNotes": {
+      "A": "4768 is a Kerberos TGT request.",
+      "B": "4624 is the successful logon.",
+      "C": "Correct: 4625 is the failed logon.",
+      "D": "4740 is the account lockout event."
+     }
+    },
+    {
+     "id": "sa-ops-monitoring",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Monitoring servers",
+     "difficulty": "medium",
+     "text": "What do you monitor on servers, and how do you keep alerts useful?",
+     "answer": "I watch availability first (is it up, are its key services and ports answering), then resources: CPU, memory and paging, disk space and disk latency, and network. On top of that, the health of specific roles: domain controllers (replication, DNS, time), mail flow and queues, backup job success, certificate expiry, patch status, and hardware alerts such as failed disks, fans or UPS state. The Event Viewer, Performance Monitor, Resource Monitor and Windows Admin Center help on a single server, and a monitoring platform or Azure Monitor does collection, dashboards and alerts across many. To keep alerts useful I set thresholds from a baseline of normal behavior, alert on conditions that need action (disk over 90 percent, not a one-minute CPU spike), route them by severity, and tune or remove the noisy ones. Trends help with capacity planning.",
+     "keyPoints": [
+      "Availability: up, services, ports",
+      "CPU, memory, disk space and latency, network",
+      "Role health: DCs, mail queues, backups, certificate expiry, patches",
+      "Baselines and meaningful thresholds; route by severity",
+      "Tune noisy alerts; use trends for capacity"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A disk alert fires at 90 percent at 3 a.m. What do you do?",
+       "keyPoints": [
+        "Check what grew and how fast (is it urgent?)",
+        "Free space safely (logs, temporary files) or extend the volume",
+        "Document it, find the cause, and adjust capacity or cleanup so it does not repeat"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-ops-hardening",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Hardening and least privilege",
+     "difficulty": "medium",
+     "text": "What steps do you take to secure a newly built Windows server?",
+     "answer": "Start from a known baseline, such as a CIS benchmark or a DISA STIG where it is required, applied through Group Policy or a build template. Install only the roles and features the server needs, disable unused services and old protocols such as SMBv1, keep the host firewall on with only the required ports open, and patch it before it goes live. Secure the accounts: manage the local administrator with LAPS, no shared admin passwords, remove users from local Administrators, give people separate admin accounts and use MFA for remote access. Use a tiered model, so domain admin credentials are never typed on workstations or low-trust servers. Add endpoint protection, enable BitLocker where it is appropriate, forward logs to a central place, enroll the server in backup and monitoring, and document the build.",
+     "keyPoints": [
+      "Baseline: CIS benchmark or DISA STIG via Group Policy or template",
+      "Minimum roles and services; firewall on; patch first",
+      "LAPS, no shared admin passwords, separate admin accounts, MFA",
+      "Tiered administration: no domain admin logons on workstations",
+      "EDR, logging, backup, monitoring, documentation"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "sa-ops-pki",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Certificates and PKI basics",
+     "difficulty": "medium",
+     "text": "Explain digital certificates and why expired certificates cause outages.",
+     "answer": "A certificate binds a name to a public key and is signed by a certificate authority (CA), so others can trust it. A private key stays on the server and proves ownership, and the public key is in the certificate. Trust works as a chain: a server's certificate is signed by an intermediate CA that is signed by a root CA, and clients trust the root. Inside a company an Active Directory Certificate Services CA often issues certificates, and Group Policy can auto-enroll computers; for public sites a public CA is used. Certificates expire on purpose, and services such as websites, RDP, LDAPS, Exchange, VPNs and Wi-Fi authentication fail or show warnings the moment one lapses, so I track expiry dates in monitoring and renew early. Common errors are name mismatch (the name used is not in the certificate's subject alternative names), an untrusted issuer and a missing intermediate. certlm.msc and Get-ChildItem Cert:\\LocalMachine\\My show what is installed.",
+     "keyPoints": [
+      "Certificate = name bound to a public key, signed by a CA",
+      "Chain: root CA, intermediate CA, server certificate",
+      "Private key stays on the server",
+      "Expiry causes outages; monitor and renew early",
+      "Typical errors: name mismatch, untrusted issuer, missing intermediate"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "sa-ops-process",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Tickets, escalation and change management",
+     "difficulty": "easy",
+     "text": "How do you prioritize tickets, decide when to escalate and handle changes to production systems?",
+     "answer": "I prioritize by impact (how many people and how important a service) and urgency (how fast it must be fixed), so a server outage for the company ranks above a single user's printer. Priorities map to response targets in the service level agreement. I work the ticket at my tier, record what I tried and found, and escalate when it is beyond my access or skill, when the target is at risk or when the impact grows, handing over the full notes so nobody starts again. Planned changes follow change management: a request describing what and why, a risk assessment, a test, an approval, a maintenance window, a rollback plan and a review afterward. An emergency change to fix an outage is done fast but still documented. Good documentation and clear communication to the affected users are part of the job.",
+     "keyPoints": [
+      "Priority = impact plus urgency, tied to SLA targets",
+      "Document what you tried; escalate with full notes",
+      "Escalate when out of access or skill, SLA at risk, or impact grows",
+      "Change: request, risk, test, approval, window, rollback, review",
+      "Emergency changes are fast but documented"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "sa-ops-snapshot",
+     "kind": "mc",
+     "area": "operations",
+     "topic": "Snapshots versus backups",
+     "difficulty": "medium",
+     "text": "Why is a virtual machine snapshot (checkpoint) not a backup?",
+     "options": [
+      {
+       "id": "A",
+       "text": "It always deletes the VM's memory contents"
+      },
+      {
+       "id": "B",
+       "text": "It is encrypted and cannot be restored"
+      },
+      {
+       "id": "C",
+       "text": "It cannot be created while the VM is running"
+      },
+      {
+       "id": "D",
+       "text": "It depends on the original disk and storage, so losing that storage loses both, and long-lived snapshots slow the VM and grow"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "A snapshot records a point in time as a set of changes layered on the original virtual disk, so it is stored in the same place and depends on the original files. If the datastore fails or is deleted, the VM and its snapshot go together. Snapshots also grow as the VM changes, slow disk performance when kept for long, and can cause problems with database and domain controller VMs when reverted. They are useful for a short safety net before a risky change (a patch or an upgrade), which you delete afterward. A real backup is a separate copy on different storage that can be restored independently.",
+     "optionNotes": {
+      "A": "Memory can be included or not, and that is not the reason.",
+      "B": "Snapshots are not necessarily encrypted, and they can be restored.",
+      "C": "Snapshots can be taken while the VM is running.",
+      "D": "Correct: same storage dependency, plus growth and slowdown."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "sysadmin-essentials",
+   "id": "sa-linux",
+   "title": "9. Linux basics",
+   "description": "Directory layout, permissions, finding resource use, services and logs, users and sudo, packages and SSH.",
+   "questions": [
+    {
+     "id": "sa-linux-dirs",
+     "kind": "mc",
+     "area": "linux",
+     "topic": "Linux directory layout",
+     "difficulty": "easy",
+     "text": "On a typical Linux system, where do system-wide configuration files usually live?",
+     "options": [
+      {
+       "id": "A",
+       "text": "/etc"
+      },
+      {
+       "id": "B",
+       "text": "/usr/bin"
+      },
+      {
+       "id": "C",
+       "text": "/tmp"
+      },
+      {
+       "id": "D",
+       "text": "/var"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "/etc holds system-wide configuration files (for example /etc/ssh/sshd_config and /etc/passwd). /var holds variable data such as logs (/var/log), mail spools and caches. /usr holds installed programs and libraries (/usr/bin), /bin and /sbin hold essential commands, /home holds users' files, /tmp holds temporary files, /root is the root user's home, /dev holds device files and /proc exposes live kernel and process information.",
+     "optionNotes": {
+      "A": "Correct: /etc is for configuration.",
+      "B": "/usr/bin holds programs.",
+      "C": "/tmp is for temporary files and is often cleared.",
+      "D": "/var is for variable data such as logs, not configuration."
+     }
+    },
+    {
+     "id": "sa-linux-chmod",
+     "kind": "mc",
+     "area": "linux",
+     "topic": "File permissions",
+     "difficulty": "easy",
+     "text": "What permissions does \"chmod 755 script.sh\" set?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Owner: read, write, execute; group and others: read and execute"
+      },
+      {
+       "id": "B",
+       "text": "Owner: read and execute; group and others: read, write, execute"
+      },
+      {
+       "id": "C",
+       "text": "Everyone: read, write and execute"
+      },
+      {
+       "id": "D",
+       "text": "Owner: read and write; group and others: read only"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "Permissions are three digits for owner, group and others. Read is 4, write is 2 and execute is 1, added together: 7 = rwx, 5 = r-x, 6 = rw-, 4 = r--. So 755 is rwxr-xr-x: the owner can read, write and run it, everyone else can read and run it. chmod 777 would give everyone everything and is rarely right. chown user:group file changes the owner and group, and ls -l shows the permissions. Directories need execute permission to be entered.",
+     "optionNotes": {
+      "A": "Correct: 7 for the owner (rwx), 5 for group and others (r-x).",
+      "B": "That reverses the digits; the first digit is the owner.",
+      "C": "That would be 777.",
+      "D": "That would be 644, the usual setting for a plain file."
+     }
+    },
+    {
+     "id": "sa-linux-resources",
+     "kind": "recall",
+     "area": "linux",
+     "topic": "Finding what is using resources",
+     "difficulty": "medium",
+     "text": "A Linux server is slow. How do you see what is using the CPU, memory and disk?",
+     "answer": "I start with top (or htop if installed) to see the load average, CPU use, memory and swap and the busiest processes; a load average that is much higher than the number of CPU cores means processes are waiting. free -h shows memory and swap, and heavy swapping means memory pressure; ps aux --sort=-%mem | head lists the biggest memory users. For disks, df -h shows free space by file system (df -i shows inodes, which can run out even when space is free), and du -sh /var/* | sort -h finds which directory grew. iostat or iotop shows disk activity and which process causes it. For network, ss -tulpn shows listening ports with the process. If a process was killed, dmesg or the system log shows the out-of-memory killer. Then I decide: tune, restart, fix the cause or add resources.",
+     "keyPoints": [
+      "top or htop: load average, CPU, memory, processes",
+      "free -h and ps for memory; heavy swap means pressure",
+      "df -h for space, df -i for inodes, du to find what grew",
+      "iostat or iotop for disk activity; ss for network",
+      "Check logs for the out-of-memory killer"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The disk shows 100 percent full, but you cannot find big files. What else can it be?",
+       "keyPoints": [
+        "Inodes exhausted (df -i), many tiny files",
+        "A deleted file still held open by a running process (lsof +L1)",
+        "A mount hiding files underneath"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sa-linux-systemd",
+     "kind": "recall",
+     "area": "linux",
+     "topic": "Services and logs",
+     "difficulty": "medium",
+     "text": "How do you manage services and read logs on a modern Linux server?",
+     "answer": "Most distributions use systemd. systemctl status nginx shows whether a service is running and its latest log lines, and systemctl start, stop, restart, reload, enable and disable control it (enable makes it start at boot). systemctl list-units --failed lists services that failed. Unit files live in /etc/systemd/system, and you run systemctl daemon-reload after editing one. journalctl reads the journal: journalctl -u nginx -f follows one service's log, and --since \"1 hour ago\" or -p err narrows it down. Traditional text logs are in /var/log: messages or syslog for general events, auth.log or secure for logins and sudo, and application logs in their own folders. I check the status and the logs before restarting, so I find the cause as well as the symptom.",
+     "keyPoints": [
+      "systemctl status, start, stop, restart, enable, disable",
+      "systemctl list-units --failed",
+      "journalctl -u <service> -f, --since, -p err",
+      "/var/log: messages or syslog, auth.log or secure",
+      "daemon-reload after editing unit files"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "sa-linux-users",
+     "kind": "recall",
+     "area": "linux",
+     "topic": "Users, groups and sudo",
+     "difficulty": "medium",
+     "text": "How do you manage users, groups and administrator rights on Linux?",
+     "answer": "Accounts are in /etc/passwd, password hashes in /etc/shadow (readable only by root) and groups in /etc/group. useradd or adduser creates a user, usermod changes one (usermod -aG group user adds a supplementary group without removing the others), passwd sets a password, userdel removes it and chage manages password aging. usermod -L or passwd -l locks an account. For administrator rights I avoid logging in as root: I give people sudo through the sudo or wheel group or an entry edited with visudo, which checks the syntax, and I log what they do. id shows a user's groups. For SSH I disable direct root login and use keys. In a company, Linux servers are often joined to Active Directory with SSSD and realmd so people use their domain accounts.",
+     "keyPoints": [
+      "/etc/passwd, /etc/shadow, /etc/group",
+      "useradd, usermod -aG, passwd, userdel, chage, usermod -L",
+      "Use sudo (sudo or wheel group, visudo) instead of root logins",
+      "id shows groups",
+      "Join to AD with SSSD and realmd where needed"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "sa-linux-packages",
+     "kind": "recall",
+     "area": "linux",
+     "topic": "Installing and updating software",
+     "difficulty": "easy",
+     "text": "How do you install and update software on Linux?",
+     "answer": "With the distribution's package manager, which installs from signed repositories and resolves dependencies. On Debian and Ubuntu it is apt: apt update refreshes the package lists, apt upgrade installs available updates and apt install name installs a package; dpkg -l lists what is installed. On Red Hat, Rocky, Alma and Fedora it is dnf (yum on older systems): dnf check-update, dnf upgrade, dnf install name, and rpm -qa lists packages. Repositories are configured under /etc/apt/sources.list.d or /etc/yum.repos.d. I install security updates on a regular schedule after testing, reboot when a kernel or core library changed, and use unattended-upgrades or dnf-automatic for routine security patches where that is allowed. I avoid downloading random binaries or piping scripts into a shell without checking them.",
+     "keyPoints": [
+      "apt (Debian, Ubuntu) and dnf or yum (Red Hat family)",
+      "update refreshes lists; upgrade installs newer versions",
+      "Signed repositories; configured under /etc",
+      "Reboot after kernel or core library updates",
+      "Automatic security updates where allowed; avoid unvetted downloads"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    },
+    {
+     "id": "sa-linux-ssh",
+     "kind": "recall",
+     "area": "linux",
+     "topic": "SSH and key-based login",
+     "difficulty": "medium",
+     "text": "How does SSH work, and how do you set up and secure key-based login?",
+     "answer": "SSH (port 22 by default) gives an encrypted remote shell and file transfer (scp and sftp). With key-based login you create a key pair with ssh-keygen; the private key stays on your computer, protected by a passphrase and with permissions of 600, and you copy the public key to the server with ssh-copy-id, which adds it to ~/.ssh/authorized_keys. The server then authenticates you without a password. To harden the server I edit /etc/ssh/sshd_config: PasswordAuthentication no, PermitRootLogin no and optionally AllowUsers, then restart the sshd service, keeping a second session open while testing so I cannot lock myself out. Tools such as fail2ban can block repeated failures, and a firewall limits who can reach the port. If a login fails, ssh -v shows why, and the usual causes are wrong permissions on ~/.ssh (700) or authorized_keys (600), a closed firewall port, the service not running or SELinux contexts.",
+     "keyPoints": [
+      "ssh-keygen, ssh-copy-id, ~/.ssh/authorized_keys",
+      "Private key protected; permissions 600; ~/.ssh 700",
+      "sshd_config: PasswordAuthentication no, PermitRootLogin no",
+      "Keep a second session open while testing changes",
+      "Troubleshoot with ssh -v; check permissions, firewall, service"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "sysadmin-essentials",
+   "id": "sa-troubleshooting",
+   "title": "10. Troubleshooting walkthroughs",
+   "description": "Say your steps, reveal the checklist, tick what you named.",
+   "questions": [
+    {
+     "id": "sa-tr-login",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "User cannot log in",
+     "difficulty": "easy",
+     "text": "A user says they cannot log in to their computer. Say your steps.",
+     "steps": [
+      "Get the exact message and the scope: one user or many, one computer or all, in the office or remote, and what changed (password reset, new device, travel)",
+      "Check the basics: caps lock, keyboard language, correct domain and username format",
+      "Look at the account in AD (Get-ADUser with LockedOut, Enabled, PasswordExpired and AccountExpirationDate), and the logon hours; unlock or reset as needed and make sure it is the right person asking",
+      "Try the user on another computer, and another user on this computer, to separate an account problem from a machine problem",
+      "If the message says the domain cannot be contacted: check the cable or Wi-Fi, DNS settings, time (Kerberos skew over five minutes) and that a domain controller is reachable",
+      "If it says the trust relationship between this workstation and the domain failed: test the secure channel (Test-ComputerSecureChannel), reset it or rejoin the computer",
+      "Read the events: 4625 on the computer or DC for the failure reason, 4740 for a lockout; for cloud sign-ins use the Entra sign-in logs and Conditional Access results",
+      "Confirm the user can log in, explain what happened, and record it in the ticket"
+     ],
+     "answer": "Scope first, then separate account, machine and network causes: locked or expired account, wrong password, DNS or time, broken secure channel, or a Conditional Access block."
+    },
+    {
+     "id": "sa-tr-gpo",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "GPO not applying",
+     "difficulty": "medium",
+     "text": "A Group Policy setting is not applying to some computers. How do you track it down?",
+     "steps": [
+      "Identify exactly which setting, which GPO and which computers or users are affected, and whether it ever worked",
+      "On an affected computer run gpresult /r (or /h report.html) as the user, and check whether the GPO is listed as applied or denied and why",
+      "Run gpupdate /force, then restart or log off and on again, because some settings only apply at startup or logon",
+      "Check scope: is the GPO linked to the right OU, the link enabled, and is the computer or user object actually in that OU (not just the group)?",
+      "Check security filtering and permissions (Read and Apply), WMI filters, Block Inheritance, Enforced links and loopback settings",
+      "Look for conflicts: another GPO with higher precedence setting the same thing, or a user setting placed in the computer configuration or the opposite",
+      "Check infrastructure: can the client reach a domain controller and DNS, and does the GPO version match on all DCs (replication of SYSVOL)?",
+      "Read the Group Policy operational event log for errors, fix the cause and recheck with gpresult"
+     ],
+     "answer": "gpresult tells you what applied and what was denied; then check scope, filtering, precedence and the infrastructure underneath."
+    },
+    {
+     "id": "sa-tr-slow",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Slow logon or slow server",
+     "difficulty": "medium",
+     "text": "Users say that logging in is slow and a server feels sluggish. How do you approach it?",
+     "steps": [
+      "Define slow: who, which servers or apps, since when, all day or at peak times, and what changed (patches, new software, more users)",
+      "For slow logons: check which domain controller the client uses (echo %logonserver%) and whether it is in the right site; check DNS responses",
+      "Check Group Policy processing time and logon scripts (the Group Policy operational log shows how long each part took), mapped drives to servers that no longer exist and large profiles or redirected folders",
+      "For a slow server: open Task Manager or Resource Monitor and Performance Monitor and look at CPU, memory (and paging), disk queue and latency, and network",
+      "Identify the process or the job causing it: backup, antivirus scan, a runaway service, a database query",
+      "On a virtual machine also check the host for contention and storage latency",
+      "Compare with the baseline and recent changes; fix the cause (stop or reschedule the job, repair, add resources) and verify with the same measurements",
+      "Add monitoring or an alert so you see it earlier next time"
+     ],
+     "answer": "Measure before changing anything: split the problem into logon path (DC, DNS, GPO, scripts) and server resources (CPU, memory, disk, network), find the first bottleneck and fix that."
+    },
+    {
+     "id": "sa-tr-bounce",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Email bounced",
+     "difficulty": "medium",
+     "text": "A user's email to a customer came back with a non-delivery report. What do you do?",
+     "steps": [
+      "Get the full NDR text: the status code (for example 5.1.1, 5.2.2, 5.7.1), the reporting server and the recipient address",
+      "Read the code: 5.1.1 means the recipient address does not exist (often a typo or an outdated autocomplete entry); 5.2.2 means the recipient's mailbox is full; 5.7.1 means the message was refused for policy reasons (not authorized, blocked sender, relay denied, failed authentication); a 4.x.x code is temporary and the server keeps retrying",
+      "Check the address for typos and have the user send a new message without the old autocomplete entry",
+      "If it is a policy block: check that our domain's SPF, DKIM and DMARC are correct and that our sending IP or domain is not on a block list",
+      "Run a message trace to see which hop returned the error and whether our mail flow rules or connectors changed the message",
+      "If the recipient's side is blocking us, give the customer's administrator the details (time, addresses, message ID) so they can allow it",
+      "Resend, confirm delivery with the user and document the cause"
+     ],
+     "answer": "The status code tells you whose problem it is: 5.1.1 bad address, 5.2.2 full mailbox, 5.7.1 policy or authentication; check our DNS records and trace the message."
+    },
+    {
+     "id": "sa-tr-replication",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "DC replication failing",
+     "difficulty": "hard",
+     "text": "You suspect Active Directory replication is failing between domain controllers. What do you check?",
+     "steps": [
+      "Confirm the symptom: a change made on one DC (a new user, a password reset) does not show on another, or replication events in the Directory Service log (for example 1925 or 2042)",
+      "Run repadmin /replsummary for the overall picture and repadmin /showrepl for the failing partner, error code and last success time",
+      "Run dcdiag (and dcdiag /test:dns) on the affected DC to check DNS, connectivity and services",
+      "Check the network between the DCs: ping and name resolution, firewall ports (RPC, LDAP, Kerberos, SMB), and that the site link and subnets are correct",
+      "Check DNS: the DC's SRV and CNAME records exist, the DC points to a correct DNS server, and there are no stale entries",
+      "Check time sync and that the failing DC has not been offline longer than the tombstone lifetime (event 2042 means too long since last replication; do not just force it)",
+      "Also check disk space, the Netlogon and DFS Replication services and the SYSVOL state",
+      "Fix the cause, run repadmin /syncall, confirm repadmin /replsummary is clean and document the cause"
+     ],
+     "answer": "Use repadmin and dcdiag to find which link fails and the error code, then check DNS, network ports, time and how long the DC has been disconnected."
+    },
+    {
+     "id": "sa-tr-dns",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Name resolution failing",
+     "difficulty": "medium",
+     "text": "A computer can reach a server by IP address but not by name. How do you troubleshoot it?",
+     "steps": [
+      "Confirm: ping the IP (works), ping the name (fails); check whether other computers have the same problem",
+      "ipconfig /all on the client: which DNS servers does it use, and are they the right internal ones (not a public resolver) and the right DNS suffix?",
+      "nslookup or Resolve-DnsName for the name, then again against a specific server, to see which DNS server does not answer or answers wrongly",
+      "Check that the DNS server is up and the DNS Server service is running, and that the record exists in the right zone (and is not stale or duplicated)",
+      "For external names check forwarders or root hints, and for internal ones check the zone and replication",
+      "Clear caches: ipconfig /flushdns on the client, and check the hosts file for an old entry",
+      "Check what DHCP hands out as DNS servers and suffix; fix the option and renew the lease",
+      "Verify with nslookup and the application, and document the cause"
+     ],
+     "answer": "Prove it is DNS, find which server the client asks and what it answers, then fix the record, forwarder, DHCP option or cache."
+    },
+    {
+     "id": "sa-tr-disk",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Disk full or server unresponsive",
+     "difficulty": "medium",
+     "text": "A server is nearly out of disk space and responding slowly or not at all. What do you do?",
+     "steps": [
+      "Get in through the console, remote management or the hypervisor if remote desktop does not respond; note the symptoms and do not reboot yet if you can avoid it",
+      "Check which drive is full (Get-PSDrive, df -h) and what grew: use a tool such as TreeSize or WinDirStat, or du on Linux; common causes are logs, database or transaction logs, temporary files, shadow copies, old backups or installers",
+      "Free space safely first: archive or delete old logs and temporary files, empty the recycle bin, clean up with the supported tools (do not delete system folders by hand)",
+      "If more space is needed, extend the virtual disk or volume, or move data, with a change record",
+      "If CPU or memory is the problem, find the process (Task Manager, top), then decide to restart the service, fix or stop the job",
+      "Check event logs or system logs for errors, and confirm backups and services are running again",
+      "Find the root cause (a log that never rotates, a failing backup job, a leak) and fix it",
+      "Add monitoring and alerts (for example at 80 and 90 percent) and plan capacity"
+     ],
+     "answer": "Get access, find what grew, free space safely, then fix the root cause and add an alert so it does not surprise you again."
+    },
+    {
+     "id": "sa-tr-share",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Share access denied",
+     "difficulty": "medium",
+     "text": "A user gets \"Access denied\" on a network file share. How do you find the cause?",
+     "steps": [
+      "Get the exact message, path, and what the user is trying to do (open, change, delete), and whether it ever worked or others have access",
+      "Check that the path is correct and reachable: Test-NetConnection to the server on port 445, the DFS path and the name resolving to the right server",
+      "Check the user's group membership; if they were just added to a group, they need to log off and on again (or restart) to get a new access token",
+      "Check both permission layers: share permissions and NTFS permissions; the most restrictive wins; look for an explicit Deny",
+      "Use the Effective Access tab (Advanced Security Settings) to see what the user really gets, and check whether inheritance was broken on a subfolder",
+      "Check for stale cached credentials or a different account in use (net use, Credential Manager) and for a locked or expired account",
+      "Fix the permission through the right group (not by adding the user directly), have the user test it and record the change and who approved it"
+     ],
+     "answer": "Verify the path, then the user's token and groups, then both permission layers using Effective Access; fix it through groups and get approval for access changes."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "azure-essentials",
+   "id": "az-fundamentals",
+   "title": "1. Azure fundamentals",
+   "description": "Tenant, management groups, subscriptions and resource groups, regions and availability zones, shared responsibility, Azure Resource Manager, tools, locks and cost control.",
+   "questions": [
+    {
+     "id": "az-fund-hierarchy",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "Tenant, management groups, subscriptions, resource groups",
+     "difficulty": "easy",
+     "text": "Explain how Azure resources are organized, from the top down.",
+     "answer": "At the top is the Microsoft Entra tenant, which holds the identities. Under it, management groups let you organize many subscriptions and apply policy and role assignments to all of them at once. A subscription is the billing boundary and also an access and scale boundary: costs are reported per subscription, and each has its own limits and quotas. Inside a subscription, a resource group is a logical container for resources that share a lifecycle, such as everything for one application. Resources live in exactly one resource group. Azure Policy and role-based access control (RBAC) assignments, tags and locks are inherited downward, so a role granted at a management group applies to every subscription, resource group and resource below it. A common layout is separate subscriptions for production and non-production, with resource groups per application or per environment.",
+     "keyPoints": [
+      "Tenant (identities), management groups, subscriptions, resource groups, resources",
+      "Subscription = billing, access and scale boundary",
+      "Resource group = lifecycle container; a resource is in exactly one",
+      "Policy, RBAC, tags and locks are inherited downward",
+      "Typical: separate prod and non-prod subscriptions"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why use more than one subscription?",
+       "keyPoints": [
+        "Separate billing and ownership (production, development, teams)",
+        "Separate quotas and limits, and a stronger boundary for access",
+        "Management groups apply the same policy across all of them"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-fund-regions",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "Regions, availability zones and SLAs",
+     "difficulty": "medium",
+     "text": "What are regions and availability zones, and how do they relate to availability?",
+     "answer": "A region is a set of datacenters connected by a low-latency network in one geographic area, such as East US or West Europe. Many regions have availability zones: three or more physically separate locations inside the region, each with its own power, cooling and networking. Placing copies of a workload in different zones protects against the loss of one datacenter. Many regions are paired with another region in the same geography for disaster recovery planning, and planned platform updates are staggered across a pair. The virtual machine SLA grows with the design: a single VM with premium disks is 99.9 percent, two or more VMs in an availability set are 99.95 percent, and two or more VMs spread across availability zones are 99.99 percent. An availability set spreads VMs across fault domains (separate racks, power and network) and update domains (so maintenance does not take all VMs at once) inside one datacenter, so it does not protect against a whole datacenter failing. For a region-wide failure you need a second region and a replication plan.",
+     "keyPoints": [
+      "Region = datacenters in one area; zones = separate locations in a region",
+      "Zones protect against a datacenter loss; a second region protects against a region loss",
+      "SLA: single VM with premium disks 99.9, availability set 99.95, zones 99.99 percent",
+      "Availability set = fault and update domains in one datacenter",
+      "Region pairs: disaster recovery planning and staggered updates"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Which would you use for a customer-facing web tier?",
+       "keyPoints": [
+        "Two or more VMs (or a scale set) across availability zones behind a load balancer",
+        "A second region with failover if the business needs region-level recovery"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-fund-shared",
+     "kind": "mc",
+     "area": "fundamentals",
+     "topic": "Shared responsibility",
+     "difficulty": "easy",
+     "text": "You run a Windows virtual machine in Azure (infrastructure as a service). Who is responsible for installing operating system patches on it?",
+     "options": [
+      {
+       "id": "A",
+       "text": "You, the customer"
+      },
+      {
+       "id": "B",
+       "text": "Microsoft, but only for security updates"
+      },
+      {
+       "id": "C",
+       "text": "The subscription owner can assign this to Microsoft in the portal for free"
+      },
+      {
+       "id": "D",
+       "text": "Microsoft, because it owns the datacenter"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "In the shared responsibility model, Microsoft is always responsible for the physical datacenter, hardware and the host and network fabric. For IaaS you are responsible for the guest operating system (patching, configuration, antivirus), the applications and data, and the access you grant. For platform services (PaaS) such as App Service, Microsoft also patches the operating system and runtime, and for software as a service the provider covers almost everything except your data and who can access it. Identity and access, and your data, are always the customer's responsibility. You can automate guest patching with Azure Update Manager.",
+     "optionNotes": {
+      "A": "Correct: for IaaS the guest operating system is yours to patch (Update Manager can automate it).",
+      "B": "Microsoft does not patch your guest operating system, security updates included.",
+      "C": "There is no such option; guest patching stays with the customer.",
+      "D": "Microsoft owns the physical layer, not the guest operating system."
+     }
+    },
+    {
+     "id": "az-fund-arm",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "Azure Resource Manager",
+     "difficulty": "medium",
+     "text": "What is Azure Resource Manager, and why does it matter?",
+     "answer": "Azure Resource Manager (ARM) is the management layer that every request to create, update or delete a resource goes through, whether it comes from the portal, the Azure CLI, PowerShell, an SDK or a template. Because every tool uses the same API, authentication, role-based access control, Azure Policy, tags and locks apply the same way everywhere. ARM also makes declarative deployment possible: you describe the resources you want in an ARM template or a Bicep file and ARM creates them, in dependency order and in parallel where it can. Each type of resource comes from a resource provider, such as Microsoft.Compute or Microsoft.Storage, and a subscription must have a provider registered before it can create those resources, which is a common cause of a first-time deployment failing.",
+     "keyPoints": [
+      "One management layer for the portal, CLI, PowerShell, SDKs and templates",
+      "RBAC, policy, tags and locks apply consistently",
+      "Declarative templates (ARM JSON, Bicep) deploy in dependency order",
+      "Resource providers (Microsoft.Compute, Microsoft.Storage) must be registered",
+      "Activity log records the operations"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A deployment fails saying a resource provider is not registered. What do you do?",
+       "keyPoints": [
+        "Register the provider on the subscription (portal, az provider register, or Register-AzResourceProvider)",
+        "Needs a role that can register providers at the subscription (Contributor or Owner)"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-fund-tools",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "Portal, CLI, PowerShell and templates",
+     "difficulty": "easy",
+     "text": "How do you manage Azure: portal, CLI, PowerShell or templates? When do you use each?",
+     "answer": "They all call the same Azure Resource Manager API, so the choice is about repeatability. The portal is good for exploring, learning a service and one-off checks. The Azure CLI (az) and Azure PowerShell (the Az module) are for scripting repeatable tasks; both run on Windows, Linux and macOS and in Azure Cloud Shell, a browser-based shell with the tools already signed in. The CLI returns JSON that you filter with a JMESPath --query; PowerShell returns objects you work with in the pipeline, which suits people who already use PowerShell on Windows. For anything you build more than once, such as a network or a standard virtual machine, use infrastructure as code: Bicep or ARM templates, or Terraform, kept in source control, so environments are identical, changes are reviewed and a rebuild is a deployment, not a memory test. Clicking in the portal for production changes leaves no record and cannot be repeated reliably.",
+     "keyPoints": [
+      "All use the same ARM API",
+      "Portal: explore and one-off checks",
+      "CLI (az) and Az PowerShell: scripts; Cloud Shell has them ready",
+      "Bicep, ARM or Terraform for anything repeatable, in source control",
+      "Avoid undocumented portal changes in production"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Give a CLI and a PowerShell example of listing virtual machines.",
+       "keyPoints": [
+        "az vm list --output table",
+        "Get-AzVM (objects, so you can pipe to Where-Object or Select-Object)"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-fund-locks",
+     "kind": "mc",
+     "area": "fundamentals",
+     "topic": "Resource locks",
+     "difficulty": "medium",
+     "text": "A resource group has a CanNotDelete lock. A user with the Owner role tries to delete a virtual machine in that resource group. What happens?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The deletion succeeds because Owner overrides locks"
+      },
+      {
+       "id": "B",
+       "text": "The deletion is blocked, because the lock is inherited by the resources in the group and applies to every role"
+      },
+      {
+       "id": "C",
+       "text": "Only the VM's disks are deleted"
+      },
+      {
+       "id": "D",
+       "text": "The deletion succeeds but the VM goes to a recycle bin for 30 days"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "A resource lock overrides permissions: it applies to all users and roles, including Owner. A lock set on a resource group (or subscription) is inherited by every resource inside it. CanNotDelete lets authorized users read and modify a resource but not delete it; ReadOnly allows reading only, which can cause surprises (for example, it can block listing storage keys or starting a VM). To delete the VM you must first remove the lock, which needs permission on Microsoft.Authorization/locks (Owner and User Access Administrator have it), and that leaves a visible step and an audit entry. Locks protect against accidents, they are not a security boundary against a determined administrator.",
+     "optionNotes": {
+      "A": "Locks apply to every role, Owner included.",
+      "B": "Correct: the lock is inherited and blocks deletion until it is removed.",
+      "C": "The lock blocks the deletion of the VM as a whole; nothing is partly deleted.",
+      "D": "Azure has no general recycle bin for deleted VMs."
+     }
+    },
+    {
+     "id": "az-fund-cost",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "Controlling Azure cost",
+     "difficulty": "medium",
+     "text": "A team's Azure bill is higher than planned. How do you control cost?",
+     "answer": "Start with visibility: Microsoft Cost Management shows spending by subscription, resource group, resource and tag, and lets you set budgets with alerts so overspending is flagged early. Tag resources with owner, application and environment so costs can be assigned. Then cut waste: Azure Advisor flags underused virtual machines to resize or shut down, and you can look for orphaned resources such as unattached disks and unused public IP addresses. Turn off development and test machines outside working hours (auto-shutdown or an automation schedule); remember that a stopped-and-deallocated VM stops compute charges but its disks still cost. For steady workloads, commit: reservations (one or three years for a specific size) or a savings plan for compute save a lot over pay-as-you-go, and Azure Hybrid Benefit lets you use existing Windows Server and SQL Server licenses with Software Assurance. Spot VMs are cheap for work that can be interrupted. Finally, choose the right size and tier, and review monthly.",
+     "keyPoints": [
+      "Cost Management: analyze by tag, group, resource; budgets and alerts",
+      "Tags for ownership and chargeback",
+      "Advisor: right-size, shut down idle; delete orphaned disks and IPs",
+      "Auto-shutdown for dev and test; deallocated VMs still pay for disks",
+      "Reservations, savings plans, Hybrid Benefit, Spot for the right workloads"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Does stopping a VM from inside Windows stop the charges?",
+       "keyPoints": [
+        "No. Only stop (deallocate) in Azure releases the compute, so the compute charge stops",
+        "Disks, and static public IPs, still cost money"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "azure-essentials",
+   "id": "az-identity",
+   "title": "2. Identity and access",
+   "description": "Tenant and subscription, Azure RBAC versus Entra roles, how role assignments work, managed identities, Conditional Access, Privileged Identity Management and least privilege.",
+   "questions": [
+    {
+     "id": "az-id-tenant-sub",
+     "kind": "recall",
+     "area": "identity",
+     "topic": "Tenant and subscription",
+     "difficulty": "easy",
+     "text": "What is the relationship between a Microsoft Entra tenant and an Azure subscription?",
+     "answer": "A tenant is a dedicated instance of Microsoft Entra ID that holds the organization's users, groups, applications and devices. A subscription is a container for Azure resources and billing, and it trusts exactly one tenant to authenticate the people who use it. One tenant can have many subscriptions, but a subscription belongs to only one tenant. You can move a subscription to a different tenant, but its Azure role assignments, and some resources that depend on the old tenant, such as managed identities and Key Vault access policies, are lost or need to be redone. Microsoft 365 uses the same tenant, so the same identities can sign in to Microsoft 365 and Azure.",
+     "keyPoints": [
+      "Tenant = identities (Entra ID); subscription = resources and billing",
+      "One tenant, many subscriptions; each subscription trusts one tenant",
+      "Moving a subscription to another tenant drops role assignments",
+      "The same tenant serves Microsoft 365 and Azure"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What happens to the resources if the tenant's users are deleted?",
+       "keyPoints": [
+        "The resources keep running, but nobody can manage them without another account holding a role",
+        "Keep at least two owners and an emergency (break-glass) account"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-id-rbac-vs-entra",
+     "kind": "mc",
+     "area": "identity",
+     "topic": "Azure RBAC versus Entra roles",
+     "difficulty": "medium",
+     "text": "Which statement about Azure role-based access control (Azure RBAC) and Microsoft Entra roles is correct?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Azure RBAC roles apply to the whole tenant and cannot be scoped to a resource group"
+      },
+      {
+       "id": "B",
+       "text": "They are the same system, so a Global Administrator can always manage every Azure resource"
+      },
+      {
+       "id": "C",
+       "text": "Azure RBAC roles control access to Azure resources at a scope, while Entra roles control the directory (users, groups, applications); they are managed separately"
+      },
+      {
+       "id": "D",
+       "text": "Entra roles control access to virtual machines and Azure RBAC controls user passwords"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "There are two role systems. Azure RBAC governs the Azure resources (virtual machines, storage accounts, networks) and is assigned at a scope: management group, subscription, resource group or resource, and it is inherited downward. Microsoft Entra roles (Global Administrator, User Administrator, and so on) govern the directory and Microsoft 365 administration. They are separate, with one bridge: a Global Administrator can turn on the setting \"Access management for Azure resources\" to give themselves the User Access Administrator role at the root scope, which is meant as an emergency step and is logged. Always assign roles at the smallest scope that works, to groups rather than individuals.",
+     "optionNotes": {
+      "A": "RBAC is scoped to management group, subscription, resource group or single resource.",
+      "B": "A Global Administrator has no Azure resource role by default (it can be elevated).",
+      "C": "Correct: Azure RBAC for resources at a scope, Entra roles for the directory.",
+      "D": "It is the other way round: Entra roles manage the directory, and RBAC manages Azure resources."
+     }
+    },
+    {
+     "id": "az-id-rbac",
+     "kind": "recall",
+     "area": "identity",
+     "topic": "How Azure RBAC works",
+     "difficulty": "medium",
+     "text": "Explain how Azure RBAC works and which built-in roles you should know.",
+     "answer": "A role assignment has three parts: who (a user, group, service principal or managed identity), a role definition (the set of allowed actions) and a scope (where it applies). Assignments are inherited downward, so a Reader role on a subscription applies to everything in it. The four basic built-in roles are Owner (full access including granting access to others), Contributor (create and manage everything but cannot grant access), Reader (view only) and User Access Administrator (manage who has access, nothing else). There are hundreds of more specific roles, such as Virtual Machine Contributor, Storage Blob Data Reader and Network Contributor, and you can create custom roles when none fits. Good practice is least privilege: assign to groups, use the narrowest scope and the most specific role, review assignments regularly, and use time-limited access for powerful roles. Note that management roles and data roles are different: Contributor on a storage account does not by itself allow reading its blobs with Entra authentication; Storage Blob Data Reader does.",
+     "keyPoints": [
+      "Assignment = who + role definition + scope",
+      "Inherited downward from management group to resource",
+      "Owner, Contributor (cannot grant access), Reader, User Access Administrator",
+      "Many specific built-in roles; custom roles if needed",
+      "Least privilege: groups, narrow scope, review; management plane and data plane roles differ"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A developer needs to restart VMs in one resource group only. What do you assign?",
+       "keyPoints": [
+        "Virtual Machine Contributor (or a custom role with start and restart only) at that resource group scope",
+        "Assign it to a group, not to the person"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-id-managed",
+     "kind": "recall",
+     "area": "identity",
+     "topic": "Managed identities and service principals",
+     "difficulty": "medium",
+     "text": "How should an application or script in Azure authenticate to other Azure services without storing a password in code?",
+     "answer": "Use a managed identity. It is an identity in Microsoft Entra ID that Azure creates and manages for a resource, such as a virtual machine, App Service, Function or Automation account. The platform rotates its credentials and the code never sees them: the app asks the local identity endpoint for a token and uses it to call a service such as Key Vault, Storage or SQL, after you grant the identity a role on that service. A system-assigned identity is tied to one resource and is deleted with it; a user-assigned identity is a separate resource that can be attached to several resources and survives them. When something outside Azure (a build pipeline, an on-premises script, a third-party tool) must authenticate, it uses a service principal, which is the identity of an app registration. Its client secrets and certificates must be stored safely, rotated and given expiry dates, so prefer workload identity federation (OIDC) for pipelines, which needs no stored credential at all.",
+     "keyPoints": [
+      "Managed identity: Azure-managed credentials, nothing in code",
+      "System-assigned: tied to one resource; user-assigned: reusable resource",
+      "Then grant it a role on the target service (RBAC)",
+      "Service principal for things outside Azure; secrets expire and must be rotated",
+      "Prefer federated credentials (OIDC) for pipelines"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A web app reads passwords from Key Vault. How do you set that up?",
+       "keyPoints": [
+        "Enable a managed identity on the app",
+        "Grant that identity read access to the vault's data (the Key Vault Secrets User role)",
+        "The app requests a token and calls Key Vault; no password in configuration"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-id-ca",
+     "kind": "recall",
+     "area": "identity",
+     "topic": "Conditional Access and MFA",
+     "difficulty": "medium",
+     "text": "How do you protect sign-ins to Azure and Microsoft 365 with MFA and Conditional Access?",
+     "answer": "Conditional Access is the policy engine of Microsoft Entra ID, and it needs Entra ID P1 or higher. A policy says: for these users and apps, under these conditions (location, device state, sign-in risk, client app), grant access only if these controls are met (require multifactor authentication, a compliant or hybrid-joined device, a password change, or block access). Typical baseline policies require MFA for all administrators and for access to the Azure management portals, require MFA for everyone, block legacy authentication, and block sign-ins from countries where you have no users. Tenants without P1 licenses can turn on security defaults, which enforce a basic set of protections. Before enforcing a policy, use report-only mode and the What If tool to see who it would affect, and always exclude at least two emergency access (break-glass) accounts, protected differently, so a policy mistake or an MFA outage cannot lock everyone out. Phishing-resistant methods (passkeys, FIDO2 keys, Windows Hello) are stronger than SMS codes.",
+     "keyPoints": [
+      "Conditional Access = if signals then controls; needs Entra ID P1",
+      "Baseline: MFA for admins and everyone, block legacy authentication",
+      "Security defaults for tenants without P1",
+      "Report-only mode and What If before enforcing",
+      "Exclude emergency access accounts; prefer phishing-resistant MFA"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why exclude break-glass accounts?",
+       "keyPoints": [
+        "A mistake in a policy or an MFA service problem could lock out every administrator",
+        "They are long, random passwords stored offline, monitored, and used only in an emergency"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-id-pim",
+     "kind": "recall",
+     "area": "identity",
+     "topic": "Privileged Identity Management",
+     "difficulty": "medium",
+     "text": "What is Privileged Identity Management, and why use it?",
+     "answer": "Privileged Identity Management (PIM) in Microsoft Entra provides just-in-time, time-limited and approved access to powerful roles, both Entra roles and Azure RBAC roles. People are made eligible for a role instead of holding it all the time. When they need it, they activate it for a set period (an hour or a few hours), give a reason, complete MFA and, for the most sensitive roles, wait for an approver. When the time ends the access is removed. PIM also keeps an audit history, sends alerts, and supports access reviews to remove roles that are no longer needed. It reduces standing privilege: if an administrator account is phished, the attacker does not get permanent Global Administrator or Owner rights. PIM needs Entra ID P2 or Microsoft Entra ID Governance licensing, so check the licensing when you plan it.",
+     "keyPoints": [
+      "Eligible instead of permanently assigned",
+      "Activate for a limited time, with MFA, reason and optional approval",
+      "Covers Entra roles and Azure RBAC roles",
+      "Audit history, alerts and access reviews",
+      "Needs Entra ID P2 or Governance licensing"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is standing privilege and why is it a risk?",
+       "keyPoints": [
+        "A permanent admin assignment that is available all the time",
+        "If that account is compromised the attacker gets full rights immediately"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-id-least-priv",
+     "kind": "mc",
+     "area": "identity",
+     "topic": "Granting least privilege",
+     "difficulty": "medium",
+     "text": "A contractor needs to read, but not change, the resources in one resource group for two weeks. What is the best way to give access?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Share the subscription owner's credentials and ask the contractor to be careful"
+      },
+      {
+       "id": "B",
+       "text": "Assign Global Administrator in Entra ID so they can see everything"
+      },
+      {
+       "id": "C",
+       "text": "Assign Contributor on the subscription, and remove it later"
+      },
+      {
+       "id": "D",
+       "text": "Assign Reader at the resource group scope to a group the contractor belongs to, with an end date if your tools allow it"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "Least privilege means the smallest role, at the smallest scope, for the shortest time. Reader on the single resource group matches the requirement, an assignment to a group keeps access easy to review and remove, and an end date (a time-bound assignment, or an eligible assignment through PIM or an access package) makes sure it does not stay forever. Contributor allows changes and a subscription scope is far too wide. Sharing credentials breaks accountability and cannot be audited per person. Global Administrator is a directory role with great power and has nothing to do with reading one resource group. For a person outside the organization, invite them as a guest user (Microsoft Entra B2B) so they use their own identity and MFA.",
+     "optionNotes": {
+      "A": "Shared credentials mean no accountability and no per-person audit.",
+      "B": "Global Administrator is a powerful directory role, the opposite of least privilege.",
+      "C": "Contributor can change things, and subscription scope is too broad.",
+      "D": "Correct: Reader, smallest scope, via a group, with an end date."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "azure-essentials",
+   "id": "az-compute",
+   "title": "3. Compute",
+   "description": "VM sizes, availability options, stopped versus deallocated, managed disks, scale sets, App Service, Functions and containers, and the Azure SQL options.",
+   "questions": [
+    {
+     "id": "az-vm-sizing",
+     "kind": "recall",
+     "area": "compute",
+     "topic": "Choosing a VM size",
+     "difficulty": "easy",
+     "text": "How do you choose a virtual machine size in Azure?",
+     "answer": "Sizes are grouped into families by purpose. General purpose (the D series) balances CPU and memory for most servers; the B series is burstable and cheap for light workloads that are idle most of the time; compute optimized (F) has more CPU per memory; memory optimized (E and M) suits databases and caches; storage optimized (L) suits high disk throughput; GPU sizes (N) suit graphics and machine learning. I start from what the workload needs (CPU, memory, disk IOPS and throughput, network), pick a family, then measure with Azure Monitor and adjust: Azure Advisor reports underused VMs that can move to a smaller size. Resizing is easy but restarts the VM, and the new size must be available on the hardware where the VM runs, so sometimes it has to be stopped and deallocated first. Check regional availability and quota (each subscription has vCPU limits per region and family) before a deployment, and check that the size supports premium storage (sizes with an s, such as the Ds series, do).",
+     "keyPoints": [
+      "Families: B burstable, D general, E and M memory, F compute, L storage, N GPU",
+      "Start from CPU, memory, disk and network needs; then measure and adjust",
+      "Advisor finds underused VMs to downsize",
+      "Resize restarts the VM; may need deallocate",
+      "Check quota and regional availability"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A deployment fails with a quota error. What do you do?",
+       "keyPoints": [
+        "Check usage and limits for that region and VM family",
+        "Request a quota increase, or use another size or region"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-vm-ha",
+     "kind": "mc",
+     "area": "compute",
+     "topic": "Availability options for VMs",
+     "difficulty": "medium",
+     "text": "A business application runs on two virtual machines in one region and must stay up if a whole datacenter fails. What should you use?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Spread the VMs across availability zones behind a load balancer"
+      },
+      {
+       "id": "B",
+       "text": "Use one larger VM with premium disks"
+      },
+      {
+       "id": "C",
+       "text": "Take a daily snapshot of each VM"
+      },
+      {
+       "id": "D",
+       "text": "Put both VMs in one availability set"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "An availability set spreads VMs across fault domains (racks, power and network) and update domains, but all of it is inside one datacenter, so it does not survive the loss of the datacenter. Availability zones are separate physical locations inside a region with independent power, cooling and networking, so VMs in different zones survive a datacenter failure, and the combined SLA is 99.99 percent. A load balancer (or Application Gateway) directs traffic only to healthy instances. A single larger VM is still a single point of failure (99.9 percent at best), and snapshots are for recovery, not for staying up. Zones are not available in every region, and for a region-wide outage you also need a second region.",
+     "optionNotes": {
+      "A": "Correct: zones plus a load balancer survive a datacenter loss.",
+      "B": "One VM is a single point of failure, however large.",
+      "C": "Snapshots help recovery but do nothing to keep the app running.",
+      "D": "An availability set stays inside one datacenter."
+     }
+    },
+    {
+     "id": "az-vm-billing",
+     "kind": "mc",
+     "area": "compute",
+     "topic": "Stopped versus deallocated",
+     "difficulty": "medium",
+     "text": "You shut down a Windows VM from inside the operating system (Start menu, Shut down). In the portal it shows \"Stopped\". What is true about billing?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Compute is still billed, because the VM still holds its reserved hardware; only a deallocated VM stops the compute charge"
+      },
+      {
+       "id": "B",
+       "text": "No charges of any kind continue"
+      },
+      {
+       "id": "C",
+       "text": "Only the operating system license is billed"
+      },
+      {
+       "id": "D",
+       "text": "The VM is deleted after 24 hours"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "If you shut a VM down from inside the guest, Azure keeps the compute reserved for you and the state is \"Stopped\", so compute is still charged. When you stop it from the portal, CLI or PowerShell, the VM is deallocated: the hardware is released, the state is \"Stopped (deallocated)\", and the compute charge stops. In both cases the disks still cost money, and a static public IP address is still billed; a dynamic IP address may change after deallocation. The same fact explains why auto-shutdown schedules deallocate the VM. Remember that deallocating releases the temporary disk contents, so keep nothing important there.",
+     "optionNotes": {
+      "A": "Correct: Stopped (not deallocated) still bills compute.",
+      "B": "Disks and static IPs keep billing even when the VM is deallocated.",
+      "C": "The license is not the only charge; the compute hardware is the main one.",
+      "D": "Azure does not delete stopped VMs on a timer."
+     }
+    },
+    {
+     "id": "az-vm-disks",
+     "kind": "recall",
+     "area": "compute",
+     "topic": "Managed disks and VM storage",
+     "difficulty": "medium",
+     "text": "Describe the types of disks in Azure and the three disks a VM can have.",
+     "answer": "A VM can have an operating system disk, optional data disks and a temporary disk. The temporary disk (D: on Windows, /dev/sdb on Linux) is local to the host and is lost when the VM is redeployed or deallocated, so it is only for paging and scratch data. OS and data disks are managed disks: Azure stores and replicates them for you, and you choose a type. Standard HDD is cheapest for infrequent access and backups; Standard SSD suits web servers and light workloads; Premium SSD is the usual choice for production and databases; Premium SSD v2 and Ultra Disk allow independently tuned IOPS and throughput for the most demanding workloads. All managed disks are encrypted at rest by default with platform-managed keys, and you can use customer-managed keys or encryption at host for more control. Snapshots and Azure Backup protect disks. Disks can use zone-redundant storage (ZRS) in some regions, and a VM can only get the single-VM SLA of 99.9 percent if all its disks are premium or ultra.",
+     "keyPoints": [
+      "OS disk, data disks and a temporary disk (lost on redeploy)",
+      "Standard HDD, Standard SSD, Premium SSD, Premium SSD v2, Ultra",
+      "Managed disks are encrypted at rest by default",
+      "Customer-managed keys or encryption at host for more control",
+      "Snapshots and Azure Backup for protection"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is stored on the temporary disk?",
+       "keyPoints": [
+        "The page file and scratch data only",
+        "Never anything you need to keep: it is lost on redeploy or deallocate"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-vm-vmss",
+     "kind": "recall",
+     "area": "compute",
+     "topic": "Virtual machine scale sets",
+     "difficulty": "medium",
+     "text": "What is a virtual machine scale set and when would you use one?",
+     "answer": "A virtual machine scale set (VMSS) manages a group of identical VMs as one resource. It can scale out and in automatically, based on metrics such as CPU or queue length, or on a schedule, and it replaces unhealthy instances. It is normally put behind a load balancer or Application Gateway, and with flexible orchestration the instances can be spread across availability zones and fault domains. It is the right tool for stateless tiers, such as web or worker servers, where more instances handle more load. The instances should be built from the same image (or a standard image with a configuration extension) and keep no state on the local disk, because they can be deleted at any time; data lives in a database, storage account or shared service. To roll out changes you update the image or model and apply an upgrade policy. It is not suited to a server that must keep unique state.",
+     "keyPoints": [
+      "Identical VMs managed as one resource",
+      "Autoscale on metrics or schedule; replaces unhealthy instances",
+      "Behind a load balancer; spread across zones",
+      "Instances are disposable: no local state",
+      "Update through the image or model and an upgrade policy"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you roll out a new version to a scale set?",
+       "keyPoints": [
+        "Build a new image or update the model",
+        "Roll the upgrade through the instances (manual, automatic or rolling), watching health"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-vm-paas",
+     "kind": "recall",
+     "area": "compute",
+     "topic": "IaaS versus platform services",
+     "difficulty": "medium",
+     "text": "When would you choose App Service, Azure Functions or containers instead of a virtual machine?",
+     "answer": "Virtual machines (IaaS) give full control of the operating system, which you need for legacy software, special drivers or custom configuration, but you patch and manage them. Platform services remove that work. Azure App Service hosts web apps and APIs: Microsoft patches the platform, and it provides scaling, deployment slots for safe releases and built-in authentication; apps share an App Service plan that sets the size and cost. Azure Functions runs small pieces of code in response to events (a timer, a queue message, an HTTP call) and can scale to zero on a consumption model. For containers, Azure Container Instances runs a single container quickly, Azure Container Apps runs microservices with automatic scaling without managing Kubernetes, and Azure Kubernetes Service (AKS) gives full Kubernetes for complex, large container platforms. A good rule: use the most managed option that fits the application, and fall back to VMs when it does not.",
+     "keyPoints": [
+      "VM = full control but you patch and manage it",
+      "App Service: managed web apps; slots, scaling; plan sets the cost",
+      "Functions: event-driven code, can scale to zero",
+      "Containers: ACI (simple), Container Apps (microservices), AKS (full Kubernetes)",
+      "Pick the most managed service that fits"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do deployment slots help?",
+       "keyPoints": [
+        "Deploy to a staging slot, test it, then swap into production with no downtime",
+        "Swap back to roll back quickly"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-vm-sql",
+     "kind": "mc",
+     "area": "compute",
+     "topic": "Azure SQL options",
+     "difficulty": "medium",
+     "text": "A company wants to move an on-premises SQL Server to Azure with minimal application changes, and the application uses SQL Server Agent jobs and queries across several databases. Which option fits best?",
+     "options": [
+      {
+       "id": "A",
+       "text": "An Azure Storage account with SQL files"
+      },
+      {
+       "id": "B",
+       "text": "Azure SQL Database (single database)"
+      },
+      {
+       "id": "C",
+       "text": "Azure SQL Managed Instance"
+      },
+      {
+       "id": "D",
+       "text": "Azure Table storage"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "Azure SQL Managed Instance is a managed service with nearly full SQL Server compatibility, including SQL Server Agent, cross-database queries and other instance-level features, so it is the usual lift-and-shift target when you want a platform service. Azure SQL Database is a managed database that is cheaper and simpler, but it does not support instance-level features such as SQL Server Agent or cross-database queries in the same way, so it fits new or modernized applications. SQL Server on an Azure VM gives full control and compatibility, but you manage the operating system and the patching and backups (a good choice when a feature is not supported elsewhere). Table storage and plain files are not relational databases.",
+     "optionNotes": {
+      "A": "Files in storage are not a running database engine.",
+      "B": "SQL Database lacks instance features like SQL Server Agent and general cross-database queries.",
+      "C": "Correct: Managed Instance has near-full compatibility, managed by Azure.",
+      "D": "Table storage is a NoSQL key-value store, not SQL Server."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "azure-essentials",
+   "id": "az-networking",
+   "title": "4. Networking",
+   "description": "Virtual networks and subnets, NSG rules, firewalls and WAF, peering, VPN and ExpressRoute, load-balancing services, private endpoints, DNS and routes, and retired features.",
+   "questions": [
+    {
+     "id": "az-net-vnet",
+     "kind": "recall",
+     "area": "networking",
+     "topic": "Virtual networks and subnets",
+     "difficulty": "easy",
+     "text": "Explain virtual networks and subnets in Azure, and what to plan before you create one.",
+     "answer": "A virtual network (VNet) is your private network in Azure. It belongs to one region and one subscription and has one or more address spaces (for example 10.20.0.0/16), which you divide into subnets. Resources such as VMs get their private addresses from a subnet. Azure reserves five addresses in every subnet: the first (the network address), the next three (used by Azure for the default gateway and DNS) and the last (the broadcast address). A /29 is the smallest subnet allowed, and small subnets run out quickly. Some services need their own subnet with a fixed name or size, such as the gateway subnet (GatewaySubnet), Azure Firewall and Azure Bastion. Plan the address space so it does not overlap with on-premises networks or other VNets you will peer or connect, because overlapping ranges cannot be connected. Traffic between subnets of a VNet is allowed by default and is controlled with network security groups.",
+     "keyPoints": [
+      "VNet = private network in one region and subscription; address space split into subnets",
+      "Five addresses reserved in each subnet",
+      "Special subnets: GatewaySubnet, Azure Firewall, Bastion",
+      "No overlapping address space with on premises or peered VNets",
+      "Traffic inside the VNet is allowed by default; control with NSGs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Two VNets use overlapping ranges. Can you peer them?",
+       "keyPoints": [
+        "No: peering and VPN connections need non-overlapping address spaces",
+        "You would have to re-address one of them, so plan ranges first"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-net-nsg",
+     "kind": "mc",
+     "area": "networking",
+     "topic": "Network security group rules",
+     "difficulty": "medium",
+     "text": "Which statement about network security group (NSG) rules is correct?",
+     "options": [
+      {
+       "id": "A",
+       "text": "NSGs are stateless, so return traffic needs its own rule"
+      },
+      {
+       "id": "B",
+       "text": "An NSG can only be attached to a virtual machine, not to a subnet"
+      },
+      {
+       "id": "C",
+       "text": "Rules are processed from the highest priority number to the lowest"
+      },
+      {
+       "id": "D",
+       "text": "Rules are processed from the lowest priority number to the highest, the first match wins, and the default rules end with a deny for inbound traffic from the internet"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "NSG rules have a priority from 100 to 4096, and Azure evaluates them from the lowest number to the highest; the first rule that matches decides, and processing stops. NSGs are stateful: if inbound traffic is allowed, the reply is allowed automatically. Default rules at priority 65000 and above allow traffic within the virtual network and from the Azure load balancer, allow outbound traffic to the internet and within the VNet, and deny all other inbound traffic. An NSG can be attached to a subnet, to a network interface, or to both; with both, inbound traffic must be allowed by the subnet NSG and then by the NIC NSG, and the reverse order applies outbound. Use application security groups to write rules for groups of VMs by role instead of by IP address.",
+     "optionNotes": {
+      "A": "NSGs are stateful, so replies are allowed automatically.",
+      "B": "NSGs attach to subnets and to network interfaces.",
+      "C": "It is lowest number first, not highest.",
+      "D": "Correct: lowest number first, first match wins, default inbound deny."
+     }
+    },
+    {
+     "id": "az-net-filtering",
+     "kind": "recall",
+     "area": "networking",
+     "topic": "NSG, Azure Firewall and WAF",
+     "difficulty": "medium",
+     "text": "What is the difference between a network security group, Azure Firewall and a web application firewall?",
+     "answer": "A network security group is a free, distributed filter on layers 3 and 4 (source and destination address, port and protocol), attached to subnets or network interfaces, and is the basic control for every deployment. Azure Firewall is a managed, central, stateful firewall service, usually in a hub network: it filters by fully qualified domain name (FQDN) for outbound traffic, supports network and application rules, threat intelligence, logging and, in the Premium tier, TLS inspection and intrusion detection. Traffic is forced through it with user-defined routes. A web application firewall (WAF) works at layer 7 for HTTP and HTTPS applications, running on Application Gateway or Azure Front Door, and blocks attacks such as SQL injection and cross-site scripting based on OWASP rules. They are layers of defense, not alternatives: NSGs on every subnet, a firewall for central egress and inspection, and a WAF in front of public web apps.",
+     "keyPoints": [
+      "NSG: free, layers 3 and 4, on subnets or NICs",
+      "Azure Firewall: managed, central, FQDN rules, threat intelligence, logging",
+      "Forced through it with user-defined routes",
+      "WAF: layer 7, on Application Gateway or Front Door, OWASP rules",
+      "Use them together as layers"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you make all outbound traffic go through the firewall?",
+       "keyPoints": [
+        "A route table on the subnets with 0.0.0.0/0 and next hop the firewall's private address",
+        "Then firewall rules decide what is allowed"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-net-connect",
+     "kind": "recall",
+     "area": "networking",
+     "topic": "Connecting networks",
+     "difficulty": "medium",
+     "text": "How can you connect Azure virtual networks to each other and to an on-premises network?",
+     "answer": "Between VNets, use VNet peering: traffic goes over the Microsoft backbone with low latency, and it works across regions (global peering) and subscriptions. Peering is not transitive: if A peers with B and B with C, A cannot reach C unless you peer them or route through a hub appliance. The common design is hub and spoke: a hub VNet holds shared services (firewall, gateway, DNS) and spokes peer to it. To connect on premises, a VPN Gateway builds an IPsec/IKE tunnel over the internet: site-to-site for an office network, point-to-site for individual users. It is quick and affordable, with throughput limited by the gateway size. ExpressRoute is a private circuit through a connectivity provider that does not cross the public internet, with predictable latency, higher bandwidth and an SLA; it is not encrypted by default, so add encryption where required, and many organizations keep a VPN as backup. Azure Virtual WAN simplifies hubs and branches at scale.",
+     "keyPoints": [
+      "VNet peering: backbone, low latency, not transitive",
+      "Hub and spoke with shared services in the hub",
+      "VPN Gateway: IPsec over the internet; site-to-site and point-to-site",
+      "ExpressRoute: private circuit, predictable, not encrypted by default",
+      "Virtual WAN for many branches"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A on-premises site reaches the hub but not a spoke. What do you check?",
+       "keyPoints": [
+        "Peering settings: allow gateway transit on the hub and use remote gateway on the spoke",
+        "Routes and NSGs, and that the address spaces do not overlap"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-net-lb",
+     "kind": "mc",
+     "area": "networking",
+     "topic": "Choosing a load-balancing service",
+     "difficulty": "medium",
+     "text": "You are building a public web application for users around the world. You need HTTP path-based routing, a web application firewall at the edge and fast failover between regions. Which service fits best?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Azure Front Door"
+      },
+      {
+       "id": "B",
+       "text": "Azure Traffic Manager only"
+      },
+      {
+       "id": "C",
+       "text": "Azure VPN Gateway"
+      },
+      {
+       "id": "D",
+       "text": "Azure Load Balancer"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "Azure has four main options. Azure Load Balancer works at layer 4 (TCP and UDP) inside one region and is the choice for non-HTTP traffic or internal tiers. Application Gateway works at layer 7 within one region, with path-based routing, TLS termination and a WAF. Azure Front Door is a global layer 7 service: it uses Microsoft's edge network, routes HTTP and HTTPS by path or host, caches content, supports a WAF, and fails over between regions quickly. Traffic Manager is DNS-based global routing: it returns an endpoint by priority, performance or geography, works for any protocol, but cannot do path routing or WAF, and failover waits on DNS caching. VPN Gateway is for connecting networks, not for balancing web traffic.",
+     "optionNotes": {
+      "A": "Correct: Front Door is global, layer 7, with a WAF and fast failover.",
+      "B": "Traffic Manager is DNS only: no path routing, no WAF.",
+      "C": "VPN Gateway connects networks; it does not balance web traffic.",
+      "D": "Load Balancer is layer 4 and regional, with no path routing or WAF."
+     }
+    },
+    {
+     "id": "az-net-private",
+     "kind": "recall",
+     "area": "networking",
+     "topic": "Private Endpoint versus Service Endpoint",
+     "difficulty": "hard",
+     "text": "How do you make an Azure platform service such as a storage account or SQL database reachable only from your private network?",
+     "answer": "There are two mechanisms. A service endpoint extends your subnet's identity to the service: traffic still goes to the service's public address, but over the Azure backbone, and you add a rule on the service that allows only that subnet. It is simple, but the service keeps its public endpoint. A private endpoint (Azure Private Link) places a network interface with a private IP address from your subnet in front of the specific resource, so clients use a private address. That address also works from on premises over VPN or ExpressRoute, and you can then turn off public network access completely. The catch is DNS: the service name (for example, mystorage.blob.core.windows.net) must resolve to the private address, which is done with a private DNS zone (privatelink.blob.core.windows.net) linked to the VNet, plus conditional forwarding or a DNS Private Resolver for on-premises clients. A wrong DNS setup is the usual reason a private endpoint \"does not work\".",
+     "keyPoints": [
+      "Service endpoint: backbone path, subnet allowed on the service; public endpoint remains",
+      "Private endpoint: private IP in your subnet for one resource",
+      "Works from on premises; public access can be disabled",
+      "DNS: privatelink private DNS zone linked to the VNet",
+      "Most \"private endpoint not working\" problems are DNS"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The name still resolves to a public address from a VM. Why?",
+       "keyPoints": [
+        "The private DNS zone is not linked to the VM's VNet, or the VM uses a custom DNS server that does not forward to Azure",
+        "Check with nslookup from the VM"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-net-dns-routes",
+     "kind": "recall",
+     "area": "networking",
+     "topic": "DNS and routing in a VNet",
+     "difficulty": "medium",
+     "text": "How does name resolution and routing work in an Azure virtual network?",
+     "answer": "By default VMs use the Azure-provided DNS (168.63.129.16), which resolves names of VMs in the same VNet and public names. For your own zones use Azure DNS: public zones host internet records, and private DNS zones hold records for the names inside your VNets once linked to them. If VMs need to resolve on-premises names (for example, an Active Directory domain), set custom DNS servers on the VNet that point to your domain controllers, or use Azure DNS Private Resolver for forwarding in both directions. For routing, Azure creates system routes automatically: traffic inside the VNet, to peered VNets, to the internet and through gateways just works. To change the path, create a route table with user-defined routes (UDRs) and associate it with a subnet; a typical UDR sends 0.0.0.0/0 to a firewall or other network virtual appliance. The most specific prefix wins, and if prefixes are equal a UDR beats BGP routes, which beat system routes.",
+     "keyPoints": [
+      "Default DNS 168.63.129.16; Azure DNS public and private zones",
+      "Custom DNS (domain controllers) or DNS Private Resolver for hybrid names",
+      "System routes work automatically",
+      "UDR in a route table on a subnet changes the path (for example to a firewall)",
+      "Longest prefix wins; UDR, then BGP, then system"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A VM cannot join an on-premises domain. What do you check first?",
+       "keyPoints": [
+        "The VNet DNS points to the domain controllers, and they are reachable over VPN or ExpressRoute",
+        "Then ports and NSGs, and time"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-net-retired",
+     "kind": "recall",
+     "area": "networking",
+     "topic": "Retired networking features (dated)",
+     "difficulty": "medium",
+     "text": "As of December 2026, which older Azure networking features should you no longer use, and what replaced them?",
+     "answer": "As of December 2026: the Basic SKU load balancer and the Basic SKU public IP address were retired on September 30, 2025, so use Standard SKU versions of both (Standard public IPs are static and secure by default, closed until an NSG allows traffic). Application Gateway V1 was retired on April 28, 2026, so use Application Gateway V2. Default outbound access, the automatic internet access that VMs without an explicit outbound method received, is being retired: after March 31, 2026, new virtual networks use private subnets by default, so a new VM can reach the internet only through an explicit method such as a NAT gateway, a load balancer with outbound rules, an Azure Firewall or its own public IP address. Existing networks were not changed automatically, but moving to an explicit method is recommended. Azure Front Door (classic) retires on March 31, 2027, with Front Door Standard and Premium as the replacement. These dates can change, so check Microsoft's retirement announcements.",
+     "keyPoints": [
+      "Basic load balancer and Basic public IP: retired, use Standard",
+      "Application Gateway V1: retired, use V2",
+      "New VNets: private subnets by default, so VMs need an explicit outbound method",
+      "Outbound options: NAT gateway, load balancer rules, firewall, public IP",
+      "Front Door classic retires March 31, 2027; check announcements"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A new VM in a new VNet cannot reach the internet. Why?",
+       "keyPoints": [
+        "The subnet is private, with no default outbound access",
+        "Add a NAT gateway (recommended) or another explicit outbound method"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "azure-essentials",
+   "id": "az-storage",
+   "title": "5. Storage",
+   "description": "Storage accounts, redundancy, geo-replication, access tiers, securing access, Azure Files and File Sync, and protection from deletion.",
+   "questions": [
+    {
+     "id": "az-sto-account",
+     "kind": "recall",
+     "area": "storage",
+     "topic": "Storage accounts and services",
+     "difficulty": "easy",
+     "text": "What is an Azure storage account and what services does it contain?",
+     "answer": "A storage account is the top-level container and namespace for Azure Storage data. Its name is globally unique and becomes part of the endpoint URL (for example, name.blob.core.windows.net). The standard type is general-purpose v2, which supports all the services: Blob storage for unstructured objects such as files, images, backups and logs; Azure Files for managed SMB and NFS file shares; Queue storage for simple messaging between application parts; and Table storage for NoSQL key-value data. Managed disks for VMs are a separate service. When you create an account you choose the region, performance (standard on hard disks and SSDs, or premium on SSDs for low latency), the redundancy option and the default access tier. Settings such as the firewall, encryption and access methods are set per account, so a common design uses separate accounts for workloads with different security needs.",
+     "keyPoints": [
+      "Account = namespace with a globally unique name and endpoints",
+      "General-purpose v2: Blob, Files, Queues, Tables",
+      "Choose region, performance tier, redundancy, access tier",
+      "Network rules, encryption and access methods are per account",
+      "Managed disks are a separate service"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "When do you choose a premium account?",
+       "keyPoints": [
+        "Low latency and high transaction rates (databases, analytics, interactive workloads)",
+        "Standard is cheaper per gigabyte for ordinary data"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-sto-redundancy",
+     "kind": "mc",
+     "area": "storage",
+     "topic": "Storage redundancy options",
+     "difficulty": "medium",
+     "text": "A storage account holds production files. The business wants the data to stay available if an entire availability zone fails, but does not need protection against the loss of a whole region. Which redundancy option is the best fit?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Locally redundant storage (LRS)"
+      },
+      {
+       "id": "B",
+       "text": "Zone-redundant storage (ZRS)"
+      },
+      {
+       "id": "C",
+       "text": "Geo-redundant storage (GRS) with read access disabled"
+      },
+      {
+       "id": "D",
+       "text": "No redundancy; use daily snapshots instead"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "Azure Storage always keeps multiple copies. LRS keeps three copies within a single datacenter in the primary region, the cheapest option, which does not survive a datacenter loss. ZRS copies the data synchronously across three availability zones in the primary region, so reads and writes continue if a zone fails. GRS keeps three copies in the primary region (LRS) and asynchronously copies them to a secondary region hundreds of miles away; GZRS combines ZRS in the primary region with a copy in a secondary region. The RA (read-access) versions let applications read from the secondary at any time. Because the requirement is zone failure but not region failure, ZRS fits without paying for geo-replication.",
+     "optionNotes": {
+      "A": "LRS stays in one datacenter and does not survive a datacenter loss.",
+      "B": "Correct: ZRS spreads copies across three zones in the region.",
+      "C": "GRS protects against a region loss, more than is needed, and still uses LRS in the primary region.",
+      "D": "All Azure Storage keeps multiple copies; snapshots do not replace redundancy."
+     }
+    },
+    {
+     "id": "az-sto-geo",
+     "kind": "recall",
+     "area": "storage",
+     "topic": "Geo-replication and failover",
+     "difficulty": "hard",
+     "text": "How does geo-redundant storage work, and what are its limits?",
+     "answer": "With GRS or GZRS, writes are committed in the primary region and then copied asynchronously to a paired secondary region, where the data is kept as three local copies. Because the copy is asynchronous, a recent write may not have reached the secondary when a disaster happens, so geo-replication helps with recovery but has a non-zero recovery point objective (RPO). The secondary is normally not readable, unless you chose read-access (RA-GRS or RA-GZRS), which lets an application read from a separate secondary endpoint at any time. If the primary region becomes unavailable, you can start an account failover: the secondary becomes the new primary, the DNS endpoints follow, and the account then runs with reduced redundancy until you reconfigure geo-replication. Failover loses data that had not replicated and can take time, so plan and rehearse it. Geo-redundancy protects against a regional outage, not against deletion or corruption, because those are replicated too: use soft delete, versioning and backups for that.",
+     "keyPoints": [
+      "Primary region copy, then asynchronous copy to the secondary region",
+      "Non-zero RPO: recent writes can be lost",
+      "RA-GRS or RA-GZRS allows reading from the secondary",
+      "Account failover promotes the secondary; plan and rehearse",
+      "Replication copies deletes and corruption: it is not a backup"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Is GRS a backup?",
+       "keyPoints": [
+        "No. A deleted or corrupted blob is replicated too",
+        "Use soft delete, versioning, immutability or Azure Backup"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-sto-tiers",
+     "kind": "mc",
+     "area": "storage",
+     "topic": "Blob access tiers",
+     "difficulty": "medium",
+     "text": "Application logs must be kept for seven years for compliance. They are almost never read, and when needed, waiting several hours to retrieve them is acceptable. Which blob access tier is the cheapest storage that fits?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Archive"
+      },
+      {
+       "id": "B",
+       "text": "Hot"
+      },
+      {
+       "id": "C",
+       "text": "Cool"
+      },
+      {
+       "id": "D",
+       "text": "Cold"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "Blob storage has tiers that trade storage cost against access cost and speed. Hot is for frequently used data: the highest storage price but the lowest access price. Cool and Cold are online tiers for data that is rarely accessed (they have minimum retention periods and higher access costs). Archive is the cheapest storage, but the data is offline: it must be rehydrated to an online tier first, which can take hours, so it fits long-term retention that is almost never read. You can set the tier per blob or per account, and lifecycle management policies move data automatically (for example, hot after creation, cool after 30 days, archive after 180 days, delete after seven years). Archive is not supported on accounts that use ZRS, GZRS or RA-GZRS redundancy, so check the account type.",
+     "optionNotes": {
+      "A": "Correct: Archive is the cheapest, offline tier that needs rehydration (hours).",
+      "B": "Hot has the highest storage cost; it is for active data.",
+      "C": "Cool is online and priced for data read now and then; Archive is cheaper for data almost never read.",
+      "D": "Cold is online too; because waiting hours is acceptable, a cheaper tier exists."
+     }
+    },
+    {
+     "id": "az-sto-access",
+     "kind": "recall",
+     "area": "storage",
+     "topic": "Securing access to storage",
+     "difficulty": "medium",
+     "text": "How do you secure access to data in a storage account?",
+     "answer": "Use several layers. For authorization, prefer Microsoft Entra ID with Azure RBAC data roles such as Storage Blob Data Reader, which gives per-identity control and audit, and works with managed identities. Account access keys give full control of the account and are shared, so keep them out of code, store them in Key Vault, rotate them, and disable shared key access when applications do not need it. For temporary delegated access, use a shared access signature (SAS), which limits permissions, time and IP range; a user delegation SAS is signed with Entra credentials rather than the account key and is the safer type, and a stored access policy lets you revoke one. Turn off anonymous public access on containers. At the network level, use the storage firewall to allow only selected networks, or private endpoints with public access disabled. Require secure transfer (HTTPS) and a modern TLS version. Data is encrypted at rest by default, and you can use customer-managed keys when policy requires it. Log access with diagnostic settings and use Defender for Storage for threat detection.",
+     "keyPoints": [
+      "Entra ID and RBAC data roles first; managed identities",
+      "Account keys are all-powerful: Key Vault, rotation, or disable shared key",
+      "SAS: limited by permission, time and IP; user delegation SAS is safer",
+      "No anonymous access; firewall or private endpoint",
+      "HTTPS only, encryption at rest, logging, Defender for Storage"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A SAS token was leaked. What do you do?",
+       "keyPoints": [
+        "If it was tied to a stored access policy, revoke or edit the policy; a user delegation SAS can be revoked by revoking the delegation key",
+        "Otherwise rotate the account key that signed it, and use short expiry times from now on"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-sto-files",
+     "kind": "recall",
+     "area": "storage",
+     "topic": "Azure Files and File Sync",
+     "difficulty": "medium",
+     "text": "What is Azure Files, and how does Azure File Sync relate to a Windows file server?",
+     "answer": "Azure Files provides fully managed file shares in the cloud over SMB (and NFS for Linux), which can be mounted from Azure VMs, on-premises computers and other clouds, and replaces the need to run a file server VM. Access can use identity-based authentication with Active Directory Domain Services, Microsoft Entra Domain Services or Microsoft Entra Kerberos, so NTFS-style permissions work as users expect, and shares are protected with snapshots and Azure Backup. Azure File Sync turns a Windows Server into a cache of an Azure file share: files sync between the server and the cloud, and cloud tiering keeps only hot files on the local disk while rarely used files become stubs that download when opened. It lets you centralize files in Azure while users keep fast local access, with several servers in different offices syncing to the same share. Port 445 (SMB) is often blocked by internet providers, so remote clients typically use a VPN, ExpressRoute or a private endpoint.",
+     "keyPoints": [
+      "Managed SMB and NFS shares; replaces a file server VM",
+      "Identity-based access with AD DS, Entra Domain Services or Entra Kerberos",
+      "Snapshots and Azure Backup",
+      "File Sync: Windows Server caches an Azure share; cloud tiering",
+      "Port 445 is often blocked from the internet: use VPN, ExpressRoute or private endpoint"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Users in a branch office need fast access to shared files. What would you propose?",
+       "keyPoints": [
+        "An Azure file share with Azure File Sync on a local Windows Server and cloud tiering",
+        "Local speed for hot files, and one copy in Azure with backup"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-sto-protect",
+     "kind": "recall",
+     "area": "storage",
+     "topic": "Protecting data from deletion",
+     "difficulty": "medium",
+     "text": "How do you protect Azure Storage data from accidental or malicious deletion?",
+     "answer": "Use soft delete for blobs, containers and file shares, which keeps deleted items for a retention period (for example, 14 days) so they can be undeleted. Turn on blob versioning, which keeps previous versions when a blob is overwritten or deleted, and point-in-time restore for block blobs to roll a container back. Use immutable storage (WORM: write once, read many) with time-based retention or legal holds for data that must not be changed or deleted, such as compliance records. Add a CanNotDelete resource lock on the storage account so the account itself cannot be removed by mistake, and limit who has delete permissions with RBAC. Azure Backup can protect Azure Files shares and blobs with its own retention and soft delete. Together these cover human error and ransomware, which geo-redundancy alone does not, because replication copies deletes and corruption to the other copy.",
+     "keyPoints": [
+      "Soft delete for blobs, containers and shares",
+      "Versioning and point-in-time restore",
+      "Immutable (WORM) storage for compliance",
+      "Resource lock and narrow delete permissions",
+      "Azure Backup for shares and blobs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A container was deleted yesterday. How do you recover it?",
+       "keyPoints": [
+        "If container soft delete is on, restore it within the retention period",
+        "Otherwise recover from backup; this is why protection must be switched on in advance"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "azure-essentials",
+   "id": "az-hybrid",
+   "title": "6. Hybrid and migration",
+   "description": "Active Directory with Azure workloads, Azure Arc, migrating servers, VPN versus ExpressRoute, Azure Virtual Desktop and domain join.",
+   "questions": [
+    {
+     "id": "az-hy-ad-options",
+     "kind": "recall",
+     "area": "hybrid",
+     "topic": "Active Directory with Azure workloads",
+     "difficulty": "medium",
+     "text": "A company moves servers to Azure that need Active Directory. What are the options?",
+     "answer": "There are three. First, extend the on-premises domain: connect Azure to the corporate network with VPN or ExpressRoute and either point the VNet's DNS to the on-premises domain controllers, or (better for resilience and latency) deploy additional domain controllers on Azure VMs, add the Azure subnets to Active Directory Sites and Services, give the DCs static private addresses, and keep the AD database and log on a data disk with host caching set to none. Second, Microsoft Entra Domain Services, a managed domain that provides domain join, Group Policy, LDAP and Kerberos without running domain controllers yourself; you do not get domain admin or schema extension rights, and it is a separate domain from on premises that syncs identities from Entra ID. Third, remove the dependency: Entra join and Intune for devices, and modern authentication in the applications. The choice depends on whether the applications need the real corporate domain, how much you want to manage, and the plan to retire legacy authentication.",
+     "keyPoints": [
+      "Extend on-premises AD: VPN or ExpressRoute plus DNS to the DCs, or DCs on Azure VMs (own site and subnet, static IP)",
+      "Entra Domain Services: managed domain, no DC access, no schema extension",
+      "Or move apps to modern authentication and Entra join",
+      "Back up DC VMs with system state backup; avoid restoring old snapshots (USN rollback)"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why add the Azure subnets to AD Sites and Services?",
+       "keyPoints": [
+        "So clients and servers in Azure use the nearby DC for authentication",
+        "It keeps traffic off the WAN link and uses the right replication schedule"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-hy-arc",
+     "kind": "recall",
+     "area": "hybrid",
+     "topic": "Azure Arc",
+     "difficulty": "medium",
+     "text": "What is Azure Arc and why would a company use it?",
+     "answer": "Azure Arc extends Azure management to resources outside Azure: Windows and Linux servers on premises or in other clouds, Kubernetes clusters, and some data services. A lightweight agent (the connected machine agent) registers the machine in Azure as an Azure Arc-enabled server resource in a resource group, so it appears next to native resources. Then you can manage it with the same tools: Azure Policy to audit and enforce configuration, Azure Update Manager to patch it, Microsoft Defender for Cloud for security, Azure Monitor for logs and metrics, tags and role-based access control, and extensions and run commands for deployment. It gives one control plane for a hybrid estate without moving the workloads. The machine remains where it is and keeps running if the connection to Azure is lost for a while. Some services are billed separately, so check the licensing.",
+     "keyPoints": [
+      "Brings servers and Kubernetes outside Azure into Azure management",
+      "Connected machine agent; appears as a resource",
+      "Azure Policy, Update Manager, Defender for Cloud, Monitor, RBAC and tags",
+      "One control plane for hybrid; workloads stay where they are"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How would you patch on-premises servers from Azure?",
+       "keyPoints": [
+        "Onboard them with Azure Arc",
+        "Use Azure Update Manager schedules and maintenance configurations"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-hy-migrate",
+     "kind": "recall",
+     "area": "hybrid",
+     "topic": "Moving workloads to Azure",
+     "difficulty": "medium",
+     "text": "How would you approach migrating on-premises servers to Azure?",
+     "answer": "Start with discovery and assessment: Azure Migrate discovers servers (VMware, Hyper-V and physical), maps their dependencies, measures performance, and recommends sizes, costs and readiness. Then choose a strategy per workload: rehost (lift and shift the VM unchanged, the fastest), replatform (small changes, such as moving a database to a managed service), refactor (redesign for cloud-native services), or retire and replace. Prepare the landing zone first: subscriptions, networking, identity, policy, monitoring and backup, so workloads arrive into a governed environment. Replicate the servers with Azure Migrate (replication keeps the source running), run a test migration without affecting production, plan the cutover in a maintenance window with a rollback plan, and then validate, optimize size and cost, and decommission the old servers. Databases can use Azure Database Migration Service, and large data sets can use Azure Data Box when bandwidth is too low.",
+     "keyPoints": [
+      "Discover and assess: Azure Migrate (dependencies, sizing, cost)",
+      "Rehost, replatform, refactor, or retire and replace",
+      "Landing zone first: networking, identity, policy, monitoring, backup",
+      "Test migration, then cutover with a rollback plan",
+      "Validate, right-size, decommission; Data Box for huge data"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What do you do about application dependencies?",
+       "keyPoints": [
+        "Use dependency analysis to find what talks to what",
+        "Migrate related servers together in a wave so latency and connectivity are not broken"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-hy-link",
+     "kind": "mc",
+     "area": "hybrid",
+     "topic": "VPN Gateway versus ExpressRoute",
+     "difficulty": "medium",
+     "text": "A company needs a connection to Azure with predictable latency, higher bandwidth, and traffic that does not travel over the public internet. Which option fits?",
+     "options": [
+      {
+       "id": "A",
+       "text": "VNet peering"
+      },
+      {
+       "id": "B",
+       "text": "A point-to-site VPN for each user"
+      },
+      {
+       "id": "C",
+       "text": "A site-to-site VPN over the internet"
+      },
+      {
+       "id": "D",
+       "text": "ExpressRoute"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "ExpressRoute is a private connection through a connectivity provider (or a direct port) that does not use the public internet, so latency is predictable and bandwidth is higher, with an SLA. It is more expensive and takes time to provision. A site-to-site VPN builds an encrypted IPsec tunnel across the internet, which is quick and inexpensive but shares the internet's variability and is limited by gateway size, so it is often the starting point or the backup for ExpressRoute. VNet peering connects Azure virtual networks to each other, not to on premises. Point-to-site VPN is for individual remote users or devices. Note that ExpressRoute traffic is private but not encrypted by default, so add encryption (such as MACsec or IPsec over it) if the data requires it.",
+     "optionNotes": {
+      "A": "Peering links Azure VNets, not an on-premises network.",
+      "B": "Point-to-site is for individual clients, not for a site.",
+      "C": "A VPN crosses the public internet, so latency varies.",
+      "D": "Correct: ExpressRoute is a private, provider-based circuit."
+     }
+    },
+    {
+     "id": "az-hy-avd",
+     "kind": "recall",
+     "area": "hybrid",
+     "topic": "Azure Virtual Desktop",
+     "difficulty": "medium",
+     "text": "What is Azure Virtual Desktop and how is it built?",
+     "answer": "Azure Virtual Desktop (AVD) is a Microsoft-managed desktop and app virtualization service running on Azure. Microsoft hosts the control plane (the web client, gateway, broker and diagnostics), and you provide the session hosts: VMs that run Windows 11 or Windows Server, in a host pool. A host pool can be pooled (many users share a multi-session VM, which is cheaper) or personal (one VM per user). Application groups publish a full desktop or individual apps to users and groups, and a workspace shows them to the user. Profiles are usually stored with FSLogix on an Azure Files share so a user's profile follows them to any session host. Session hosts must be joined to Active Directory or Microsoft Entra ID, can scale up and down on a schedule with autoscale to save cost, and are patched through images and Update Manager. Licensing (for example Microsoft 365 or Windows Enterprise per-user rights) is a key part of planning. Windows 365 is the simpler alternative: a fixed Cloud PC per user at a monthly price.",
+     "keyPoints": [
+      "Microsoft runs the control plane; you run the session hosts in host pools",
+      "Pooled (multi-session) or personal desktops",
+      "App groups and workspaces publish desktops and apps",
+      "FSLogix profiles on Azure Files; autoscale schedules",
+      "Windows 365 = simpler, fixed Cloud PCs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Users complain that their profile loads slowly. What do you check?",
+       "keyPoints": [
+        "The FSLogix profile share: size, performance tier and network path (same region)",
+        "Antivirus exclusions and profile size"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-hy-domain-join",
+     "kind": "recall",
+     "area": "hybrid",
+     "topic": "Joining an Azure VM to a domain",
+     "difficulty": "medium",
+     "text": "You deploy a Windows VM in Azure and need to join it to the corporate Active Directory domain. What must be in place?",
+     "answer": "The VM needs a network path to a domain controller: a site-to-site VPN or ExpressRoute from the VNet to on premises (or a domain controller on an Azure VM in a peered network). It must resolve the domain name, so the VNet's DNS settings (or the VM's) must point to DNS servers that hold the AD zone, usually the domain controllers; the public Azure DNS cannot find the domain. The required ports must be open between the VM and the domain controllers in NSGs and the firewalls (DNS, Kerberos, LDAP, SMB, RPC), and the time must be correct, because Kerberos tolerates only a few minutes of difference. Then you can join the VM manually, by script, or with the domain join extension during deployment, using an account allowed to join computers into the target OU. If the machine no longer needs the legacy domain, an alternative is to join it to Microsoft Entra ID directly. A failure usually points to DNS first.",
+     "keyPoints": [
+      "Network path: VPN or ExpressRoute, or a DC in Azure",
+      "VNet DNS pointing to the domain controllers",
+      "Ports open (DNS, Kerberos, LDAP, SMB, RPC) and correct time",
+      "Join manually, by script or with the domain join extension",
+      "Entra join is an alternative; DNS is the usual failure"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The join fails with \"domain not found\". What is the first check?",
+       "keyPoints": [
+        "nslookup of the domain name from the VM: does it return the domain controllers?",
+        "If not, fix the VNet or VM DNS settings"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "azure-essentials",
+   "id": "az-monitoring-governance",
+   "title": "7. Monitoring and governance",
+   "description": "Azure Monitor, KQL, the activity log, alerts, Azure Policy, Defender for Cloud and Service Health.",
+   "questions": [
+    {
+     "id": "az-mon-monitor",
+     "kind": "recall",
+     "area": "monitoring-governance",
+     "topic": "Azure Monitor",
+     "difficulty": "medium",
+     "text": "What is Azure Monitor and what data does it collect?",
+     "answer": "Azure Monitor is the platform for collecting, analyzing and acting on telemetry from Azure and hybrid resources. It handles two main types of data. Metrics are numerical values collected at regular intervals (CPU percentage, disk operations), stored in a time-series database and available almost in real time for charts and fast alerts; platform metrics are free and automatic. Logs are records with structured fields, stored in a Log Analytics workspace and queried with the Kusto Query Language (KQL). Resource logs (for example, firewall or storage logs) are not collected until you create a diagnostic setting that sends them to a workspace, a storage account or an event hub. For data inside a VM, such as event logs and performance counters, you install the Azure Monitor Agent and use data collection rules. Application Insights monitors application performance (requests, exceptions, dependencies). On top of the data you build alerts, dashboards, workbooks and automated actions.",
+     "keyPoints": [
+      "Metrics: numbers, near real time, platform metrics automatic",
+      "Logs: Log Analytics workspace, queried with KQL",
+      "Resource logs need a diagnostic setting",
+      "Azure Monitor Agent and data collection rules for data inside VMs",
+      "Application Insights for application performance; alerts and workbooks on top"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Where do you start when a VM is slow?",
+       "keyPoints": [
+        "Platform metrics (CPU, disk, network) in Azure Monitor",
+        "Then logs and guest performance counters through the agent"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-mon-kql",
+     "kind": "mc",
+     "area": "monitoring-governance",
+     "topic": "Reading a KQL query",
+     "difficulty": "medium",
+     "text": "Which Kusto Query Language (KQL) query returns the number of requests by result code in the last day?",
+     "options": [
+      {
+       "id": "A",
+       "text": "SELECT ResultCode, COUNT(*) FROM AppRequests WHERE TimeGenerated > ago(1d) GROUP BY ResultCode"
+      },
+      {
+       "id": "B",
+       "text": "AppRequests | filter 1d | group by ResultCode count"
+      },
+      {
+       "id": "C",
+       "text": "AppRequests | summarize ResultCode by count() | where ago(1d)"
+      },
+      {
+       "id": "D",
+       "text": "AppRequests | where TimeGenerated > ago(1d) | summarize count() by ResultCode"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "KQL reads like a pipeline: a table name, then operators separated by the pipe character, each working on the result of the one before. The where operator filters rows (here, to the last day with ago(1d)), and summarize count() by ResultCode groups and counts. The second option is SQL syntax, not KQL. The third and fourth use operators and ordering that do not exist or do not make sense (there is no filter or group by operator, and the final where would run after the grouping on a column that no longer exists). Other KQL operators worth knowing are project (choose columns), order by, top, take, render and join.",
+     "optionNotes": {
+      "A": "That is SQL, not KQL.",
+      "B": "filter and group by are not KQL operators.",
+      "C": "The operators are in the wrong order and the syntax is invalid.",
+      "D": "Correct: table, where to filter, summarize ... by to group."
+     }
+    },
+    {
+     "id": "az-mon-activity",
+     "kind": "mc",
+     "area": "monitoring-governance",
+     "topic": "Activity log, resource logs and metrics",
+     "difficulty": "medium",
+     "text": "An administrator wants to find out who deleted a virtual machine yesterday and from which IP address. Where should they look?",
+     "options": [
+      {
+       "id": "A",
+       "text": "VM platform metrics"
+      },
+      {
+       "id": "B",
+       "text": "The Azure activity log"
+      },
+      {
+       "id": "C",
+       "text": "The guest operating system's performance counters"
+      },
+      {
+       "id": "D",
+       "text": "Azure Advisor recommendations"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "The Azure activity log is a subscription-level record of control-plane operations: who created, changed or deleted a resource, when, from which caller and IP address, and whether it succeeded. It is kept for 90 days and can be sent to a Log Analytics workspace for longer retention and alerting. Platform metrics are numbers about resource performance, such as CPU. Resource logs (diagnostic logs) describe what happens inside a service, for example firewall decisions or storage requests, and must be enabled through diagnostic settings. Guest performance counters show activity inside the operating system. Azure Advisor gives recommendations, not an audit trail. For Entra ID there are separate sign-in and audit logs.",
+     "optionNotes": {
+      "A": "Metrics show performance numbers, not who did something.",
+      "B": "Correct: the activity log records control-plane operations with the caller.",
+      "C": "Guest counters describe the operating system load.",
+      "D": "Advisor makes recommendations; it does not record deletions."
+     }
+    },
+    {
+     "id": "az-mon-alerts",
+     "kind": "recall",
+     "area": "monitoring-governance",
+     "topic": "Alerts and action groups",
+     "difficulty": "medium",
+     "text": "How do alerts work in Azure Monitor, and how do you keep them useful?",
+     "answer": "An alert rule watches a signal and fires when a condition is met. Metric alerts evaluate numeric metrics (for example, CPU over 85 percent for 10 minutes), log search alerts run a KQL query on a schedule, and activity log alerts react to operations or to Service Health events. When a rule fires, it triggers an action group, which defines who or what is notified or started: email, SMS, push, voice, a webhook, an Azure Function, a Logic App or an Automation runbook. Alerts have a severity and a state (fired, acknowledged, closed). To keep alerts useful, alert on symptoms that matter to users and on thresholds based on real baselines; use dynamic thresholds when normal values vary; route by severity (page for critical, email or ticket for the rest); use alert processing rules to suppress notifications during planned maintenance; and review noisy alerts regularly. An alert nobody acts on is worse than none.",
+     "keyPoints": [
+      "Rule = signal and condition; metric, log search or activity log alerts",
+      "Action group: email, SMS, webhook, Function, Logic App, runbook",
+      "Severity and state; route by severity",
+      "Dynamic thresholds; suppress during maintenance",
+      "Review and tune noisy alerts"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you avoid alerts during a planned maintenance window?",
+       "keyPoints": [
+        "An alert processing rule with a schedule that suppresses notifications",
+        "Rather than disabling the alert rules"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-gov-policy",
+     "kind": "mc",
+     "area": "monitoring-governance",
+     "topic": "Azure Policy versus RBAC",
+     "difficulty": "medium",
+     "text": "A company wants to make sure that nobody, whatever their role, can create resources outside two approved regions. Which tool should it use?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Azure Advisor recommendations"
+      },
+      {
+       "id": "B",
+       "text": "Azure RBAC: give users a custom role without the other regions"
+      },
+      {
+       "id": "C",
+       "text": "Azure Policy with a Deny effect for locations that are not allowed"
+      },
+      {
+       "id": "D",
+       "text": "A resource lock on each subscription"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "Azure RBAC answers \"who can do what\", while Azure Policy answers \"what is allowed to exist and how it must be configured\". A policy definition has a rule and an effect: Deny blocks a non-compliant create or update, Audit only reports it, Modify can add or change properties (such as tags), DeployIfNotExists creates a related resource (such as a diagnostic setting), and Append adds fields. Policies are assigned at a scope (management group, subscription, resource group), grouped into initiatives, and inherited. The built-in \"Allowed locations\" policy with Deny does exactly this, and it applies even to Owners. RBAC has no notion of a region restriction, a lock protects against deletion and change rather than location, and Advisor only recommends. Existing non-compliant resources are reported in the compliance view; remediation tasks can fix some of them.",
+     "optionNotes": {
+      "A": "Advisor gives advice; it enforces nothing.",
+      "B": "RBAC controls who can act, not which regions may be used.",
+      "C": "Correct: a Deny policy such as Allowed locations, even for Owners.",
+      "D": "A lock prevents delete or change; it does not restrict the location of new resources."
+     }
+    },
+    {
+     "id": "az-gov-defender",
+     "kind": "recall",
+     "area": "monitoring-governance",
+     "topic": "Microsoft Defender for Cloud",
+     "difficulty": "medium",
+     "text": "What does Microsoft Defender for Cloud do?",
+     "answer": "Defender for Cloud is Azure's cloud security posture and workload protection service. Its first part is cloud security posture management (CSPM): it continuously assesses your subscriptions (and AWS and Google Cloud accounts) against security benchmarks, gives a secure score and a prioritized list of recommendations, such as \"enable MFA\", \"close management ports on VMs\" or \"enable encryption\", and shows compliance against standards such as the Microsoft cloud security benchmark, CIS and NIST. The basic foundational features are included at no extra charge. The second part is workload protection through paid plans per resource type, such as Defender for Servers (endpoint detection, vulnerability assessment, just-in-time VM access), Defender for Storage, Defender for SQL and Defender for Containers, which detect threats and raise security alerts. It does not replace a SIEM: Microsoft Sentinel is the SIEM and SOAR service that collects security data from many sources for investigation and response, and Defender for Cloud alerts can be sent to it.",
+     "keyPoints": [
+      "CSPM: secure score, recommendations, compliance views; foundational features are free",
+      "Workload protection plans: Servers, Storage, SQL, Containers (paid)",
+      "Just-in-time VM access and vulnerability assessment",
+      "Not a SIEM: Microsoft Sentinel is the SIEM and SOAR"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What do you do with a low secure score?",
+       "keyPoints": [
+        "Work through recommendations by severity and by number of affected resources",
+        "Assign owners, enforce good settings with Azure Policy, and track the score over time"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-gov-health",
+     "kind": "mc",
+     "area": "monitoring-governance",
+     "topic": "Service Health, Resource Health and Advisor",
+     "difficulty": "medium",
+     "text": "Users report that a web app in Azure is unreachable. You want to know first whether Microsoft has an ongoing platform problem in the region. Where do you look?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Cost Management"
+      },
+      {
+       "id": "B",
+       "text": "Azure Policy compliance"
+      },
+      {
+       "id": "C",
+       "text": "Azure Advisor"
+      },
+      {
+       "id": "D",
+       "text": "Azure Service Health"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "Azure Service Health tells you about Azure platform issues that affect your subscriptions: service issues (outages), planned maintenance and health advisories (such as retirements). Resource Health reports the health of a single resource, for example whether a VM is available or was affected by a platform event. You can create Service Health alerts so the right people are told automatically. Azure Advisor is different: it gives personalized recommendations to improve reliability, security, cost, performance and operational excellence. Cost Management shows spending, and Policy compliance shows configuration compliance. Checking Service Health first saves hours of troubleshooting your own configuration when the cause is on the platform.",
+     "optionNotes": {
+      "A": "Cost Management shows spending.",
+      "B": "Policy compliance shows configuration rules, not outages.",
+      "C": "Advisor gives recommendations, not incidents.",
+      "D": "Correct: Service Health shows platform outages and maintenance for your regions and services."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "azure-essentials",
+   "id": "az-backup-security",
+   "title": "8. Backup, recovery and security",
+   "description": "Azure Backup, Site Recovery, RPO and RTO, Key Vault, encryption and securing administrator access to VMs.",
+   "questions": [
+    {
+     "id": "az-bdr-backup",
+     "kind": "recall",
+     "area": "backup-security",
+     "topic": "Azure Backup",
+     "difficulty": "medium",
+     "text": "How does Azure Backup protect virtual machines, and how do you restore?",
+     "answer": "Azure Backup stores backups in a vault: a Recovery Services vault (the long-standing vault type, used for VMs, SQL Server and SAP HANA in VMs, Azure Files and on-premises servers through the MARS agent or Backup Server) or a Backup vault (used for newer workloads such as managed disks, blobs and PostgreSQL). You create a backup policy that sets the schedule (daily, for example) and retention (days, weeks, months, years), and enable backup on the VM. The first run installs a backup extension; each run takes a snapshot of the disks, which is app-consistent on Windows through VSS, and transfers the changed data to the vault, keeping a short-term snapshot tier for fast restores. Restore options are a full VM restore (new or replacing the existing one), restoring just the disks, or file-level recovery of single files by mounting the recovery point. Cross-region restore is available when the vault uses geo-redundant storage. Protect the backups themselves: soft delete (enabled by default), an immutable vault, multi-user authorization for critical operations, and role separation so the backup admins are not the VM admins. Test restores regularly, because an untested backup is only a hope.",
+     "keyPoints": [
+      "Recovery Services vault (VMs, SQL, Files, on premises) and Backup vault (disks, blobs, PostgreSQL)",
+      "Policy: schedule and retention; snapshot then vault",
+      "Restore the VM, the disks, or single files",
+      "Protect backups: soft delete, immutable vault, multi-user authorization",
+      "Test restores regularly"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Ransomware deletes the VM and tries to delete its backups. What protects you?",
+       "keyPoints": [
+        "Soft delete keeps deleted backups for a retention period",
+        "An immutable vault (locked) and multi-user authorization block deletion",
+        "Separate administrators and permissions for the vault"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-bdr-asr",
+     "kind": "recall",
+     "area": "backup-security",
+     "topic": "Azure Site Recovery",
+     "difficulty": "hard",
+     "text": "What is Azure Site Recovery and how is it different from Azure Backup?",
+     "answer": "Azure Site Recovery (ASR) is a disaster recovery service. It continuously replicates VMs from one Azure region to another, or from on-premises VMware, Hyper-V and physical servers to Azure, so that if the primary site fails you can fail over to the replica and bring the application up in minutes. Replication keeps the data close to current (a recovery point objective of seconds to minutes) while the replica stays powered off and costs only storage and a small replication fee. You define recovery plans that start the machines in order (database, then app, then web), run scripts and manual steps, and you can run a test failover into an isolated network at any time without affecting production, which is the way to prove the plan works. After the disaster you fail back to the original site. Azure Backup is different: it keeps point-in-time copies for restoring data after deletion, corruption or ransomware, with a longer retention and a slower recovery. Many designs use both: Backup for recovery from data loss and ASR for recovery from a site or region loss.",
+     "keyPoints": [
+      "ASR = continuous replication to another region or to Azure for disaster recovery",
+      "RPO seconds to minutes; replica is off until failover",
+      "Recovery plans order the startup; test failover without impact",
+      "Fail back after the disaster",
+      "Backup = point-in-time restore after data loss; use both"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you prove a disaster recovery plan works?",
+       "keyPoints": [
+        "Run a test failover into an isolated network on a schedule",
+        "Check the application works, record the time taken, and fix the gaps"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-bdr-rpo",
+     "kind": "mc",
+     "area": "backup-security",
+     "topic": "Recovery objectives",
+     "difficulty": "medium",
+     "text": "A business application on Azure VMs can lose at most 15 minutes of data and must be running again within one hour after the loss of the region. Which solution matches these recovery objectives?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Azure Site Recovery replicating the VMs to another region, with a tested recovery plan"
+      },
+      {
+       "id": "B",
+       "text": "Weekly disk snapshots in the same region"
+      },
+      {
+       "id": "C",
+       "text": "A resource lock on the VMs"
+      },
+      {
+       "id": "D",
+       "text": "Daily Azure Backup with geo-redundant storage"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "The recovery point objective (RPO) is how much data you can afford to lose, measured in time since the last recovery point; the recovery time objective (RTO) is how long recovery may take. A daily backup has an RPO of up to 24 hours and restoring takes longer than an hour, so it cannot meet a 15-minute RPO. Site Recovery replicates continuously, so the RPO is seconds to minutes, and a recovery plan automates the failover to bring the application up within the RTO, in a region that survives. Weekly snapshots in the same region fail on both counts and do not survive a region loss. A lock only prevents deletion. Always start from the business RPO and RTO to choose the technology, and test to confirm the actual numbers.",
+     "optionNotes": {
+      "A": "Correct: continuous replication to another region gives a short RPO, and a plan gives the RTO.",
+      "B": "Weekly same-region snapshots miss both objectives and fail with the region.",
+      "C": "A lock does not provide any recovery.",
+      "D": "A daily backup has an RPO of up to a day, and restore is slow."
+     }
+    },
+    {
+     "id": "az-sec-keyvault",
+     "kind": "recall",
+     "area": "backup-security",
+     "topic": "Azure Key Vault",
+     "difficulty": "medium",
+     "text": "What is Azure Key Vault and how should applications use it?",
+     "answer": "Azure Key Vault is a managed service for storing and controlling access to secrets (passwords, connection strings, API keys), cryptographic keys and certificates. Keys can be protected by hardware security modules in the Premium tier, or in a Managed HSM for the strictest requirements. Applications should not keep credentials in code or configuration files; they read them from Key Vault at run time using a managed identity that has been given a role such as Key Vault Secrets User. For authorization, use Azure RBAC for the vault (the recommended model), rather than the older access policies, and give each application only the data roles it needs. Protect the vault itself: soft delete and purge protection (so deleted items can be recovered and cannot be permanently erased during the retention period), the firewall or a private endpoint, diagnostic logs sent to Log Analytics, and a separate vault per application or environment. Certificates can be created and renewed automatically, and secrets and keys should have expiry dates and a rotation process.",
+     "keyPoints": [
+      "Stores secrets, keys and certificates; HSM options",
+      "Apps read at run time with a managed identity and a data role",
+      "RBAC model recommended over access policies",
+      "Soft delete, purge protection, firewall or private endpoint, logging",
+      "Expiry dates, rotation, a vault per app or environment"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "An application's password in Key Vault changes. Does the app need a redeploy?",
+       "keyPoints": [
+        "Not if it reads the value at run time or on a refresh interval, rather than caching it forever",
+        "Design the app to pick up rotated values"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-sec-encryption",
+     "kind": "recall",
+     "area": "backup-security",
+     "topic": "Encryption in Azure",
+     "difficulty": "medium",
+     "text": "How is data encrypted in Azure, and what options do you have?",
+     "answer": "Data is encrypted in three states. In transit, services use TLS, and you should enforce HTTPS and current TLS versions; between networks use IPsec VPN or MACsec. At rest, most Azure services encrypt data by default with Microsoft-managed keys (storage accounts, managed disks and SQL, for example), with no action needed. When policy requires control of the keys, you can use customer-managed keys stored in Azure Key Vault or a Managed HSM, which gives you the ability to rotate or revoke them. For virtual machines, there are layers: server-side encryption of disks (default), encryption at host (encrypts the temporary disk and caches, and the data flowing to storage, on the VM host), and Azure Disk Encryption, which uses BitLocker on Windows and dm-crypt on Linux inside the guest and stores keys in Key Vault. Confidential computing adds protection for data in use. Remember that encryption at rest does not protect against someone who has valid access, so combine it with identity and network controls.",
+     "keyPoints": [
+      "In transit: TLS, enforce HTTPS; VPN or MACsec between networks",
+      "At rest: on by default with platform-managed keys",
+      "Customer-managed keys in Key Vault or Managed HSM when required",
+      "VM: server-side disk encryption, encryption at host, Azure Disk Encryption (BitLocker or dm-crypt)",
+      "Does not replace access control"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why would a company choose customer-managed keys?",
+       "keyPoints": [
+        "Regulatory or policy requirements to control, rotate or revoke the keys",
+        "It adds responsibility: losing the key means losing the data"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-sec-access",
+     "kind": "recall",
+     "area": "backup-security",
+     "topic": "Securing administrator access to VMs",
+     "difficulty": "medium",
+     "text": "How do you give administrators access to Azure VMs without exposing RDP or SSH to the internet?",
+     "answer": "Never publish port 3389 or 22 to the internet: attackers scan for them constantly. Azure Bastion is a managed service in your VNet that gives RDP and SSH through the portal browser over TLS, so the VMs need no public IP address, and access is controlled by Azure roles. Just-in-time (JIT) VM access in Defender for Cloud keeps the management ports closed by default and opens them in the NSG for a limited time, to a specific source address, after a request is approved. Another way in is a VPN or ExpressRoute connection to the VNet, so VMs are reached on private addresses. Reduce the credentials risk too: sign in with Microsoft Entra ID (VM extension) so MFA and Conditional Access apply, use PIM for the roles that allow it, use Windows LAPS or SSH keys instead of shared local passwords, and send sign-in logs to Log Analytics. Keep the OS patched, and use NSGs to allow management only from the Bastion subnet or the admin network.",
+     "keyPoints": [
+      "No public RDP or SSH: scanners find them in minutes",
+      "Azure Bastion: browser RDP and SSH, no public IP on the VM",
+      "JIT VM access: ports closed until approved, time-limited, from a source",
+      "Or VPN or ExpressRoute to private addresses",
+      "Entra sign-in with MFA, PIM, LAPS or SSH keys, logging"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A VM has RDP open to the internet and is being attacked. What are the first steps?",
+       "keyPoints": [
+        "Remove or restrict the NSG rule immediately",
+        "Check sign-in logs for success from unknown addresses, and treat the VM as possibly compromised",
+        "Move to Bastion or JIT"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "azure-essentials",
+   "id": "az-automation",
+   "title": "9. Automation and infrastructure as code",
+   "description": "Bicep, ARM and Terraform, deployment modes, CLI and PowerShell, automation services, pipelines and retired tooling.",
+   "questions": [
+    {
+     "id": "az-iac-bicep",
+     "kind": "recall",
+     "area": "automation",
+     "topic": "Infrastructure as code: Bicep, ARM and Terraform",
+     "difficulty": "medium",
+     "text": "What is infrastructure as code, and how do Bicep, ARM templates and Terraform compare?",
+     "answer": "Infrastructure as code describes the environment in files that are kept in source control and deployed by a tool, so environments are repeatable, changes are reviewed and a rebuild is a deployment. ARM templates are Azure's native, declarative format, written in JSON, which is verbose. Bicep is a cleaner language that compiles to ARM templates: same capabilities and the same day-one support for new Azure features, with simpler syntax, parameters, variables, loops and modules. Terraform is a multi-cloud tool from HashiCorp that uses its own language and keeps a state file recording what it has deployed, which must be stored safely and shared (for example in a storage account). All three are declarative and idempotent: you state the desired result, and running the deployment again changes only what differs. Before deploying, preview the effect with what-if (Bicep and ARM) or terraform plan, and review it. Choose Bicep or ARM for Azure-only work and Terraform when the team manages several clouds or providers with one tool.",
+     "keyPoints": [
+      "Files in source control; repeatable, reviewed deployments",
+      "ARM JSON is native but verbose; Bicep compiles to ARM and is simpler",
+      "Terraform: multi-cloud, state file to protect",
+      "Declarative and idempotent; preview with what-if or plan",
+      "Bicep for Azure-only; Terraform for multi-cloud"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is a Bicep module?",
+       "keyPoints": [
+        "A reusable Bicep file called from another, with its own parameters",
+        "Used to share standard patterns such as a network or storage account"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-iac-mode",
+     "kind": "mc",
+     "area": "automation",
+     "topic": "Incremental versus complete deployment",
+     "difficulty": "hard",
+     "text": "A resource group contains a VM, a storage account and a network. You deploy an ARM template that only defines the network, using Complete deployment mode. What happens?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Nothing changes because the VM and storage account are not in the template"
+      },
+      {
+       "id": "B",
+       "text": "The VM and the storage account are deleted, because Complete mode removes resources in the group that are not in the template"
+      },
+      {
+       "id": "C",
+       "text": "The deployment fails with an error"
+      },
+      {
+       "id": "D",
+       "text": "The template is converted to Incremental mode automatically"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "ARM has two deployment modes. Incremental (the default) adds or updates the resources in the template and leaves everything else in the resource group alone. Complete mode makes the resource group match the template exactly, so resources that exist but are not in the template are deleted. It is useful to remove drift in a controlled pipeline, but it is dangerous when the template is partial or the wrong group is targeted. Always run what-if first to see exactly what would be created, changed or deleted, and use resource locks and deployment stacks (which manage resources as a unit and can protect them with deny settings) to reduce the risk. For ordinary changes, keep to Incremental mode.",
+     "optionNotes": {
+      "A": "Complete mode does remove resources not in the template.",
+      "B": "Correct: Complete mode deletes extra resources; run what-if first.",
+      "C": "The deployment does not fail; it just deletes.",
+      "D": "Azure never changes the mode on its own."
+     }
+    },
+    {
+     "id": "az-iac-cli",
+     "kind": "recall",
+     "area": "automation",
+     "topic": "Azure CLI versus Azure PowerShell",
+     "difficulty": "easy",
+     "text": "What is the difference between the Azure CLI and Azure PowerShell, and how do you use them safely in scripts?",
+     "answer": "Both do the same job through the same Azure Resource Manager API and run on Windows, Linux, macOS and in Cloud Shell. The Azure CLI uses short commands (az vm create, az group delete) that return JSON, which you filter with --query (JMESPath) and format with --output table or tsv, and it feels natural in Bash. Azure PowerShell uses the Az module with verb-noun cmdlets (New-AzVM, Remove-AzResourceGroup) that return objects, so you pipe them to Where-Object, Select-Object and ForEach-Object, which suits administrators who already know PowerShell. Sign in with az login or Connect-AzAccount, and for automation use a managed identity or a service principal with a federated credential rather than a stored password. Select the subscription explicitly (az account set, Set-AzContext) so a script does not change the wrong one. Test destructive commands with -WhatIf (PowerShell) or a list first, use parameters instead of hard-coded values, and put scripts in source control. For directory tasks use Microsoft Graph PowerShell, not the old AzureAD module.",
+     "keyPoints": [
+      "Same ARM API; Windows, Linux, macOS, Cloud Shell",
+      "CLI returns JSON, filter with --query; PowerShell returns objects",
+      "az login or Connect-AzAccount; managed identity for automation",
+      "Set the subscription explicitly; test with -WhatIf or a list first",
+      "Directory tasks: Microsoft Graph PowerShell"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Write a command that lists stopped VMs.",
+       "keyPoints": [
+        "az vm list -d --query \"[?powerState=='VM deallocated'].name\" -o tsv",
+        "Get-AzVM -Status | Where-Object PowerState -eq 'VM deallocated'"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-iac-automation",
+     "kind": "recall",
+     "area": "automation",
+     "topic": "Automating operations",
+     "difficulty": "medium",
+     "text": "Which Azure services do you use to automate operational tasks, and when do you choose each?",
+     "answer": "Azure Automation runs PowerShell and Python runbooks on a schedule or from a webhook, using a managed identity, and a hybrid worker can run them inside your network or on premises; typical uses are starting and stopping VMs, cleaning up resources and running routine maintenance. Logic Apps is a low-code workflow service with many connectors (email, Teams, ServiceNow, and others) for approvals and business processes. Azure Functions runs your code in response to events, such as a timer, a queue message or an HTTP request, and scales automatically, which suits small integrations. Event Grid delivers events (a resource was created, a blob arrived) to those handlers, and alert action groups can start any of them. Azure Update Manager schedules patching and Azure Policy with remediation fixes configuration drift. Whatever the tool, use a managed identity with the least privilege, keep the code in source control, add logging and error handling, and make runs idempotent so a retry is safe.",
+     "keyPoints": [
+      "Automation: runbooks, schedules, hybrid worker",
+      "Logic Apps: low-code workflows and connectors",
+      "Functions: code on events, scales automatically",
+      "Event Grid and action groups trigger them",
+      "Managed identity, least privilege, logging, idempotent runs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How would you shut down development VMs every evening?",
+       "keyPoints": [
+        "An Automation runbook or an auto-shutdown schedule on the VMs",
+        "Use a tag to select them and a managed identity with the VM Contributor role"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-iac-pipelines",
+     "kind": "recall",
+     "area": "automation",
+     "topic": "Deploying with pipelines",
+     "difficulty": "medium",
+     "text": "How would you deploy Azure infrastructure from a CI/CD pipeline safely?",
+     "answer": "Keep the Bicep or Terraform files in a Git repository and use pull requests with review, so every change is visible and approved. A pipeline in GitHub Actions or Azure DevOps validates the code (lint, build), runs a what-if or plan and shows the result, and then deploys through stages (development, test, production), with manual approvals and environment checks before production. The pipeline signs in to Azure with a service principal or managed identity, ideally with workload identity federation (OpenID Connect), which needs no stored password. Give that identity only the roles it needs at the narrowest scope (for example, Contributor on one resource group). Keep any needed credentials in Key Vault or the pipeline's protected secrets, never in the repository. Protect the main branch with required reviews, and store the Terraform state remotely with locking. Finally, monitor drift between the code and what is deployed, and treat manual portal changes as exceptions that must be brought back into the code.",
+     "keyPoints": [
+      "Git repo, pull requests, review",
+      "Pipeline: validate, what-if or plan, deploy by stages with approvals",
+      "Federated credential (OIDC) instead of a stored password",
+      "Least-privilege role at the narrowest scope",
+      "Remote state with locking; watch for drift"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why avoid a stored password in the pipeline?",
+       "keyPoints": [
+        "It can leak, and it expires, which breaks deployments",
+        "Federated credentials need nothing stored and cannot be reused elsewhere"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "az-iac-retired",
+     "kind": "recall",
+     "area": "automation",
+     "topic": "Retired management tooling (dated)",
+     "difficulty": "medium",
+     "text": "As of December 2026, which older Azure and Microsoft Entra management tools have been retired, and what replaced them?",
+     "answer": "As of December 2026: the MSOnline and AzureAD PowerShell modules were retired in 2025, so directory scripts must use the Microsoft Graph PowerShell SDK (or the Microsoft Entra PowerShell module). The Log Analytics agent (the Microsoft Monitoring Agent) and Azure Automation Update Management were retired on August 31, 2024; use the Azure Monitor Agent with data collection rules, and Azure Update Manager for patching. Azure Blueprints retires on January 31, 2027 (a phased retirement began on July 31, 2026), so move definitions to template specs, which store and version templates, and deployment stacks, which deploy and manage resources as a unit with protection against deletion. Older Azure Classic resources were retired earlier, so everything should use Azure Resource Manager. These dates can change, so check Microsoft's retirement announcements and Azure Advisor, which lists retirements that affect your resources.",
+     "keyPoints": [
+      "MSOnline and AzureAD modules: retired; use Microsoft Graph PowerShell",
+      "Log Analytics agent and Update Management: retired August 31, 2024; use Azure Monitor Agent and Update Manager",
+      "Azure Blueprints: retires January 31, 2027; use template specs and deployment stacks",
+      "Advisor lists retirements that affect you; check announcements"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you find out what is about to be retired in your environment?",
+       "keyPoints": [
+        "Azure Service Health (health advisories) and Azure Advisor",
+        "Microsoft's retirement announcements and the \"Azure updates\" page"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "azure-essentials",
+   "id": "az-troubleshooting",
+   "title": "10. Troubleshooting walkthroughs",
+   "description": "Say your steps, reveal the checklist, tick what you named.",
+   "questions": [
+    {
+     "id": "az-tr-rdp",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Cannot connect to a VM",
+     "difficulty": "easy",
+     "text": "You cannot connect to an Azure virtual machine with RDP (or SSH). Say your steps.",
+     "steps": [
+      "Check the VM state in the portal: is it running (not stopped or deallocated), and is Resource Health or Service Health reporting a problem?",
+      "Check how you are connecting: public IP, private IP over VPN or Bastion; has the public IP changed (a dynamic address changes after deallocation)?",
+      "Check the network security group, on the subnet and on the network interface: is there an allow rule for port 3389 or 22 from your source, and is a higher-priority deny winning? Use IP flow verify in Network Watcher to test exactly this",
+      "Check routing and any firewall: the effective routes and a user-defined route that sends traffic to a firewall that blocks it",
+      "Check inside the VM using boot diagnostics and the screenshot, the serial console or Run Command: is the OS booted, is the Remote Desktop or SSH service running, is the guest firewall blocking it?",
+      "Check credentials and the account: reset the password or SSH key with the Reset password feature (VMAccess extension), and check sign-in method (Entra login) and that the user has the Virtual Machine User Login role",
+      "Check the load balancer or NAT rules if the VM is behind one, and that the health probe passes",
+      "If the VM is not recoverable: redeploy it to another host, or restore from backup; record the cause"
+     ],
+     "answer": "Work from outside in: VM state, address, NSG and routing (IP flow verify), then the guest OS (boot diagnostics, serial console, Run Command), then credentials."
+    },
+    {
+     "id": "az-tr-network",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "VM cannot reach the internet or another server",
+     "difficulty": "medium",
+     "text": "A VM in Azure cannot reach the internet, or cannot reach another VM or an on-premises server. How do you troubleshoot?",
+     "steps": [
+      "Define the problem: what exactly fails (IP address, name, a port), from where to where, and what changed recently",
+      "Test name resolution separately: nslookup from the VM; check the VNet DNS settings and a private DNS zone link",
+      "Check outbound access: a new virtual network uses private subnets, so the VM needs an explicit outbound method (NAT gateway, public IP, load balancer outbound rules or a firewall); check the effective routes for 0.0.0.0/0 and a user-defined route to a firewall",
+      "Check the NSGs on both ends, outbound on the source and inbound on the destination; use IP flow verify and the effective security rules view",
+      "Use Network Watcher: connection troubleshoot between the two endpoints, next hop to see where the traffic goes, and NSG flow logs or VNet flow logs for evidence",
+      "Check the guest firewall and that the service is listening (netstat or Test-NetConnection)",
+      "For peering or on-premises paths: check that peering is connected with the right transit settings, the VPN or ExpressRoute is up, address spaces do not overlap, and on-premises firewalls and routes know the Azure ranges",
+      "Fix one thing at a time, retest and document"
+     ],
+     "answer": "Split name resolution from connectivity, then follow the path: outbound method, routes, NSGs on both ends, guest firewall, and the remote side; Network Watcher shows where it stops."
+    },
+    {
+     "id": "az-tr-access",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "User gets an authorization error",
+     "difficulty": "medium",
+     "text": "A user gets \"You do not have permission\" or an authorization failed error when they try to manage a resource in Azure. What do you check?",
+     "steps": [
+      "Get the exact error, the resource, the action being attempted and the time; ask whether it ever worked",
+      "Check Azure RBAC: view the user's role assignments at the resource, resource group, subscription and management group (Access control, Check access); remember that groups count, and that the role must include the action",
+      "Check that the right plane is in play: a management role (Contributor) does not grant data access such as reading blobs or Key Vault secrets, which need data roles like Storage Blob Data Reader",
+      "Check for deny assignments, resource locks (a lock blocks delete or modify) and Azure Policy (a Deny effect blocks the create or update, and the error says which policy)",
+      "Check the sign-in: is the user in the correct tenant and subscription, is a Conditional Access policy or MFA requirement blocking the portal (look at the Entra sign-in logs), and is the account enabled",
+      "If the user uses PIM: is the role eligible but not activated?",
+      "Check the activity log for the failed operation and the caller to confirm what was denied",
+      "Fix by granting the smallest role at the smallest scope (to a group), and record the change"
+     ],
+     "answer": "Separate RBAC (role, scope, plane) from other blockers: locks, Policy, Conditional Access and PIM activation; the activity log and sign-in logs show what was denied."
+    },
+    {
+     "id": "az-tr-storage",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Application cannot read a storage account",
+     "difficulty": "medium",
+     "text": "An application gets a 403 error (or a connection failure) when it accesses a storage account. How do you find the cause?",
+     "steps": [
+      "Read the error code: AuthorizationFailure and AuthorizationPermissionMismatch mean permission problems, AuthenticationFailed means a bad key, token or signature (including the clock), a connection timeout means network",
+      "Identify how the app authenticates: managed identity with Entra ID, an account key, or a SAS token",
+      "For Entra ID: check the identity has a data role such as Storage Blob Data Reader at the right scope (a management role is not enough) and that a new role assignment can take a few minutes to apply",
+      "For a SAS: check expiry and start time (clock skew), permissions, the allowed IP range and protocol, and whether the signing key was rotated; for keys: check shared key access has not been disabled on the account",
+      "Check the storage firewall and private endpoint: is the client's network allowed, is public network access disabled, and does the name resolve to the private address (DNS)?",
+      "Check account settings that block access, such as required secure transfer (HTTPS) and the minimum TLS version",
+      "Look at the storage diagnostic logs and the activity log to see the exact failure reason",
+      "Fix the cause, test from the same place the application runs, and avoid widening access more than needed"
+     ],
+     "answer": "Read the error code, then check identity and role (data plane), the SAS or key, the firewall and private endpoint with DNS, and account settings; the diagnostic logs confirm."
+    },
+    {
+     "id": "az-tr-bill",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Unexpected increase in the Azure bill",
+     "difficulty": "medium",
+     "text": "The monthly Azure bill is much higher than expected. How do you investigate?",
+     "steps": [
+      "Open Cost Management and compare this period with the last: group by subscription, resource group, service and resource to find what grew, and when it started",
+      "Use tags or resource groups to find the owner, and ask what changed (new deployment, larger size, new feature switched on)",
+      "Check the usual causes: virtual machines left running or too large, premium disks and unattached disks, snapshots and backups piling up, data transfer and egress, log ingestion into Log Analytics, an autoscale that scaled out and never in, and a forgotten test environment",
+      "Check whether it is a security problem: an unexpected large number of VMs (crypto mining) in a region you never use, from a leaked key or credential",
+      "Stop the cost safely: shut down or delete what is not needed (after confirming with the owner), resize, and change the retention and tiers",
+      "Prevent a repeat: budgets with alerts, anomaly alerts, policies that limit sizes and regions, auto-shutdown for non-production, reservations or savings plans for steady workloads, and Advisor cost recommendations",
+      "Report the cause and the savings to the owners"
+     ],
+     "answer": "Find what grew and when with Cost Management, trace it to an owner and a change, check for abuse, fix it, and put budgets, alerts and policy in place."
+    },
+    {
+     "id": "az-tr-deploy",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "A deployment failed",
+     "difficulty": "medium",
+     "text": "A Bicep or ARM deployment fails halfway. How do you work out what went wrong?",
+     "steps": [
+      "Open the deployment (portal Deployments, or the pipeline log) and find the first failed operation and its error code and message; later errors are often just a result",
+      "Match common causes: a resource provider that is not registered, a quota or capacity limit (VM family in that region), a name that is already taken or invalid (storage account names are global), a SKU not available in the region or zone, or a missing dependency",
+      "Check authorization: does the deploying identity have the right role at the scope, and does an Azure Policy deny the request (the error names the policy assignment)?",
+      "Check the template itself: run the Bicep build or linter, validate the parameters, and run what-if to compare with the existing resources",
+      "Look at the activity log for the underlying operation and its status message, and at the resource's own status (for example, a VM extension failing)",
+      "Fix the cause and redeploy; deployments are idempotent so they can be repeated",
+      "If a partial deployment left a mess in Complete mode or a half-created resource, review it before cleaning up",
+      "Record the lesson in the pipeline checks (what-if, policy validation)"
+     ],
+     "answer": "Find the first error in the deployment operations, classify it (provider, quota, name, SKU, permission, policy, template), fix and redeploy, and add a check so it is caught earlier."
+    },
+    {
+     "id": "az-tr-vpn",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Site-to-site VPN is down",
+     "difficulty": "hard",
+     "text": "The site-to-site VPN between the office and Azure has stopped working, and users cannot reach servers in Azure. What do you do?",
+     "steps": [
+      "Confirm the scope: all traffic or some subnets, since when, and what changed on either side (firmware, public IP, shared key, configuration, certificate)",
+      "Check the connection status in Azure (connected or not connected) and the VPN gateway health; look at the metrics and the logs for IKE and tunnel events",
+      "Check the on-premises device: is it up, does it have the correct public IP, and is the tunnel established; check that the shared key matches on both sides and that the IKE and IPsec parameters (versions, encryption, DH group, lifetimes) match the Azure connection policy",
+      "Check the local network gateway in Azure: the on-premises public IP and the address prefixes configured are correct",
+      "If the tunnel is up but traffic fails: check the traffic selectors or BGP routes, overlapping address spaces, the route tables and NSGs on the Azure side, and the firewall rules and routes on premises",
+      "Use the VPN troubleshooting tool in Network Watcher and packet captures on the gateway for more detail",
+      "If needed, reset the connection or the gateway (understanding the short outage), and check for a recent maintenance event on the Azure side with Service Health",
+      "Open a support case with logs if the cause is on the platform, and document the fix; consider a second tunnel or an active-active gateway for resilience"
+     ],
+     "answer": "Check tunnel status and gateway health first, then the shared key and the IKE and IPsec settings on both sides, the local network gateway, and finally routes, NSGs and firewalls if the tunnel is up."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "aws-essentials",
+   "id": "aws-fundamentals",
+   "title": "1. AWS fundamentals",
+   "description": "Regions, Availability Zones and edge locations, accounts and Organizations, the Well-Architected Framework, global versus Regional services, and how to use AWS safely.",
+   "questions": [
+    {
+     "id": "aws-regions-az",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "Regions, Availability Zones and edge locations",
+     "difficulty": "easy",
+     "text": "Explain AWS Regions, Availability Zones and edge locations, and how you choose a Region.",
+     "answer": "A Region is a separate geographic area, such as US East (N. Virginia) or Europe (Ireland). Regions are isolated from each other, so your data stays in a Region unless you move or replicate it. Each Region has several Availability Zones (AZs): one or more discrete data centers with independent power, cooling and networking, joined to the other AZs in the Region by fast, low-latency links. You spread a workload across AZs for high availability and across Regions for disaster recovery or global users. Edge locations are points of presence used by CloudFront and Route 53 to cache content and answer DNS close to users; you do not run EC2 there. To choose a Region, weigh data residency and compliance, latency to your users, which services and features are available there, and price. Some Regions are opt-in and are off until you enable them.",
+     "keyPoints": [
+      "Region = isolated geography; AZ = separate data center(s) inside a Region",
+      "Spread across AZs for availability, across Regions for disaster recovery",
+      "Edge locations cache content (CloudFront) and answer DNS (Route 53)",
+      "Choose by compliance, latency, service availability and price",
+      "Data stays in its Region unless you move it"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Is an Availability Zone name such as us-east-1a the same physical zone in every account?",
+       "keyPoints": [
+        "No: names are mapped per account to spread load",
+        "Use AZ IDs (for example use1-az1) when two accounts must refer to the same zone"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-orgs-accounts",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "Multiple accounts and AWS Organizations",
+     "difficulty": "medium",
+     "text": "Why do companies use several AWS accounts, and how does AWS Organizations help?",
+     "answer": "An AWS account is the strongest boundary in AWS for access, billing and blast radius, so companies keep separate accounts for production, development, logging, security tooling and different teams. AWS Organizations groups accounts into organizational units (OUs), gives one consolidated bill with shared volume discounts, and lets you attach service control policies (SCPs), which set the maximum permissions available in member accounts. AWS Control Tower sets up a landing zone with guardrails and standard accounts, and IAM Identity Center gives people single sign-on to every account through permission sets, so you do not create IAM users in each one. A common layout is a management account kept almost empty, a log archive account, a security account, shared services, and one account per workload and environment.",
+     "keyPoints": [
+      "Account = boundary for access, billing and blast radius",
+      "Organizations: OUs, consolidated billing, SCPs",
+      "Control Tower: landing zone with guardrails",
+      "IAM Identity Center: single sign-on across accounts",
+      "Keep the management account almost empty"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What does a service control policy do?",
+       "keyPoints": [
+        "Sets the maximum permissions for accounts; it grants nothing by itself",
+        "Applies to member accounts, not to the management account"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-well-architected",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "The Well-Architected Framework",
+     "difficulty": "easy",
+     "text": "What is the AWS Well-Architected Framework?",
+     "answer": "It is a set of best practices for designing and reviewing workloads, organized into six pillars: operational excellence, security, reliability, performance efficiency, cost optimization and sustainability. Each pillar has design principles and review questions, and the AWS Well-Architected Tool walks a team through them and produces a list of risks to fix. In an interview, show that you use it to discuss trade-offs rather than recite it: Multi-AZ improves reliability but raises cost, strong encryption improves security with a small performance cost, and a review should be repeated as the workload changes, not done once.",
+     "keyPoints": [
+      "Six pillars: operational excellence, security, reliability, performance efficiency, cost optimization, sustainability",
+      "Design principles and review questions per pillar",
+      "The Well-Architected Tool produces a risk list",
+      "Use it to explain trade-offs between pillars",
+      "Review regularly, not once"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Name a design principle of the reliability pillar.",
+       "keyPoints": [
+        "Automatically recover from failure",
+        "Test recovery procedures, scale horizontally, stop guessing capacity, manage change through automation"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-global-services",
+     "kind": "mc",
+     "area": "fundamentals",
+     "topic": "Global versus Regional services",
+     "difficulty": "medium",
+     "text": "Which group contains only services that you manage globally, rather than creating their resources in a single Region?",
+     "options": [
+      {
+       "id": "A",
+       "text": "EC2, EBS, RDS and Lambda"
+      },
+      {
+       "id": "B",
+       "text": "S3 buckets, DynamoDB tables, SQS queues and VPCs"
+      },
+      {
+       "id": "C",
+       "text": "Subnets, security groups, NAT gateways and EBS volumes"
+      },
+      {
+       "id": "D",
+       "text": "IAM, Route 53, CloudFront and AWS Organizations"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "IAM identities, Route 53 hosted zones, CloudFront distributions and AWS Organizations are managed globally: you do not pick a Region for the resource itself. Most other services are Regional, and some resources are tied to one Availability Zone: EC2 instances, EBS volumes, subnets and NAT gateways live in a single AZ; VPCs, DynamoDB tables, SQS queues and RDS databases live in a Region. S3 is a common trap: bucket names are globally unique, but each bucket is created in one Region and its data stays there.",
+     "optionNotes": {
+      "A": "These are Regional services, and EC2 and EBS are tied to an AZ.",
+      "B": "These are all Regional; S3 only has a global name space.",
+      "C": "These are tied to a single AZ or Region.",
+      "D": "Correct: these are managed globally."
+     }
+    },
+    {
+     "id": "aws-access-methods",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "Console, CLI, SDK and credentials",
+     "difficulty": "easy",
+     "text": "How can you interact with AWS, and how should a person or an application get credentials?",
+     "answer": "There are three common ways: the AWS Management Console (a web interface), the AWS CLI (commands for scripts and automation) and the SDKs (code libraries). All of them call the same service APIs, and every call is signed with credentials. People should sign in through IAM Identity Center or by assuming a role and receive short-lived credentials. Applications running on AWS should use IAM roles (an instance profile, an ECS task role or a Lambda execution role), so no keys are stored anywhere. Long-term IAM user access keys are the last resort: rotate them, never put them in code or a repository, and avoid them where a role will do. The CLI and SDKs search for credentials in a fixed order, and every resource has an Amazon Resource Name (ARN), the unique name you use in policies.",
+     "keyPoints": [
+      "Console, CLI and SDK all call the same APIs",
+      "People: single sign-on or an assumed role (short-lived credentials)",
+      "Applications on AWS: IAM roles, no stored keys",
+      "Access keys: last resort, rotate, never in code",
+      "An ARN uniquely names a resource in policies"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Where do the CLI and SDKs look for credentials?",
+       "keyPoints": [
+        "Command options and environment variables first, then profiles (including single sign-on)",
+        "Then the role of the container or instance they run on"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "aws-essentials",
+   "id": "aws-iam",
+   "title": "2. Identity and access (IAM)",
+   "description": "Users, groups, roles and policies, how a request is evaluated, cross-account access, the root user, service control policies and a leaked access key.",
+   "questions": [
+    {
+     "id": "aws-iam-core",
+     "kind": "recall",
+     "area": "iam",
+     "topic": "Users, groups, roles and policies",
+     "difficulty": "easy",
+     "text": "Explain IAM users, groups, roles and policies, and when you use a role instead of a user.",
+     "answer": "An IAM user is a long-term identity with its own credentials. A group is a collection of users that share permissions. A role has no long-term credentials: a person, application or AWS service assumes it and receives temporary credentials. Permissions come from policies, which are JSON documents that allow or deny actions on resources. Identity-based policies attach to users, groups and roles; resource-based policies attach to a resource such as an S3 bucket, an SQS queue or a KMS key. Use a role whenever an AWS service or application needs access (EC2, Lambda, ECS tasks), for access across accounts, and for federated or single sign-on users. Create IAM users sparingly, and give people access through IAM Identity Center instead.",
+     "keyPoints": [
+      "User = long-term identity; group = set of users; role = assumed, temporary credentials",
+      "Policies allow or deny actions on resources (JSON)",
+      "Identity-based versus resource-based policies",
+      "Roles for services, cross-account access and single sign-on",
+      "Few IAM users; people use Identity Center"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is the difference between a trust policy and a permissions policy on a role?",
+       "keyPoints": [
+        "The trust policy says who may assume the role",
+        "The permissions policy says what the role can do once assumed"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-iam-eval",
+     "kind": "recall",
+     "area": "iam",
+     "topic": "Policy evaluation logic",
+     "difficulty": "medium",
+     "text": "How does AWS decide whether a request is allowed or denied?",
+     "answer": "Every request starts as an implicit deny. AWS then evaluates all the policies that apply. An explicit deny in any of them always wins. If there is no explicit deny, the request needs an explicit allow, and that allow must also fit inside every guardrail: service control policies and resource control policies from Organizations, the permission boundary on the identity, and any session policy cap what can be granted, but they never grant anything themselves. Inside one account, an allow from an identity-based policy or from a resource-based policy that names the principal is generally enough. Across accounts, both sides must allow: the identity policy in the caller's account and the resource policy (or the role trust and permissions) in the resource's account.",
+     "keyPoints": [
+      "Default is implicit deny",
+      "An explicit deny always wins",
+      "Needs an allow that fits inside SCPs, permission boundary and session policy",
+      "Guardrails limit; they never grant",
+      "Cross-account: both accounts must allow"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A user has an allow for s3:* and an explicit deny on one bucket. What happens?",
+       "keyPoints": [
+        "Access to that bucket is denied: explicit deny wins",
+        "Access to other buckets is still allowed"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-iam-cross-account",
+     "kind": "mc",
+     "area": "iam",
+     "topic": "Cross-account access",
+     "difficulty": "medium",
+     "text": "An application in Account A must read objects from an S3 bucket in Account B. Which setup follows best practice?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Create an IAM user in Account B and store its access keys in the application"
+      },
+      {
+       "id": "B",
+       "text": "Make the bucket public and restrict it by source IP address"
+      },
+      {
+       "id": "C",
+       "text": "Create a role in Account B that trusts the application's role in Account A and allows reading the bucket, and have the application assume it"
+      },
+      {
+       "id": "D",
+       "text": "Copy the objects to Account A every night using a script that runs as the root user"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "The standard pattern is a role in the account that owns the resource. Its trust policy names the role or account that may assume it, its permissions policy allows s3:GetObject on the bucket, and the application calls sts:AssumeRole to get temporary credentials. Its own role in Account A must also be allowed to call sts:AssumeRole. Another valid pattern is a bucket policy in Account B that names the application's role in Account A, which also needs an identity policy in Account A. Stored access keys are long-lived and can leak, public buckets expose the data, and running scripts as the root user breaks least privilege.",
+     "optionNotes": {
+      "A": "Long-lived keys can leak and must be rotated by hand.",
+      "B": "A public bucket exposes the data to everyone, whatever the IP restriction.",
+      "C": "Correct: a role with a trust policy gives temporary credentials and no stored keys.",
+      "D": "The root user should never run routine jobs."
+     }
+    },
+    {
+     "id": "aws-iam-root",
+     "kind": "recall",
+     "area": "iam",
+     "topic": "The root user and account protection",
+     "difficulty": "easy",
+     "text": "How do you protect the root user of an AWS account?",
+     "answer": "The root user has unrestricted access that IAM policies cannot limit, so it is protected and almost never used. Turn on multi-factor authentication (a hardware key or passkey, and register more than one), do not create access keys for it, and register the account with a company-controlled mailbox and phone number rather than a person's, so that recovery does not depend on one employee. Store the credentials in a vault, use the root user only for the few tasks that need it (such as changing the account's support plan or closing the account), and alert on any root sign-in with CloudTrail and EventBridge. In an organization, member accounts do not need root credentials at all: Organizations can manage and remove them centrally, and SCPs can restrict what a member account's root user can do.",
+     "keyPoints": [
+      "MFA on the root user, with more than one device registered",
+      "No access keys for root",
+      "Company-controlled email and phone, credentials in a vault",
+      "Use it only for the few tasks that need root",
+      "Alert on any root sign-in; manage member account root access centrally"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Name a task that needs the root user.",
+       "keyPoints": [
+        "Changing the account's support plan or closing the account",
+        "Fixing a mistaken policy that locked everyone out"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-iam-guardrails",
+     "kind": "mc",
+     "area": "iam",
+     "topic": "SCP versus permission boundary",
+     "difficulty": "hard",
+     "text": "A central security team wants to guarantee that no account in the organization can stop or delete CloudTrail, even if an administrator in that account has full permissions. What should they use?",
+     "options": [
+      {
+       "id": "A",
+       "text": "A bucket policy on the log bucket"
+      },
+      {
+       "id": "B",
+       "text": "A permission boundary attached to each administrator in each account"
+      },
+      {
+       "id": "C",
+       "text": "A service control policy that denies the CloudTrail stop and delete actions, attached to the root or to the OUs"
+      },
+      {
+       "id": "D",
+       "text": "An identity-based policy attached to the management account administrators"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "A service control policy (SCP) sets the maximum permissions for every IAM user and role in the member accounts below it, including full administrators, and the member accounts cannot remove it. An explicit deny for cloudtrail:StopLogging and cloudtrail:DeleteTrail makes those actions impossible. A permission boundary is set per identity by an administrator in the account, so a local administrator could remove it. An identity policy in the management account does not touch other accounts. A bucket policy protects the log files, not the trail itself. Remember that SCPs do not apply to the management account.",
+     "optionNotes": {
+      "A": "It protects stored logs but does not stop the trail from being turned off.",
+      "B": "A boundary is per identity and set locally, so a local administrator can change it.",
+      "C": "Correct: an SCP denies the actions in every member account.",
+      "D": "It only affects identities of the management account."
+     }
+    },
+    {
+     "id": "aws-iam-leaked-key",
+     "kind": "recall",
+     "area": "iam",
+     "topic": "A leaked access key",
+     "difficulty": "medium",
+     "text": "An IAM user's access key was pushed to a public repository. What do you do?",
+     "answer": "Treat it as compromised straight away. First deactivate the key (delete it once the investigation is done). Then look in CloudTrail for everything that key did: new users, roles or keys, instances in Regions you do not use, changes to security groups, and data reads. Revoke any active sessions that came from the identity, remove the resources the attacker created, and rotate any other credentials the attacker could have reached. Check the bill for unexpected usage. Rewriting the repository history is not enough, because the key has already been copied, so the key itself must be replaced, ideally with a role or single sign-on so that no long-term key exists. AWS may also notify you and attach a quarantine policy. To prevent a repeat, add credential scanning and pre-commit checks, and turn on GuardDuty.",
+     "keyPoints": [
+      "Deactivate the key at once; delete it after the investigation",
+      "Review CloudTrail for what the key did, in every Region",
+      "Revoke sessions, remove what the attacker created, rotate other credentials",
+      "Check the bill; removing the commit does not undo the exposure",
+      "Prevent: roles instead of keys, credential scanning, GuardDuty"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you see what an access key did?",
+       "keyPoints": [
+        "Search CloudTrail event history or logs by the access key ID",
+        "Look at every Region, including ones you do not use"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "aws-essentials",
+   "id": "aws-compute",
+   "title": "3. Compute",
+   "description": "EC2 states and costs, instance types and AMIs, load balancers, Auto Scaling health checks, containers, and retired features.",
+   "questions": [
+    {
+     "id": "aws-ec2-lifecycle",
+     "kind": "mc",
+     "area": "compute",
+     "topic": "Stop, terminate and the costs that continue",
+     "difficulty": "medium",
+     "text": "An EC2 instance with an EBS root volume and an instance store volume is stopped from the console. Which statement is true?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Compute charges continue until the instance is terminated, but all data is kept"
+      },
+      {
+       "id": "B",
+       "text": "The instance is terminated automatically after 24 hours"
+      },
+      {
+       "id": "C",
+       "text": "Compute charges stop, the EBS volumes keep billing, and the instance store data is lost"
+      },
+      {
+       "id": "D",
+       "text": "All charges stop and all data is kept"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "A stopped instance is not charged for compute (instance hours), but its EBS volumes and snapshots still cost money, and an Elastic IP address is charged by the hour whether it is attached or not. Data on an instance store volume is lost when the instance stops or terminates. An automatically assigned public IPv4 address is released on stop and a new one is assigned on start, which is why important servers use an Elastic IP, a load balancer or DNS. Terminating deletes the instance, and by default its root EBS volume. Hibernating saves memory to the encrypted root volume so that the instance resumes where it was.",
+     "optionNotes": {
+      "A": "A stopped instance has no compute charge, and instance store data is not kept.",
+      "B": "AWS does not terminate stopped instances on a timer.",
+      "C": "Correct: no compute charge, but EBS keeps billing and instance store data is gone.",
+      "D": "EBS volumes keep billing and instance store data is lost when stopped."
+     }
+    },
+    {
+     "id": "aws-ec2-types-ami",
+     "kind": "recall",
+     "area": "compute",
+     "topic": "Instance types, AMIs and instance metadata",
+     "difficulty": "medium",
+     "text": "How do you choose an EC2 instance type, and what is an AMI?",
+     "answer": "An instance type name gives the family, generation and size, for example m7g.large. Families are grouped by purpose: m is general purpose, c is compute optimized, r is memory optimized, t is burstable, i and d are storage optimized, and p and g carry GPUs. Letters after the generation add detail, such as g for Graviton (Arm) processors, which often give better price performance. Choose from measured CPU, memory, network and disk needs, then confirm with CloudWatch data and AWS Compute Optimizer. Burstable T instances suit light, spiky workloads but need their CPU credits watched. An Amazon Machine Image (AMI) is the template an instance starts from: the root volume with the operating system and software, launch permissions and a block device mapping. Teams build golden AMIs with EC2 Image Builder or Packer. AMIs are Regional, so you copy them to use another Region. User data runs at first boot. Require IMDSv2, the token-based version of the instance metadata service, because it blocks the common request-forgery attacks that steal a role's credentials.",
+     "keyPoints": [
+      "Family, generation and size: m, c, r, t, i, p and g; Graviton for price performance",
+      "Size from measured CPU, memory, network and disk; check Compute Optimizer",
+      "AMI = root volume template; build golden images; Regional",
+      "User data runs at first boot; keep credentials out of it",
+      "Require IMDSv2 to protect role credentials"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you reduce the risk of stolen instance role credentials?",
+       "keyPoints": [
+        "Require IMDSv2 (a token is needed), on the instance or as the account default",
+        "Give the role least privilege, so stolen credentials do little"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-elb",
+     "kind": "recall",
+     "area": "compute",
+     "topic": "Application, Network and Gateway Load Balancers",
+     "difficulty": "medium",
+     "text": "Compare the Application Load Balancer, the Network Load Balancer and the Gateway Load Balancer.",
+     "answer": "The Application Load Balancer (ALB) works at layer 7 for HTTP, HTTPS and gRPC. It routes by host name, path, header or query string, supports redirects and authentication, and can send traffic to instances, IP addresses or Lambda functions, so it fits web applications and microservices. The Network Load Balancer (NLB) works at layer 4 for TCP, UDP and TLS. It handles millions of requests with very low latency, gives a static IP address (or an Elastic IP) per Availability Zone, and can keep the client's source address, so it suits non-HTTP protocols, static allow-listing and extreme performance. The Gateway Load Balancer (GWLB) works at layer 3 and sends traffic through fleets of virtual appliances such as firewalls and inspection tools, using the GENEVE protocol. Whichever you use, spread targets across AZs, use health checks, and attach security groups (supported on ALB and NLB).",
+     "keyPoints": [
+      "ALB: layer 7, host and path routing, targets include Lambda",
+      "NLB: layer 4, TCP/UDP/TLS, static IP per AZ, very low latency",
+      "GWLB: layer 3, transparent virtual appliances",
+      "Health checks and targets in several AZs",
+      "Use the simplest one that fits the protocol"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A partner must allow-list a fixed IP address for your service. Which load balancer?",
+       "keyPoints": [
+        "A Network Load Balancer, which has a static IP address per AZ",
+        "Or put an ALB behind Global Accelerator for static anycast addresses"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-asg-health",
+     "kind": "mc",
+     "area": "compute",
+     "topic": "Auto Scaling health checks",
+     "difficulty": "medium",
+     "text": "An Auto Scaling group sits behind an Application Load Balancer. One instance hangs, so the load balancer marks it unhealthy, but the instance still passes the EC2 status checks and the group does not replace it. What fixes this?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Increase the desired capacity of the group"
+      },
+      {
+       "id": "B",
+       "text": "Change the instance type to a larger one"
+      },
+      {
+       "id": "C",
+       "text": "Add a scheduled scaling action"
+      },
+      {
+       "id": "D",
+       "text": "Turn on ELB health checks for the Auto Scaling group, so it replaces instances that the load balancer reports unhealthy"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "By default an Auto Scaling group uses EC2 health checks, which only see whether the instance is running and passing its status checks, not whether the application works. When the group uses the ELB health check type as well, an instance that the load balancer reports unhealthy is terminated and replaced. Adding capacity does not remove the bad instance, a bigger type does not fix a hung application, and a scheduled action changes the size at a set time. Also set a health check grace period long enough for a new instance to start, or healthy instances will be replaced in a loop.",
+     "optionNotes": {
+      "A": "More capacity keeps the unhealthy instance in the group.",
+      "B": "A larger size does not fix a hung application.",
+      "C": "A schedule changes capacity at a set time, not instance replacement.",
+      "D": "Correct: enable the ELB health check type."
+     }
+    },
+    {
+     "id": "aws-containers",
+     "kind": "recall",
+     "area": "compute",
+     "topic": "ECS, EKS and Fargate",
+     "difficulty": "medium",
+     "text": "Explain Amazon ECS, Amazon EKS and AWS Fargate, and how you choose between them.",
+     "answer": "Amazon ECS is the AWS-native container orchestrator: you define tasks and services, and it schedules them. It is simpler, deeply integrated with AWS, and has no control plane charge. Amazon EKS is managed Kubernetes: AWS runs the control plane, you get the standard Kubernetes API and ecosystem, and you can move workloads between environments, at the price of more concepts to operate. Fargate is a serverless compute engine for both: you do not manage or patch the instances, and you pay for the vCPU and memory each task requests. The alternative is EC2 capacity that you run yourself, which gives control over instance types, GPUs and cost at steady high utilization. Images are stored in Amazon ECR. On ECS, the task role gives permissions to the application, while the task execution role lets ECS pull the image and write logs. A good default is ECS on Fargate for simplicity, and EKS when the team needs Kubernetes.",
+     "keyPoints": [
+      "ECS: AWS-native orchestrator, simpler",
+      "EKS: managed Kubernetes control plane, standard API, more to operate",
+      "Fargate: serverless compute, no instances to manage, for ECS or EKS",
+      "EC2 capacity for control, GPUs, steady cost",
+      "Task role (app permissions) versus execution role (pull image, logs)"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is the difference between the task role and the task execution role?",
+       "keyPoints": [
+        "The task role is what the application code uses to call AWS services",
+        "The execution role lets ECS itself pull the image and send logs"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-compute-retired",
+     "kind": "recall",
+     "area": "compute",
+     "topic": "Retired and changed compute features (dated)",
+     "difficulty": "medium",
+     "text": "As of December 2026, which older AWS compute features should you no longer rely on, and what replaces them?",
+     "answer": "As of December 2026: Amazon Linux 2 reached end of support on June 30, 2026, so move instances, images and containers to Amazon Linux 2023 (or another supported operating system). EC2 Auto Scaling launch configurations are legacy: new instance types have not been supported in them since January 1, 2023, and accounts created on or after October 1, 2024 cannot create them, so use launch templates. AWS App Mesh was discontinued on September 30, 2026; for ECS, AWS points to ECS Service Connect as the replacement. Product direction can also reverse: CodeCommit was closed to new customers in 2024 and then returned to general availability on November 24, 2025, so check the current status instead of assuming. Verify any date here against the AWS documentation before you rely on it.",
+     "keyPoints": [
+      "Amazon Linux 2: end of support June 30, 2026, so use Amazon Linux 2023",
+      "Launch configurations: legacy, use launch templates",
+      "App Mesh: discontinued September 30, 2026, ECS Service Connect for ECS",
+      "CodeCommit: back to general availability on November 24, 2025",
+      "Always check the current announcement"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you find instances still running an old image?",
+       "keyPoints": [
+        "Systems Manager Inventory lists the operating system of managed instances",
+        "Check the AMI IDs in your launch templates and rebuild from a current image"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "aws-essentials",
+   "id": "aws-networking",
+   "title": "4. Networking",
+   "description": "VPC design, endpoints, peering and Transit Gateway, Route 53, CloudFront, and NAT gateway design.",
+   "questions": [
+    {
+     "id": "aws-vpc-design",
+     "kind": "recall",
+     "area": "networking",
+     "topic": "Designing a VPC",
+     "difficulty": "medium",
+     "text": "How would you design a VPC for a three-tier web application?",
+     "answer": "Start with a CIDR block that does not overlap with other VPCs or the on-premises network, because overlapping ranges cannot be peered or routed later; a /16 is a common choice. Use at least two Availability Zones, and three for production. In each AZ create public subnets for the load balancer and the NAT gateway, private application subnets, and private data subnets. The route table of a public subnet sends 0.0.0.0/0 to the internet gateway; private application subnets send it to the NAT gateway in the same AZ; data subnets have no route to the internet at all. Chain security groups by reference: the load balancer group allows the internet, the application group allows only the load balancer group, and the database group allows only the application group. Add gateway endpoints for S3 and DynamoDB, turn on VPC Flow Logs, and keep network ACLs simple.",
+     "keyPoints": [
+      "Non-overlapping CIDR; at least two AZs (three for production)",
+      "Public subnets: load balancer and NAT; private: application and data",
+      "Route tables: internet gateway for public, NAT for private, none for data",
+      "Security groups reference each other tier by tier",
+      "Gateway endpoints for S3 and DynamoDB, flow logs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why one NAT gateway per Availability Zone?",
+       "keyPoints": [
+        "A NAT gateway lives in one AZ, so a single one is a failure point for the others",
+        "Routing through another AZ also adds cross-AZ data charges"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-vpc-endpoints",
+     "kind": "mc",
+     "area": "networking",
+     "topic": "VPC endpoints",
+     "difficulty": "medium",
+     "text": "Instances in private subnets read large amounts of data from S3 through a NAT gateway, and the NAT gateway data processing charges are high. What is the most cost-effective fix?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Add a gateway VPC endpoint for S3 and route S3 traffic to it"
+      },
+      {
+       "id": "B",
+       "text": "Move the instances to a public subnet"
+      },
+      {
+       "id": "C",
+       "text": "Add a second NAT gateway in the same Availability Zone"
+      },
+      {
+       "id": "D",
+       "text": "Create an interface endpoint for every instance"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "A gateway endpoint for S3 (or DynamoDB) adds a route in the route table that sends traffic for the service over the AWS network without a NAT gateway or internet gateway. It has no hourly or data processing charge, and you can attach an endpoint policy to restrict which buckets can be reached. Interface endpoints (AWS PrivateLink) create network interfaces with private IP addresses in your subnets and are used for most other services and for your own services; they cost per hour and per gigabyte, and an interface endpoint is shared by all instances in the VPC, not created per instance. Moving instances to a public subnet weakens security and does not remove the charges, and a second NAT gateway only adds cost.",
+     "optionNotes": {
+      "A": "Correct: a gateway endpoint is free and removes the NAT charges.",
+      "B": "A public subnet weakens security and still costs money for public IPs.",
+      "C": "A second NAT gateway adds hourly cost and does not reduce data charges.",
+      "D": "Interface endpoints charge by the hour and are not created per instance."
+     }
+    },
+    {
+     "id": "aws-tgw",
+     "kind": "recall",
+     "area": "networking",
+     "topic": "VPC peering and Transit Gateway",
+     "difficulty": "medium",
+     "text": "When do you use VPC peering and when do you use a Transit Gateway?",
+     "answer": "VPC peering is a one-to-one private connection between two VPCs, in the same or different accounts and Regions. It is simple and cheap, but it is not transitive: if A peers with B and B peers with C, A cannot reach C through B. The number of connections grows quickly with the number of VPCs, and the CIDR blocks must not overlap. A Transit Gateway is a regional hub: you attach VPCs, VPN connections, Direct Connect gateways and other Transit Gateways, and it routes between them with route tables, so each network needs just one attachment and you can control which attachments can talk to each other. It charges per attachment and per gigabyte. Use peering for a few VPCs, and a Transit Gateway for many VPCs, shared services, inspection VPCs and hybrid connectivity.",
+     "keyPoints": [
+      "Peering: one-to-one, simple, cheap, not transitive, non-overlapping CIDRs",
+      "Transit Gateway: regional hub with route tables, transitive",
+      "Attachments: VPCs, VPN, Direct Connect, other gateways",
+      "Peering for a few VPCs; Transit Gateway for many or hybrid",
+      "Transit Gateway charges per attachment and per gigabyte"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Three VPCs must all talk to one shared services VPC but not to each other. How?",
+       "keyPoints": [
+        "Peering from each to the shared VPC works, because peering is not transitive",
+        "With a Transit Gateway, use separate route tables to keep the three isolated"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-route53",
+     "kind": "recall",
+     "area": "networking",
+     "topic": "Route 53 and routing policies",
+     "difficulty": "medium",
+     "text": "What does Route 53 do, and which routing policies should you know?",
+     "answer": "Route 53 is AWS's DNS service: it hosts public and private zones, registers domains, and performs health checks. An alias record maps a name to an AWS resource such as a CloudFront distribution, a load balancer or an S3 website, works at the zone apex (where a CNAME is not allowed) and queries to it are not charged. The routing policies are: simple (one answer), weighted (split by percentage, for canary releases), latency (the Region with the lowest latency for the user), failover (a primary and a secondary, with a health check), geolocation (by the user's location, for compliance or language), geoproximity (by distance, with a bias) and multivalue answer (up to eight healthy records). Private hosted zones resolve names only inside the VPCs you associate with them. TTL controls how long resolvers cache an answer, so lower it before a migration.",
+     "keyPoints": [
+      "Public and private hosted zones, health checks",
+      "Alias record: AWS resources, works at the zone apex",
+      "Simple, weighted, latency, failover, geolocation, geoproximity, multivalue",
+      "Private zones resolve only in associated VPCs",
+      "Lower the TTL before a change"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you do an active-passive failover with Route 53?",
+       "keyPoints": [
+        "Create a failover record pair, primary and secondary",
+        "Attach a health check to the primary so Route 53 returns the secondary when it fails"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-cloudfront",
+     "kind": "recall",
+     "area": "networking",
+     "topic": "CloudFront and content delivery",
+     "difficulty": "medium",
+     "text": "What does CloudFront do, and how do you use it with S3 or a load balancer?",
+     "answer": "CloudFront is a content delivery network. Requests go to the nearest edge location, which returns a cached copy or fetches it from the origin (an S3 bucket, an ALB, an API Gateway or any HTTP server), so users get lower latency and the origin gets less load. Caching is controlled by cache policies, TTLs and the Cache-Control headers the origin sends. For a private S3 origin, use origin access control (OAC), so the bucket stays closed and only CloudFront can read it. You can serve dynamic content too, forward chosen headers or cookies, protect the origin with AWS WAF, restrict content with signed URLs or signed cookies, add HTTPS with an ACM certificate (in us-east-1 for CloudFront), and use custom error pages. To publish a change before the TTL expires, create an invalidation, or better, use versioned file names so the old cached files simply stop being requested.",
+     "keyPoints": [
+      "Edge caching: lower latency, less origin load",
+      "Origins: S3, ALB, API Gateway, custom HTTP",
+      "Origin access control keeps S3 private",
+      "WAF, signed URLs, HTTPS with ACM (certificate in us-east-1)",
+      "Invalidation or versioned file names for updates"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you stop users from bypassing CloudFront and hitting the ALB directly?",
+       "keyPoints": [
+        "Have CloudFront add a custom header with a random value and let the ALB require it, or restrict the ALB to the CloudFront managed prefix list",
+        "Keep the ALB security group closed to everything else"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-nat-ipv4",
+     "kind": "mc",
+     "area": "networking",
+     "topic": "NAT gateway design and public IPv4 addresses",
+     "difficulty": "medium",
+     "text": "Private subnets in two Availability Zones need outbound internet access that survives the failure of one AZ. Which design does this?",
+     "options": [
+      {
+       "id": "A",
+       "text": "A NAT gateway placed in a private subnet"
+      },
+      {
+       "id": "B",
+       "text": "One NAT gateway in one public subnet, and every private route table points to it"
+      },
+      {
+       "id": "C",
+       "text": "A NAT gateway in a public subnet of each AZ, and each private subnet routes to the NAT gateway in its own AZ"
+      },
+      {
+       "id": "D",
+       "text": "An internet gateway route (0.0.0.0/0) in the private subnets' route table"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "A NAT gateway is a zonal resource and must sit in a public subnet, because it needs a route to the internet gateway and a public (Elastic) IP address. One NAT gateway for everything is a single point of failure for the other AZ and adds cross-AZ data charges. One NAT gateway per AZ, with each private subnet using the one in its own AZ, keeps AZs independent. Routing private subnets directly to an internet gateway would make them public subnets, and instances would also need public IP addresses. A NAT gateway in a private subnet has no way out. Cost note: AWS charges per hour for every public IPv4 address, attached or idle, and a NAT gateway charges per hour plus per gigabyte processed, so use gateway endpoints and IPv6 where you can.",
+     "optionNotes": {
+      "A": "A NAT gateway must be in a public subnet to reach the internet.",
+      "B": "One NAT gateway is a single point of failure and adds cross-AZ traffic.",
+      "C": "Correct: one per AZ in a public subnet, each used by its own AZ.",
+      "D": "That turns the private subnets into public ones."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "aws-essentials",
+   "id": "aws-storage",
+   "title": "5. Storage",
+   "description": "Securing S3 and the new-bucket defaults, protecting objects from deletion, and EBS, EFS and FSx.",
+   "questions": [
+    {
+     "id": "aws-s3-security",
+     "kind": "recall",
+     "area": "storage",
+     "topic": "Securing S3 and the new-bucket defaults (dated)",
+     "difficulty": "medium",
+     "text": "As of December 2026, how do you secure an S3 bucket, and what are the defaults for a new bucket?",
+     "answer": "As of December 2026, a new bucket has S3 Block Public Access turned on and ACLs disabled (the bucket owner owns every object, and access is controlled only by policies), and every new object is encrypted at rest with SSE-S3 by default. Server-side encryption with customer-provided keys (SSE-C) is also off by default for new general purpose buckets, after a rollout that began on April 6, 2026. On top of the defaults: grant access with IAM policies and bucket policies using least privilege; keep Block Public Access on, at the account level too; use SSE-KMS when you need control and an audit trail of the key; require TLS with an aws:SecureTransport condition; use VPC endpoints and endpoint policies to keep traffic private; share an object briefly with a presigned URL; turn on versioning and logging (CloudTrail data events or server access logs); and use IAM Access Analyzer and Macie to find public access and sensitive data. Verify the defaults in the S3 documentation before relying on them.",
+     "keyPoints": [
+      "New buckets: Block Public Access on, ACLs disabled, SSE-S3 encryption",
+      "Least privilege with IAM and bucket policies; Block Public Access at account level",
+      "SSE-KMS for key control and audit; require TLS",
+      "VPC endpoints, presigned URLs, versioning, logging",
+      "Access Analyzer and Macie find exposure and sensitive data"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A website needs to be public. What do you do?",
+       "keyPoints": [
+        "Best: keep the bucket private and serve it through CloudFront with origin access control",
+        "Only if there is no alternative: turn off Block Public Access on purpose and add a narrow bucket policy"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-s3-protect",
+     "kind": "mc",
+     "area": "storage",
+     "topic": "Protecting objects from deletion",
+     "difficulty": "medium",
+     "text": "A compliance team requires that objects in a bucket cannot be deleted or overwritten by anyone, including administrators, for seven years. Which feature meets this?",
+     "options": [
+      {
+       "id": "A",
+       "text": "A bucket policy that denies s3:DeleteObject to everyone except the administrator role"
+      },
+      {
+       "id": "B",
+       "text": "Cross-Region replication to another bucket"
+      },
+      {
+       "id": "C",
+       "text": "Versioning alone"
+      },
+      {
+       "id": "D",
+       "text": "S3 Object Lock in compliance mode, with a seven-year retention period"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "S3 Object Lock gives write once, read many (WORM) protection. In compliance mode, no user, including the root user, can overwrite or delete a protected object version, or shorten the retention, until the retention period ends; governance mode lets specially permitted users override it. Object Lock needs versioning, which it turns on. Versioning alone only keeps old versions, and a person with permission can still delete them. A bucket policy that exempts the administrator role does not protect against that role, and an administrator can edit the policy. Replication makes a copy but does not stop deletions in either bucket.",
+     "optionNotes": {
+      "A": "The excepted administrator can still delete, or change the policy.",
+      "B": "Replication copies data; it does not block deletion.",
+      "C": "Versions can still be deleted by someone with permission.",
+      "D": "Correct: compliance mode cannot be overridden by anyone until retention ends."
+     }
+    },
+    {
+     "id": "aws-ebs-efs-fsx",
+     "kind": "recall",
+     "area": "storage",
+     "topic": "EBS, EFS, FSx and instance store",
+     "difficulty": "medium",
+     "text": "Compare EBS, EFS, FSx and instance store, and say how you would choose.",
+     "answer": "Amazon EBS gives block volumes that attach to one EC2 instance in the same Availability Zone (io2 volumes can be attached to several). Types: gp3 is the general purpose default, with a baseline of 3,000 IOPS regardless of size and settings you can raise separately; io2 is for the highest IOPS and durability, such as large databases; st1 and sc1 are low-cost hard-disk volumes for large sequential throughput and cold data. Snapshots are incremental, stored in S3 and can be copied across Regions. Amazon EFS is a shared NFS file system for Linux that spans multiple AZs, grows and shrinks automatically, and is mounted by many instances, containers and Lambda functions at once. Amazon FSx offers managed file systems for specific needs: Windows File Server (SMB, Active Directory), Lustre for high performance computing, NetApp ONTAP and OpenZFS. Instance store is disk physically attached to the host, very fast but temporary, so it suits caches and scratch data. Choose by protocol, sharing, durability and performance need.",
+     "keyPoints": [
+      "EBS: block, one AZ, gp3 default, io2 for top performance, snapshots",
+      "EFS: shared NFS for Linux, multi-AZ, elastic",
+      "FSx: Windows (SMB), Lustre, ONTAP, OpenZFS",
+      "Instance store: fast but temporary",
+      "Choose by protocol, sharing and durability"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Several Windows servers need a shared drive that works with Active Directory. What do you use?",
+       "keyPoints": [
+        "Amazon FSx for Windows File Server (SMB, joined to Active Directory)",
+        "Not EFS, which uses NFS and is for Linux clients"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "aws-essentials",
+   "id": "aws-databases",
+   "title": "6. Databases",
+   "description": "RDS and Aurora, read replicas versus Multi-AZ, DynamoDB design and caching.",
+   "questions": [
+    {
+     "id": "aws-rds-aurora",
+     "kind": "recall",
+     "area": "databases",
+     "topic": "RDS and Aurora",
+     "difficulty": "medium",
+     "text": "What do Amazon RDS and Amazon Aurora give you, and how do you choose between them?",
+     "answer": "RDS is a managed relational database service for engines such as MySQL, PostgreSQL, MariaDB, Oracle and SQL Server. AWS handles provisioning, patching, backups with point-in-time recovery (retention of up to 35 days), monitoring and failover; you still design the schema, indexes and queries, and you cannot log in to the host operating system. For availability, use a Multi-AZ deployment, which keeps a synchronous standby in another AZ and fails over automatically. Aurora is AWS's cloud-built engine, compatible with MySQL and PostgreSQL: it stores six copies of the data across three AZs in a shared storage layer that grows automatically, supports up to 15 low-lag read replicas, fails over faster, and has a serverless option (Serverless v2) that scales capacity up and down. It costs more than plain RDS, but usually performs and recovers better. Choose RDS for a standard engine at modest scale, or when you need a specific engine such as SQL Server or Oracle; choose Aurora for demanding read-heavy or high-availability workloads.",
+     "keyPoints": [
+      "RDS: managed engines, backups, patching, Multi-AZ failover",
+      "You still own schema, indexes and queries; no host access",
+      "Aurora: shared storage across three AZs, up to 15 replicas, faster failover, serverless option",
+      "RDS for a specific engine or modest scale; Aurora for demanding workloads",
+      "Backups: automated with point-in-time recovery, plus manual snapshots"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you restore an RDS database to a point before a bad change?",
+       "keyPoints": [
+        "Use point-in-time recovery, which creates a new database instance at the chosen time",
+        "Point the application at the new endpoint, after checking the data"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-rds-replicas",
+     "kind": "mc",
+     "area": "databases",
+     "topic": "Read replicas versus Multi-AZ",
+     "difficulty": "medium",
+     "text": "Heavy reporting queries slow down a production RDS database. Which change helps most?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Create a read replica and point the reporting queries at its endpoint"
+      },
+      {
+       "id": "B",
+       "text": "Increase the backup retention period"
+      },
+      {
+       "id": "C",
+       "text": "Take automated snapshots every hour"
+      },
+      {
+       "id": "D",
+       "text": "Enable a Multi-AZ standby (instance deployment) and send reports to it"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "A read replica receives changes asynchronously from the source and can serve read-only queries, so reporting moves off the primary. Replicas can also be created in another Region and promoted to become a standalone database as part of disaster recovery. A Multi-AZ instance deployment is for availability: its standby is synchronous but cannot be read, so it does not offload queries (a Multi-AZ DB cluster has two readable standbys, which is a different option). Longer backup retention and more snapshots protect data, but do not reduce query load, and snapshots can briefly affect I/O. Remember that replica data can lag slightly behind the primary.",
+     "optionNotes": {
+      "A": "Correct: a read replica serves read-only queries.",
+      "B": "Retention affects how long backups are kept, not load.",
+      "C": "Snapshots protect data and do not reduce query load.",
+      "D": "In an instance deployment the standby cannot serve reads."
+     }
+    },
+    {
+     "id": "aws-dynamodb",
+     "kind": "recall",
+     "area": "databases",
+     "topic": "DynamoDB design",
+     "difficulty": "medium",
+     "text": "How do you design a DynamoDB table, and when do you choose it?",
+     "answer": "DynamoDB is a serverless key-value and document database with single-digit millisecond latency at any scale. Design starts from the access patterns, not from the data: list the queries the application needs, then choose keys to serve them. The partition key spreads data across partitions, so it needs many distinct values and even traffic; a key with a few busy values creates a hot partition and throttling. An optional sort key allows range queries within a partition. Query reads items by key and is efficient; Scan reads the whole table and should be avoided. Global secondary indexes support other access patterns. For capacity, on-demand mode suits unpredictable traffic and provisioned mode with auto scaling suits steady traffic at lower cost. Useful features: TTL to expire items, point-in-time recovery, streams to trigger Lambda, global tables for multi-Region, and DAX for microsecond caching. Choose it for known access patterns at large scale; choose a relational database for complex joins and ad hoc queries.",
+     "keyPoints": [
+      "Design from access patterns",
+      "Partition key: many distinct values, even traffic, avoid hot partitions",
+      "Query by key, avoid Scan; secondary indexes for other patterns",
+      "On-demand for unpredictable load, provisioned with auto scaling for steady",
+      "TTL, point-in-time recovery, streams, global tables, DAX"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A table is throttled although the total capacity looks sufficient. Why?",
+       "keyPoints": [
+        "A hot partition: too much traffic goes to a few key values",
+        "Choose a key with higher cardinality, or add a suffix to spread the writes"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-db-cache",
+     "kind": "mc",
+     "area": "databases",
+     "topic": "Caching to reduce database load",
+     "difficulty": "medium",
+     "text": "A read-heavy application repeatedly runs the same expensive queries, and its data can be a few minutes out of date. What should you add?",
+     "options": [
+      {
+       "id": "A",
+       "text": "An ElastiCache cache in front of the database, filled by the application on a cache miss"
+      },
+      {
+       "id": "B",
+       "text": "A larger EBS volume for the database"
+      },
+      {
+       "id": "C",
+       "text": "A second NAT gateway"
+      },
+      {
+       "id": "D",
+       "text": "A Multi-AZ standby instance"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "A cache such as Amazon ElastiCache (Valkey, Redis OSS or Memcached) keeps frequently read results in memory, answers in microseconds and takes the load off the database. In the common cache-aside pattern, the application checks the cache first, reads the database on a miss and stores the result with a time to live (TTL), which also limits how stale the data becomes. For DynamoDB, DAX plays the same role. A larger volume does not speed up repeated queries as much, a NAT gateway is unrelated to database reads, and a Multi-AZ standby adds availability but cannot serve queries.",
+     "optionNotes": {
+      "A": "Correct: a cache with a TTL serves repeated reads from memory.",
+      "B": "More disk space does not remove the repeated work.",
+      "C": "A NAT gateway has nothing to do with database reads.",
+      "D": "A standby adds availability and does not serve reads."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "aws-essentials",
+   "id": "aws-security",
+   "title": "7. Security",
+   "description": "KMS, CloudTrail and Config, the security services, WAF and Shield, and responding to a compromised instance.",
+   "questions": [
+    {
+     "id": "aws-kms",
+     "kind": "recall",
+     "area": "security",
+     "topic": "KMS and encryption keys",
+     "difficulty": "medium",
+     "text": "How does AWS Key Management Service (KMS) work, and what types of keys are there?",
+     "answer": "KMS creates and controls encryption keys and performs the cryptographic operations inside hardware security modules, so the key material never leaves the service in plain text. Most services use envelope encryption: KMS protects a key that encrypts a data key, and the data key encrypts the data, which is fast for large data. There are three kinds of KMS keys. AWS owned keys are used by some services behind the scenes and are not visible to you. AWS managed keys are created in your account for a service (such as aws/s3) and rotate automatically, but you cannot edit their policy. Customer managed keys are yours: you write the key policy, can turn on automatic rotation, disable or schedule deletion (after a waiting period of 7 to 30 days), and see every use in CloudTrail. Access needs both the key policy and IAM to allow it. Keys are Regional, with multi-Region keys as an option. Use customer managed keys when you need control over who can decrypt, separation of duties or an audit trail.",
+     "keyPoints": [
+      "Keys and crypto operations stay inside KMS (hardware security modules)",
+      "Envelope encryption: a data key encrypts the data, KMS protects the data key",
+      "AWS owned, AWS managed and customer managed keys",
+      "Key policy plus IAM control access; every use is in CloudTrail",
+      "Regional keys; deletion has a 7 to 30 day waiting period"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why does a service fail with \"access denied\" when it uses an encrypted resource, although its IAM role looks correct?",
+       "keyPoints": [
+        "The KMS key policy may not allow the role to decrypt or generate data keys",
+        "Both the key policy and the IAM permissions must allow the use of the key"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-audit-trio",
+     "kind": "mc",
+     "area": "security",
+     "topic": "CloudTrail, Config and CloudWatch",
+     "difficulty": "medium",
+     "text": "An auditor asks who deleted a security group yesterday, and what that group's rules were last week. Which services answer these two questions?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Trusted Advisor for both questions"
+      },
+      {
+       "id": "B",
+       "text": "CloudWatch metrics for both questions"
+      },
+      {
+       "id": "C",
+       "text": "CloudTrail for who made the API call, and AWS Config for the configuration history"
+      },
+      {
+       "id": "D",
+       "text": "VPC Flow Logs for who made the call, and GuardDuty for the configuration"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "CloudTrail records API calls and console actions: who, what, when, from which IP address. Event history shows 90 days of management events, and a trail delivers them to S3 for longer retention. AWS Config records the configuration of resources over time and evaluates it against rules, so it shows what the security group looked like at a past date and whether it was compliant. CloudWatch collects metrics, logs and alarms about how things are performing. Flow logs show network traffic, GuardDuty detects threats, and Trusted Advisor gives best-practice checks; none of them is an audit trail of changes.",
+     "optionNotes": {
+      "A": "Trusted Advisor gives recommendations, not change history.",
+      "B": "Metrics describe performance and do not record who changed a resource.",
+      "C": "Correct: CloudTrail answers who and when, Config answers what it looked like.",
+      "D": "Flow logs show traffic and GuardDuty finds threats; neither holds change history."
+     }
+    },
+    {
+     "id": "aws-security-services",
+     "kind": "recall",
+     "area": "security",
+     "topic": "Detective and protective security services",
+     "difficulty": "medium",
+     "text": "Which AWS security services should you know, and what does each one do?",
+     "answer": "GuardDuty is threat detection: it analyzes CloudTrail, VPC Flow Logs and DNS logs, and flags things such as unusual API calls, crypto mining or communication with known bad addresses. Security Hub collects findings from GuardDuty, Inspector, Macie and other tools into one place, scored against standards such as the CIS benchmark. Amazon Inspector scans EC2 instances, container images and Lambda functions for software vulnerabilities. Macie finds sensitive data, such as personal information, in S3. IAM Access Analyzer finds resources shared outside your account or organization and helps right-size permissions. AWS Config checks configuration against rules. AWS WAF and Shield protect applications, Systems Manager Patch Manager keeps instances patched, and Detective helps investigate a finding. A good answer is a layered approach: prevent with IAM and guardrails, detect with GuardDuty and Config, centralize in Security Hub, and respond with automation.",
+     "keyPoints": [
+      "GuardDuty: threat detection from CloudTrail, flow logs and DNS logs",
+      "Security Hub: central findings and standards",
+      "Inspector: vulnerability scanning; Macie: sensitive data in S3",
+      "Access Analyzer: unintended sharing; Config: configuration rules",
+      "Layers: prevent, detect, centralize, respond"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A GuardDuty finding says an instance is talking to a known bad address. What do you do first?",
+       "keyPoints": [
+        "Contain: isolate the instance with a restrictive security group, and keep it for evidence",
+        "Then investigate with CloudTrail and flow logs"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-waf-shield",
+     "kind": "mc",
+     "area": "security",
+     "topic": "WAF and Shield",
+     "difficulty": "medium",
+     "text": "A public web application behind CloudFront and an Application Load Balancer is hit by SQL injection attempts and by bursts of requests from a few abusive IP addresses. Which service addresses this at the application layer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "AWS Shield Standard alone"
+      },
+      {
+       "id": "B",
+       "text": "Network ACLs alone"
+      },
+      {
+       "id": "C",
+       "text": "AWS WAF with managed rule groups and rate-based rules"
+      },
+      {
+       "id": "D",
+       "text": "Security groups, which can block SQL patterns"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "AWS WAF is a web application firewall that inspects HTTP requests on CloudFront, an ALB, API Gateway and other front ends. Managed rule groups block common attacks such as SQL injection and cross-site scripting, and rate-based rules throttle or block clients that send too many requests. Security groups and network ACLs work on addresses, ports and protocols, not on request content. Shield Standard is automatic, free protection against common network and transport layer DDoS attacks; Shield Advanced adds more protection, response support and cost protection, but neither replaces a WAF for injection attempts.",
+     "optionNotes": {
+      "A": "Shield Standard covers network-layer DDoS, not injection.",
+      "B": "Network ACLs work on addresses and ports only.",
+      "C": "Correct: WAF inspects the request content and rate.",
+      "D": "Security groups cannot inspect request content."
+     }
+    },
+    {
+     "id": "aws-ir-compromised-ec2",
+     "kind": "recall",
+     "area": "security",
+     "topic": "A compromised instance",
+     "difficulty": "hard",
+     "text": "You suspect that an EC2 instance has been compromised. What do you do?",
+     "answer": "Contain, preserve, investigate, then recover. First contain it: replace its security groups with an isolation group that allows no traffic (a security group change does not cut connections that are already tracked, so also use a network ACL or stop the traffic at the network level if needed), and revoke the sessions of the instance role by adding a deny with a condition on the time the token was issued. Do not terminate it yet, because that destroys evidence. Preserve it: snapshot the EBS volumes, tag the instance, and capture memory if you have the tooling. Then investigate: review CloudTrail for what the role did, VPC Flow Logs and DNS logs for connections, and GuardDuty findings, to find the entry point and what else was touched. Recover by rebuilding from a clean, patched image rather than cleaning the old instance, rotate any credentials that were reachable, and fix the cause, such as an unpatched service, an open security group or IMDSv1. Finish with a written timeline and lessons learned.",
+     "keyPoints": [
+      "Contain: isolation security group, network ACL if needed, revoke role sessions",
+      "Do not terminate yet: snapshot volumes, tag, keep the evidence",
+      "Investigate: CloudTrail, flow logs, DNS logs, GuardDuty",
+      "Rebuild from a clean image; rotate reachable credentials",
+      "Fix the root cause and write up lessons learned"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why not just terminate the instance?",
+       "keyPoints": [
+        "You lose the evidence needed to find the entry point",
+        "A new instance with the same weakness would be compromised again"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "aws-essentials",
+   "id": "aws-serverless",
+   "title": "8. Serverless and integration",
+   "description": "Lambda limits and behavior, SQS, SNS and EventBridge, handling duplicates and failures, and Lambda in a VPC.",
+   "questions": [
+    {
+     "id": "aws-lambda-limits",
+     "kind": "recall",
+     "area": "serverless",
+     "topic": "How Lambda behaves and its limits",
+     "difficulty": "medium",
+     "text": "What should you know about how AWS Lambda behaves and what its limits are?",
+     "answer": "Lambda runs your code in response to events without servers to manage, and you pay for the number of requests and the duration in gigabyte-seconds. The limits that matter: a function can run for at most 15 minutes, can have 128 MB to 10,240 MB of memory (CPU grows in proportion to memory, so a bigger setting can make a function faster and sometimes cheaper), and has between 512 MB and 10,240 MB of temporary space in /tmp. Concurrency is limited per Region, with a default that can be raised through Service Quotas, and new accounts start with lower quotas. Reserved concurrency guarantees and caps a function's share, and provisioned concurrency keeps environments warm to avoid cold starts, the extra time a new environment needs to start. Asynchronous invocations are retried and can send failures to a dead-letter queue or a destination, so handlers should be idempotent. Keep functions small and stateless: use S3, DynamoDB or EFS for state, and Powertools or X-Ray for tracing.",
+     "keyPoints": [
+      "Pay per request and per gigabyte-second",
+      "15 minutes maximum; 128 to 10,240 MB of memory; CPU scales with memory",
+      "Concurrency per Region; reserved versus provisioned concurrency",
+      "Cold starts and how to reduce them",
+      "Retries and dead-letter queues: make handlers idempotent"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A function is slow only on its first call after a quiet period. What is it, and what can you do?",
+       "keyPoints": [
+        "A cold start: a new execution environment has to be created and initialized",
+        "Use provisioned concurrency, reduce package size and initialization work, or SnapStart where supported"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-messaging",
+     "kind": "recall",
+     "area": "serverless",
+     "topic": "SQS, SNS and EventBridge",
+     "difficulty": "medium",
+     "text": "Explain SQS, SNS and EventBridge, and when you use each one.",
+     "answer": "Amazon SQS is a message queue: producers send messages, consumers pull them at their own pace, and the queue buffers spikes and decouples the two sides. Standard queues deliver at least once with best-effort ordering and very high throughput; FIFO queues keep order and avoid duplicates within a group. A visibility timeout hides a message while it is processed, and a dead-letter queue collects messages that keep failing. Amazon SNS is publish and subscribe: one message is pushed to many subscribers (SQS queues, Lambda, HTTP, email, mobile), which gives the fan-out pattern when SNS sends to several queues. Amazon EventBridge is an event bus: it receives events from AWS services, your applications and SaaS partners, matches them against rules with content filtering, and routes them to targets, and it can run schedules. In short: SQS to buffer work, SNS to broadcast, EventBridge to route events by content. Kinesis is for ordered streams of high-volume data that several consumers replay.",
+     "keyPoints": [
+      "SQS: queue, pull, buffer, decouple; standard versus FIFO",
+      "Visibility timeout and dead-letter queue",
+      "SNS: publish and subscribe fan-out, push",
+      "EventBridge: event bus, rules with filtering, schedules, SaaS events",
+      "Kinesis for replayable high-volume streams"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "One order event must trigger billing, shipping and an email, each independently. How?",
+       "keyPoints": [
+        "Publish to an SNS topic with an SQS queue per consumer (fan-out), or use an EventBridge bus with three rules",
+        "Each consumer retries and fails on its own without affecting the others"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-sqs-dlq",
+     "kind": "mc",
+     "area": "serverless",
+     "topic": "SQS duplicates and poison messages",
+     "difficulty": "medium",
+     "text": "Messages in a standard SQS queue are sometimes processed twice, and one malformed message keeps failing and being retried. Which approach deals with both problems?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Replace the queue with an SNS topic"
+      },
+      {
+       "id": "B",
+       "text": "Delete each message before processing it"
+      },
+      {
+       "id": "C",
+       "text": "Set the visibility timeout to zero so that retries are faster"
+      },
+      {
+       "id": "D",
+       "text": "Make the consumers idempotent, and add a dead-letter queue with a maximum receive count"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "A standard queue guarantees at-least-once delivery, so a message can occasionally be delivered more than once; the consumer must be idempotent, meaning that processing it twice has the same result as once (for example by checking a unique message or order ID). A dead-letter queue with a maximum receive count moves a message that has failed that many times to a separate queue for inspection, so a poison message stops blocking resources and nothing is lost. SNS does not buffer for slow consumers, deleting before processing loses messages when the consumer crashes, and a zero visibility timeout makes the problem worse by making messages visible again at once.",
+     "optionNotes": {
+      "A": "SNS pushes and does not queue messages for slow consumers.",
+      "B": "Deleting first loses the message if processing fails.",
+      "C": "A zero visibility timeout makes duplicates more likely.",
+      "D": "Correct: idempotent consumers plus a dead-letter queue."
+     }
+    },
+    {
+     "id": "aws-lambda-vpc",
+     "kind": "mc",
+     "area": "serverless",
+     "topic": "Lambda in a VPC",
+     "difficulty": "medium",
+     "text": "A Lambda function attached to private subnets can reach an RDS database in the VPC, but suddenly cannot call a public API on the internet. What is needed?",
+     "options": [
+      {
+       "id": "A",
+       "text": "A NAT gateway in a public subnet, with the private subnets' route table sending 0.0.0.0/0 to it"
+      },
+      {
+       "id": "B",
+       "text": "A public IP address assigned to the function"
+      },
+      {
+       "id": "C",
+       "text": "A longer function timeout"
+      },
+      {
+       "id": "D",
+       "text": "Moving the function into a public subnet"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "A function attached to a VPC uses network interfaces in your subnets and follows your route tables. It never receives a public IP address, even in a public subnet, so it can only reach the internet through a NAT gateway placed in a public subnet and a default route to it from the function's private subnets. For AWS services, a VPC endpoint (gateway for S3 and DynamoDB, interface for most others) avoids the NAT gateway cost. A longer timeout only delays the failure, and a public subnet alone does not give the function internet access. Attach a function to a VPC only when it must reach private resources.",
+     "optionNotes": {
+      "A": "Correct: private subnets need a NAT gateway route (or VPC endpoints for AWS services).",
+      "B": "Lambda network interfaces never get public IP addresses.",
+      "C": "The call is blocked by routing, not by time.",
+      "D": "A public subnet does not give a function internet access."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "aws-essentials",
+   "id": "aws-operations-cost",
+   "title": "9. Operations, recovery and cost",
+   "description": "Disaster recovery strategies, CloudWatch, CloudFormation, Systems Manager, cost tools and data transfer charges.",
+   "questions": [
+    {
+     "id": "aws-dr-strategies",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Disaster recovery strategies",
+     "difficulty": "medium",
+     "text": "What are the AWS disaster recovery strategies, and how do you choose one?",
+     "answer": "There are four, from cheapest and slowest to most expensive and fastest. Backup and restore: keep backups (for example with AWS Backup, copied to another Region) and rebuild when needed; recovery takes hours and costs the least. Pilot light: keep a minimal core running in the recovery Region, such as the replicated database, and start the rest of the servers from images and templates when needed; recovery takes tens of minutes. Warm standby: run a scaled-down but complete copy that is always on, and scale it up on failover; recovery takes minutes. Multi-site active-active: run full capacity in two or more Regions at once; recovery is near zero, with the highest cost and the hardest data consistency. Choose by the recovery time objective (RTO) and recovery point objective (RPO) the business accepts, and by budget. Whatever you choose, automate the recovery with infrastructure as code, use Route 53 health checks for failover, and test the procedure regularly, because an untested plan is a guess.",
+     "keyPoints": [
+      "Backup and restore, pilot light, warm standby, multi-site active-active",
+      "More cost buys lower RTO and RPO",
+      "Pick from the business RTO, RPO and budget",
+      "Automate recovery with infrastructure as code; Route 53 failover",
+      "Test regularly"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you copy data to another Region for recovery?",
+       "keyPoints": [
+        "AWS Backup cross-Region copy, S3 replication, RDS cross-Region replicas or Aurora global database, DynamoDB global tables",
+        "Match the method to the RPO"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-cloudwatch-agent",
+     "kind": "mc",
+     "area": "operations",
+     "topic": "CloudWatch metrics for EC2",
+     "difficulty": "medium",
+     "text": "An engineer cannot find memory usage or disk-space metrics for an EC2 instance in CloudWatch. Why?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Those metrics exist only in the us-east-1 Region"
+      },
+      {
+       "id": "B",
+       "text": "EC2 does not publish operating-system level memory or disk-space metrics by default; the CloudWatch agent must be installed and configured"
+      },
+      {
+       "id": "C",
+       "text": "Detailed monitoring is off, and turning it on adds memory metrics"
+      },
+      {
+       "id": "D",
+       "text": "CloudWatch only keeps metrics for 24 hours"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "EC2 publishes metrics that the hypervisor can see: CPU utilization, network, disk I/O and status checks, every five minutes by default and every minute with detailed monitoring. Memory and file-system usage are inside the guest operating system, so you install the CloudWatch agent, give the instance a role that allows it to publish, and configure which metrics and log files to send. Detailed monitoring only makes the existing metrics more frequent. Metrics are kept for up to 15 months, with lower resolution as they age, and they exist in every Region. Then create alarms on the metrics, send notifications through SNS, and use Logs Insights to query logs.",
+     "optionNotes": {
+      "A": "Metrics are published in the Region where the instance runs.",
+      "B": "Correct: install and configure the CloudWatch agent.",
+      "C": "Detailed monitoring changes frequency, not the metric set.",
+      "D": "Metrics are retained much longer than that."
+     }
+    },
+    {
+     "id": "aws-cfn",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "CloudFormation",
+     "difficulty": "medium",
+     "text": "How does AWS CloudFormation work, and how do you make changes to a stack safely?",
+     "answer": "CloudFormation is AWS's infrastructure as code service. You describe resources in a template (YAML or JSON) with parameters, mappings, conditions and outputs, and CloudFormation creates them as a stack, working out the order from the dependencies. To update, you change the template and create a change set, which previews what will be added, modified or replaced, so that you notice a replacement of a database before it happens. If an update fails, the stack rolls back to the last good state. Drift detection shows resources that someone changed by hand. Use a stack policy and the DeletionPolicy attribute (Retain or Snapshot) to protect important resources, nested stacks or modules to reuse parts, and StackSets to deploy to many accounts and Regions. The AWS CDK lets you write the infrastructure in a programming language that produces CloudFormation templates, and Terraform is the common multi-cloud alternative. Keep templates in version control and deploy them from a pipeline.",
+     "keyPoints": [
+      "Template -> stack; dependencies decide order",
+      "Change sets preview updates, including replacements",
+      "Failed update rolls back; drift detection finds manual changes",
+      "DeletionPolicy and stack policies protect key resources; StackSets for many accounts",
+      "CDK produces templates; Terraform is the alternative"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is the danger of changing certain properties in a template?",
+       "keyPoints": [
+        "Some changes force a replacement, which deletes and recreates the resource and its data",
+        "Read the change set and use DeletionPolicy Snapshot or Retain for stateful resources"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-ssm",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Systems Manager",
+     "difficulty": "medium",
+     "text": "What is AWS Systems Manager used for, and what does an instance need to be managed by it?",
+     "answer": "Systems Manager is the operations toolbox for fleets. Session Manager gives a shell in the browser or CLI without opening port 22 or 3389, without bastion hosts or SSH keys, controlled by IAM and logged to CloudTrail, S3 or CloudWatch. Run Command runs a script on many instances at once. Patch Manager scans and installs patches on a schedule inside maintenance windows. Parameter Store keeps configuration values and encrypted credentials, Inventory lists the software on instances, State Manager enforces a configuration, and Automation runs runbooks, for example to restart a service or build an AMI. To be managed, an instance needs the SSM Agent (already on Amazon Linux and recent Windows AMIs), an instance profile that allows it to talk to Systems Manager (the AmazonSSMManagedInstanceCore policy), and a network path to the service, either through a NAT gateway or through VPC endpoints for ssm, ssmmessages and ec2messages.",
+     "keyPoints": [
+      "Session Manager: shell without open ports or SSH keys, logged",
+      "Run Command, Patch Manager, Automation, State Manager",
+      "Parameter Store and Inventory",
+      "Needs SSM Agent, an instance profile, and a network path",
+      "VPC endpoints for private subnets without NAT"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "An instance does not appear in Systems Manager. What do you check?",
+       "keyPoints": [
+        "The agent is running, the instance profile has the managed instance policy",
+        "The instance can reach the Systems Manager endpoints through NAT or VPC endpoints"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-cost-tools",
+     "kind": "recall",
+     "area": "cost",
+     "topic": "Cost visibility and control",
+     "difficulty": "medium",
+     "text": "How do you see and control what you spend on AWS?",
+     "answer": "First make costs visible and attributable. Tag resources consistently (team, application, environment) and activate the tags as cost allocation tags, enforce them with tag policies, and use separate accounts for clear boundaries. AWS Cost Explorer analyses spend by service, account, tag and usage type, with forecasts. AWS Budgets sends alerts, and can trigger actions, when actual or forecast cost passes a threshold. The Cost and Usage Report gives the most detailed data, which you can query with Athena. Cost Anomaly Detection finds unusual spikes, and Compute Optimizer and Trusted Advisor recommend right-sizing and cleanup of idle resources. Then reduce: turn off idle resources, right-size, use Savings Plans or reservations for steady usage, Spot for fault-tolerant work, S3 lifecycle rules and cheaper storage classes, gateway endpoints and caching to cut data transfer, and Graviton for price performance. Put guardrails in place with SCPs, service quotas and budgets, and review costs regularly.",
+     "keyPoints": [
+      "Tag and activate cost allocation tags; separate accounts",
+      "Cost Explorer for analysis, Budgets for alerts and actions",
+      "Cost and Usage Report with Athena for detail; Anomaly Detection",
+      "Compute Optimizer and Trusted Advisor for right-sizing and idle resources",
+      "Savings Plans, Spot, lifecycle rules, endpoints; review regularly"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A team says their cost went up and nobody knows why. How do you find out?",
+       "keyPoints": [
+        "Cost Explorer grouped by service, then by usage type, account and tag",
+        "Then check what changed in that period with CloudTrail and deployments"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "aws-cost-transfer",
+     "kind": "mc",
+     "area": "cost",
+     "topic": "Data transfer charges",
+     "difficulty": "medium",
+     "text": "Which statement about AWS data transfer charges is correct?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Traffic between Availability Zones in a Region is always free"
+      },
+      {
+       "id": "B",
+       "text": "Traffic from EC2 to S3 in the same Region is always charged"
+      },
+      {
+       "id": "C",
+       "text": "Data coming in from the internet is charged, and data going out is free"
+      },
+      {
+       "id": "D",
+       "text": "Data going out to the internet, and traffic between Availability Zones or Regions, are charged, while data coming in from the internet is generally free"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "Data transferred in from the internet is generally free; data transferred out to the internet is charged per gigabyte (CloudFront is often cheaper than serving directly), and traffic between Regions is charged. Traffic between Availability Zones of the same Region is charged in each direction, so chatty cross-AZ designs and a single shared NAT gateway add cost. Traffic within the same AZ over private IP addresses is free. EC2 to S3 in the same Region has no data transfer charge, but if it goes through a NAT gateway, the gateway's hourly and per-gigabyte processing charges apply, which is why gateway endpoints save money.",
+     "optionNotes": {
+      "A": "Cross-AZ traffic within a Region is charged.",
+      "B": "Same-Region EC2 to S3 has no transfer charge; a NAT gateway adds its own.",
+      "C": "It is the other way round: inbound is free and outbound is charged.",
+      "D": "Correct: outbound and cross-AZ or cross-Region traffic cost money."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "aws-essentials",
+   "id": "aws-troubleshooting",
+   "title": "10. Troubleshooting walkthroughs",
+   "description": "Say your steps, reveal the checklist, tick what you named.",
+   "questions": [
+    {
+     "id": "aws-wk-status-check",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "An instance fails its status checks",
+     "difficulty": "medium",
+     "text": "An EC2 instance is unreachable and the console shows a failed status check. What do you do?",
+     "steps": [
+      "Read which check failed: the system status check (the AWS host or its network) or the instance status check (the operating system or its network configuration)",
+      "Check the Health Dashboard and the instance events for scheduled maintenance or a hardware problem on the host",
+      "For a failed system check, stop and start the instance (not just reboot), which moves it to a new host; an instance store volume would lose its data, and a public IP address that is not an Elastic IP will change",
+      "For a failed instance check, look at the system log and the instance screenshot in the console to see the boot error, a full disk, a kernel panic or a broken network configuration",
+      "Reboot the instance if the guest is hung, and try the serial console or Session Manager to get in",
+      "If the operating system cannot start, stop the instance, detach the root volume, attach it to a helper instance, fix the file (for example fstab or a configuration), and put it back",
+      "Take a snapshot before any repair, and consider an alarm with the recover action on the system check to automate the fix",
+      "Find the cause (a full disk, a bad update, an out-of-memory condition), fix it, and add monitoring so you hear about it earlier"
+     ],
+     "answer": "Identify which status check failed: system problems are fixed by moving the instance to a new host with a stop and start, instance problems by reading the console output and repairing the operating system, using a helper instance if it cannot boot."
+    },
+    {
+     "id": "aws-wk-bill-spike",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "An unexpected AWS bill",
+     "difficulty": "medium",
+     "text": "The AWS bill for this month is much higher than expected. How do you investigate?",
+     "steps": [
+      "Open Cost Explorer and compare this month with the last: group by service first to find the one that grew",
+      "Drill down by usage type, Region, linked account and tag to see exactly what is driving it (for example NAT gateway data processing, data transfer out, a new instance type or an idle load balancer)",
+      "Check for unexpected Regions or resources you do not recognize, and consider that leaked credentials may be mining cryptocurrency: review CloudTrail and GuardDuty findings",
+      "Look for forgotten resources: unattached EBS volumes and old snapshots, idle Elastic IPs and load balancers, test environments left running, and logs growing without a retention period",
+      "Match the date the cost started with deployments and changes made in CloudTrail, and ask the team that owns the tag or account",
+      "Fix it: stop or delete the waste, add lifecycle and retention rules, move traffic to gateway endpoints, or commit to Savings Plans for steady usage",
+      "Prevent a repeat: set a budget with alerts, turn on Cost Anomaly Detection, require cost allocation tags, and review the bill monthly"
+     ],
+     "answer": "Find the service, then the usage type, account and date; rule out a security incident; remove the waste; then add budgets, anomaly detection and tagging so the next spike is found in days, not at the end of the month."
+    },
+    {
+     "id": "aws-wk-cfn-rollback",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "A CloudFormation stack fails",
+     "difficulty": "medium",
+     "text": "A CloudFormation stack create or update failed and rolled back. What do you do?",
+     "steps": [
+      "Open the stack Events tab and find the first resource with a failed status and read its status reason, because later failures are usually consequences of it",
+      "Decide the category: a missing permission for the role or user deploying, a quota or limit, a name that already exists, an invalid property or reference, a dependency or timing problem, or a resource that the service could not create (for example an unavailable instance type)",
+      "If a create failed and the stack is in ROLLBACK_COMPLETE, it cannot be updated: fix the template and delete and recreate the stack",
+      "If the stack is in UPDATE_ROLLBACK_FAILED, find the resource that could not roll back, fix the cause (often a resource changed or deleted by hand), and continue the update rollback, skipping the resource if needed",
+      "Run drift detection to see manual changes that conflict with the template",
+      "Validate the template and test the fix in a non-production account; use a change set to check what will be replaced before applying",
+      "Add the fix to version control, and consider turning off rollback during development to inspect the failed resources, and protecting stateful resources with DeletionPolicy"
+     ],
+     "answer": "Start with the first failed event, classify the cause, then use the right recovery for the stack state: delete and recreate after a failed create, continue the rollback after a failed rollback, and use change sets before the next update."
+    },
+    {
+     "id": "aws-wk-assume-role",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "An AssumeRole call is denied",
+     "difficulty": "hard",
+     "text": "A user or application gets \"AccessDenied\" when it calls sts:AssumeRole on a role. What do you check?",
+     "steps": [
+      "Read the exact error message and the call in CloudTrail: which principal tried to assume which role ARN, from which account",
+      "Check the role's trust policy: does the Principal list the calling account, user or role (and is the ARN spelled correctly), and is the action sts:AssumeRole?",
+      "Check that the caller is allowed to call sts:AssumeRole on that role ARN: in the same account a trust policy that names the exact caller is enough, but one that names the whole account also needs an identity policy on the caller; across accounts both sides must allow it",
+      "Look at the conditions in the trust policy: an MFA requirement, an external ID, a source IP, a required tag or a session name",
+      "Check for guardrails that deny it: a service control policy, a permission boundary on the caller, or an explicit deny",
+      "Check for a deleted and recreated principal: a trust policy that names a role by its old unique ID no longer matches",
+      "Check role chaining (a role assuming another role has a one-hour session limit), the Region or STS endpoint in use, and that the role exists in that account",
+      "Use the IAM policy simulator or Access Analyzer to confirm the fix, then test again"
+     ],
+     "answer": "Compare the caller and the role: the trust policy must name the caller, the caller must be allowed to assume, conditions such as MFA or external ID must be met, and no service control policy, boundary or deny may block it."
+    },
+    {
+     "id": "aws-wk-stale-content",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Users see old content after a deployment",
+     "difficulty": "medium",
+     "text": "You deployed a new version of a website that is served through CloudFront from S3, but some users still see the old version. What do you check?",
+     "steps": [
+      "Confirm the new files are really in the origin bucket, with the right names and no failed upload or sync",
+      "Look at the response headers: X-Cache (Hit or Miss from CloudFront), Age, and Cache-Control, to see whether the edge or the browser is serving an old copy",
+      "Check the cache behavior: the TTL settings and the cache policy, and the Cache-Control or Expires headers that the origin sends",
+      "Create an invalidation for the changed paths (for example /index.html), and remember that a large number of invalidation paths costs money after the free allowance",
+      "Check the browser cache and any other cache in the path, such as a corporate proxy or a service worker; test with a private window",
+      "Check that the page is not requesting an old file name or another origin, and that DNS points at the right distribution",
+      "Fix it for the future: use versioned file names (a hash in the name) for assets, a short TTL or no-cache for the HTML entry file, and an invalidation step in the deployment pipeline"
+     ],
+     "answer": "Find which cache holds the old copy (browser, edge, or origin) from the headers, clear it with an invalidation, and prevent the problem with versioned file names, sensible TTLs and a pipeline step."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-essentials",
+   "id": "ne-fundamentals",
+   "title": "1. Network fundamentals",
+   "description": "The OSI and TCP/IP models, TCP and UDP, how a packet travels, ARP and how a switch forwards, and well-known ports.",
+   "questions": [
+    {
+     "id": "ne-osi-tcpip",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "The OSI and TCP/IP models",
+     "difficulty": "easy",
+     "text": "Explain the OSI and TCP/IP models and how you use them when troubleshooting.",
+     "answer": "The OSI model has seven layers: physical, data link, network, transport, session, presentation and application. The TCP/IP model groups them into four: link, internet, transport and application. The layers matter because each one has its own addressing, devices and failure symptoms. Layer 1 is cables, optics and signal, so you look at link lights and error counters. Layer 2 is Ethernet frames, MAC addresses, switches and VLANs. Layer 3 is IP addresses, routing and routers. Layer 4 is TCP and UDP ports, and layers 5 to 7 are sessions, encryption and the application itself. When troubleshooting you can work bottom up (is the link up, does the host have an address, can it reach its gateway, can it reach the destination, does the port answer, does the application respond), top down, or divide and conquer by pinging the gateway to split the problem in half. Naming the layer narrows the cause: if the link is up but ARP fails, think layer 2; if ping works but the web page does not, think layer 4 to 7.",
+     "keyPoints": [
+      "Seven OSI layers; TCP/IP has four",
+      "L1 cables and optics, L2 frames and MAC addresses, L3 IP and routing, L4 TCP and UDP",
+      "Each layer has its own devices, addressing and failure symptoms",
+      "Troubleshoot bottom up, top down or by dividing the problem",
+      "Name the layer to narrow the cause"
+     ],
+     "targetSeconds": [
+      45,
+      90
+     ],
+     "followUps": [
+      {
+       "text": "At which layer does a switch work, and a router?",
+       "keyPoints": [
+        "A switch forwards by MAC address at layer 2",
+        "A router forwards by IP address at layer 3",
+        "A layer 3 switch does both"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-tcp-udp",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "TCP and UDP",
+     "difficulty": "easy",
+     "text": "What is the difference between TCP and UDP, and when is each one used?",
+     "answer": "TCP is connection oriented. It opens a connection with a three-way handshake (SYN, SYN-ACK, ACK), numbers the bytes it sends, acknowledges them, retransmits what is lost, delivers data in order, and slows down when the network is congested. It closes with FIN, or ends abruptly with RST. UDP is connectionless: no handshake, no acknowledgments, no ordering and no retransmission, just a small header, so it has less overhead and less delay. Use TCP when every byte must arrive correctly, such as web pages, SSH, email and file transfer. Use UDP when speed matters more than perfect delivery or when the application handles loss itself, such as DNS queries, DHCP, voice and video, NTP, syslog and SNMP. QUIC, which carries HTTP/3, runs over UDP. A port number identifies the service on the host, and the client uses a random high port as its source.",
+     "keyPoints": [
+      "TCP: handshake, acknowledgments, ordering, retransmission, congestion control",
+      "UDP: no connection, no guarantees, low overhead and delay",
+      "TCP for web, SSH, email and file transfer",
+      "UDP for DNS, DHCP, voice and video, NTP, syslog and SNMP",
+      "Port numbers identify the service; the client uses a random source port"
+     ],
+     "targetSeconds": [
+      45,
+      90
+     ],
+     "followUps": [
+      {
+       "text": "Why does DNS use both UDP and TCP?",
+       "keyPoints": [
+        "Normal queries are small and use UDP port 53",
+        "TCP port 53 is used for large answers and zone transfers, so allow both through a firewall"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-packet-journey",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "How a packet travels",
+     "difficulty": "medium",
+     "text": "What happens, from the network's point of view, when you type a web address into a browser?",
+     "answer": "The host first needs an IP address, so it asks its DNS resolver to turn the name into one. It then compares the destination with its own subnet. A remote destination means the packet goes to the default gateway, so the host needs the gateway's MAC address and finds it with ARP (a broadcast request and a reply). The frame goes to the switch, which forwards it by its MAC table to the router. At each router hop the router looks up the destination with the longest prefix match, decreases the TTL, and rewrites the layer 2 header for the next link, so the MAC addresses change at every hop while the IP addresses stay the same. At the edge, NAT translates the private source address and port to a public one and remembers the mapping for the reply. The host and the server then complete the TCP handshake, usually followed by a TLS handshake, and the HTTP request and response flow. The reply comes back along the path, and NAT translates it back.",
+     "keyPoints": [
+      "DNS first, to get the IP address",
+      "Local or remote decision, then ARP for the default gateway",
+      "Each router hop rewrites the MAC addresses and decreases the TTL; the IP addresses stay",
+      "NAT at the edge changes the source address and port",
+      "Then TCP handshake, TLS handshake and HTTP"
+     ],
+     "targetSeconds": [
+      60,
+      120
+     ],
+     "followUps": [
+      {
+       "text": "Which addresses change at each router hop, and which stay the same?",
+       "keyPoints": [
+        "Source and destination MAC addresses change at every hop",
+        "The source and destination IP addresses stay the same (except where NAT changes them)",
+        "The TTL goes down by one"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-arp-switch",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "ARP and how a switch forwards",
+     "difficulty": "easy",
+     "text": "How does ARP work, and how does a switch learn where to send frames?",
+     "answer": "ARP maps an IPv4 address to a MAC address on the same network. A host that wants to reach an address on its own subnet broadcasts \"who has this address?\", and the owner replies directly with its MAC address. The host keeps the answer in a cache for a few minutes. For a destination on another subnet the host runs ARP for its default gateway instead. A switch learns by watching the source MAC address of every frame and recording which port it arrived on. It forwards a frame out of the port listed for the destination MAC. If the destination is unknown, or the frame is a broadcast, the switch floods it out of every other port in the VLAN. Entries age out after a few minutes of silence (300 seconds is common). Typical problems are a duplicate IP address, which shows up as two MAC addresses for one IP, ARP spoofing, and a MAC address that keeps moving between ports, which usually means a layer 2 loop.",
+     "keyPoints": [
+      "ARP: broadcast request, unicast reply, cached for a few minutes",
+      "Off-subnet traffic uses ARP for the default gateway",
+      "A switch learns source MAC addresses per port and forwards by destination MAC",
+      "Unknown unicast and broadcasts are flooded within the VLAN",
+      "A MAC address flapping between ports suggests a loop"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A switch logs the same MAC address moving between two ports again and again. What does that suggest?",
+       "keyPoints": [
+        "A layer 2 loop or a device bridged onto the network twice",
+        "Check spanning tree and the cabling at both ports"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-ports-mc",
+     "kind": "mc",
+     "area": "fundamentals",
+     "topic": "Well-known ports",
+     "difficulty": "easy",
+     "text": "Which list matches each service with its default port correctly?",
+     "options": [
+      {
+       "id": "A",
+       "text": "SSH is TCP 23, DNS is UDP 53 only, HTTPS is TCP 443, NTP is UDP 123 and syslog is UDP 514"
+      },
+      {
+       "id": "B",
+       "text": "SSH is TCP 22, DNS is UDP and TCP 53, HTTPS is TCP 8443, NTP is UDP 161 and syslog is UDP 514"
+      },
+      {
+       "id": "C",
+       "text": "SSH is TCP 22, Telnet is TCP 22, DNS is TCP 53, HTTPS is TCP 443 and syslog is TCP 161"
+      },
+      {
+       "id": "D",
+       "text": "SSH is TCP 22, DNS is UDP and TCP 53, HTTPS is TCP 443, NTP is UDP 123 and syslog is UDP 514"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "The first list is correct. Others worth knowing: Telnet TCP 23 (unencrypted, avoid it), SMTP TCP 25, DHCP UDP 67 for the server and 68 for the client, TFTP UDP 69, HTTP TCP 80, SNMP UDP 161 for polling and 162 for traps, LDAP TCP 389 and LDAPS 636, RDP TCP 3389, BGP TCP 179, RADIUS UDP 1812 and 1813, TACACS+ TCP 49, and IPsec UDP 500 and 4500.",
+     "optionNotes": {
+      "A": "Wrong: SSH uses port 22 (23 is Telnet), and DNS also uses TCP 53 for large answers and zone transfers.",
+      "B": "Wrong: HTTPS defaults to 443, and NTP is UDP 123 (UDP 161 is SNMP).",
+      "C": "Wrong: SSH and Telnet cannot share port 22, and syslog is normally UDP 514, not TCP 161.",
+      "D": "Correct: this list matches every service to its default port."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-essentials",
+   "id": "ne-addressing",
+   "title": "2. IP addressing",
+   "description": "Subnetting, special address ranges and carrier-grade NAT, NAT and PAT, and IPv6.",
+   "questions": [
+    {
+     "id": "ne-subnet-method",
+     "kind": "recall",
+     "area": "addressing",
+     "topic": "Subnetting",
+     "difficulty": "medium",
+     "text": "How do you work out the network address, the usable host range and the broadcast address for a host such as 192.168.10.77/26?",
+     "answer": "A /26 has 26 network bits and 6 host bits, so each subnet holds 2 to the power of 6, which is 64 addresses, and the mask is 255.255.255.192. The interesting octet is the fourth one. The block size is 256 minus the mask value (256 - 192 = 64), so the subnets start at 0, 64, 128 and 192. The address .77 falls in the block that starts at 64, so the network address is 192.168.10.64. The broadcast address is the last address before the next block, 192.168.10.127. The usable hosts are .65 to .126, which is 62 (the block size minus the network and broadcast addresses). The method is always the same: find the interesting octet, find the block size, find the block that contains the host, then read off the network, the broadcast and the range. A /30 gives 2 usable hosts and is the traditional point-to-point size; a /31 (RFC 3021) uses both addresses on a point-to-point link, and a /32 is a single host.",
+     "keyPoints": [
+      "Host bits = 32 minus the prefix; addresses per subnet = 2 to the power of host bits",
+      "Block size = 256 minus the mask value in the interesting octet",
+      "Network = the block that contains the host; broadcast = next network minus 1",
+      "Usable hosts = block size minus 2",
+      "/30 or /31 for point-to-point links, /32 for one host"
+     ],
+     "targetSeconds": [
+      60,
+      120
+     ],
+     "followUps": [
+      {
+       "text": "How many /26 subnets fit inside a /24?",
+       "keyPoints": [
+        "Four: 2 to the power of (26 - 24)",
+        "They start at .0, .64, .128 and .192"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-subnet-mc",
+     "kind": "mc",
+     "area": "addressing",
+     "topic": "Subnetting",
+     "difficulty": "medium",
+     "text": "Which network does the host 172.16.45.200/20 belong to?",
+     "options": [
+      {
+       "id": "A",
+       "text": "172.16.45.0/20"
+      },
+      {
+       "id": "B",
+       "text": "172.16.32.0/20"
+      },
+      {
+       "id": "C",
+       "text": "172.16.40.0/20"
+      },
+      {
+       "id": "D",
+       "text": "172.16.44.0/20"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "A /20 mask is 255.255.240.0, so the interesting octet is the third and the block size is 256 - 240 = 16. The subnets in the third octet start at 0, 16, 32, 48 and so on. The value 45 lies in the block that starts at 32, so the network is 172.16.32.0/20. Its broadcast address is 172.16.47.255 and the usable range is 172.16.32.1 to 172.16.47.254.",
+     "optionNotes": {
+      "A": "Wrong: .45.0 is not on a /20 boundary; network addresses in the third octet are multiples of 16.",
+      "B": "Correct: the block that contains 45 starts at 32 and ends at 47.",
+      "C": "Wrong: 40 is not a multiple of 16, so no /20 network starts there.",
+      "D": "Wrong: 44 is not a multiple of 16 either."
+     }
+    },
+    {
+     "id": "ne-private-cgnat",
+     "kind": "mc",
+     "area": "addressing",
+     "topic": "Special address ranges",
+     "difficulty": "medium",
+     "text": "A branch router's internet-facing interface has the address 100.64.12.9, but the provider says it is an ordinary internet connection. What is most likely happening?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The address is a multicast group address used for routing updates"
+      },
+      {
+       "id": "B",
+       "text": "The address is in the private range 10.0.0.0/8, so it is translated once by the router and works normally"
+      },
+      {
+       "id": "C",
+       "text": "The address is in the shared range 100.64.0.0/10 used for carrier-grade NAT, so the provider is probably translating many customers behind a few public addresses, and inbound connections from the internet will not reach the branch"
+      },
+      {
+       "id": "D",
+       "text": "The address is a link-local address that the router gave itself because DHCP failed"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "The range 100.64.0.0/10 (RFC 6598) is reserved for service providers to use between their customers and their carrier-grade NAT. It is not private in the RFC 1918 sense and it is not public. It means the connection sits behind the provider's NAT, so there is no public address to host a server, a port forward or an inbound VPN on, and some peer-to-peer and VPN setups need a workaround such as asking for a public address, or building the tunnel outbound to a cloud hub. The private ranges are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16; link-local is 169.254.0.0/16; loopback is 127.0.0.0/8.",
+     "optionNotes": {
+      "A": "Wrong: multicast addresses are 224.0.0.0 to 239.255.255.255.",
+      "B": "Wrong: 100.64.0.0/10 is not one of the RFC 1918 private ranges (10/8, 172.16/12, 192.168/16).",
+      "C": "Correct: this is shared address space for carrier-grade NAT, so inbound connections need another approach.",
+      "D": "Wrong: link-local addresses start with 169.254."
+     }
+    },
+    {
+     "id": "ne-nat-pat",
+     "kind": "recall",
+     "area": "addressing",
+     "topic": "NAT and PAT",
+     "difficulty": "medium",
+     "text": "Explain NAT and PAT, and the problems NAT can cause.",
+     "answer": "NAT rewrites IP addresses in packets as they cross a boundary, usually private addresses on the inside and public addresses on the outside. Static NAT maps one inside address to one outside address, which is how a server is made reachable from outside. Dynamic NAT takes outside addresses from a pool. PAT, also called NAT overload, lets many inside hosts share one public address by also rewriting the source port, and the device keeps a translation table so it can send replies to the right host. Problems: end-to-end addressing is lost; inbound connections need a static mapping or a port forward; some protocols carry IP addresses inside the data (SIP and active FTP) and need an application-level gateway; the translation table can fill up; logs show the translated address, so tracing a user may need the NAT logs; and IPsec needs NAT traversal on UDP port 4500. NAT is not a security control on its own. A firewall policy provides the security.",
+     "keyPoints": [
+      "NAT rewrites addresses at a boundary; static, dynamic and PAT (overload)",
+      "PAT shares one public address by rewriting source ports and tracking a translation table",
+      "Inbound access needs a static mapping or port forward",
+      "Breaks protocols that carry addresses inside the payload; IPsec needs NAT traversal",
+      "NAT is not a firewall"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Two sites that must be joined both use 10.0.0.0/24. What can you do?",
+       "keyPoints": [
+        "Renumber one site, which is the cleanest fix",
+        "Or translate one side's addresses (NAT) across the link",
+        "Plan address space so networks do not overlap"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-ipv6",
+     "kind": "recall",
+     "area": "addressing",
+     "topic": "IPv6 basics",
+     "difficulty": "medium",
+     "text": "What do you need to know about IPv6, and how does it differ from IPv4?",
+     "answer": "IPv6 addresses are 128 bits long, written as eight groups of hexadecimal digits. Leading zeros can be dropped and one run of zero groups can be shortened to a double colon. A /64 is the standard size for a subnet. There is no broadcast; IPv6 uses multicast, and the Neighbor Discovery Protocol (ICMPv6 neighbor solicitation and advertisement) replaces ARP. Routers send router advertisements that tell hosts the prefix and the default gateway. Every interface has a link-local address (fe80::/10) automatically, and a host can build a global address with SLAAC from the advertised prefix or receive one from DHCPv6. Global unicast addresses come from 2000::/3, and unique local addresses (fc00::/7) are the private equivalent. Routers do not fragment packets, so path MTU discovery matters and ICMPv6 must not be blocked. Most networks run dual stack, with IPv4 and IPv6 side by side, so firewall rules, monitoring and DNS records (AAAA) need IPv6 as well.",
+     "keyPoints": [
+      "128-bit addresses; /64 is the standard subnet",
+      "No broadcast; neighbor discovery (ICMPv6) replaces ARP",
+      "Link-local fe80::/10 on every interface; global from 2000::/3",
+      "SLAAC or DHCPv6 gives hosts their addresses; router advertisements give the gateway",
+      "Do not block ICMPv6; dual stack needs IPv6 firewall rules and AAAA records"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What replaces ARP in IPv6?",
+       "keyPoints": [
+        "Neighbor Discovery, using ICMPv6 neighbor solicitation and advertisement",
+        "Sent to solicited-node multicast addresses, not to broadcast"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-essentials",
+   "id": "ne-switching",
+   "title": "3. Switching and VLANs",
+   "description": "VLANs and trunks, spanning tree, EtherChannel, DHCP snooping and layer 2 security, and inter-VLAN routing.",
+   "questions": [
+    {
+     "id": "ne-vlan-trunk",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "VLANs, access ports and trunks",
+     "difficulty": "easy",
+     "text": "Explain VLANs, access ports and trunk ports.",
+     "answer": "A VLAN is a separate layer 2 broadcast domain inside one or more switches. Splitting a network into VLANs keeps broadcasts small, separates groups such as users, servers, voice and guests, and lets you apply different policies to each. An access port belongs to one VLAN and sends its frames untagged; it connects end devices. A trunk port carries many VLANs between switches, or to a router, access point or hypervisor, by adding an 802.1Q tag to each frame. The tag holds a 12-bit VLAN ID, so the usable range is 1 to 4094. One VLAN on a trunk, the native VLAN, is sent untagged, and it must be the same on both ends or traffic can leak into the wrong VLAN. On a trunk you should allow only the VLANs that are needed. Devices in different VLANs are in different subnets, so they can only talk through a router or a layer 3 switch. A common voice setup tags the phone's traffic in a voice VLAN while the PC behind the phone stays untagged in the data VLAN.",
+     "keyPoints": [
+      "VLAN = separate layer 2 broadcast domain and usually its own subnet",
+      "Access port: one VLAN, untagged, for end devices",
+      "Trunk: many VLANs with 802.1Q tags; native VLAN is untagged and must match",
+      "Limit the allowed VLANs on trunks",
+      "Different VLANs need routing between them"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A user on a new access port cannot get an address. Which VLAN checks do you make?",
+       "keyPoints": [
+        "The port is in the right VLAN and the VLAN exists on the switch",
+        "The VLAN is allowed on every trunk toward the gateway",
+        "The gateway interface and DHCP relay for that VLAN are up"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-stp",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "Spanning tree",
+     "difficulty": "medium",
+     "text": "What does Spanning Tree Protocol do, and how does it choose the root bridge?",
+     "answer": "Ethernet frames have no time-to-live, so a loop in a layer 2 network makes broadcasts circulate forever. The result is a broadcast storm: links fill, switch CPUs climb, MAC tables flap and the network fails. Spanning tree builds a loop-free tree by blocking redundant links and unblocking them when an active link fails. The switches elect one root bridge: the lowest bridge ID wins, which is the priority (32768 by default) followed by the MAC address as a tie-breaker. Every other switch picks the port with the lowest cost to the root as its root port, each segment gets one designated port, and the remaining ports block. Classic STP takes roughly 30 to 50 seconds to react; Rapid STP (802.1w) converges in a few seconds and is what you normally run, and MST groups VLANs into instances. Do not leave the root to chance: set a low priority on the intended core switch. Protect the edge with PortFast, BPDU guard, root guard and loop guard.",
+     "keyPoints": [
+      "A layer 2 loop causes a broadcast storm because frames have no TTL",
+      "STP blocks redundant links to make a loop-free tree",
+      "Root bridge = lowest priority, then lowest MAC address",
+      "Use Rapid STP; set the root deliberately",
+      "PortFast and BPDU guard on edge ports, root guard and loop guard where needed"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What does PortFast do, and why is it paired with BPDU guard?",
+       "keyPoints": [
+        "PortFast puts an edge port straight into forwarding, with no STP delay",
+        "BPDU guard shuts the port if a BPDU arrives, which means a switch was plugged in where only a host should be"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-stp-root-mc",
+     "kind": "mc",
+     "area": "switching",
+     "topic": "Spanning tree",
+     "difficulty": "medium",
+     "text": "Three switches have these bridge settings: SW1 priority 32768 with MAC address 0000.1111.1111, SW2 priority 4096 with MAC address 0000.3333.3333, and SW3 priority 32768 with MAC address 0000.0000.0001. Which one becomes the root bridge?",
+     "options": [
+      {
+       "id": "A",
+       "text": "SW3, because it has the lowest MAC address"
+      },
+      {
+       "id": "B",
+       "text": "The switch with the most ports in use"
+      },
+      {
+       "id": "C",
+       "text": "SW1, because it is the first one that was powered on"
+      },
+      {
+       "id": "D",
+       "text": "SW2, because the lowest priority value wins and the MAC address is only compared when priorities are equal"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "The root bridge is chosen by the lowest bridge ID, which is the priority first and the MAC address second. SW2 has priority 4096, lower than the 32768 of the others, so it wins even though its MAC address is the highest. If SW1 and SW3 had the same priority as each other, SW3 would win the tie on its lower MAC address. This is why you set the priority on the switch you want as the root instead of letting the oldest or lowest-MAC switch win by accident.",
+     "optionNotes": {
+      "A": "Wrong: the MAC address is a tie-breaker only, and SW2 beats SW3 on priority.",
+      "B": "Wrong: the number of ports plays no part in the election.",
+      "C": "Wrong: power-on order does not matter in the election.",
+      "D": "Correct: the lowest priority wins first; the MAC address only breaks a tie."
+     }
+    },
+    {
+     "id": "ne-etherchannel",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "EtherChannel and link aggregation",
+     "difficulty": "medium",
+     "text": "What is an EtherChannel (link aggregation), and what must match for it to form?",
+     "answer": "An EtherChannel, or port channel, bundles several physical links into one logical link. It adds bandwidth and redundancy, and spanning tree treats the bundle as a single link, so no member is blocked. The bundle is normally negotiated with LACP (IEEE 802.3ad, now 802.1AX); Cisco also has PAgP, and a static mode with no negotiation is possible but risky because a mismatch is not detected. With LACP at least one side must be active; two passive sides never form a channel. The member ports must have matching settings: speed, duplex, access or trunk mode, native and allowed VLANs. Traffic is shared per flow by a hash of MAC addresses, IP addresses and ports, so one flow always uses one member link; a single large transfer does not use the full bundle. Multichassis designs (vPC, MLAG or stacking) let a bundle end on two switches for redundancy. To troubleshoot, read the summary (show etherchannel summary) for ports that are suspended, stand-alone or down, and compare the configuration on both ends.",
+     "keyPoints": [
+      "Bundles links into one logical link: more bandwidth and redundancy, no STP blocking",
+      "LACP negotiates; at least one side active; avoid a static mode without negotiation",
+      "Member ports must match in speed, duplex and VLAN or trunk settings",
+      "Load is shared per flow, so one flow uses one link",
+      "Multichassis bundles span two switches"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why does one large file transfer not use all four links of a bundle?",
+       "keyPoints": [
+        "Frames of one flow are hashed to one member link to keep them in order",
+        "Many different flows spread across the links"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-l2security-mc",
+     "kind": "mc",
+     "area": "switching",
+     "topic": "Layer 2 security",
+     "difficulty": "medium",
+     "text": "Users in one VLAN suddenly receive addresses and a default gateway from an unknown device that someone plugged into the network. Which switch feature is designed to stop this?",
+     "options": [
+      {
+       "id": "A",
+       "text": "BPDU guard on the access ports"
+      },
+      {
+       "id": "B",
+       "text": "DHCP snooping, with only the uplink to the real DHCP server marked as trusted"
+      },
+      {
+       "id": "C",
+       "text": "A larger MAC address table"
+      },
+      {
+       "id": "D",
+       "text": "Port security with a limit of one MAC address per port"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "DHCP snooping classifies ports as trusted or untrusted. DHCP server messages (offers and acknowledgments) are only accepted on trusted ports, so a rogue server on an access port is ignored. Snooping also builds a table of which address was leased to which MAC address and port. Dynamic ARP inspection and IP source guard use that table to stop ARP spoofing and address spoofing. Port security limits how many MAC addresses a port may learn, and BPDU guard protects spanning tree; neither stops a rogue DHCP server.",
+     "optionNotes": {
+      "A": "Wrong: BPDU guard protects spanning tree, not DHCP.",
+      "B": "Correct: snooping drops DHCP server messages that arrive on untrusted ports.",
+      "C": "Wrong: table size has nothing to do with rogue DHCP offers.",
+      "D": "Wrong: this limits how many MAC addresses a port learns but does not stop DHCP offers."
+     }
+    },
+    {
+     "id": "ne-intervlan",
+     "kind": "recall",
+     "area": "switching",
+     "topic": "Inter-VLAN routing",
+     "difficulty": "medium",
+     "text": "How do devices in different VLANs communicate?",
+     "answer": "Different VLANs are different subnets, so their traffic has to be routed. There are two common designs. With router-on-a-stick, one trunk connects the switch to a router, and the router has a subinterface for each VLAN with the 802.1Q tag and the gateway address for that VLAN. It is simple but every inter-VLAN packet crosses one link twice. The usual design today is a layer 3 switch with a switched virtual interface (SVI) for each VLAN: the SVI holds the gateway address, routing is done in hardware, and routing must be enabled on the switch. Hosts use the SVI or subinterface address as their default gateway. An SVI only comes up if the VLAN exists and at least one port in that VLAN, or a trunk carrying it, is up. Access lists on the SVIs or a firewall control which VLANs may talk to each other. Between layer 3 switches you can use routed ports and a routing protocol.",
+     "keyPoints": [
+      "Different VLANs are different subnets and need a router",
+      "Router-on-a-stick: one trunk, a subinterface per VLAN",
+      "Layer 3 switch: an SVI per VLAN holds the gateway address",
+      "The SVI is up only if the VLAN exists and has an active port or trunk",
+      "Control traffic between VLANs with ACLs or a firewall"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "An SVI shows down/down. What do you check?",
+       "keyPoints": [
+        "The VLAN exists in the VLAN database",
+        "At least one port in that VLAN, or a trunk that allows it, is up",
+        "The SVI is not administratively shut down"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-essentials",
+   "id": "ne-routing",
+   "title": "4. Routing",
+   "description": "How a router chooses a route, administrative distance, OSPF, BGP and first hop redundancy.",
+   "questions": [
+    {
+     "id": "ne-routing-basics",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "How a router chooses a route",
+     "difficulty": "medium",
+     "text": "How does a router decide where to send a packet when several routes match?",
+     "answer": "Three rules apply in order. First, the longest prefix match: the most specific route that contains the destination wins, so a /24 beats a /16, which beats the default route. Second, if the same prefix is learned from different sources, the lowest administrative distance wins, because it expresses how much the router trusts the source: connected 0, static 1, eBGP 20, EIGRP 90, OSPF 110, RIP 120, iBGP 200. Third, inside one routing protocol the lowest metric wins, such as the OSPF cost or the EIGRP composite metric. If several routes from the same protocol have equal metrics, the router can share traffic across them (equal-cost multipath), usually per flow. The default route, 0.0.0.0/0, is used only when nothing more specific matches. A floating static route is a static route given a high administrative distance, so it sits unused until the dynamic route disappears, and then it takes over as a backup. Verify with show ip route, ask the table about one address (show ip route 10.1.1.5), and use traceroute to see the real path.",
+     "keyPoints": [
+      "1. Longest prefix match",
+      "2. Lowest administrative distance for the same prefix",
+      "3. Lowest metric inside one protocol",
+      "Equal-cost paths can be load shared per flow",
+      "Floating static route: high distance, used only as a backup"
+     ],
+     "targetSeconds": [
+      60,
+      120
+     ],
+     "followUps": [
+      {
+       "text": "Why would you configure a floating static route?",
+       "keyPoints": [
+        "As a backup that appears only when the dynamic route is lost",
+        "Give it an administrative distance higher than the protocol's, for example 250"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-ad-mc",
+     "kind": "mc",
+     "area": "routing",
+     "topic": "Longest prefix match and administrative distance",
+     "difficulty": "medium",
+     "text": "A router has a route to 10.20.0.0/24 learned from OSPF, and a static route to 10.20.0.0/16 (administrative distance 1). A packet arrives for 10.20.0.50. Which route does the router use?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The static /16 route, because static routes have a lower administrative distance"
+      },
+      {
+       "id": "B",
+       "text": "The OSPF /24 route, because the longest prefix match is applied before administrative distance"
+      },
+      {
+       "id": "C",
+       "text": "Both routes, shared equally"
+      },
+      {
+       "id": "D",
+       "text": "Neither; the packet goes to the default route"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "The forwarding decision starts with the longest prefix match. The /24 is more specific than the /16 and contains 10.20.0.50, so it is chosen, whatever its source. Administrative distance is only used to choose between routes to the same prefix and mask that come from different sources. If both routes were 10.20.0.0/24, the static route (distance 1) would beat OSPF (110).",
+     "optionNotes": {
+      "A": "Wrong: administrative distance is not compared across different prefix lengths.",
+      "B": "Correct: the more specific /24 route wins before distance is considered.",
+      "C": "Wrong: routes with different prefix lengths are never load shared.",
+      "D": "Wrong: the default route is used only when no other route matches."
+     }
+    },
+    {
+     "id": "ne-ospf",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "OSPF",
+     "difficulty": "medium",
+     "text": "Explain how OSPF works and what must match for two routers to become neighbors.",
+     "answer": "OSPF is a link-state protocol. Each router floods link-state advertisements that describe its links, so every router in an area builds the same link-state database, and each one runs the SPF algorithm on it to find the lowest-cost path to every destination. Cost is based on interface bandwidth. Routers find each other with hello packets (multicast 224.0.0.5) and become neighbors when they agree on the area ID, the hello and dead timers, the subnet and mask on the link, the authentication and the area type, and when their router IDs are unique. A mismatched MTU lets the neighbors see each other but stops the adjacency during database exchange. On a broadcast network such as Ethernet, the routers elect a designated router and a backup to cut down the number of adjacencies. Area 0 is the backbone and every other area must connect to it, which keeps the database small. The neighbor states go Down, Init, 2-Way, ExStart, Exchange, Loading and Full. On fast links, raise the reference bandwidth, because on many devices the default of 100 Mbps gives every link of 100 Mbps or faster the same cost.",
+     "keyPoints": [
+      "Link-state: flood LSAs, same database, SPF finds the lowest cost",
+      "Neighbors must match: area, timers, subnet, authentication, area type; router IDs unique",
+      "MTU mismatch blocks the adjacency at ExStart or Exchange",
+      "DR and BDR on broadcast networks; area 0 is the backbone",
+      "States: Down, Init, 2-Way, ExStart, Exchange, Loading, Full"
+     ],
+     "targetSeconds": [
+      60,
+      120
+     ],
+     "followUps": [
+      {
+       "text": "Two routers are stuck in ExStart. What is the usual cause?",
+       "keyPoints": [
+        "A mismatched MTU on the two interfaces",
+        "Fix the MTU or set the same MTU, and check for a duplicate router ID"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-ospf-mc",
+     "kind": "mc",
+     "area": "routing",
+     "topic": "OSPF troubleshooting",
+     "difficulty": "medium",
+     "text": "On a link between two routers, one shows the OSPF neighbor in the Init state and the other shows no neighbor at all. Which explanation fits best?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The routers have different OSPF priorities"
+      },
+      {
+       "id": "B",
+       "text": "The two routers use different OSPF process ID numbers"
+      },
+      {
+       "id": "C",
+       "text": "Hello packets reach one router but the other router's hellos are not getting through, for example because of an ACL, a passive interface or a one-way link problem"
+      },
+      {
+       "id": "D",
+       "text": "The interface MTUs do not match"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "Init means that a hello from the neighbor was received, but the neighbor has not yet listed this router in its own hello. So hellos are going in one direction only. Look for an ACL or firewall blocking multicast 224.0.0.5, a passive interface or a missing network statement on one side, a unidirectional link, or a layer 2 problem. The process ID is only locally significant and does not need to match. An MTU mismatch shows up later, at ExStart or Exchange, and priority only affects the DR election.",
+     "optionNotes": {
+      "A": "Wrong: priority only affects who becomes the DR.",
+      "B": "Wrong: the process ID only has local meaning and need not match.",
+      "C": "Correct: Init means hellos are seen in one direction only; find what blocks the return hellos.",
+      "D": "Wrong: an MTU mismatch gives ExStart or Exchange, not Init."
+     }
+    },
+    {
+     "id": "ne-bgp",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "BGP",
+     "difficulty": "medium",
+     "text": "What is BGP, and how does it choose a best path?",
+     "answer": "BGP is the path-vector routing protocol that connects autonomous systems (AS) on the internet, and large enterprises use it too, for example to connect to ISPs and clouds. It runs between configured neighbors over TCP port 179. eBGP runs between different AS numbers; iBGP runs inside one AS, and an iBGP router does not pass routes learned from one iBGP peer to another, so you need a full mesh, route reflectors or confederations. BGP picks a path by policy, not speed. The common order is: highest weight (a Cisco setting), highest local preference, locally originated routes, shortest AS path, lowest origin type, lowest MED, eBGP over iBGP, lowest IGP cost to the next hop, then tie-breakers such as the oldest route and the lowest router ID. You influence outbound traffic with local preference, and inbound traffic with AS-path prepending or MED. Filter with prefix lists and route maps so you only accept and advertise what you intend, otherwise you can become a transit by accident.",
+     "keyPoints": [
+      "Path-vector protocol between autonomous systems, TCP 179, neighbors are configured",
+      "eBGP between AS numbers, iBGP inside one; iBGP needs mesh or route reflectors",
+      "Best path by attributes: weight, local preference, AS-path length, origin, MED, eBGP over iBGP, IGP cost",
+      "Local preference steers outbound; prepending and MED influence inbound",
+      "Always filter what you accept and advertise"
+     ],
+     "targetSeconds": [
+      60,
+      120
+     ],
+     "followUps": [
+      {
+       "text": "A BGP neighbor is stuck in Active. What do you check?",
+       "keyPoints": [
+        "Reachability to the neighbor on TCP 179: routes, ACLs and firewalls",
+        "The neighbor address and AS number configured on both sides",
+        "The source interface and multihop for loopback peering, and authentication"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-fhrp",
+     "kind": "recall",
+     "area": "routing",
+     "topic": "First hop redundancy",
+     "difficulty": "medium",
+     "text": "What is a first hop redundancy protocol, and how do HSRP and VRRP work?",
+     "answer": "A host has one default gateway address. A first hop redundancy protocol lets two or more routers share a virtual IP address and a virtual MAC address, so that when the active router fails, another one takes over the same address and the hosts notice nothing. HSRP is the Cisco protocol and VRRP is the open standard (RFC 5798). The routers exchange hello messages and elect an active (master) router by priority, with the highest priority winning. If the standby stops hearing hellos, it becomes active. The HSRP defaults are a 3-second hello and a 10-second hold time, and VRRP advertises every second by default; both can be tuned for faster failover. Preemption lets the preferred router take the role back after it recovers. Track an upstream interface or route, so that the priority drops when the uplink fails; otherwise the active gateway can be alive but have no path to the rest of the network. You can balance load by making different routers active for different VLANs, and GLBP does balancing natively. Verify with show standby or show vrrp.",
+     "keyPoints": [
+      "Shared virtual IP and MAC, so hosts keep one gateway address",
+      "HSRP (Cisco) and VRRP (RFC 5798): priority decides active or master",
+      "Hello and hold timers decide failover speed; preemption takes the role back",
+      "Track the uplink so a gateway with no path steps down",
+      "Different active routers per VLAN share the load"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The active gateway is up but its WAN link is down. Hosts lose internet access. What was missing?",
+       "keyPoints": [
+        "Object or interface tracking that lowers the priority when the uplink fails",
+        "Preemption on the standby so it takes over"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-essentials",
+   "id": "ne-services",
+   "title": "5. Network services",
+   "description": "DNS, DHCP, load balancers, and TLS with certificate lifetimes.",
+   "questions": [
+    {
+     "id": "ne-dns",
+     "kind": "recall",
+     "area": "services",
+     "topic": "DNS",
+     "difficulty": "easy",
+     "text": "How does DNS resolution work, and how do you troubleshoot it?",
+     "answer": "A client first checks its own cache and hosts file, then asks its configured recursive resolver. If the resolver has no cached answer, it walks the hierarchy: a root server points it to the top-level domain servers (for example .com), which point it to the authoritative servers for the domain, and those return the answer. The resolver caches the result for its TTL. Common record types are A (IPv4 address), AAAA (IPv6 address), CNAME (alias), MX (mail), NS (name servers), PTR (reverse lookup), TXT (text, used for mail policy and verification) and SRV (service location, used by Active Directory). DNS uses UDP port 53 and TCP port 53. To troubleshoot, use nslookup or dig, ask a specific server to compare resolvers (for example dig @8.8.8.8 example.com), and read the result: NXDOMAIN means the name does not exist, SERVFAIL means the server could not answer, and a timeout means the server is unreachable. Check the DNS servers the client received from DHCP, the search suffix, stale caches (flush them), and split-horizon setups where inside and outside answers differ.",
+     "keyPoints": [
+      "Client cache, then recursive resolver; root, TLD, then authoritative servers",
+      "Records: A, AAAA, CNAME, MX, NS, PTR, TXT, SRV; answers cached for the TTL",
+      "UDP and TCP port 53",
+      "nslookup or dig against a specific server; read NXDOMAIN, SERVFAIL and timeouts",
+      "Check client DNS settings, caches and split-horizon DNS"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Ping to 8.8.8.8 works but ping to a website name fails. What does that tell you?",
+       "keyPoints": [
+        "IP connectivity is fine",
+        "The problem is name resolution: the client's DNS servers, the resolver or a firewall blocking port 53"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-dhcp",
+     "kind": "recall",
+     "area": "services",
+     "topic": "DHCP",
+     "difficulty": "easy",
+     "text": "How does DHCP work, and what do you check when a client cannot get an address?",
+     "answer": "DHCP hands out an address, mask, default gateway, DNS servers and a lease time automatically. The exchange is DORA: the client broadcasts a Discover, a server answers with an Offer, the client broadcasts a Request for the offer it chose, and the server confirms with an Acknowledgment. The server uses UDP port 67 and the client UDP port 68. A client starts renewing at half of the lease time. Broadcasts do not cross routers, so when the server is on another subnet the gateway runs a relay agent (ip helper-address) that forwards the request and tells the server which subnet it came from, so the server picks the right scope. If nobody answers, many clients give themselves an address in 169.254.0.0/16, which is a clear sign that DHCP is not reachable. Typical causes are the port in the wrong VLAN, a missing relay, an exhausted scope, a stopped server, a DHCP snooping setting that blocks the server's port, or a rogue DHCP server handing out bad settings. Use reservations for printers and servers that need a fixed address.",
+     "keyPoints": [
+      "DORA: Discover, Offer, Request, Acknowledge; UDP 67 and 68",
+      "Gives address, mask, gateway, DNS and a lease; renewal starts at half the lease",
+      "Relay agent (ip helper-address) for servers on other subnets",
+      "169.254.x.x means no DHCP answer",
+      "Check VLAN, relay, scope exhaustion, server, snooping and rogue servers"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A client shows 169.254.20.5. What do you check first?",
+       "keyPoints": [
+        "The link and the port's VLAN",
+        "Whether the relay and the DHCP server are reachable and the scope has free addresses",
+        "DHCP snooping trust settings on the path"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-lb-mc",
+     "kind": "mc",
+     "area": "services",
+     "topic": "Load balancers",
+     "difficulty": "medium",
+     "text": "What is the difference between a layer 4 and a layer 7 load balancer?",
+     "options": [
+      {
+       "id": "A",
+       "text": "A layer 4 load balancer only works for UDP traffic and a layer 7 load balancer only works for TCP traffic"
+      },
+      {
+       "id": "B",
+       "text": "A layer 7 load balancer cannot end TLS connections, but a layer 4 load balancer always does"
+      },
+      {
+       "id": "C",
+       "text": "A layer 4 load balancer decides using IP addresses and TCP or UDP ports without reading the content; a layer 7 load balancer reads the application request, such as the HTTP host name, URL path, header or cookie, and can route on it"
+      },
+      {
+       "id": "D",
+       "text": "A layer 4 load balancer reads the URL and cookies; a layer 7 load balancer only looks at IP addresses and ports"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "A layer 4 balancer works on connections: it picks a back-end server by address and port, with simple methods such as round robin or least connections, and it is fast and protocol-agnostic. A layer 7 balancer understands the application protocol, so it can send /api to one pool and /images to another, route by host name, keep a user on one server with a cookie, rewrite headers, end TLS, and use application health checks. Both need health checks so that failed servers are removed, and a design for the balancer itself to be redundant.",
+     "optionNotes": {
+      "A": "Wrong: both layers can handle TCP, and layer 4 balancers also handle UDP.",
+      "B": "Wrong: layer 7 balancers commonly end TLS; layer 4 balancers usually pass it through.",
+      "C": "Correct: layer 4 uses addresses and ports; layer 7 uses the application request.",
+      "D": "Wrong: this reverses the two."
+     }
+    },
+    {
+     "id": "ne-tls-https",
+     "kind": "recall",
+     "area": "services",
+     "topic": "TLS, HTTPS and certificate lifetimes (dated)",
+     "difficulty": "medium",
+     "text": "As of December 2026, how does HTTPS (TLS) set up a secure connection, and what has changed about certificate lifetimes?",
+     "answer": "The client opens a TCP connection to port 443 and starts the TLS handshake. Its hello lists the TLS versions and ciphers it supports and the server name it wants (SNI). The server presents its certificate chain. The client checks that the chain leads to a trusted certificate authority, that the name matches, and that the certificate is within its dates and not revoked. The two sides then agree on keys using an ephemeral key exchange, which gives forward secrecy, and the data is encrypted with a fast symmetric cipher. TLS 1.3 is the current version, with a shorter handshake and only modern ciphers; TLS 1.2 is still acceptable; TLS 1.0 and 1.1 were formally deprecated in 2021. Mutual TLS adds a certificate from the client. Typical failures are an expired certificate, a name mismatch, a missing intermediate certificate, an untrusted issuer, or a wrong clock. As of December 2026, a publicly trusted TLS certificate issued since March 15, 2026 may be valid for at most 200 days. The limit drops to 100 days on March 15, 2027 and to 47 days on March 15, 2029. Renewal must therefore be automated (ACME or a certificate management system), including on load balancers, firewalls and VPN gateways. Certificates from a private CA are not covered by this limit.",
+     "keyPoints": [
+      "Handshake: hello and SNI, certificate chain check, key exchange, then symmetric encryption",
+      "TLS 1.3 is current; TLS 1.0 and 1.1 are deprecated",
+      "Failures: expired, wrong name, missing intermediate, untrusted issuer, wrong clock",
+      "As of December 2026: public certificates are limited to 200 days, 100 days from March 15, 2027 and 47 days from March 15, 2029",
+      "Automate renewal everywhere certificates are installed"
+     ],
+     "targetSeconds": [
+      60,
+      120
+     ],
+     "followUps": [
+      {
+       "text": "Users in one office get a certificate warning for a site that works elsewhere. What do you check?",
+       "keyPoints": [
+        "The client's date and time",
+        "A proxy or inspection device in that office presenting its own certificate",
+        "A missing intermediate or an untrusted issuer on those clients"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-essentials",
+   "id": "ne-wireless",
+   "title": "6. Wireless",
+   "description": "Wi-Fi design, enterprise authentication, troubleshooting slow Wi-Fi, and the Wi-Fi generations and WPA3.",
+   "questions": [
+    {
+     "id": "ne-wifi-basics",
+     "kind": "recall",
+     "area": "wireless",
+     "topic": "Wi-Fi basics and design",
+     "difficulty": "easy",
+     "text": "How does Wi-Fi differ from wired Ethernet, and which design choices matter most for a good wireless network?",
+     "answer": "Wi-Fi is a shared medium: every device on a channel within range takes turns to transmit (CSMA/CA), so performance depends on airtime and interference, not just the link speed shown on a client. The 2.4 GHz band reaches farther but is crowded, and has only three channels that do not overlap (1, 6 and 11 with 20 MHz channels). The 5 GHz band has many more channels and a shorter range, and 6 GHz offers clean spectrum for newer devices. Good design means enough coverage and overlap for roaming, a channel plan in which neighboring access points do not share a channel, sensible transmit power (not maximum, because clients are weaker than access points and large cells cause interference), and enough access points for the number of users and the traffic they generate. A site survey, predictive or on site, comes first. The wired side matters too: PoE budget, uplink speed, the VLANs behind each SSID, and DHCP and DNS. A controller or cloud management system handles roaming, radio tuning and policy.",
+     "keyPoints": [
+      "Shared medium: devices take turns, so airtime and interference matter",
+      "2.4 GHz: long range, crowded, only channels 1, 6 and 11; 5 and 6 GHz have more channels",
+      "Plan channels, power and overlap; survey first",
+      "Size for the number of clients and their traffic",
+      "Do not forget PoE, uplinks, VLANs and DHCP"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why use only channels 1, 6 and 11 on 2.4 GHz?",
+       "keyPoints": [
+        "They are the only three 20 MHz channels that do not overlap each other",
+        "Overlapping channels cause more interference than sharing the same channel"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-wifi-sec-mc",
+     "kind": "mc",
+     "area": "wireless",
+     "topic": "Wireless authentication",
+     "difficulty": "medium",
+     "text": "A company wants staff to join Wi-Fi with their own directory accounts, and wants to cut off one person without changing a password for everyone. Which design fits?",
+     "options": [
+      {
+       "id": "A",
+       "text": "WPA2 or WPA3 Enterprise: 802.1X authentication against a RADIUS server that uses the company directory"
+      },
+      {
+       "id": "B",
+       "text": "An open network with a web page that asks for an email address"
+      },
+      {
+       "id": "C",
+       "text": "Filtering by MAC address on every access point"
+      },
+      {
+       "id": "D",
+       "text": "WPA2 or WPA3 Personal with one shared passphrase that is changed every month"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "Enterprise mode authenticates each user or device individually with 802.1X and EAP, and a RADIUS server checks the credentials or certificates against the directory. Each session gets its own encryption keys, access can be removed per person, and the RADIUS server can place users in different VLANs or apply different policies. A shared passphrase cannot be revoked for one person, an open network with a captive portal gives no strong encryption or identity, and MAC addresses are easy to copy and tedious to manage.",
+     "optionNotes": {
+      "A": "Correct: 802.1X with RADIUS gives per-user identity, per-session keys and per-person revocation.",
+      "B": "Wrong: an open network gives no strong encryption or identity.",
+      "C": "Wrong: MAC addresses can be copied and do not provide authentication.",
+      "D": "Wrong: a shared passphrase cannot be revoked for one person and everyone must change it."
+     }
+    },
+    {
+     "id": "ne-wifi-troubleshoot",
+     "kind": "recall",
+     "area": "wireless",
+     "topic": "Troubleshooting slow or unstable Wi-Fi",
+     "difficulty": "medium",
+     "text": "Users in one area complain that Wi-Fi is slow or keeps dropping. How do you investigate?",
+     "answer": "Start with the scope: one user or many, one device type or all, one SSID or all, one location, and what time of day. Then look at the client: signal strength (RSSI) and signal-to-noise ratio, which band it uses, its driver, and whether it clings to a distant access point instead of roaming. Next look at the radio environment: channel utilization, interference from neighboring networks, microwave ovens and other devices, two nearby access points on the same channel, and transmit power. Check capacity: how many clients are on the access point, whether slow legacy clients or low data rates are consuming airtime, and whether the area has outgrown the design. Check the wired side: the access point uplink for errors and speed, enough PoE power, the VLAN, DHCP and DNS, and the controller and RADIUS logs for authentication failures. The controller's client health view and a spectrum analyzer give evidence. Typical fixes are changing channels and power, disabling the lowest data rates, adding or moving access points, using the 5 and 6 GHz bands for capable clients, and updating firmware and drivers.",
+     "keyPoints": [
+      "Scope first: who, where, which device, which SSID, when",
+      "Client: RSSI, SNR, band, driver, roaming behavior",
+      "Radio: channel utilization, interference, co-channel overlap, power",
+      "Capacity and legacy data rates; wired uplink, PoE, VLAN, DHCP, authentication",
+      "Fix channels, power and rates, then add capacity"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is a sticky client and how do you reduce it?",
+       "keyPoints": [
+        "A device that stays on a distant access point instead of roaming to a closer one",
+        "Tune power and minimum data rates, enable fast roaming and band steering"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-wifi-standards",
+     "kind": "recall",
+     "area": "wireless",
+     "topic": "Wi-Fi generations and WPA3 (dated)",
+     "difficulty": "medium",
+     "text": "As of December 2026, what do Wi-Fi 5, 6, 6E and 7 mean, and what does WPA3 require?",
+     "answer": "Wi-Fi 5 is 802.11ac, which works in the 5 GHz band. Wi-Fi 6 is 802.11ax, in the 2.4 and 5 GHz bands, with OFDMA, better handling of many clients and uplink as well as downlink multi-user MIMO. Wi-Fi 6E is the same 802.11ax standard extended to the 6 GHz band. Wi-Fi 7 is 802.11be, which works in 2.4, 5 and 6 GHz and adds 320 MHz channels in 6 GHz and Multi-Link Operation, which lets a device use several bands at once. As of December 2026, Wi-Fi 8 (802.11bn) is still being developed, with a focus on reliability and the final standard expected around 2028, so there is no finished Wi-Fi 8 to design around. For security, WPA2 is still common, but WPA3 is the current standard: WPA3-Personal replaces the shared-passphrase handshake with SAE, which resists offline guessing, WPA3-Enterprise requires protected management frames, and Enhanced Open (OWE) encrypts open networks. The 6 GHz band allows only WPA3 or Enhanced Open, with protected management frames, so WPA2-only devices cannot join a 6 GHz network. WEP and TKIP are obsolete. Transition mode lets WPA2 and WPA3 clients share one SSID on 2.4 and 5 GHz.",
+     "keyPoints": [
+      "Wi-Fi 5 = 802.11ac, Wi-Fi 6 = 802.11ax, Wi-Fi 6E = 802.11ax in 6 GHz, Wi-Fi 7 = 802.11be",
+      "Wi-Fi 7: 320 MHz channels in 6 GHz and Multi-Link Operation",
+      "As of December 2026 Wi-Fi 8 (802.11bn) is still in development",
+      "WPA3: SAE for Personal, protected management frames, OWE for open networks",
+      "6 GHz needs WPA3 or Enhanced Open; WEP and TKIP are obsolete"
+     ],
+     "targetSeconds": [
+      60,
+      120
+     ],
+     "followUps": [
+      {
+       "text": "Why might an older laptop not see a 6 GHz network?",
+       "keyPoints": [
+        "It does not support the 6 GHz band or WPA3",
+        "The 6 GHz band does not allow WPA2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-essentials",
+   "id": "ne-security",
+   "title": "7. Network security",
+   "description": "ACLs, firewalls, VPNs and IPsec, RADIUS and TACACS+, and segmentation and zero trust.",
+   "questions": [
+    {
+     "id": "ne-acl",
+     "kind": "recall",
+     "area": "security",
+     "topic": "Access control lists",
+     "difficulty": "medium",
+     "text": "How do access control lists work, and where do you place them?",
+     "answer": "An ACL is an ordered list of permit and deny rules. The device compares each packet with the rules from the top, the first match decides, and every list ends with an implicit deny, so a list that only contains deny lines blocks everything. Standard ACLs on Cisco devices match only the source address; extended ACLs match the protocol, source, destination and ports. A list is applied to an interface in one direction, in or out. A common rule of thumb is to put extended ACLs close to the source, so unwanted traffic is dropped early, and standard ACLs close to the destination, because they cannot tell where the traffic is going. Put the most specific rules first, add remarks, and check the hit counters (show access-lists) to see what is matching. ACLs are stateless, so return traffic must be permitted explicitly, whereas a stateful firewall tracks connections. When you change an ACL on a remote device, use a safety net, such as a timed reload, so you cannot lock yourself out.",
+     "keyPoints": [
+      "Ordered rules; first match wins; implicit deny at the end",
+      "Standard: source only; extended: protocol, source, destination, ports",
+      "Applied per interface and direction",
+      "Extended close to the source, standard close to the destination",
+      "Stateless: return traffic needs its own rule; use a safety net on remote devices"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is a wildcard mask?",
+       "keyPoints": [
+        "An inverse mask used in ACLs and OSPF network statements",
+        "A 0 bit must match and a 1 bit is ignored, so 0.0.0.255 means a whole /24"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-acl-mc",
+     "kind": "mc",
+     "area": "security",
+     "topic": "ACL order",
+     "difficulty": "medium",
+     "text": "An extended ACL on an interface has these lines in this order: first \"permit ip any any\", then \"deny tcp 10.1.1.0 0.0.0.255 any eq 23\". Telnet from 10.1.1.0/24 is still allowed. Why?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Telnet uses UDP, so the deny line for TCP never matches"
+      },
+      {
+       "id": "B",
+       "text": "The first line matches all traffic and processing stops at the first match, so the deny line is never reached"
+      },
+      {
+       "id": "C",
+       "text": "ACLs only filter traffic that is entering the device, never traffic leaving it"
+      },
+      {
+       "id": "D",
+       "text": "The implicit deny at the end of the list cancels the deny line"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "ACLs are processed from the top and stop at the first match. The line \"permit ip any any\" matches every packet, so nothing below it is ever evaluated. Put the specific deny line above the broad permit. Telnet uses TCP port 23, ACLs can be applied inbound or outbound, and the implicit deny only comes into play when no line matches.",
+     "optionNotes": {
+      "A": "Wrong: Telnet uses TCP port 23.",
+      "B": "Correct: the broad permit matches first, so the deny line below it is never reached.",
+      "C": "Wrong: ACLs can be applied in either direction.",
+      "D": "Wrong: the implicit deny only applies when nothing else matches."
+     }
+    },
+    {
+     "id": "ne-firewall",
+     "kind": "recall",
+     "area": "security",
+     "topic": "Firewalls",
+     "difficulty": "medium",
+     "text": "What does a stateful firewall do, and how is a next-generation firewall different?",
+     "answer": "A stateful firewall tracks every connection in a state table. When an inside host opens a connection, the firewall records it and automatically allows the return traffic, while unsolicited inbound traffic is dropped unless a rule allows it. Rules are usually written between zones, such as inside, outside and a DMZ, using addresses, ports and protocols. A DMZ is a separate segment for servers that the internet must reach, with tight rules for what it may reach on the inside. A next-generation firewall adds application awareness (it identifies the application whatever the port), user and group identity, intrusion prevention, URL and content filtering, malware analysis, and optional TLS inspection, which needs a decryption certificate and has privacy and performance costs. Good practice is default deny, least privilege, regular rule review, logging, and a high-availability pair. When troubleshooting, check the logs for the denied flow, rule order, NAT, and the routing on both sides. Asymmetric routing breaks a stateful firewall, because the return packets arrive at a device that has no matching state.",
+     "keyPoints": [
+      "Tracks connections in a state table; allows return traffic automatically",
+      "Zones and a DMZ; default deny and least privilege",
+      "NGFW adds application, user and threat awareness and optional TLS inspection",
+      "Review rules, log, and run a high-availability pair",
+      "Asymmetric routing breaks stateful inspection"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why can asymmetric routing break a stateful firewall?",
+       "keyPoints": [
+        "The return traffic reaches a device that has no state for the connection",
+        "It is dropped as an unknown or invalid packet"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-vpn",
+     "kind": "recall",
+     "area": "security",
+     "topic": "VPNs and IPsec",
+     "difficulty": "medium",
+     "text": "Explain site-to-site and remote-access VPNs, and how IPsec works at a high level.",
+     "answer": "A VPN builds an encrypted tunnel across an untrusted network. A site-to-site VPN joins two networks, usually between two firewalls or routers, and stays up all the time. A remote-access VPN connects one user's device to the network with a client, based on TLS or IPsec, and should use multi-factor authentication and per-user policy. IPsec works in two stages. First the peers authenticate each other, with a pre-shared key or certificates, and set up a protected channel using IKE; then they negotiate the IPsec security associations that carry the data, usually with ESP. Both ends must agree on the encryption (for example AES), the integrity algorithm (for example SHA-2), the Diffie-Hellman group, the lifetimes and the traffic selectors, which say which subnets are protected. IKEv2 is the modern version. IPsec uses UDP 500, UDP 4500 when NAT is in the path, and ESP (protocol 50). A route-based tunnel interface lets you run a routing protocol across the tunnel, whereas a policy-based tunnel is driven by the selectors. To troubleshoot, look at the IKE and IPsec security associations and the logs: a proposal or key mismatch stops the first stage, and a selector mismatch stops the second.",
+     "keyPoints": [
+      "Site-to-site joins networks; remote-access connects users, with MFA",
+      "IPsec: IKE authenticates and sets up the channel, then IPsec SAs protect the traffic",
+      "Both ends must agree on encryption, integrity, DH group, lifetimes and traffic selectors",
+      "UDP 500, UDP 4500 (NAT traversal) and ESP",
+      "Route-based tunnels allow dynamic routing"
+     ],
+     "targetSeconds": [
+      60,
+      120
+     ],
+     "followUps": [
+      {
+       "text": "The tunnel shows up but no traffic passes. What do you check?",
+       "keyPoints": [
+        "Routes to the remote subnet on both sides and the traffic selectors",
+        "NAT exemption for traffic that must not be translated, and firewall policy",
+        "MTU: lower the tunnel MTU or clamp the TCP MSS"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-aaa-mc",
+     "kind": "mc",
+     "area": "security",
+     "topic": "AAA: RADIUS and TACACS+",
+     "difficulty": "easy",
+     "text": "Which statement correctly compares RADIUS and TACACS+?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The two are the same protocol under different vendor names"
+      },
+      {
+       "id": "B",
+       "text": "RADIUS encrypts the whole packet body and TACACS+ encrypts only the password"
+      },
+      {
+       "id": "C",
+       "text": "TACACS+ runs over TCP port 49, encrypts the whole body and separates authentication, authorization and accounting, which suits device administration with per-command control; RADIUS runs over UDP and is the usual choice for network access such as Wi-Fi and 802.1X"
+      },
+      {
+       "id": "D",
+       "text": "RADIUS runs over TCP port 49 and TACACS+ runs over UDP port 1812"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "TACACS+ (Cisco-originated) uses TCP port 49 and encrypts the entire payload. It keeps authentication, authorization and accounting separate, so an administrator can be limited to certain commands on a device. RADIUS uses UDP (ports 1812 and 1813 for authentication and accounting) and in its classic form encrypts only the password; it is the standard for network access control, including Wi-Fi, VPN and 802.1X, and it combines authentication and authorization. Many networks use both: TACACS+ for device logins, RADIUS for user access.",
+     "optionNotes": {
+      "A": "Wrong: they are different protocols with different features.",
+      "B": "Wrong: this reverses the two; RADIUS classically encrypts only the password.",
+      "C": "Correct: TACACS+ is TCP 49 with full encryption and per-command control; RADIUS is UDP and is used for network access.",
+      "D": "Wrong: the transports are swapped; RADIUS is UDP and TACACS+ is TCP 49."
+     }
+    },
+    {
+     "id": "ne-segmentation",
+     "kind": "recall",
+     "area": "security",
+     "topic": "Segmentation and zero trust",
+     "difficulty": "medium",
+     "text": "What is network segmentation, and why does it matter for security?",
+     "answer": "Segmentation splits a network into separate zones and controls what may pass between them. VLANs and subnets give the basic split, firewalls and ACLs enforce the policy, and microsegmentation (host firewalls or security groups) controls traffic even between servers in the same zone. It matters because it limits the blast radius: if one device or account is compromised, the attacker cannot move freely across the whole network. It also lets you apply different rules to different needs, keeps compliance scope smaller, and reduces broadcast traffic. A typical design has separate zones for users, servers, a DMZ, voice, guests, IoT and operational devices, and a management network that only jump hosts or administrators can reach. Zero trust goes further: a device or user is not trusted because of its location; each request is authenticated and authorized using identity, device health and least privilege, with 802.1X or network access control at the edge and zero-trust network access for remote users. Common mistakes are any-to-any rules between zones, exceptions that are never removed, and a flat network. Check the design with flow logs.",
+     "keyPoints": [
+      "Zones with controlled paths between them: VLANs, firewalls, ACLs, microsegmentation",
+      "Limits the blast radius and narrows compliance scope",
+      "Typical zones: users, servers, DMZ, voice, guest, IoT, management",
+      "Zero trust: authenticate and authorize every request, least privilege",
+      "Avoid any-any rules and flat networks; verify with flow logs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How would you connect an unmanaged IoT camera?",
+       "keyPoints": [
+        "Put it in its own VLAN or zone",
+        "Allow only the traffic it needs, for example to the recorder, with no access to users and no internet unless required",
+        "Monitor it and keep its firmware current"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-essentials",
+   "id": "ne-wan",
+   "title": "8. WAN, cloud and QoS",
+   "description": "MPLS, internet VPN and SD-WAN, connecting to the cloud, and quality of service.",
+   "questions": [
+    {
+     "id": "ne-wan-options",
+     "kind": "recall",
+     "area": "wan",
+     "topic": "MPLS, internet VPN and SD-WAN",
+     "difficulty": "medium",
+     "text": "Compare the common ways to connect branch offices: MPLS, an internet VPN and SD-WAN.",
+     "answer": "An MPLS VPN is a private WAN service from a carrier. It gives predictable latency, service levels and carrier-side QoS, but it costs more, takes longer to order, and is awkward for cloud and internet access. An internet VPN, meaning IPsec over broadband or dedicated internet access, is cheap and quick to deploy, but quality is not guaranteed and each site's tunnels have to be managed. SD-WAN builds an encrypted overlay over any mix of transports (MPLS, broadband, LTE or 5G) with central policy. It measures loss, latency and jitter on each path and steers each application over the best link, supports local internet breakout for cloud and SaaS traffic, and offers zero-touch provisioning. Whichever you choose, plan redundancy: two links from different providers on diverse paths, redundancy at the edge (two routers or a pair with a first hop protocol), correct sizing, QoS for voice and critical applications, and a backup such as LTE. The decision is a trade-off between cost, performance, security stack and operational complexity.",
+     "keyPoints": [
+      "MPLS: private, predictable, SLAs, expensive and slow to provision",
+      "Internet VPN: cheap and fast, no guaranteed quality",
+      "SD-WAN: encrypted overlay, central policy, per-application path choice, local breakout",
+      "Plan diverse links, edge redundancy, sizing and QoS",
+      "The choice is cost versus performance versus complexity"
+     ],
+     "targetSeconds": [
+      60,
+      120
+     ],
+     "followUps": [
+      {
+       "text": "Why do branches with mostly SaaS traffic often move to SD-WAN?",
+       "keyPoints": [
+        "They can break out to the internet locally instead of hauling all traffic to a data center",
+        "Policy picks the best path for each application and monitors link quality"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-sdwan-mc",
+     "kind": "mc",
+     "area": "wan",
+     "topic": "SD-WAN",
+     "difficulty": "medium",
+     "text": "A company has moved most of its applications to the cloud and SaaS. What is the main advantage of SD-WAN over sending all branch traffic to a data center over MPLS first?",
+     "options": [
+      {
+       "id": "A",
+       "text": "SD-WAN guarantees the same service level on internet links as on MPLS"
+      },
+      {
+       "id": "B",
+       "text": "SD-WAN increases the bandwidth that the providers deliver on each link"
+      },
+      {
+       "id": "C",
+       "text": "Branches can send cloud and SaaS traffic straight to the internet over local links, while central policy chooses the best path for each application and monitors link quality"
+      },
+      {
+       "id": "D",
+       "text": "SD-WAN removes the need for any routing, firewalling or security at the branch"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "Backhauling cloud-bound traffic through a data center adds delay and loads the MPLS links. SD-WAN lets the branch break out locally and still apply central policy, with application-aware path selection and automatic failover based on measured loss, latency and jitter. It does not remove the need for security (the branch still needs a firewall or a cloud security service), it cannot guarantee quality on the public internet, and it does not create bandwidth; it uses what the links provide more intelligently.",
+     "optionNotes": {
+      "A": "Wrong: nobody can guarantee a service level on the public internet.",
+      "B": "Wrong: the link bandwidth is whatever the providers deliver; SD-WAN only uses it better.",
+      "C": "Correct: local breakout with central policy and application-aware path choice suits cloud and SaaS.",
+      "D": "Wrong: branches still need routing and security controls."
+     }
+    },
+    {
+     "id": "ne-cloud-connect",
+     "kind": "recall",
+     "area": "wan",
+     "topic": "Connecting to the cloud",
+     "difficulty": "medium",
+     "text": "How do you connect an on-premises network to a cloud network, and what are the trade-offs?",
+     "answer": "There are two main options. A site-to-site IPsec VPN over the internet is quick and cheap to set up and encrypted, but its throughput is limited per tunnel and latency and jitter vary with the internet path. A dedicated private connection (AWS Direct Connect, Azure ExpressRoute or Google Cloud Interconnect), ordered through a carrier or at a colocation facility, gives consistent latency and higher bandwidth, but it takes longer to deliver, costs more, and is not encrypted by default, so add IPsec or MACsec if policy demands it. Routing is usually BGP between the on-premises edge and the cloud gateway. Design for redundancy with two connections in different locations, and keep a VPN as a backup. Plan the IP ranges so that on-premises and cloud networks do not overlap, set up DNS resolution in both directions, and configure the cloud route tables and security rules. With many networks, a hub-and-spoke design with a transit gateway keeps the routing manageable.",
+     "keyPoints": [
+      "VPN: fast, cheap, encrypted, variable performance and limited throughput",
+      "Dedicated connection: consistent latency, more bandwidth, slower and costlier, not encrypted by default",
+      "BGP for routing; redundant connections in different locations",
+      "No overlapping address ranges; DNS in both directions",
+      "Hub-and-spoke with a transit gateway for many networks"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The on-premises network and the cloud network both use 10.0.0.0/16. What can you do?",
+       "keyPoints": [
+        "Renumber one side, which is cleanest",
+        "Or translate addresses (NAT) for the overlapping ranges",
+        "Prevent it by planning address space before building"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-qos",
+     "kind": "recall",
+     "area": "wan",
+     "topic": "Quality of service",
+     "difficulty": "medium",
+     "text": "What is QoS, and how do classification, marking, queuing, policing and shaping fit together?",
+     "answer": "QoS gives important traffic priority when a link is congested. It does nothing on a link that is not congested, and it cannot create bandwidth. The steps are: classify the traffic (by ACL, port or application), mark it with a DSCP value in the IP header (and CoS at layer 2) as close to the source as you trust, then apply queuing on the congested outgoing interface. Voice usually gets a strict priority queue (DSCP EF, 46) so it is sent first and has low delay, critical applications get a guaranteed share of bandwidth, and everything else is best effort. Policing measures traffic against a rate and drops or re-marks the excess immediately. Shaping buffers the excess and sends it out at the configured rate, which smooths bursts and is used when sending into a slower or rate-limited link such as a carrier handoff. Voice needs low delay (roughly under 150 ms one way), low jitter and very little loss. QoS has to be applied end to end: markings must be trusted at the edge and honored in each device and carrier network along the path.",
+     "keyPoints": [
+      "QoS matters only when a link is congested",
+      "Classify, mark (DSCP), then queue on the congested egress",
+      "Voice: priority queue, DSCP EF",
+      "Policing drops or re-marks the excess; shaping buffers it and smooths the rate",
+      "Must be consistent end to end"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "When do you use shaping instead of policing?",
+       "keyPoints": [
+        "When sending into a slower or rate-limited link, so the excess waits instead of being dropped",
+        "Policing is used to enforce a limit and drops or re-marks immediately"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-essentials",
+   "id": "ne-operations",
+   "title": "9. Operations and automation",
+   "description": "Monitoring with SNMP, syslog and flow data, time synchronization, safe changes, network automation and reading interface errors.",
+   "questions": [
+    {
+     "id": "ne-monitoring",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Monitoring: SNMP, syslog and flow data",
+     "difficulty": "medium",
+     "text": "How do you monitor a network? What do SNMP, syslog and flow data each give you?",
+     "answer": "SNMP lets a monitoring system poll devices for counters and status, such as interface utilization, errors, CPU, memory and temperature, and lets devices send traps or informs when something happens. Use SNMPv3, which adds authentication and encryption, rather than v1 or v2c with community strings. Syslog sends event messages to a central server: interface changes, configuration changes and login failures, each with a severity from 0 (emergency) to 7 (debug). Flow data (NetFlow, IPFIX or sFlow) summarizes who talked to whom, with addresses, ports and byte counts, which is how you find top talkers, plan capacity and spot unusual traffic. Add active checks, such as ping and synthetic transactions that measure latency and availability, and streaming telemetry where the devices support it. Alert on what matters, such as a link down, high utilization, rising error counts, and routing neighbors dropping, set thresholds from a baseline to avoid alert fatigue, and keep a runbook for each alert. Accurate time on every device is what makes the logs comparable.",
+     "keyPoints": [
+      "SNMP: polling and traps for status and counters; use SNMPv3",
+      "Syslog: events with severity 0 to 7",
+      "Flow data: who talks to whom, for top talkers and capacity planning",
+      "Active checks and telemetry; alert on symptoms that matter",
+      "Baselines, runbooks and synchronized time"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why is SNMPv3 preferred over v2c?",
+       "keyPoints": [
+        "v2c sends a community string in clear text that is easy to sniff or guess",
+        "v3 adds authentication, encryption and per-user access control"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-ntp-mc",
+     "kind": "mc",
+     "area": "operations",
+     "topic": "Time synchronization",
+     "difficulty": "easy",
+     "text": "Why does accurate, synchronized time matter on network devices?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Routing protocols use the clock to calculate the metric of each route"
+      },
+      {
+       "id": "B",
+       "text": "Switches use the clock to decide which port is the root port"
+      },
+      {
+       "id": "C",
+       "text": "It only affects how the date is displayed in the command line"
+      },
+      {
+       "id": "D",
+       "text": "It lets you correlate logs between devices, and certificates and authentication systems that depend on the time work correctly"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "Without synchronized clocks, the logs of different devices cannot be put in order, so it is very hard to reconstruct an incident or a failure. Certificate validation, Kerberos and many multi-factor and single sign-on systems reject requests when the clock is too far off, and scheduled jobs and backups depend on time. Use NTP (UDP 123) from two or more reliable internal sources, authenticate it where possible, and set the time zone (UTC is common for logs) consistently. Routing metrics and the spanning-tree root port election do not use the clock.",
+     "optionNotes": {
+      "A": "Wrong: metrics come from bandwidth, delay or hop count, not the clock.",
+      "B": "Wrong: the root port is chosen by path cost, not time.",
+      "C": "Wrong: time affects security and troubleshooting, not only the display.",
+      "D": "Correct: log correlation, certificates and authentication all depend on correct time."
+     }
+    },
+    {
+     "id": "ne-change",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Making a network change safely",
+     "difficulty": "medium",
+     "text": "How do you make a network change safely?",
+     "answer": "Plan first. Write down what will change, why, the impact, the exact steps, the tests that prove it worked, and the rollback plan. This document is often called a method of procedure. Get it approved through change control, schedule a maintenance window and tell the people who are affected. Before the change, back up the configurations and record the current state: routing table, interface status, neighbors and a ping baseline. If you can, test in a lab. During the change, work in small steps, keep a second person watching, and use safety nets, such as a timed reload or a commit that rolls back on its own, and out-of-band or console access so a mistake does not lock you out. Do not save the running configuration until you have verified the result. Afterwards, run the validation list (neighbors up, routes present, traffic flowing, monitoring clean), compare with the baseline, update the documentation and diagrams and close the ticket. Agree a rollback decision point beforehand: if validation fails by then, roll back instead of troubleshooting for hours. Emergency changes follow the same discipline and are documented straight afterwards.",
+     "keyPoints": [
+      "Plan: steps, impact, tests and a rollback plan (a method of procedure)",
+      "Approval, maintenance window, notify stakeholders",
+      "Back up configs and capture the state before the change",
+      "Small steps, safety net, second person, out-of-band access",
+      "Validate, document, and roll back at the agreed decision point"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you protect yourself when changing a remote router?",
+       "keyPoints": [
+        "Schedule a timed reload or use a commit with automatic rollback",
+        "Keep out-of-band access, make the change in small steps and do not save until verified"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-automation",
+     "kind": "recall",
+     "area": "operations",
+     "topic": "Network automation",
+     "difficulty": "medium",
+     "text": "What is network automation, and how would you start?",
+     "answer": "Network automation means using code and tools, instead of typing on each device, to collect information, configure devices and check that the network matches the intended design. It is faster, more consistent and less error-prone, and every change leaves a record. Start small and read-only: scripts that collect show-command output from many devices (Python with Netmiko or Nornir, or Ansible), automated configuration backups and compliance checks. Next come templates, with the configuration generated from variables per device (Jinja templates) and stored in Git, and then controlled pushes with validation and rollback. Devices increasingly offer APIs: REST, NETCONF and RESTCONF with YANG models, and gNMI for streaming telemetry. Good practice includes a source of truth for inventory and addressing (for example an IPAM or NetBox) instead of treating device configurations as the truth, version control and peer review, testing in a lab, a dry-run or check mode, small batches, credentials in a vault, and logging. Idempotent means that running the same automation twice gives the same result. Standardize the design first, because automating an inconsistent network only spreads the inconsistency faster.",
+     "keyPoints": [
+      "Scripts and tools replace typing on each device",
+      "Start read-only: collect data, back up, check compliance; then templates; then controlled changes",
+      "Tools: Python, Ansible, Git; APIs: REST, NETCONF, RESTCONF, gNMI",
+      "Source of truth, version control, review, lab testing, dry runs, small batches",
+      "Idempotent: the same run twice gives the same result; standardize first"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What does idempotent mean for an automation task?",
+       "keyPoints": [
+        "Running it again does not change anything if the device already matches the desired state",
+        "It makes tasks safe to repeat or retry"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ne-interface-errors-mc",
+     "kind": "mc",
+     "area": "operations",
+     "topic": "Reading interface errors",
+     "difficulty": "medium",
+     "text": "A switch port connected to a server shows climbing late collisions and CRC errors. The switch port is set to auto-negotiate and the server's network card is hard-set to 100 Mbps full duplex. What is the most likely cause?",
+     "options": [
+      {
+       "id": "A",
+       "text": "A spanning-tree loop between two switches"
+      },
+      {
+       "id": "B",
+       "text": "A duplex mismatch: the forced side runs full duplex while the auto-negotiating side falls back to half duplex"
+      },
+      {
+       "id": "C",
+       "text": "A VLAN mismatch between the port and the server"
+      },
+      {
+       "id": "D",
+       "text": "An incorrect default gateway on the server"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "When one side is forced to a speed and duplex and the other side auto-negotiates, the auto side can detect the speed but cannot detect the duplex, so it falls back to half duplex. The half-duplex side sees late collisions and runts, and the full-duplex side sees CRC and frame errors. Connectivity works but slows down badly under load. Fix it by setting both sides to auto-negotiate (required for gigabit copper) or by hard-setting both sides identically. A loop shows as a storm and MAC flapping, a VLAN mismatch causes no connectivity rather than errors, and a wrong gateway affects only traffic that leaves the subnet.",
+     "optionNotes": {
+      "A": "Wrong: a loop causes broadcast storms and flapping, not late collisions on one port.",
+      "B": "Correct: a forced side and an auto side produce a duplex mismatch with collisions and CRC errors.",
+      "C": "Wrong: a VLAN mismatch gives no connectivity, not errors.",
+      "D": "Wrong: a wrong gateway would not produce physical-layer errors."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "network-essentials",
+   "id": "ne-troubleshooting",
+   "title": "10. Troubleshooting walkthroughs",
+   "description": "Say your steps, reveal the checklist, tick what you named.",
+   "questions": [
+    {
+     "id": "ne-wk-no-internet",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "A user cannot reach the internet",
+     "difficulty": "easy",
+     "text": "A user says they cannot get to the internet from their computer. How do you troubleshoot it?",
+     "steps": [
+      "Find out exactly what fails: every site or one, internet only or internal resources too, when it started and what changed, and whether other people are affected (the scope)",
+      "Check layer 1: the link light or Wi-Fi connection, the cable, and the port status on the switch",
+      "Check the computer's IP configuration (ipconfig /all or ip addr): a valid address, mask, default gateway and DNS servers; a 169.254 address means DHCP failed, and an address in the wrong subnet means the wrong VLAN or a wrong static setting",
+      "Ping the loopback, then its own address, then the default gateway; if the gateway does not answer, look at layer 2: the VLAN, ARP entry and the switch MAC address table",
+      "Ping a public address such as 8.8.8.8: if that works but names fail, the problem is DNS (try another resolver with nslookup); if it fails, run a traceroute to see where it stops: gateway, firewall, NAT or provider",
+      "Check what is specific to the machine: a proxy or VPN client, a local firewall, a recent change; if many users are affected, check the gateway, NAT, routes, ACLs and the internet circuit",
+      "Fix the cause, confirm with the user, and note the root cause and the fix in the ticket"
+     ],
+     "answer": "Find the scope, then walk up the layers: link, address and gateway, public IP, then name resolution, until you find where the path breaks."
+    },
+    {
+     "id": "ne-wk-slow-network",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Users say the network is slow",
+     "difficulty": "medium",
+     "text": "Users say the network is slow. How do you find the cause?",
+     "steps": [
+      "Define slow: who is affected (one user, one site, everyone), which application, since when and at what times; reproduce it and measure it (transfer time, latency, speed test) and compare with a baseline",
+      "Separate the network from the application: does it affect one application or all, is the server busy, is name resolution slow; test another application or path",
+      "Check the path for utilization and errors: links near saturation (especially WAN and internet links), input errors and CRC errors, output drops, duplex or speed mismatches and flapping links",
+      "Measure latency, jitter and loss end to end with ping, traceroute or mtr, and find the hop where it begins",
+      "Look at the top talkers with flow data to find a backup, a large download, streaming or a misbehaving host, and check that QoS protects business and voice traffic",
+      "Check device health: CPU and memory on switches, routers and firewalls, spanning-tree topology changes, routing flaps, asymmetric routing, MTU and fragmentation problems",
+      "Fix the cause: limit or reschedule the heavy flow, repair the error source (cable, optics, duplex), add capacity or QoS; then measure again against the baseline",
+      "Add monitoring and alert thresholds so the next occurrence is caught earlier"
+     ],
+     "answer": "Measure and scope first, separate network from application, follow utilization, errors, latency and top talkers along the path, fix the cause, and compare with the baseline."
+    },
+    {
+     "id": "ne-wk-new-port",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "A new device gets no network access",
+     "difficulty": "medium",
+     "text": "A new device is plugged into a switch port and gets no network access. What do you check?",
+     "steps": [
+      "Check the physical link: link light, cable, patch panel, and the port status on the switch (show interfaces status): connected, notconnect, disabled or err-disabled; check speed and duplex",
+      "If the port is err-disabled, find the reason (show errdisable or the logs), such as a port security violation, BPDU guard, loop detection or link flapping; fix the cause, then shut and re-enable the port",
+      "Check the VLAN: the port is an access port in the correct VLAN, the VLAN exists on the switch, and it is allowed on the trunks toward the gateway",
+      "Check authentication: 802.1X or network access control may have placed the device in a guest or quarantine VLAN or denied it; look at the RADIUS logs and the device's credentials or certificate",
+      "Check the MAC address table: is the device's MAC address learned on that port? If not, suspect layer 1 or the device's network driver",
+      "Check addressing: DHCP (a relay, snooping trust settings, scope exhaustion) or the static address, mask and gateway, and look for a duplicate address",
+      "Test the gateway, then a remote address, fix the problem and record the port description and VLAN"
+     ],
+     "answer": "Work from the port outward: link state, err-disabled reasons, VLAN, authentication, MAC learning, then addressing."
+    },
+    {
+     "id": "ne-wk-broadcast-storm",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "The whole network is slow: a suspected loop",
+     "difficulty": "hard",
+     "text": "Suddenly the whole network is extremely slow, the switches show very high CPU and the link lights blink constantly. You suspect a layer 2 loop. What do you do?",
+     "steps": [
+      "Recognize the signs of a broadcast storm: very high utilization on many links at once, high switch CPU, MAC addresses flapping between ports in the logs, spanning-tree topology change messages, and users losing connections",
+      "Stabilize first: find the source by looking for the interfaces with the highest broadcast and packet rates (show interfaces counters and utilization), and ask what changed recently, such as a new cable or a small switch plugged in under a desk",
+      "Break the loop: shut down or unplug the suspected port or link; if the source is unclear, disconnect redundant links one at a time starting at the edge; use console or out-of-band access if the network is unusable",
+      "Check spanning tree (show spanning-tree): the root bridge should be the intended switch, the expected ports should be blocking, and look for a switch with spanning tree disabled, BPDUs being filtered, or an EtherChannel configured on only one side",
+      "Confirm recovery: utilization and CPU return to normal, MAC addresses stop flapping and hosts reach their gateway",
+      "Find the root cause from the change history, the port that caused it and the configuration involved",
+      "Prevent a repeat: PortFast with BPDU guard on access ports, storm control on broadcast and multicast, root guard and loop guard, a deliberately set root bridge, and clear rules about unmanaged switches"
+     ],
+     "answer": "Recognize the storm, break the loop by removing the suspect link, verify spanning tree and recovery, then find the cause and add BPDU guard, storm control and a fixed root bridge."
+    },
+    {
+     "id": "ne-wk-vpn-down",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "A site-to-site VPN is down",
+     "difficulty": "hard",
+     "text": "The site-to-site VPN between two offices is down. How do you troubleshoot it?",
+     "steps": [
+      "Define the problem: is the tunnel down, or up with no traffic passing; since when; and what changed (provider, public address, firewall rules, certificates, a recent rekey)",
+      "Check the underlay: can each peer reach the other's public address, is the internet circuit up, did a public address change (a dynamic address), and are UDP 500 and 4500 allowed through every device in between",
+      "Read the IKE status and logs: no response means a reachability or filtering problem; a proposal or authentication failure means mismatched encryption, hash or Diffie-Hellman group, a wrong pre-shared key, or an expired certificate or wrong clock",
+      "If the first stage is up, check the second: mismatched traffic selectors (proxy IDs), perfect forward secrecy settings or lifetimes, and make sure interesting traffic is actually being generated, since many tunnels build on demand",
+      "If the tunnel is up but traffic does not pass, check the routes to the remote subnet on both sides, NAT exemption (traffic to the remote subnet must not be translated), the firewall policy for the tunnel, and the return path; compare the encrypted and decrypted packet counters (one-way counters point to a problem on the other end)",
+      "Check MTU: if pings work but large transfers stall, lower the tunnel MTU or clamp the TCP MSS",
+      "Fix it, test with a real application, document the cause, and add alerts for tunnel state and a backup tunnel or path"
+     ],
+     "answer": "Check the underlay first, then the IKE stage, then the IPsec stage and selectors, then routing, NAT exemption and MTU, and add monitoring and a backup path."
     }
    ]
   }

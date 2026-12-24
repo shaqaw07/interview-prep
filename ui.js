@@ -8,7 +8,7 @@
   let db = C.createEmptyDb();
   const QL = window.QuickLogic;
   const ML = window.MobileLogic;
-  const APP_BUILD = '1.3.8';
+  const APP_BUILD = '1.3.15';
   const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
   let view = { name: 'home' };
   let attempt = null; // the attempt being taken (also lives in db.attempts)
@@ -206,7 +206,7 @@
   const themeName = (id) => (C.STORY_THEMES.find((t) => t.id === id) || { name: id }).name;
   const kindPill = (kind) => h('span', { class: 'pill kind-' + kind }, KIND_LABEL[kind] || kind);
   const KIND_NAMES = { quick: 'Quick study', topic: 'By topic', 'keep-missing': 'Keep missing', rotation: 'In rotation', mock: 'Mock interview', retake: 'Retake', normal: 'Set run' };
-  const attemptLabel = (a) => KIND_NAMES[a.kind || (a.retakeOf ? 'retake' : 'normal')] || 'Set run';
+  const attemptLabel = (a) => (C.isPeerAttempt(a) ? 'Practice with a person' : KIND_NAMES[a.kind || (a.retakeOf ? 'retake' : 'normal')] || 'Set run');
   // wording of a result status for one card
   function statusText(it) {
     if (it.kind === 'mc') return it.status === 'correct' ? 'correct' : it.status === 'incorrect' ? 'wrong' : it.status;
@@ -350,7 +350,7 @@
       root.appendChild(h('div', { class: 'card resumecard', id: 'resumeCard' },
         h('h3', { style: 'margin-top:0' }, 'Continue where you left off'),
         h('div', null, trackName(featured.trackId) + ' / ' + featured.setTitle),
-        h('div', { class: 'small muted' }, attemptLabel(featured) + ', ' + featured.mode + ' mode. Card ' + (featured.currentIndex + 1) + ' of ' + c.total + ', ' + c.answered + ' answered.'),
+        h('div', { class: 'small muted' }, C.isPeerAttempt(featured) ? 'Practice with a person. ' + (featured.peer.phase === 'round' ? 'Card ' + (featured.currentIndex + 1) + ' of ' + c.total + ', ' + C.peerAskedCount(featured) + ' asked.' : 'The round is finished; your turn to rate is next.') : attemptLabel(featured) + ', ' + featured.mode + ' mode. Card ' + (featured.currentIndex + 1) + ' of ' + c.total + ', ' + c.answered + ' answered.'),
         h('button', { class: 'primary', id: 'resumeBigBtn', style: 'margin-top:8px', onclick: () => resume(featured.id) }, 'Resume')));
     }
     featureResume = false;
@@ -365,7 +365,7 @@
     if (inprog.length) {
       const card = h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Unfinished attempts'));
       inprog.forEach((a) => card.appendChild(h('div', { class: 'row between', style: 'margin:6px 0' },
-        h('span', null, trackName(a.trackId) + ' / ' + a.setTitle + ' (' + a.mode + ', ' + C.progressCounts(a).answered + ' of ' + a.questions.length + ' answered)'),
+        h('span', null, trackName(a.trackId) + ' / ' + a.setTitle + (C.isPeerAttempt(a) ? ' (with a person, ' + C.peerAskedCount(a) + ' of ' + a.questions.length + ' asked)' : ' (' + a.mode + ', ' + C.progressCounts(a).answered + ' of ' + a.questions.length + ' answered)')),
         h('span', { class: 'row' },
           h('button', { class: 'primary', onclick: () => resume(a.id) }, 'Resume'),
           h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Discard attempt?', 'This attempt will be deleted.', 'Discard', 'danger')) { C.deleteAttempt(db, a.id); save(); render(); } } }, 'Discard')))));
@@ -408,6 +408,8 @@
     const a = db.attempts[id];
     if (!a || !db.tracks[a.trackId]) return toast('That attempt cannot be opened.');
     C.restoreAttempt(a, Date.now());
+    if (C.isPeerAttempt(a) && a.peer.phase !== 'round') C.resumeAttempt(a, Date.now()); // "Your turn" has no pause
+    peerRateOpen = false;
     attempt = a;
     pushPrev(view);
     view = { name: 'take', idx: a.currentIndex };
@@ -438,6 +440,7 @@
     const kmCount = C.keepMissing(db, p.id, { minMisses: prefs.keepMissingMinMisses }).length;
     root.appendChild(h('div', { class: 'row', style: 'margin-bottom:6px' },
       h('button', { id: 'mockBtn', class: 'primary', onclick: () => openMock(p) }, 'Mock interview'),
+      C.isPeerTrack(p.id) ? h('button', { id: 'peerBtn', onclick: () => openPeer(p) }, 'Practice with a person') : null,
       h('button', { id: 'quickBtn', onclick: () => openQuickStudy(p) }, 'Quick study'),
       h('button', { id: 'topicBtn', disabled: !C.topicSummary(db, p.id).total, onclick: () => openTopicStudy(p) }, 'Study by topic'),
       h('button', { onclick: () => go({ name: 'history', trackId: p.id, setId: 'all' }) }, 'History and trends'),
@@ -445,6 +448,9 @@
       h('button', { id: 'rotationBtn', onclick: () => go({ name: 'history', trackId: p.id, setId: 'all', focus: 'rotation' }) }, 'Cards I\'m keeping (' + C.keptCards(db, p.id).length + ')'),
       h('button', { id: 'trackReviewBtn', onclick: () => go({ name: 'review', trackId: p.id }) }, 'Night-before review'),
       h('button', { id: 'claudeBtn', onclick: () => openPromptPack(p) }, 'Practice with Claude (optional)')));
+
+    const peerCard = peerFeedbackCard(p);
+    if (peerCard) root.appendChild(peerCard);
 
     // where to practice next (weak-area targeting)
     const stats = C.areaStats(db, p.id);
@@ -484,10 +490,11 @@
     else {
       const tb = h('tbody');
       past.forEach((a) => {
-        const s = C.summarize(a, p, allAreas());
+        const peerRun = C.isPeerAttempt(a);
+        const s = C.summarize(peerRun ? C.peerViewAttempt(a) : a, p, allAreas());
         tb.appendChild(h('tr', null,
           h('td', null, dateText(a.startedAt)), h('td', null, a.setTitle), h('td', null, attemptLabel(a)),
-          h('td', null, pctText(s.percent) + ' got it (' + s.correctCount + '/' + s.total + ')' + (s.partlyCount ? ', ' + s.partlyCount + ' partly' : '')),
+          h('td', null, peerRun && C.peerBasis(a) === 'none' ? 'not rated' : pctText(s.percent) + ' got it (' + s.correctCount + '/' + s.total + ')' + (s.partlyCount ? ', ' + s.partlyCount + ' partly' : '') + (peerRun && C.peerBasis(a) === 'friend' ? ' (your friend\'s ratings)' : '')),
           h('td', null, h('button', { onclick: () => go({ name: 'results', attemptId: a.id }) }, 'View'),
             ' ', h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Delete this result?', 'It will be removed from history.', 'Delete', 'danger')) { C.deleteAttempt(db, a.id); save(); render(); } } }, 'Delete'))));
       });
@@ -887,6 +894,7 @@
 
   VIEWS.take = function renderTake() {
     const a = attempt;
+    if (C.isPeerAttempt(a)) return peerTake();
     const p = db.tracks[a.trackId];
     $('crumb').textContent = '/ ' + p.name + ' / ' + a.setTitle + ' (' + a.mode + ' mode)';
     const q = C.currentQuestion(a);
@@ -940,18 +948,7 @@
       const hb = hintBlock(q); if (hb) left.appendChild(hb);
     } else {
       if (sw.qid === q.id && sw.elapsed) left.appendChild(h('div', { class: 'small muted', id: 'spoke' }, 'You spoke for ' + C.formatDuration(sw.elapsed) + ' (aim: ' + swTarget(q)[0] + ' to ' + swTarget(q)[1] + ' seconds).'));
-      const list = C.checklistOf(q);
-      const ticks = (a.ticks && a.ticks[q.id]) || [];
-      const listEl = list.length ? h('div', { class: 'checkbox-list', id: 'checklist' },
-        h('h4', { style: 'margin:10px 0 4px' }, kind === 'walkthrough' ? 'Steps, in order. Tick the ones you named.' : 'Key points. Tick the ones you covered.'),
-        h(kind === 'walkthrough' ? 'ol' : 'ul', { class: 'checklist' }, list.map((t, i) => h('li', null, h('label', null,
-          h('input', { type: 'checkbox', 'data-i': String(i), checked: ticks.indexOf(i) >= 0, onchange: () => { C.toggleTick(a, q, i); persist(); updateSuggestion(q); } }), ' ' + t)))),
-        h('div', { class: 'small muted', id: 'suggest' }, suggestText(a, q))) : null;
-      if (kind === 'walkthrough') { left.appendChild(listEl); if (q.answer) left.appendChild(h('div', { class: 'explain', id: 'answerText' }, q.answer)); }
-      else { left.appendChild(h('div', { class: 'explain', id: 'answerText' }, q.answer)); if (listEl) left.appendChild(listEl); }
-      const pb = prepBlock(q); if (pb) left.appendChild(pb);
-      const fu = followUpBlock(q); if (fu) left.appendChild(fu);
-      const sb = storyBlock(q); if (sb) left.appendChild(sb);
+      revealedBody(a, q, kind, left);
       const cur = sel[0];
       left.appendChild(h('div', { class: 'ratebox' }, h('div', { class: 'small muted' }, 'How did you do? Be honest: partly counts as missed in your review loop.'),
         h('div', { class: 'row', id: 'ratingRow' }, C.RATINGS.map((r, i) => h('button', { class: 'rate ' + r + (cur === r ? ' on' : ''), 'data-rating': r, 'aria-pressed': cur === r ? 'true' : 'false', onclick: () => rate(q, r) }, (i + 1) + '. ' + C.RATING_LABEL[r])))));
@@ -991,6 +988,26 @@
     }
     return root;
   };
+
+  // The answer side of a revealed say-it or walkthrough card: the model answer, the tick-box checklist, your prepared answer, follow-ups and the stories that fit.
+  // Used by the normal practice screen and by the friend's screen (Practice with a person), so both show exactly the same.
+  // `part` is empty for everything, 'checklist' for the tick list only, 'reference' for the rest (the friend's screen puts the rating between the two).
+  function revealedBody(a, q, kind, left, part) {
+    const list = C.checklistOf(q);
+    const ticks = (a.ticks && a.ticks[q.id]) || [];
+    const listEl = list.length ? h('div', { class: 'checkbox-list', id: 'checklist' },
+      h('h4', { style: 'margin:10px 0 4px' }, kind === 'walkthrough' ? 'Steps, in order. Tick the ones you named.' : 'Key points. Tick the ones you covered.'),
+      h(kind === 'walkthrough' ? 'ol' : 'ul', { class: 'checklist' }, list.map((t, i) => h('li', null, h('label', null,
+        h('input', { type: 'checkbox', 'data-i': String(i), checked: ticks.indexOf(i) >= 0, onchange: () => { C.toggleTick(a, q, i); persist(); updateSuggestion(q); } }), ' ' + t)))),
+      h('div', { class: 'small muted', id: 'suggest' }, suggestText(a, q))) : null;
+    const showList = part !== 'reference', showRef = part !== 'checklist';
+    if (kind === 'walkthrough') { if (showList && listEl) left.appendChild(listEl); if (showRef && q.answer) left.appendChild(h('div', { class: 'explain', id: 'answerText' }, q.answer)); }
+    else { if (showRef) left.appendChild(h('div', { class: 'explain', id: 'answerText' }, q.answer)); if (showList && listEl) left.appendChild(listEl); }
+    if (!showRef) return;
+    const pb = prepBlock(q); if (pb) left.appendChild(pb);
+    const fu = followUpBlock(q); if (fu) left.appendChild(fu);
+    const sb = storyBlock(q); if (sb) left.appendChild(sb);
+  }
 
   // keep the interval running after a re-render (render does not stop it, so this is a no-op guard)
   function startTimerKeep() { if (!timerHandle && attempt && attempt.status === 'in-progress') startTimer(); }
@@ -1054,7 +1071,7 @@
     if (!attempt || attempt.status !== 'in-progress') return;
     stopTimer();
     swStop();
-    C.finishAttempt(attempt, Date.now(), timedOut);
+    if (C.isPeerAttempt(attempt)) C.peerComplete(attempt, Date.now()); else C.finishAttempt(attempt, Date.now(), timedOut);
     C.saveAttempt(db, attempt);
     saveNow();
     const id = attempt.id;
@@ -1065,6 +1082,335 @@
     if (timedOut) toast('Time is up. Your attempt was submitted.');
   }
 
+  // ---------- practice with a person (1.3.15) ----------
+  // A friend runs a mock interview on this device: they ask the cards, run the clock, give hints, tick the points they heard, and rate and tag each answer.
+  // The person only touches the device at the end ("Your turn") or to stop. The friend's data is in attempt.peer (see core.js); the person's own ratings are
+  // attempt.answers, and only those count in the history. The card clock reuses the stopwatch state (sw); it is not saved.
+  const PEER_FORMAT_NAMES = {
+    full: 'Full loop (opening, screening, behavioral, closing)',
+    phone: 'Phone screen (opening and screening questions)',
+    behavioral: 'Behavioral round',
+    random: 'Random order'
+  };
+  let peerRateOpen = false; // the "Your turn" list is open (not saved)
+
+  function openPeer(p) {
+    const st = getSettings();
+    const formatNow = C.PEER_FORMATS.indexOf(st.peerFormat) >= 0 ? st.peerFormat : 'full';
+    const formatSel = h('select', { 'aria-label': 'Format', id: 'peerFormat' }, C.PEER_FORMATS.map((f) => h('option', { value: f }, PEER_FORMAT_NAMES[f])));
+    formatSel.value = formatNow;
+    const countSel = h('select', { 'aria-label': 'Number of cards', id: 'peerCount' }, [5, 8, 10, 15].map((n) => h('option', { value: String(n) }, String(n))));
+    countSel.value = String([5, 8, 10, 15].indexOf(Number(st.peerCount)) >= 0 ? st.peerCount : 8);
+    const gap = h('input', { type: 'checkbox', id: 'peerGap', checked: st.peerGap !== false });
+    const salary = h('input', { type: 'checkbox', id: 'peerSalary', checked: formatNow === 'phone' || !!st.peerSalary });
+    const focus = h('input', { type: 'checkbox', id: 'peerFocus', checked: !!st.peerFocus });
+    const info = h('p', { class: 'small muted', id: 'peerInfo' });
+    const cfg = () => ({ count: Number(countSel.value), format: formatSel.value, includeGap: gap.checked, includeSalary: salary.checked, focusWeak: focus.checked });
+    const STAGE_TEXT = [['opening', 'opening'], ['gap', 'about a gap'], ['salary', 'about salary'], ['behavioral', 'behavioral'], ['technical', 'other'], ['closing', 'closing']];
+    const refresh = () => {
+      const f = formatSel.value;
+      const screenOk = f === 'full' || f === 'phone' || f === 'random';
+      gap.disabled = !screenOk; salary.disabled = !screenOk;
+      const plan = C.planPeer(db, p.id, cfg());
+      let text;
+      if (!plan.total) text = 'No cards match these choices.';
+      else if (f === 'random') text = plan.total + ' cards in random order.';
+      else text = 'Plan (' + plan.total + ' cards, in this order): ' + STAGE_TEXT.filter(([k]) => plan.counts[k]).map(([k, label]) => plan.counts[k] + ' ' + label).join(', ') + '.';
+      const notes = plan.notes.filter((n) => !/technical/i.test(n));
+      info.textContent = text + (notes.length ? ' ' + notes.join(' ') : '');
+    };
+    formatSel.addEventListener('change', () => { salary.checked = formatSel.value === 'phone'; refresh(); });
+    [countSel, gap, salary, focus].forEach((x) => x.addEventListener('change', refresh));
+    refresh();
+    const body = h('div', null,
+      h('p', { class: 'small muted', style: 'margin-top:0' }, 'Hand this device to your friend. They ask the questions, run the clock, give you a hint when you ask, tick the points they heard and rate each answer. You do not touch the device until the end. Your friend can see everything in the app, including your stories and prepared answers.'),
+      h('div', { class: 'row' }, h('label', null, 'Format ', formatSel)),
+      h('div', { class: 'row' }, h('label', null, 'Cards ', countSel)),
+      h('div', null, h('label', null, focus, ' Focus on cards I have been missing (up to half of each stage)')),
+      h('div', null, h('label', null, gap, ' Include questions about my gap and why I left')),
+      h('div', null, h('label', null, salary, ' Include salary questions')),
+      info);
+    modal('Practice with a person', body, [{ label: 'Cancel', value: null }, { label: 'Start', value: 'go', kind: 'primary' }]).then((v) => {
+      if (v !== 'go') return;
+      const c = cfg();
+      setSettings({ peerCount: c.count, peerFormat: c.format, peerGap: c.includeGap, peerSalary: c.includeSalary, peerFocus: c.focusWeak });
+      const set = C.buildPeerSet(db, p.id, c);
+      if (!set) return toast('No cards match these choices.');
+      startPeer(p, set);
+    });
+  }
+
+  function startPeer(track, set) {
+    try { attempt = C.createPeerAttempt({ track, set, now: Date.now() }); } catch (e) { return toast(e.message); }
+    peerRateOpen = false;
+    C.saveAttempt(db, attempt);
+    save();
+    pushPrev(view);
+    view = { name: 'take' };
+    render();
+    startTimer();
+  }
+
+  // The card clock starts by itself when an unasked card is on the screen and the run is not paused (Restart clock sets it to 0 and it starts again).
+  function peerClockEnsure(q) {
+    swSync(q.id);
+    if (!sw.running && attempt.clock.running && !attempt.checked[q.id]) { sw.since = Date.now(); sw.running = true; }
+  }
+  const peerAimText = (q) => { const t = C.peerAim(q); return 'Aim for ' + t[0] + ' to ' + t[1] + ' seconds.'; };
+  const ratingTone = (r) => (r === 'got' ? 'good' : r === 'partly' ? 'warn' : r ? 'bad' : '');
+
+  // The friend's side of one card, as small pills: rating, tags, hint used, spoken time against the aim.
+  function peerFeedbackPills(a, q, withMine) {
+    const d = C.peerData(a);
+    const f = d.ratings[q.id];
+    const mine = a.answers && a.answers[q.id] && a.answers[q.id][0];
+    const out = [h('span', { class: 'pill ' + ratingTone(f) }, f ? 'Your friend: ' + C.RATING_LABEL[f] : 'Your friend: not rated')];
+    if (withMine) {
+      const m = C.RATINGS.indexOf(mine) >= 0 ? mine : null;
+      out.push(h('span', { class: 'pill ' + ratingTone(m) }, m ? 'You: ' + C.RATING_LABEL[m] : 'You: not rated'));
+      if (f && m && f !== m) out.push(h('span', { class: 'pill warn' }, C.RATINGS.indexOf(m) < C.RATINGS.indexOf(f) ? 'You rated yourself higher' : 'You rated yourself lower'));
+    }
+    (d.tags[q.id] || []).forEach((t) => out.push(h('span', { class: 'pill ' + (C.PEER_TAGS.find((x) => x.id === t).tone === 'good' ? 'good' : 'warn') }, C.peerTagName(t))));
+    if (d.hints[q.id]) out.push(h('span', { class: 'pill' }, 'Hint used'));
+    const ms = d.spokeMs[q.id];
+    if (ms != null) {
+      const t = C.peerAim(q), s = ms / 1000;
+      out.push(h('span', { class: 'pill ' + (s > t[1] ? 'bad' : s < t[0] ? 'warn' : 'good') }, 'Spoke ' + C.formatDuration(ms) + (s > t[1] ? ' (over the aim)' : s < t[0] ? ' (under the aim)' : ' (inside the aim)')));
+    }
+    return out;
+  }
+
+  function peerTake() {
+    const a = attempt;
+    $('crumb').textContent = '/ ' + db.tracks[a.trackId].name + ' / Practice with a person';
+    return a.peer.phase === 'yourTurn' ? peerYourTurn() : peerRoundView();
+  }
+
+  function peerRoundView() {
+    const a = attempt;
+    const q = C.currentQuestion(a);
+    if (hintFor && hintFor !== a.id + ':' + q.id) { hintFor = ''; hintLevel = 1; } // the hint belongs to one visit to one card
+    if (showAllFor && showAllFor !== a.id + ':' + q.id) showAllFor = '';
+    const kind = C.kindOf(q);
+    const checked = !!a.checked[q.id];
+    const total = a.questions.length;
+    const d = C.peerData(a);
+    const root = h('div');
+    root.appendChild(h('div', { class: 'take-head' },
+      h('span', { class: 'muted', id: 'peerCardNo' }, 'Card ' + (a.currentIndex + 1) + ' of ' + total),
+      h('span', { class: 'pill', id: 'peerAsked' }, C.peerAskedCount(a) + ' asked'),
+      h('span', { style: 'flex:1' }),
+      h('button', { id: 'peerPauseBtn', onclick: doPause }, 'Pause' + kbd(' (P)')),
+      h('button', { id: 'peerEndBtn', onclick: () => peerEndFlow(true) }, 'End practice')));
+    const left = h('div', { class: 'card' });
+    left.appendChild(h('div', { class: 'row small muted' }, kindPill(kind), C.phaseOf(q) !== 'technical' ? h('span', { class: 'pill', id: 'stagePill' }, C.PHASE_LABEL[C.phaseOf(q)]) : null,
+      d.hints[q.id] || (!checked && hintFor === a.id + ':' + q.id) ? h('span', { class: 'pill', id: 'hintUsedPill' }, 'Hint used') : null));
+    left.appendChild(h('div', { class: 'qtext', id: 'qtext' }, q.text));
+    if (!checked) {
+      peerClockEnsure(q);
+      left.appendChild(h('div', { class: 'stopwatch', id: 'stopwatch' },
+        h('span', { id: 'swText', class: 'swtime ' + swClass(q, swMs()), 'aria-label': 'clock' }, C.formatDuration(swMs())),
+        h('button', { id: 'peerRestartBtn', onclick: () => swReset(q) }, 'Restart clock'),
+        h('span', { class: 'small muted' }, peerAimText(q))));
+      left.appendChild(h('div', { class: 'note soft' }, 'Ask the question and listen. Tap "Answer finished" when the answer is done.'));
+      left.appendChild(h('button', { class: 'primary', id: 'peerDoneBtn', onclick: () => peerDone(q) }, 'Answer finished' + kbd(' (Enter)')));
+      const hb = hintBlock(q);
+      if (hb) { left.appendChild(hb); if (hintFor === a.id + ':' + q.id) C.peerMarkHint(a, q); }
+    } else {
+      const ms = d.spokeMs[q.id];
+      if (ms != null) {
+        const t = C.peerAim(q), s = ms / 1000;
+        left.appendChild(h('div', { class: 'small', id: 'spoke' }, 'Spoke for ' + C.formatDuration(ms) + ' (aim: ' + t[0] + ' to ' + t[1] + ' seconds): ' + (s > t[1] ? 'over the aim.' : s < t[0] ? 'under the aim.' : 'inside the aim.')));
+      }
+      revealedBody(a, q, kind, left, 'checklist');
+      const cur = d.ratings[q.id];
+      left.appendChild(h('div', { class: 'ratebox' }, h('div', { class: 'small muted' }, 'Your friend\'s rating of this answer'),
+        h('div', { class: 'row', id: 'peerRatingRow' }, C.RATINGS.map((r, i) => h('button', { class: 'rate ' + r + (cur === r ? ' on' : ''), 'data-rating': r, 'aria-pressed': cur === r ? 'true' : 'false', onclick: () => peerRateTap(q, r) }, (i + 1) + '. ' + C.RATING_LABEL[r])))));
+      const tags = d.tags[q.id] || [];
+      left.appendChild(h('div', { class: 'peertags', id: 'peerTags' }, h('div', { class: 'small muted' }, 'Tags (optional): tap any that fit'),
+        h('div', { class: 'row' }, C.PEER_TAGS.map((t) => h('button', { class: 'tagbtn ' + t.tone + (tags.indexOf(t.id) >= 0 ? ' on' : ''), 'data-tag': t.id, 'aria-pressed': tags.indexOf(t.id) >= 0 ? 'true' : 'false', onclick: () => peerTagTap(q, t.id) }, t.name)))));
+    }
+    // Previous / Next card sit right under the rating and tags, so they never end up below a long prepared answer.
+    const last = a.currentIndex === total - 1;
+    left.appendChild(h('div', { class: 'row takenav', style: 'margin-top:14px' },
+      h('button', { id: 'peerPrevBtn', disabled: a.currentIndex === 0, onclick: () => peerMove(-1) }, 'Previous'),
+      h('button', { id: 'peerNextBtn', class: checked ? 'primary' : '', onclick: () => peerNext() }, last ? 'Finish round' : 'Next card')));
+    // The model answer, your prepared answer, follow-ups and stories: for checking against, below the buttons.
+    if (checked) revealedBody(a, q, kind, left, 'reference');
+    root.appendChild(h('div', { class: 'take peerlayout' }, left));
+    if (!a.clock.running) {
+      root.appendChild(h('div', { class: 'overlay', id: 'pauseOverlay' }, h('div', { class: 'card', style: 'text-align:center;min-width:300px' },
+        h('h2', { style: 'margin-top:0' }, 'Paused'),
+        h('p', { class: 'muted' }, 'The clock is stopped. Cards are hidden while paused.'),
+        h('button', { class: 'primary', id: 'resumeBtn', onclick: doResume }, 'Continue'))));
+      setTimeout(() => { const b = $('resumeBtn'); if (b) b.focus(); }, 0);
+    }
+    return root;
+  }
+
+  function peerDone(q) {
+    if (!attempt.clock.running) return;
+    swSync(q.id);
+    swStop();
+    if (C.peerAnswerDone(attempt, q, sw.elapsed)) { persist(); render(true); startTimerKeep(); }
+  }
+  function peerRateTap(q, r) {
+    if (!attempt.clock.running) return;
+    if (C.peerRate(attempt, q, r)) { persist(); render(true); startTimerKeep(); }
+  }
+  function peerTagTap(q, t) {
+    if (!attempt.clock.running) return;
+    if (C.peerToggleTag(attempt, q, t)) { persist(); render(true); startTimerKeep(); }
+  }
+  function peerMove(d) {
+    if (!attempt.clock.running) return;
+    const i = attempt.currentIndex + d;
+    if (i < 0 || i >= attempt.questions.length) return;
+    swStop();
+    C.goTo(attempt, i);
+    persist();
+    render();
+  }
+  function peerNext() {
+    if (!attempt.clock.running) return;
+    if (attempt.currentIndex < attempt.questions.length - 1) peerMove(1); else peerEndFlow(false);
+  }
+
+  // Keys in the round: arrows move, P pauses, H is the normal hint key, Enter finishes the answer and then moves on, 1 2 3 rate. Everything else is ignored.
+  // Returns true when the key was handled (or ignored on purpose), false to let the normal hint key code run.
+  function peerKey(e, k, q) {
+    if (attempt.peer.phase !== 'round') return true;
+    if (k === 'arrowright') { peerNext(); e.preventDefault(); }
+    else if (k === 'arrowleft') { peerMove(-1); e.preventDefault(); }
+    else if (k === 'p') doPause();
+    else if (k === 'h') return !(!attempt.checked[q.id] && ((Array.isArray(q.themes) && q.themes.length) || C.hintCardKind(q)));
+    else if (k === 'enter') { e.preventDefault(); if (!attempt.checked[q.id]) peerDone(q); else peerNext(); }
+    else if (attempt.checked[q.id] && /^[1-3]$/.test(k)) peerRateTap(q, C.RATINGS[Number(k) - 1]);
+    return true;
+  }
+
+  // "End practice" always asks; "Finish round" (last card) asks only when some cards were not asked.
+  async function peerEndFlow(always) {
+    if (!attempt || !attempt.clock.running || attempt.peer.phase !== 'round') return;
+    swStop();
+    const asked = C.peerAskedCount(attempt);
+    const unasked = attempt.questions.length - asked;
+    if (always || unasked) {
+      const lines = [];
+      if (!asked) lines.push('Nothing has been asked yet, so nothing will be saved.');
+      else {
+        lines.push(asked + (asked === 1 ? ' card was' : ' cards were') + ' asked.');
+        if (unasked) lines.push(unasked + (unasked === 1 ? ' card was' : ' cards were') + ' not asked and will not count.');
+      }
+      const ok = await modal(always ? 'End practice?' : 'Finish the round?', h('div', null, lines.map((t) => h('p', null, t))),
+        [{ label: 'Keep going', value: false }, { label: always ? 'End practice' : 'Finish round', value: true, kind: 'primary' }]);
+      if (!ok) { if (attempt) render(true); return; }
+    }
+    if (!attempt || attempt.peer.phase !== 'round') return;
+    peerRoundOver();
+  }
+
+  function peerRoundOver() {
+    swStop();
+    const trackId = attempt.trackId;
+    const r = C.peerEndRound(attempt, Date.now());
+    if (!r.asked) {
+      stopTimer();
+      C.deleteAttempt(db, attempt.id);
+      attempt = null;
+      saveNow();
+      go({ name: 'track', trackId });
+      toast('Nothing was asked, so nothing was saved.');
+      return;
+    }
+    peerRateOpen = false;
+    persist();
+    saveNow();
+    render();
+  }
+
+  function peerYourTurn() {
+    const a = attempt;
+    const root = h('div');
+    if (!peerRateOpen) {
+      const n = a.questions.length;
+      root.appendChild(h('div', { class: 'card', id: 'peerRoundDone' },
+        h('h2', { style: 'margin-top:0' }, 'Round finished'),
+        h('p', null, n + (n === 1 ? ' card was' : ' cards were') + ' asked' + (a.peer.planned > n ? ' (of ' + a.peer.planned + ' planned)' : '') + '. You can take the device back now.'),
+        h('p', { class: 'small muted' }, 'Your turn is optional. You rate how you think each answer went, with your friend\'s rating shown beside each card. A card you do not rate counts as nothing in your history.'),
+        h('div', { class: 'row' },
+          h('button', { class: 'primary', id: 'peerYourTurnBtn', onclick: () => { peerRateOpen = true; render(); } }, 'Your turn: rate yourself'),
+          h('button', { id: 'peerSkipTurnBtn', onclick: () => finish(false) }, 'Skip and see results'))));
+      return root;
+    }
+    root.appendChild(h('div', { class: 'row between' }, h('h2', { style: 'margin:0' }, 'Your turn'),
+      h('button', { class: 'primary', id: 'peerResultsBtn', onclick: () => finish(false) }, 'Done, see results')));
+    root.appendChild(h('p', { class: 'small muted' }, 'Tap how you think each answer went. Tap the same button again to clear it. A card you leave unrated counts as nothing.'));
+    a.questions.forEach((q, i) => {
+      const cur = a.answers[q.id] && a.answers[q.id][0];
+      root.appendChild(h('div', { class: 'card peerturn', 'data-qid': q.id },
+        h('div', { class: 'row small muted' }, h('strong', null, 'Card ' + (i + 1)), peerFeedbackPills(a, q, false)),
+        h('div', { class: 'qtext' }, q.text),
+        h('div', { class: 'row' }, C.RATINGS.map((r) => h('button', { class: 'rate ' + r + (cur === r ? ' on' : ''), 'data-rating': r, 'aria-pressed': cur === r ? 'true' : 'false', onclick: () => peerSelfTap(q, r) }, C.RATING_LABEL[r])))));
+    });
+    root.appendChild(h('div', { class: 'row', style: 'margin:10px 0' }, h('button', { class: 'primary', id: 'peerResultsBtn2', onclick: () => finish(false) }, 'Done, see results')));
+    return root;
+  }
+  function peerSelfTap(q, r) {
+    if (C.peerSelfRate(attempt, q, r)) { persist(); render(true); }
+  }
+
+  // ----- Results for a run with a person -----
+  function peerCounts(label, c, id, none) {
+    return h('div', { class: 'peercount', id }, h('div', { class: 'small muted' }, label),
+      c.rated ? h('div', { class: 'row' }, h('span', { class: 'pill good' }, c.got + ' got it'), h('span', { class: 'pill warn' }, c.partly + ' partly'), h('span', { class: 'pill bad' }, c.missed + ' missed'),
+        c.unrated ? h('span', { class: 'pill' }, c.unrated + ' not rated') : null)
+        : h('div', { class: 'small' }, none));
+  }
+  function peerResultsTop(a) {
+    const ps = C.peerSummary(a);
+    const bits = [ps.asked + (ps.notAsked ? ' of ' + ps.planned : '') + (ps.asked === 1 ? ' card asked.' : ' cards asked.')];
+    if (ps.hintsUsed) bits.push('Hint used on ' + ps.hintsUsed + '.');
+    if (ps.averageSpokeMs != null) bits.push('Average answer ' + C.formatDuration(ps.averageSpokeMs) + ' (' + ps.overAim + ' over the aim, ' + ps.underAim + ' under).');
+    if (ps.roundMs != null) bits.push('Round time ' + C.formatDuration(ps.roundMs) + '.');
+    const basisText = ps.basis === 'self' ? 'The tables and the review below use your ratings. Your friend\'s ratings are feedback.'
+      : ps.basis === 'friend' ? 'You did not rate yourself, so the tables below show your friend\'s ratings. They are not added to your history or to "Cards I keep missing".'
+        : 'Nobody rated these cards, so the tables below are empty.';
+    const card = h('div', { class: 'card', id: 'peerTop' },
+      h('div', { class: 'row', style: 'gap:30px;align-items:flex-start' },
+        peerCounts('Your friend rated', ps.friend, 'peerFriendCounts', 'Your friend did not rate any card.'),
+        peerCounts('You rated', ps.self, 'peerSelfCounts', 'You did not rate yourself, so no card counts in your history.')),
+      h('div', { class: 'small muted', style: 'margin-top:10px', id: 'peerFacts' }, bits.join(' ')),
+      ps.gaps.length ? h('div', { class: 'small', id: 'peerGaps', style: 'margin-top:6px' }, ps.gaps.length + (ps.gaps.length === 1 ? ' card was' : ' cards were') + ' rated differently by you and your friend (see Review).') : null,
+      h('div', { class: 'small muted', id: 'peerBasis', style: 'margin-top:6px' }, basisText));
+    const tagIds = Object.keys(ps.tagCounts).sort((x, y) => ps.tagCounts[y] - ps.tagCounts[x] || C.PEER_TAGS.findIndex((t) => t.id === x) - C.PEER_TAGS.findIndex((t) => t.id === y));
+    if (tagIds.length) {
+      card.appendChild(h('div', { class: 'row', id: 'peerTagCounts', style: 'margin-top:8px' }, h('span', { class: 'small muted' }, 'Tags this round:'),
+        tagIds.map((t) => h('span', { class: 'pill ' + (C.PEER_TAGS.find((x) => x.id === t).tone === 'good' ? 'good' : 'warn') }, C.peerTagName(t) + ' (' + ps.tagCounts[t] + ')'))));
+    }
+    const ta = h('textarea', { id: 'peerNote', 'aria-label': 'Overall note', placeholder: 'One overall note (optional), for example what to work on.', maxlength: String(C.PEER_NOTE_MAX), style: 'min-height:70px;margin-top:10px' });
+    ta.value = ps.note;
+    card.appendChild(ta);
+    card.appendChild(h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { id: 'peerNoteBtn', onclick: () => {
+      if (!C.peerSaveNote(db, a.id, ta.value)) return toast('This note could not be saved.');
+      saveNow();
+      toast('Note saved.');
+    } }, 'Save note')));
+    return card;
+  }
+
+  // "Feedback from friends": how often each tag came up in the last 6 runs with a person (track page).
+  function peerFeedbackCard(p) {
+    if (!C.isPeerTrack(p.id)) return null;
+    const st = C.peerTagStats(db, p.id, 6);
+    if (!st.runs) return null;
+    const card = h('div', { class: 'card', id: 'peerFeedback' }, h('h3', { style: 'margin-top:0' }, 'Feedback from friends'),
+      h('div', { class: 'small muted' }, 'How often each tag came up in your last ' + st.runs + (st.runs === 1 ? ' practice run' : ' practice runs') + ' with a person.'));
+    if (!st.tags.length) card.appendChild(h('p', { class: 'small muted', style: 'margin-bottom:0' }, 'No tags were given yet.'));
+    else card.appendChild(h('div', { class: 'row', style: 'margin-top:6px' }, st.tags.map((t) => h('span', { class: 'pill ' + (t.tone === 'good' ? 'good' : 'warn'), 'data-tag': t.id }, t.name + ': ' + t.runs + ' of ' + st.runs))));
+    return card;
+  }
+
   // ---------- results ----------
   VIEWS.results = function renderResults() {
     const a = db.attempts[view.attemptId];
@@ -1072,11 +1418,13 @@
     const p = db.tracks[a.trackId];
     if (!p) return h('p', null, 'The track for this result was removed.');
     $('crumb').textContent = '/ ' + p.name + ' / results';
-    const s = C.summarize(a, p, allAreas());
+    const peer = C.isPeerAttempt(a);
+    const va = peer ? C.peerViewAttempt(a) : a; // a run with a person is read by your ratings, or by your friend's when you rated none
+    const s = C.summarize(va, p, allAreas());
     const root = h('div');
     root.appendChild(h('div', { class: 'row between' }, h('h1', null, 'Results'),
       h('button', { onclick: () => go({ name: 'track', trackId: p.id }) }, 'Back to ' + p.name)));
-    root.appendChild(h('div', { class: 'card' },
+    root.appendChild(peer ? peerResultsTop(a) : h('div', { class: 'card' },
       h('div', { class: 'row', style: 'gap:30px' },
         h('div', null, h('div', { class: 'big', id: 'gotPct' }, pctText(s.percent)), h('div', { class: 'muted small' }, s.correctCount + ' of ' + s.total + ' got it')),
         h('div', { class: 'row' },
@@ -1113,13 +1461,13 @@
     root.appendChild(h('div', { class: 'card' }, h('table', null, h('thead', null, h('tr', null, ['Topic (weakest first)', 'Got it', 'Partly', ''].map((x) => h('th', null, x)))),
       h('tbody', null, s.perTopic.map((t) => h('tr', null, h('td', null, t.topic), h('td', null, t.correct + '/' + t.total + ' (' + pctText(t.percent) + ')'), h('td', null, String(t.partly)), h('td', { style: 'width:160px' }, bar(t.percent))))))));
 
-    const missed = C.missedQuestionIds(s);
+    const missed = peer && C.peerBasis(a) === 'none' ? [] : C.missedQuestionIds(s);
     root.appendChild(h('div', { class: 'row', style: 'margin:14px 0' },
       h('button', { class: 'primary', id: 'retakeBtn', disabled: !missed.length, onclick: () => retake(a, p, missed) }, 'Practice the cards I missed or got partly (' + missed.length + ')'),
-      h('button', { disabled: !missed.length, onclick: () => download('missed-' + p.id + '-' + stamp() + '.md', C.exportMissedMarkdown(a, p, Date.now()), 'text/markdown') }, 'Export missed cards'),
-      h('button', { onclick: () => download('result-' + p.id + '-' + stamp() + '.json', JSON.stringify({ track: p.id, set: a.setId, mode: a.mode, startedAt: new Date(a.startedAt).toISOString(), summary: Object.assign({}, s, { items: undefined }) }, null, 2), 'application/json') }, 'Export result summary')));
+      h('button', { disabled: !missed.length, onclick: () => download('missed-' + p.id + '-' + stamp() + '.md', C.exportMissedMarkdown(va, p, Date.now()), 'text/markdown') }, 'Export missed cards'),
+      h('button', { onclick: () => download('result-' + p.id + '-' + stamp() + '.json', JSON.stringify({ track: p.id, set: a.setId, mode: a.mode, startedAt: new Date(a.startedAt).toISOString(), summary: Object.assign({}, s, { items: undefined }, peer ? { peer: C.peerSummary(a) } : {}) }, null, 2), 'application/json') }, 'Export result summary')));
 
-    if (a.kind === 'mock') root.appendChild(feedbackCard(p, a));
+    if (a.kind === 'mock' && !peer) root.appendChild(feedbackCard(p, a));
 
     const filter = view.filter || 'all';
     const sel = h('select', { 'aria-label': 'Filter', onchange: (e) => { view.filter = e.target.value; render(true); } },
@@ -1133,11 +1481,12 @@
       const q = a.questions[it.index];
       const card = h('div', { class: 'card' },
         h('div', { class: 'row' }, h('strong', null, 'Card ' + (it.index + 1)), kindPill(it.kind),
-          h('span', { class: 'pill ' + statusClass(it) }, statusText(it)),
+          peer ? null : h('span', { class: 'pill ' + statusClass(it) }, statusText(it)),
           it.flagged ? h('span', { class: 'pill' }, 'flagged') : null,
           C.isKept(db, a, q) ? h('span', { class: 'pill good' }, 'in rotation') : null,
           h('span', { class: 'muted small' }, areaName(p, q.area) + (q.topic && q.topic !== areaName(p, q.area) ? ' / ' + q.topic : ''))),
         h('div', { class: 'qtext' }, q.text),
+        peer ? h('div', { class: 'row small peerinfo', style: 'margin:6px 0' }, peerFeedbackPills(a, q, true)) : null,
         h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'keepResultBtn', 'data-i': String(it.index), onclick: () => { const r = C.toggleKept(db, a, q, Date.now()); if (r === null) toast('This card is not in your library any more (or was edited), so it cannot be kept.'); else { save(); render(true); } } }, C.isKept(db, a, q) ? 'Remove from rotation' : 'Keep in rotation')));
       if (it.kind === 'mc') {
         q.options.forEach((o, oi) => {
@@ -1299,7 +1648,7 @@
     const mocks = C.mockHistory(db, p.id);
     if (!mocks.length) root.appendChild(h('p', { class: 'muted' }, 'No finished mock interviews yet.'));
     else root.appendChild(h('table', { id: 'mockTable' }, h('thead', null, h('tr', null, ['Date', 'Cards', 'Got it', 'Partly', 'Time', 'Claude feedback', ''].map((x) => h('th', null, x)))),
-      h('tbody', null, mocks.map((m) => h('tr', null, h('td', null, dateText(m.startedAt)), h('td', null, String(m.total)), h('td', null, m.correct + ' (' + pctText(m.percent) + ')'), h('td', null, String(m.partly)),
+      h('tbody', null, mocks.map((m) => h('tr', null, h('td', null, dateText(m.startedAt) + (m.peer ? ' (with a person)' : '')), h('td', null, String(m.total)), h('td', null, m.peer && m.basis === 'none' ? 'not rated' : m.correct + ' (' + pctText(m.percent) + ')' + (m.peer && m.basis === 'friend' ? ' by your friend' : '')), h('td', null, String(m.partly)),
         h('td', null, C.formatDuration(m.timeUsedMs) + (m.timedOut ? ' (timed out)' : '')), h('td', null, m.hasFeedback ? 'saved' : '-'), h('td', null, h('button', { onclick: () => go({ name: 'results', attemptId: m.id }) }, 'View')))))));
     root.appendChild(h('h2', null, 'Saved feedback from Claude'));
     const sessions = C.sessionsForTrack(db, p.id);
@@ -2123,6 +2472,7 @@
     if (!attempt.clock.running) { if (k === 'enter' || k === ' ') { doResume(); e.preventDefault(); } return; }
     const q = C.currentQuestion(attempt);
     const kind = C.kindOf(q);
+    if (C.isPeerAttempt(attempt) && peerKey(e, k, q)) return;
     if (k === 'arrowright') { move(1); e.preventDefault(); }
     else if (k === 'arrowleft') { move(-1); e.preventDefault(); }
     else if (k === 'f') { C.toggleFlag(attempt, q); persist(); render(true); }

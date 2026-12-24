@@ -14,25 +14,43 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.3.8';
+  const APP_VERSION = '1.3.15';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
-  const SEED_LEVEL = 11; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
+  const SEED_LEVEL = 17; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
   // Cards added to a starter set after the first release. Existing libraries get each one once, when their seedLevel is below `since`.
   const SEED_ADDED_CARDS = [
     { since: 2, trackId: 'general', setId: 'general-interview', id: 'gen-why-hire' },
     { since: 4, trackId: 'general', setId: 'general-interview', id: 'beh-teamwork' },
     { since: 5, trackId: 'general', setId: 'general-interview', id: 'beh-leadership' },
-    { since: 9, trackId: 'general', setId: 'general-gap', id: 'gap-clearance' }
+    { since: 9, trackId: 'general', setId: 'general-gap', id: 'gap-clearance' },
+    { since: 12, trackId: 'general', setId: 'general-interview', id: 'gen-dont-know' },
+    { since: 12, trackId: 'general', setId: 'general-interview', id: 'gen-vague-question' },
+    { since: 12, trackId: 'general', setId: 'general-interview', id: 'gen-part-answer' },
+    { since: 12, trackId: 'general', setId: 'general-interview', id: 'gen-unused-tool' },
+    { since: 12, trackId: 'general', setId: 'general-interview', id: 'gen-troubleshoot' },
+    { since: 12, trackId: 'general', setId: 'general-interview', id: 'gen-why-cloud' },
+    { since: 12, trackId: 'general', setId: 'general-interview', id: 'gen-five-years' },
+    { since: 12, trackId: 'general', setId: 'general-interview', id: 'gen-pressure' },
+    { since: 13, trackId: 'general', setId: 'general-interview', id: 'beh-cross-team', after: 'beh-teamwork' }
   ];
   // Links added to cards that already exist in an installed library (the seed otherwise only adds cards). A link is set once, only if the card has none.
   const SEED_CARD_LINKS = [
     { since: 7, trackId: 'general', setId: 'general-salary', id: 'sal-other-offer', answerRef: 'other-offer' }
   ];
-  // Whole tracks added to the starter content after the first release (1.3.6: Network Engineer). Each is added once, only to a library whose seedLevel is below `since`
+  // Starter cards whose wording changed after the first release (1.3.10: the Teamwork card now asks about your own team). The question, the guidance and the key points are replaced
+  // by the starter's current wording, once, in a library whose seedLevel is below `since`. Nothing else on the card is touched (not its story themes, picks, ratings or history).
+  const SEED_CARD_REWORDS = [
+    { since: 13, trackId: 'general', setId: 'general-interview', id: 'beh-teamwork', note: 'Reworded the "Teamwork" card: it now asks about a time you worked with your own team (the new "Working with another team" card covers the other side).' }
+  ];
+  // Whole tracks added to the starter content after the first release (1.3.6: Network Engineer; 1.3.11: System Administrator Interview Essentials; 1.3.12: Microsoft Azure Interview Essentials; 1.3.13: AWS Interview Essentials; 1.3.14: Network Interview Essentials). Each is added once, only to a library whose seedLevel is below `since`
   // and that has no track with that id, together with every starter set of that track. A track you delete later does not come back.
   const SEED_ADDED_TRACKS = [
-    { since: 11, trackId: 'network-engineer' }
+    { since: 11, trackId: 'network-engineer' },
+    { since: 14, trackId: 'sysadmin-essentials' },
+    { since: 15, trackId: 'azure-essentials' },
+    { since: 16, trackId: 'aws-essentials' },
+    { since: 17, trackId: 'network-essentials' }
   ];
   const MAX_ERRORS = 40;
   const KINDS = ['mc', 'recall', 'walkthrough'];
@@ -54,6 +72,7 @@
   const STORY_THEMES = [
     { id: 'leadership', name: 'Leadership' },
     { id: 'teamwork', name: 'Teamwork' },
+    { id: 'crossteam', name: 'Working with another team' },
     { id: 'conflict', name: 'Conflict or disagreement' },
     { id: 'failure', name: 'Failure or mistake' },
     { id: 'ownership', name: 'Ownership' },
@@ -100,6 +119,21 @@
       id: 'clearance', title: 'My clearance',
       guide: ['Say the level first, then the status in the exact word: active or current.', 'Keep it to one sentence. Employers who hire for cleared roles know the difference, so add nothing unless they ask.', 'Say only what is true.'],
       template: 'I hold a ___ (active or current) ___ (level, for example Secret) clearance.'
+    },
+    {
+      id: 'why-cloud', title: 'Why cloud',
+      guide: ['Say why cloud matters to you, in your own words.', 'Say what you already know from your IT background that carries over.', 'Say what you have really done toward it (study, certification, hands-on work) and be honest about what you have not done.', 'Say what you want to do next.'],
+      template: 'Cloud matters to me because ___. From my IT background I already know ___. So far toward cloud I have ___. Next I want to ___.'
+    },
+    {
+      id: 'five-years', title: 'Where I see myself in five years',
+      guide: ['Name a direction that fits the role: more skill, more responsibility, helping others.', 'Give a reason to stay: you want to grow here, not just pass through.', 'Do not name a job title that is not at this company.'],
+      template: 'In five years I want to be ___ in this area. I want to ___ here and not just pass through.'
+    },
+    {
+      id: 'pressure', title: 'How I handle pressure',
+      guide: ['Say what you do first: get organized, split the work, tell the right person early, keep working the list.', 'Give one short real example from your own work, with the result.', 'Say only what is true.'],
+      template: 'When there is pressure, I ___. For example, ___ (what happened, what you did, the result).'
     },
     {
       id: 'salary', title: 'Salary expectations',
@@ -911,13 +945,17 @@
     const due = (x) => !(opts && typeof opts.level === 'number') || (isObj(x) && typeof x.since === 'number' && x.since > opts.level);
     // Themes added to a story that already exists (only the listed ones, only if missing; nothing is removed).
     let ntag = 0;
+    const tagNames = [];
     (Array.isArray(mine.themeTags) ? mine.themeTags : []).forEach((x) => {
       if (!isObj(x) || !due(x) || !Array.isArray(x.add)) return;
       const st = db.stories[x.story];
       if (!st) return;
       if (!Array.isArray(st.themes)) st.themes = [];
       const before = st.themes.length;
-      x.add.forEach((t) => { if (STORY_THEMES.some((th) => th.id === t) && st.themes.indexOf(t) < 0) st.themes.push(t); });
+      x.add.forEach((t) => {
+        const th = STORY_THEMES.find((y) => y.id === t);
+        if (th && st.themes.indexOf(t) < 0) { st.themes.push(t); if (tagNames.indexOf(th.name) < 0) tagNames.push(th.name); }
+      });
       if (st.themes.length > before) ntag += 1;
     });
     // A starter card that becomes a "your written answer" card. Only while the card still has exactly the starter's themes and no link, so a card you changed is left alone.
@@ -953,7 +991,7 @@
     else if (na) notes.push(answersNote);
     if (npick) notes.push('Set your favorite story (My pick) for ' + npick + ' ' + (npick === 1 ? 'question' : 'questions') + (nback ? ', with a backup for ' + nback : '') + ' (see Story picks on the Home page).');
     const updating = !!(opts && typeof opts.level === 'number'); // a new library is not told about tags and card edits (it simply starts that way)
-    if (ntag && updating) notes.push('Added a theme to ' + ntag + ' ' + (ntag === 1 ? 'story' : 'stories') + ' so it also fits the Teamwork question.');
+    if (ntag && updating) notes.push('Added a theme to ' + ntag + ' ' + (ntag === 1 ? 'story' : 'stories') + ' so it also fits the ' + tagNames.join(' and ') + (tagNames.length === 1 ? ' question.' : ' questions.'));
     if (changedCards.length && updating) notes.push('Changed the "' + changedCards.join('", "') + '" card to use your written answer instead of a story.');
     if (nc) notes.push('Added a short cue line to ' + nc + ' ' + (nc === 1 ? 'story' : 'stories') + ' (shown on the new Live interview page).');
     if (nh) notes.push('Added hint lines to ' + nh + ' prepared ' + (nh === 1 ? 'answer' : 'answers') + ' (used by the new two-step Hint on the opening, screening and closing cards).');
@@ -999,10 +1037,22 @@
       const fromSeed = ((seed && seed.sets) || []).find((x) => x.trackId === c.trackId && x.id === c.setId);
       const card = fromSeed && fromSeed.questions.find((q) => q.id === c.id);
       if (!set || !card || set.questions.some((q) => q.id === c.id)) return;
-      const at = set.questions.findIndex((q) => q.phase === 'closing');
-      set.questions.splice(at >= 0 ? at : set.questions.length, 0, clone(card));
+      const afterAt = c.after ? set.questions.findIndex((q) => q.id === c.after) : -1; // right after a named card when the library has it, else before the closing cards
+      const closeAt = set.questions.findIndex((q) => q.phase === 'closing');
+      set.questions.splice(afterAt >= 0 ? afterAt + 1 : (closeAt >= 0 ? closeAt : set.questions.length), 0, clone(card));
       const label = card.text && card.text.length <= 60 ? card.text : (card.topic || (card.text || c.id).slice(0, 60));
       notes.push('Added a "' + label + '" card to "' + set.title + '".');
+    });
+    SEED_CARD_REWORDS.filter((c) => level < c.since).forEach((c) => {
+      const set = db.sets[setKey(c.trackId, c.setId)];
+      const card = set && Array.isArray(set.questions) ? set.questions.find((q) => q.id === c.id) : null;
+      const fromSeed = ((seed && seed.sets) || []).find((x) => x.trackId === c.trackId && x.id === c.setId);
+      const fresh = fromSeed && fromSeed.questions.find((q) => q.id === c.id);
+      if (!card || !fresh || card.text === fresh.text) return;
+      card.text = fresh.text;
+      card.answer = fresh.answer;
+      card.keyPoints = clone(fresh.keyPoints);
+      notes.push(c.note);
     });
     SEED_CARD_LINKS.filter((c) => level < c.since).forEach((c) => {
       const set = db.sets[setKey(c.trackId, c.setId)];
@@ -1758,9 +1808,10 @@
     const track = db.tracks[trackId];
     if (!track) return [];
     return finishedOf(db, trackId).filter((a) => a.kind === 'mock').map((a) => {
-      const s = summarize(a, track);
-      return { id: a.id, startedAt: a.startedAt, total: s.total, correct: s.correctCount, partly: s.partlyCount, percent: s.percent, timeUsedMs: s.timeUsedMs, timedOut: !!a.timedOut,
-        hasFeedback: Object.values(db.sessions).some((x) => x.attemptId === a.id) };
+      const peer = isPeerAttempt(a);
+      const s = summarize(peer ? peerViewAttempt(a) : a, track);
+      return { id: a.id, startedAt: a.startedAt, total: s.total, correct: s.correctCount, partly: s.partlyCount, percent: s.percent, timeUsedMs: peer && peerData(a).roundMs != null ? peerData(a).roundMs : s.timeUsedMs, timedOut: !!a.timedOut,
+        peer, basis: peer ? peerBasis(a) : null, hasFeedback: Object.values(db.sessions).some((x) => x.attemptId === a.id) };
     });
   }
 
@@ -1782,6 +1833,7 @@
       a.questions.forEach((q) => {
         const eff = cardTrackId(a, q);
         if (scope.indexOf(eff) < 0) return;
+        if (isObj(a.peer) && !(a.answers[q.id] && a.answers[q.id].length)) return; // a run with a person: a card the person did not rate is unrated, not missed
         const key = questionKey(a, q);
         const base = q.origin || { setId: a.setId, qid: q.id };
         const rec = (seen[key] = seen[key] || { key, question: q, origin: { trackId: eff, setId: base.setId, qid: base.qid }, outcomes: [], lastMissedAt: 0 });
@@ -2543,6 +2595,240 @@
     };
   }
 
+  // ---------- practice with a person (1.3.15) ----------
+  // A friend runs a mock interview on the person's own device. It is a normal attempt (kind "mock", so it stays out of the trend) plus
+  // `attempt.peer`. The friend's ratings, tags, hints and spoken times live in `peer`; `attempt.answers` holds ONLY the person's own ratings
+  // (given afterwards, on the optional "Your turn" screen). A card the person did not rate is unrated: it counts as nothing (see keepMissing).
+  // A card is "asked" once "Answer finished" was tapped (attempt.checked); cards that were never asked are removed when the round ends.
+  const PEER_TRACK_IDS = ['general']; // tracks that offer the mode; add a role track's id here to offer it there
+  const PEER_FORMATS = ['full', 'phone', 'behavioral', 'random']; // "technical" is left out: the General track has no technical cards
+  const PEER_TAGS = [
+    { id: 'clear-opening', name: 'Clear opening', tone: 'good' },
+    { id: 'great-example', name: 'Great example', tone: 'good' },
+    { id: 'clear-confident', name: 'Clear and confident', tone: 'good' },
+    { id: 'rambled', name: 'Rambled', tone: 'work' },
+    { id: 'too-long', name: 'Too long', tone: 'work' },
+    { id: 'too-short', name: 'Too short', tone: 'work' },
+    { id: 'too-vague', name: 'Too vague', tone: 'work' },
+    { id: 'no-result', name: 'No result stated', tone: 'work' },
+    { id: 'different-question', name: 'Answered a different question', tone: 'work' },
+    { id: 'read-from-notes', name: 'Sounded read from notes', tone: 'work' }
+  ];
+  const PEER_NOTE_MAX = 2000;
+  const PEER_RANK = { got: 2, partly: 1, missed: 0 };
+  const isPeerTrack = (trackId) => PEER_TRACK_IDS.indexOf(trackId) >= 0;
+  const isPeerAttempt = (a) => isObj(a) && isObj(a.peer);
+  const peerTagName = (id) => { const t = PEER_TAGS.find((x) => x.id === id); return t ? t.name : String(id); };
+
+  // How long an answer to this card should take, in seconds: [low, high].
+  function peerAim(q) {
+    const t = q && q.targetSeconds;
+    return Array.isArray(t) && t.length === 2 && t.every((n) => Number.isFinite(n) && n >= 0) ? [t[0], t[1]] : [60, 90];
+  }
+
+  function ensurePeer(attempt) {
+    const p = attempt.peer;
+    ['ratings', 'tags', 'hints', 'spokeMs'].forEach((k) => { if (!isObj(p[k])) p[k] = {}; });
+    return p;
+  }
+  const peerRound = (a) => a && a.status === 'in-progress' && isObj(a.peer) && a.peer.phase === 'round';
+
+  // The peer data of an attempt, cleaned: safe to read even from a damaged file (a backup or sync file is not trusted).
+  function peerData(attempt) {
+    if (!isPeerAttempt(attempt)) return null;
+    const raw = attempt.peer;
+    const qs = Array.isArray(attempt.questions) ? attempt.questions : [];
+    const ids = {};
+    qs.forEach((q) => { if (q && typeof q.id === 'string') ids[q.id] = true; });
+    const ratings = {}, tags = {}, hints = {}, spokeMs = {};
+    if (isObj(raw.ratings)) Object.keys(raw.ratings).forEach((id) => { if (ids[id] && RATINGS.indexOf(raw.ratings[id]) >= 0) ratings[id] = raw.ratings[id]; });
+    if (isObj(raw.tags)) Object.keys(raw.tags).forEach((id) => {
+      if (!ids[id] || !Array.isArray(raw.tags[id])) return;
+      const list = PEER_TAGS.filter((t) => raw.tags[id].indexOf(t.id) >= 0).map((t) => t.id);
+      if (list.length) tags[id] = list;
+    });
+    if (isObj(raw.hints)) Object.keys(raw.hints).forEach((id) => { if (ids[id] && raw.hints[id]) hints[id] = 1; });
+    if (isObj(raw.spokeMs)) Object.keys(raw.spokeMs).forEach((id) => { const n = raw.spokeMs[id]; if (ids[id] && Number.isFinite(n) && n >= 0 && n <= 86400000) spokeMs[id] = Math.round(n); });
+    const int = (n, d) => (Number.isInteger(n) && n >= 0 && n <= 1000 ? n : d);
+    return {
+      phase: raw.phase === 'round' || raw.phase === 'yourTurn' ? raw.phase : 'done',
+      ratings, tags, hints, spokeMs,
+      note: typeof raw.note === 'string' ? raw.note.slice(0, PEER_NOTE_MAX) : '',
+      planned: int(raw.planned, qs.length), asked: int(raw.asked, qs.length),
+      roundMs: Number.isFinite(raw.roundMs) && raw.roundMs >= 0 ? Math.round(raw.roundMs) : null
+    };
+  }
+
+  // The cards for a run (the Mock planner with the technical format left out). Returns null when nothing matches.
+  function planPeer(db, trackId, opts) {
+    const o = Object.assign({}, opts || {});
+    if (PEER_FORMATS.indexOf(o.format) < 0) o.format = 'full';
+    return planMock(db, trackId, o);
+  }
+  function buildPeerSet(db, trackId, opts) {
+    const o = Object.assign({}, opts || {});
+    if (PEER_FORMATS.indexOf(o.format) < 0) o.format = 'full';
+    const set = buildMockSet(db, trackId, o);
+    if (!set) return null;
+    set.questions = set.questions.filter((q) => kindOf(q) !== 'mc'); // a friend cannot run multiple choice: no card to say out loud
+    if (!set.questions.length) return null;
+    return Object.assign(set, { id: 'peer', title: 'Practice with a person' });
+  }
+
+  function createPeerAttempt(opts) {
+    const a = createAttempt(Object.assign({}, opts, { mode: 'mock', kind: 'mock', shuffleQuestions: false, shuffleOptions: false, secondsPerQuestion: 0, pauseAllowed: true }));
+    a.showTimer = false;
+    a.peer = { v: 1, phase: 'round', ratings: {}, tags: {}, hints: {}, spokeMs: {}, note: '', planned: a.questions.length, asked: 0, roundMs: null };
+    return a;
+  }
+
+  // "Answer finished": the card was asked. Shows the answer and stores how long it took (ms). Not for multiple-choice cards.
+  function peerAnswerDone(attempt, q, spokeMs) {
+    if (!peerRound(attempt) || !q || kindOf(q) === 'mc' || attempt.checked[q.id]) return false;
+    if (!revealCard(attempt, q)) return false;
+    const n = Number(spokeMs);
+    ensurePeer(attempt).spokeMs[q.id] = Number.isFinite(n) ? Math.min(86400000, Math.max(0, Math.round(n))) : 0;
+    return true;
+  }
+
+  // The friend's rating. Tapping the same rating again clears it. Only after "Answer finished".
+  function peerRate(attempt, q, rating) {
+    if (!peerRound(attempt) || !q || !attempt.checked[q.id] || RATINGS.indexOf(rating) < 0) return false;
+    const p = ensurePeer(attempt);
+    if (p.ratings[q.id] === rating) delete p.ratings[q.id];
+    else p.ratings[q.id] = rating;
+    return true;
+  }
+
+  function peerToggleTag(attempt, q, tagId) {
+    if (!peerRound(attempt) || !q || !attempt.checked[q.id] || !PEER_TAGS.some((t) => t.id === tagId)) return false;
+    const p = ensurePeer(attempt);
+    const cur = Array.isArray(p.tags[q.id]) ? p.tags[q.id].slice() : [];
+    const at = cur.indexOf(tagId);
+    if (at >= 0) cur.splice(at, 1); else cur.push(tagId);
+    const list = PEER_TAGS.filter((t) => cur.indexOf(t.id) >= 0).map((t) => t.id);
+    if (list.length) p.tags[q.id] = list; else delete p.tags[q.id];
+    return true;
+  }
+
+  // The hint was opened for this card (the friend gave it). Kept even if it is closed again.
+  function peerMarkHint(attempt, q) {
+    if (!peerRound(attempt) || !q) return false;
+    ensurePeer(attempt).hints[q.id] = 1;
+    return true;
+  }
+
+  function peerAskedCount(attempt) {
+    return attempt.questions.filter((q) => attempt.checked[q.id]).length;
+  }
+
+  // The round is over: cards that were never asked leave the run (so they can never count as missed) and "Your turn" begins.
+  function peerEndRound(attempt, now) {
+    if (!peerRound(attempt)) return { ok: false, asked: 0, dropped: 0 };
+    tick(attempt, now);
+    const p = ensurePeer(attempt);
+    const keep = attempt.questions.filter((q) => attempt.checked[q.id]);
+    const dropped = attempt.questions.length - keep.length;
+    const ids = {};
+    keep.forEach((q) => { ids[q.id] = true; });
+    ['ratings', 'tags', 'hints', 'spokeMs'].forEach((k) => Object.keys(p[k]).forEach((id) => { if (!ids[id]) delete p[k][id]; }));
+    ['answers', 'checked', 'flagged', 'ticks'].forEach((k) => { if (isObj(attempt[k])) Object.keys(attempt[k]).forEach((id) => { if (!ids[id]) delete attempt[k][id]; }); });
+    attempt.questions = keep;
+    attempt.currentIndex = 0;
+    p.asked = keep.length;
+    p.phase = 'yourTurn';
+    p.roundMs = Math.round(attempt.clock.activeMs);
+    return { ok: true, asked: keep.length, dropped };
+  }
+
+  // The person's own rating, on "Your turn". Tapping the same rating again clears it (the card is then unrated).
+  function peerSelfRate(attempt, q, rating) {
+    if (!attempt || attempt.status !== 'in-progress' || !isObj(attempt.peer) || attempt.peer.phase !== 'yourTurn') return false;
+    if (!q || !attempt.questions.some((x) => x.id === q.id) || kindOf(q) === 'mc' || RATINGS.indexOf(rating) < 0) return false;
+    const cur = attempt.answers[q.id];
+    if (cur && cur[0] === rating) delete attempt.answers[q.id];
+    else attempt.answers[q.id] = [rating];
+    return true;
+  }
+
+  // The end: the run is finished (a run still in its round has its round ended first).
+  function peerComplete(attempt, now) {
+    if (!isPeerAttempt(attempt) || attempt.status !== 'in-progress') return attempt;
+    if (attempt.peer.phase === 'round') peerEndRound(attempt, now);
+    attempt.peer.phase = 'done';
+    return finishAttempt(attempt, now, false);
+  }
+
+  // The overall note of a finished run (kept with it). Returns false when there is no such run.
+  function peerSaveNote(db, attemptId, text) {
+    const a = db.attempts[attemptId];
+    if (!isPeerAttempt(a) || a.status !== 'finished') return false;
+    a.peer.note = String(text || '').trim().slice(0, PEER_NOTE_MAX);
+    return true;
+  }
+
+  // Whose ratings a run can be read by: "self" when the person rated at least one card, "friend" when only the friend did, else "none".
+  function peerBasis(attempt) {
+    const d = peerData(attempt);
+    if (!d) return 'self';
+    const mine = attempt.questions.some((q) => attempt.answers && attempt.answers[q.id] && attempt.answers[q.id].length);
+    return mine ? 'self' : Object.keys(d.ratings).length ? 'friend' : 'none';
+  }
+
+  // A copy of the run whose answers are the ratings it is read by (see peerBasis). For display only: tables and percentages in Results.
+  function peerViewAttempt(attempt) {
+    const d = peerData(attempt);
+    if (!d || peerBasis(attempt) !== 'friend') return attempt;
+    const v = clone(attempt);
+    v.answers = {};
+    Object.keys(d.ratings).forEach((id) => { v.answers[id] = [d.ratings[id]]; });
+    return v;
+  }
+
+  function peerSummary(attempt) {
+    const d = peerData(attempt);
+    if (!d) return null;
+    const count = (get) => {
+      const out = { got: 0, partly: 0, missed: 0, unrated: 0, rated: 0 };
+      attempt.questions.forEach((q) => { const r = get(q); if (r) { out[r] += 1; out.rated += 1; } else out.unrated += 1; });
+      return out;
+    };
+    const friend = count((q) => d.ratings[q.id]);
+    const self = count((q) => { const a = attempt.answers && attempt.answers[q.id]; return a && RATINGS.indexOf(a[0]) >= 0 ? a[0] : null; });
+    const tagCounts = {};
+    Object.keys(d.tags).forEach((id) => d.tags[id].forEach((t) => { tagCounts[t] = (tagCounts[t] || 0) + 1; }));
+    let spokeTotal = 0, spokeN = 0, over = 0, under = 0;
+    const gaps = [];
+    attempt.questions.forEach((q, index) => {
+      if (Object.prototype.hasOwnProperty.call(d.spokeMs, q.id)) {
+        const s = d.spokeMs[q.id] / 1000, aim = peerAim(q);
+        spokeTotal += d.spokeMs[q.id]; spokeN += 1;
+        if (s > aim[1]) over += 1; else if (s < aim[0]) under += 1;
+      }
+      const f = d.ratings[q.id];
+      const sv = attempt.answers && attempt.answers[q.id] && attempt.answers[q.id][0];
+      if (f && RATINGS.indexOf(sv) >= 0 && PEER_RANK[f] !== PEER_RANK[sv]) gaps.push({ id: q.id, index, friend: f, self: sv, selfHigher: PEER_RANK[sv] > PEER_RANK[f] });
+    });
+    return {
+      asked: attempt.questions.length, planned: Math.max(d.planned, attempt.questions.length), notAsked: Math.max(0, d.planned - attempt.questions.length),
+      friend, self, basis: peerBasis(attempt), hintsUsed: Object.keys(d.hints).length,
+      averageSpokeMs: spokeN ? Math.round(spokeTotal / spokeN) : null, overAim: over, underAim: under, tagCounts, gaps, note: d.note, roundMs: d.roundMs
+    };
+  }
+
+  // How often each feedback tag appeared in the last `lastN` finished runs with a person on this track (a run counts once per tag). Newest runs first.
+  function peerTagStats(db, trackId, lastN) {
+    const n = Math.max(1, Math.floor(Number(lastN)) || 6);
+    const runs = attemptsForTrack(db, trackId).filter((a) => a.status === 'finished' && isPeerAttempt(a)).slice(0, n);
+    const out = [];
+    PEER_TAGS.forEach((t) => {
+      const c = runs.filter((a) => { const d = peerData(a); return Object.keys(d.tags).some((id) => d.tags[id].indexOf(t.id) >= 0); }).length;
+      if (c > 0) out.push({ id: t.id, name: t.name, tone: t.tone, runs: c });
+    });
+    out.sort((a, b) => b.runs - a.runs || PEER_TAGS.findIndex((x) => x.id === a.id) - PEER_TAGS.findIndex((x) => x.id === b.id));
+    return { runs: runs.length, tags: out };
+  }
+
   // ---------- night-before review ----------
   // Starred stories (or the newest ones when none are starred), written answers, and the cards you miss most.
   function reviewData(db, trackId) {
@@ -2637,6 +2923,8 @@
     areaStats,
     buildMockSet,
     planMock,
+    PEER_TRACK_IDS, PEER_FORMATS, PEER_TAGS, PEER_NOTE_MAX, isPeerTrack, isPeerAttempt, peerTagName, peerAim, peerData, planPeer, buildPeerSet, createPeerAttempt,
+    peerAnswerDone, peerRate, peerToggleTag, peerMarkHint, peerAskedCount, peerEndRound, peerSelfRate, peerComplete, peerSaveNote, peerBasis, peerViewAttempt, peerSummary, peerTagStats,
     scopeTrackIds,
     phaseOf,
     seedFresh,
