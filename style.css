@@ -251,3 +251,21 @@ button.tagbtn.work.on{background:var(--warn-bg);border-color:var(--warn);color:v
 .peerturn .rate{min-width:90px}
 .peerinfo{gap:6px}
 @media (min-width:821px){.take.peerlayout{grid-template-columns:minmax(0,820px)}}
+
+/* ===== Voice practice and Listen (1.3.16) ===== */
+.voicepanel{margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#f0f4fa}
+.vzstatus{font-weight:600;margin-bottom:8px}
+.vzfollow{margin:8px 0;padding:8px 10px;border-left:3px solid var(--accent);background:var(--panel)}
+.vzlevel{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.vzlevel i{display:block;height:100%;width:0;background:var(--good);transition:width .1s linear}
+.vzbtns{margin-top:10px}
+.voicebox{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:8px}
+.voicebox select{max-width:100%}
+.voicebox input[type=range]{width:170px;vertical-align:middle}
+@media (max-width:480px){.voicebox input[type=range]{width:100%}.voicebox select{width:100%}}
+
+/* 1.3.16: easier taps in the Voice practice and Listen dialogs */
+#voiceFormat, #voiceCount, #voiceArea, #voiceGap, #voiceSel, #listenCount, #listenArea, #listenPause, #listenRead { min-height: 40px; }
+.vzdialog .row > label { min-width: 0; max-width: 100%; }
+.vzdialog select { max-width: 100%; box-sizing: border-box; }
+.voicebox input[type=range] { height: 36px; }

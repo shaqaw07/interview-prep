@@ -14,7 +14,7 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.3.15';
+  const APP_VERSION = '1.3.16';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
   const SEED_LEVEL = 17; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
@@ -1833,7 +1833,7 @@
       a.questions.forEach((q) => {
         const eff = cardTrackId(a, q);
         if (scope.indexOf(eff) < 0) return;
-        if (isObj(a.peer) && !(a.answers[q.id] && a.answers[q.id].length)) return; // a run with a person: a card the person did not rate is unrated, not missed
+        if ((isObj(a.peer) || isObj(a.voice)) && !(a.answers[q.id] && a.answers[q.id].length)) return; // a run with a person or a voice run: a card the person did not rate is unrated, not missed
         const key = questionKey(a, q);
         const base = q.origin || { setId: a.setId, qid: q.id };
         const rec = (seen[key] = seen[key] || { key, question: q, origin: { trackId: eff, setId: base.setId, qid: base.qid }, outcomes: [], lastMissedAt: 0 });
@@ -2884,6 +2884,246 @@
     return lines.join('\n');
   }
 
+
+  // ---------- voice (1.3.16) ----------
+  // Voice practice: the app reads a card aloud, the person answers out loud, and the normal reveal and self-rating follow. It is a normal
+  // study-mode attempt (kind "voice") plus `attempt.voice` (the spoken time per card and the follow-up that was asked). Nothing is recorded or transcribed:
+  // the microphone is used only to see whether the person is still talking (the silence rule below), and its level never leaves the page.
+  // Everything here is pure (no speech, no microphone, no DOM): the browser parts are in voice.js. Settings are per device (localStorage), not in backups.
+  const VOICE_GAPS = [0, 3, 5]; // seconds of thinking time between the end of the question and the start of the answer clock
+  const VOICE_COUNTS = [5, 8, 10, 15];
+  const VOICE_RATE_MIN = 0.7;
+  const VOICE_RATE_MAX = 1.3;
+  const VOICE_QUIET_MS = 7000; // auto-finish: this much continuous quiet after the person has started speaking ends the answer
+  const LISTEN_PAUSES = [5, 10, 20, 30];
+  const LISTEN_READS = [{ id: 'points', name: 'The key points (or the steps)' }, { id: 'answer', name: 'The full model answer' }, { id: 'prepared', name: 'My prepared answer when I have one' }];
+  const SPEECH_CHUNK = 220; // longest piece handed to the voice at one time (characters)
+  // Interviewer follow-ups for cards that have none of their own. Used only on the shared (General) track, where most cards have no follow-up.
+  const VOICE_GENERIC_FOLLOWUPS = [
+    'Can you give me a specific example of that?',
+    'What was the result?',
+    'What would you do differently next time?',
+    'How did you measure whether it worked?',
+    'What was your role in that, specifically?',
+    'Why did you choose that approach?',
+    'What was the hardest part?',
+    'How did the people involved react?'
+  ];
+  const isVoiceAttempt = (a) => isObj(a) && isObj(a.voice);
+
+  // The device settings, cleaned: any bad or missing value falls back to its default.
+  function cleanVoiceSettings(raw) {
+    const s = isObj(raw) ? raw : {};
+    const pick = (v, list, d) => (list.indexOf(v) >= 0 ? v : d);
+    const rate = Number(s.voiceRate);
+    return {
+      voiceId: typeof s.voiceId === 'string' ? s.voiceId.slice(0, 200) : '',
+      rate: Number.isFinite(rate) && rate >= VOICE_RATE_MIN && rate <= VOICE_RATE_MAX ? Math.round(rate * 20) / 20 : 1,
+      gap: pick(Number(s.voiceGap), VOICE_GAPS, 3),
+      auto: s.voiceAuto !== false,
+      follow: s.voiceFollow !== false,
+      hide: s.voiceHide === true,
+      count: pick(Number(s.voiceCount), VOICE_COUNTS, 8),
+      format: pick(s.voiceFormat, MOCK_FORMATS.map((f) => f.id), 'random'),
+      focus: s.voiceFocus === true,
+      gapQ: s.voiceGapQ !== false,
+      salary: s.voiceSalary === true,
+      listenPause: pick(Number(s.listenPause), LISTEN_PAUSES, 10),
+      listenRead: pick(s.listenRead, LISTEN_READS.map((r) => r.id), 'points'),
+      listenCount: pick(Number(s.listenCount), VOICE_COUNTS, 8)
+    };
+  }
+
+  // Text as it should be spoken: no markup marks, "slash" for /, "plus" for +, dots in addresses read as "dot", and so on.
+  function speakable(text) {
+    return String(text == null ? '' : text)
+      .replace(/\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b/g, '$1 dot $2 dot $3 dot $4')
+      .replace(/\band\/or\b/gi, 'and or')
+      .replace(/\//g, ' slash ')
+      .replace(/\+/g, ' plus ')
+      .replace(/%/g, ' percent')
+      .replace(/&/g, ' and ')
+      .replace(/(->|=>|\u2192)/g, ' to ')
+      .replace(/:(\s|$)/g, ', ')
+      .replace(/[`*_#>~"\u201c\u201d]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/\s+([,.?!])/g, '$1');
+  }
+
+  // Splits text into pieces of at most `max` characters, at sentence ends where possible (a voice does better with short pieces, and a piece that
+  // never finishes cannot hang the whole text).
+  function speechChunks(text, max) {
+    const limit = Math.max(40, Number(max) || SPEECH_CHUNK);
+    const t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    if (!t) return [];
+    const sentences = t.match(/[^.!?]+[.!?]*\s*/g) || [t];
+    const out = [];
+    let cur = '';
+    const flush = () => { if (cur.trim()) out.push(cur.trim()); cur = ''; };
+    const addLong = (piece) => {
+      const words = piece.split(' ');
+      words.forEach((w) => { if ((cur + ' ' + w).trim().length > limit) flush(); cur = (cur + ' ' + w).trim(); });
+    };
+    sentences.forEach((sn) => {
+      const x = sn.trim();
+      if (!x) return;
+      if (x.length > limit) { flush(); addLong(x); flush(); return; }
+      if ((cur + ' ' + x).trim().length > limit) flush();
+      cur = (cur + ' ' + x).trim();
+    });
+    flush();
+    return out;
+  }
+
+  // The voices a person can choose: English ones, best first (Premium, Enhanced, then the rest). `list` holds plain objects
+  // { name, lang, voiceURI, localService, default } as the browser reports them.
+  function voiceQuality(v) {
+    const n = String(v && v.name || '');
+    if (/premium/i.test(n)) return 3;
+    if (/enhanced|neural|natural/i.test(n)) return 2;
+    return v && v.localService ? 1 : 0;
+  }
+  function voiceChoices(list) {
+    const en = (Array.isArray(list) ? list : []).filter((v) => v && typeof v.name === 'string' && /^en([-_]|$)/i.test(String(v.lang || '')));
+    const seen = {};
+    return en.filter((v) => { const k = v.voiceURI || v.name; if (seen[k]) return false; seen[k] = true; return true; })
+      .sort((a, b) => voiceQuality(b) - voiceQuality(a) || (/^en[-_]US/i.test(b.lang) ? 1 : 0) - (/^en[-_]US/i.test(a.lang) ? 1 : 0) || a.name.localeCompare(b.name))
+      .map((v) => ({ id: v.voiceURI || v.name, name: v.name, lang: v.lang, quality: voiceQuality(v), label: v.name + ' (' + String(v.lang).replace('_', '-') + ')' }));
+  }
+  // The voice to use: the saved one if it is still there, else the best English one, else null (the browser's own default).
+  function voiceDefault(list, savedId) {
+    const ch = voiceChoices(list);
+    return ch.find((v) => v.id === savedId) || ch[0] || null;
+  }
+
+  // The cards for a Voice practice or Listen round: the Mock planner with say-it and walkthrough cards only. Returns null when nothing matches.
+  function buildVoiceSet(db, trackId, opts) {
+    const o = Object.assign({}, opts || {});
+    if (!MOCK_FORMATS.some((f) => f.id === o.format)) o.format = 'random';
+    o.kinds = ['recall', 'walkthrough'];
+    const set = buildMockSet(db, trackId, o);
+    if (!set) return null;
+    set.questions = set.questions.filter((q) => kindOf(q) !== 'mc'); // no card to say out loud
+    if (!set.questions.length) return null;
+    return Object.assign(set, { id: 'voice', title: 'Voice practice' });
+  }
+
+  function createVoiceAttempt(opts) {
+    const a = createAttempt(Object.assign({}, opts, { mode: 'study', kind: 'voice', shuffleQuestions: false, shuffleOptions: false }));
+    a.voice = { v: 1, spokeMs: {}, followUp: {} };
+    return a;
+  }
+
+  // The voice data of a run, cleaned (safe to read from a damaged backup or sync file).
+  function voiceData(attempt) {
+    if (!isVoiceAttempt(attempt)) return null;
+    const raw = attempt.voice;
+    const ids = {};
+    (Array.isArray(attempt.questions) ? attempt.questions : []).forEach((q) => { if (q && typeof q.id === 'string') ids[q.id] = true; });
+    const spokeMs = {}, followUp = {};
+    if (isObj(raw.spokeMs)) Object.keys(raw.spokeMs).forEach((id) => { const n = raw.spokeMs[id]; if (ids[id] && Number.isFinite(n) && n >= 0 && n <= 86400000) spokeMs[id] = Math.round(n); });
+    if (isObj(raw.followUp)) Object.keys(raw.followUp).forEach((id) => { const t = raw.followUp[id]; if (ids[id] && typeof t === 'string' && t.trim()) followUp[id] = t.trim().slice(0, 300); });
+    return { spokeMs, followUp };
+  }
+
+  // How long the person spoke on this card (ms). Only for a run in progress.
+  function voiceSetSpoke(attempt, q, ms) {
+    if (!isVoiceAttempt(attempt) || attempt.status !== 'in-progress' || !q || kindOf(q) === 'mc') return false;
+    if (!isObj(attempt.voice.spokeMs)) attempt.voice.spokeMs = {};
+    const n = Number(ms);
+    attempt.voice.spokeMs[q.id] = Number.isFinite(n) ? Math.min(86400000, Math.max(0, Math.round(n))) : 0;
+    return true;
+  }
+  // The follow-up that was asked on this card (kept so the results can show it).
+  function voiceSetFollowUp(attempt, q, text) {
+    if (!isVoiceAttempt(attempt) || attempt.status !== 'in-progress' || !q || kindOf(q) === 'mc') return false;
+    if (!isObj(attempt.voice.followUp)) attempt.voice.followUp = {};
+    const t = String(text || '').trim().slice(0, 300);
+    if (t) attempt.voice.followUp[q.id] = t; else delete attempt.voice.followUp[q.id];
+    return true;
+  }
+
+  // One spoken follow-up for a card: one of the card's own (chosen at random), else, on a shared track such as General where most cards have none, a generic one.
+  // Returns { text, keyPoints, generic } or null (the card goes straight to the reveal).
+  function voiceFollowUpFor(db, attempt, q, rng) {
+    const r = typeof rng === 'function' ? rng : Math.random;
+    const own = (Array.isArray(q && q.followUps) ? q.followUps : []).filter((f) => isObj(f) && typeof f.text === 'string' && f.text.trim());
+    if (own.length) { const f = own[Math.floor(r() * own.length) % own.length]; return { text: f.text.trim(), keyPoints: Array.isArray(f.keyPoints) ? f.keyPoints.filter((x) => typeof x === 'string') : [], generic: false }; }
+    const t = db && db.tracks ? db.tracks[cardTrackId(attempt, q)] : null;
+    if (t && t.shared) return { text: VOICE_GENERIC_FOLLOWUPS[Math.floor(r() * VOICE_GENERIC_FOLLOWUPS.length) % VOICE_GENERIC_FOLLOWUPS.length], keyPoints: [], generic: true };
+    return null;
+  }
+
+  // The end of a voice run: cards the person never reached (not shown, flagged, rated or answered out loud) leave the run, so they can never count as missed. Returns how many stay.
+  // A card was reached when its answer was shown, flagged, rated, or answered out loud (the spoken time is kept even if the round ended during the follow-up).
+  function voiceCardReached(attempt, q) {
+    if (!isVoiceAttempt(attempt) || !q) return false;
+    return !!(attempt.checked[q.id] || attempt.flagged[q.id] || (attempt.answers[q.id] && attempt.answers[q.id].length) || (isObj(attempt.voice.spokeMs) && Number.isFinite(attempt.voice.spokeMs[q.id])));
+  }
+  function voiceTrim(attempt) {
+    if (!isVoiceAttempt(attempt) || attempt.status !== 'in-progress') return { kept: attempt && Array.isArray(attempt.questions) ? attempt.questions.length : 0, dropped: 0 };
+    const keep = attempt.questions.filter((q) => voiceCardReached(attempt, q));
+    const dropped = attempt.questions.length - keep.length;
+    const ids = {};
+    keep.forEach((q) => { ids[q.id] = true; });
+    ['answers', 'checked', 'flagged', 'ticks'].forEach((k) => { if (isObj(attempt[k])) Object.keys(attempt[k]).forEach((id) => { if (!ids[id]) delete attempt[k][id]; }); });
+    ['spokeMs', 'followUp'].forEach((k) => { if (isObj(attempt.voice[k])) Object.keys(attempt.voice[k]).forEach((id) => { if (!ids[id]) delete attempt.voice[k][id]; }); });
+    attempt.questions = keep;
+    attempt.currentIndex = Math.max(0, Math.min(attempt.currentIndex || 0, keep.length - 1));
+    return { kept: keep.length, dropped };
+  }
+  // True when a voice run has nothing worth saving (no card was reached).
+  const voiceIsEmpty = (attempt) => isVoiceAttempt(attempt) && !attempt.questions.some((q) => voiceCardReached(attempt, q));
+
+  // Auto-finish: decides from the microphone level (0 to 1, about 10 readings a second) when the person has finished answering.
+  // Rules: nothing is counted until speech has been heard (level clearly above the room noise for 0.4 seconds in all); after that, 7 seconds of continuous quiet
+  // ends the answer. Room noise is followed automatically (it falls fast, rises slowly), so a steady hum or fan is not taken for speech (the line is never set above 0.08, so a loud room simply never counts as quiet and the answer is ended with Done). A short noise (a click, a cough
+  // under 0.15 seconds) does not restart the count. Time while the voice itself is talking is ignored. If readings stop coming (`silenceFeed` not called, or the
+  // microphone is lost) nothing ends by itself: a long gap between readings is never counted as quiet.
+  const SILENCE = { quietMs: VOICE_QUIET_MS, minSpeechMs: 400, minThreshold: 0.015, maxThreshold: 0.08, ratio: 3, rise: 0.005, maxStepMs: 300, spikeMs: 150, hintMs: 4000 };
+  function silenceNew(opts) {
+    const o = Object.assign({}, SILENCE, opts || {});
+    return { o, floor: null, lastAt: null, speechMs: 0, loudRun: 0, heard: false, quietMs: 0, ended: false, threshold: o.minThreshold };
+  }
+  function silenceFeed(st, level, now, ignore) {
+    const o = st.o;
+    if (st.ended) return st;
+    const lv = Number.isFinite(level) && level > 0 ? Math.min(1, level) : 0;
+    const dt = st.lastAt == null ? 0 : Math.max(0, Math.min(o.maxStepMs, now - st.lastAt));
+    st.lastAt = now;
+    if (ignore) { st.loudRun = 0; return st; }
+    if (st.floor == null) st.floor = lv;
+    else if (lv < st.floor) st.floor = st.floor * 0.5 + lv * 0.5;
+    else st.floor += (lv - st.floor) * o.rise;
+    st.threshold = Math.min(o.maxThreshold, Math.max(o.minThreshold, st.floor * o.ratio)); // never above 0.08: ordinary speech is louder than that, so speech from the very first reading is still heard
+    if (lv > st.threshold) {
+      st.loudRun += dt;
+      st.speechMs += dt;
+      if (!st.heard && st.speechMs >= o.minSpeechMs) st.heard = true;
+      if (st.heard && st.loudRun >= o.spikeMs) st.quietMs = 0;
+    } else {
+      st.loudRun = 0;
+      if (st.heard) {
+        st.quietMs += dt;
+        if (st.quietMs >= o.quietMs) st.ended = true;
+      }
+    }
+    return st;
+  }
+
+  // The text read in Listen mode after the pause. `prepared` is the person's own prepared answer for the card (or '').
+  function listenAnswerText(q, read, prepared) {
+    const list = checklistOf(q).filter((x) => typeof x === 'string' && x.trim());
+    const walk = kindOf(q) === 'walkthrough';
+    const points = () => (list.length ? (walk ? 'The steps, in order. ' : 'Key points. ') + list.map((t, i) => (walk ? 'Step ' + (i + 1) + '. ' : '') + String(t).trim().replace(/[.!?]+$/, '') + '.').join(' ') : '');
+    let text = '';
+    if (read === 'answer') text = String(q && q.answer || '').trim();
+    else if (read === 'prepared') text = String(prepared || '').trim() || points();
+    else text = points();
+    return speakable(text || String(q && q.answer || '').trim());
+  }
+
   return {
     APP_VERSION,
     FORMAT_VERSION,
@@ -2925,6 +3165,8 @@
     planMock,
     PEER_TRACK_IDS, PEER_FORMATS, PEER_TAGS, PEER_NOTE_MAX, isPeerTrack, isPeerAttempt, peerTagName, peerAim, peerData, planPeer, buildPeerSet, createPeerAttempt,
     peerAnswerDone, peerRate, peerToggleTag, peerMarkHint, peerAskedCount, peerEndRound, peerSelfRate, peerComplete, peerSaveNote, peerBasis, peerViewAttempt, peerSummary, peerTagStats,
+    VOICE_GAPS, VOICE_COUNTS, VOICE_RATE_MIN, VOICE_RATE_MAX, VOICE_QUIET_MS, LISTEN_PAUSES, LISTEN_READS, VOICE_GENERIC_FOLLOWUPS, SILENCE, isVoiceAttempt, cleanVoiceSettings, speakable, speechChunks, voiceQuality, voiceChoices, voiceDefault,
+    buildVoiceSet, createVoiceAttempt, voiceData, voiceSetSpoke, voiceSetFollowUp, voiceFollowUpFor, voiceCardReached, voiceTrim, voiceIsEmpty, silenceNew, silenceFeed, listenAnswerText,
     scopeTrackIds,
     phaseOf,
     seedFresh,

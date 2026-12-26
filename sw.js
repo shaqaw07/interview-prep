@@ -2,8 +2,8 @@
 /* Interview Prep v1.3 Mobile: offline worker. The build step stamps the version below with a hash of every file,
    so any change to the app makes browsers fetch and install a new copy. The cache names start with "interviewprep-mobile-"
    so this worker never touches the caches of another app on the same address (for example Exam Prep Mobile). */
-const VERSION = 'interviewprep-mobile-f4eb7105edec';
-const FILES = ["./","index.html","style.css","core.js","quick.js","mobile-logic.js","seed.js","storage.js","boot.js","ui.js","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","icons/favicon-32.png"];
+const VERSION = 'interviewprep-mobile-adf3d44c4d0a';
+const FILES = ["./","index.html","style.css","core.js","quick.js","voice.js","mobile-logic.js","seed.js","storage.js","boot.js","ui.js","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","icons/favicon-32.png"];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)));

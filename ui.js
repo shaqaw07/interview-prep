@@ -8,7 +8,7 @@
   let db = C.createEmptyDb();
   const QL = window.QuickLogic;
   const ML = window.MobileLogic;
-  const APP_BUILD = '1.3.15';
+  const APP_BUILD = '1.3.16';
   const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
   let view = { name: 'home' };
   let attempt = null; // the attempt being taken (also lives in db.attempts)
@@ -122,7 +122,7 @@
       const root = $('modalRoot');
       const close = (v) => { back.remove(); resolve(v); };
       const row = h('div', { class: 'row end' }, buttons.map((b) =>
-        h('button', { class: b.kind || '', onclick: () => close(b.value) }, b.label)));
+        h('button', { class: b.kind || '', onclick: () => { if (b.onTap) { try { b.onTap(); } catch (e) { /* a helper must never block the button */ } } close(b.value); } }, b.label)));
       const back = h('div', { class: 'modal-back', role: 'dialog', 'aria-modal': 'true' },
         h('div', { class: 'modal' }, h('h2', { style: 'margin-top:0' }, title), body, row));
       back.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(buttons[0] && buttons[0].value); });
@@ -205,7 +205,7 @@
   const areaName = (p, id) => (p.areas.find((d) => d.id === id) || allAreas().find((d) => d.id === id) || { name: id }).name;
   const themeName = (id) => (C.STORY_THEMES.find((t) => t.id === id) || { name: id }).name;
   const kindPill = (kind) => h('span', { class: 'pill kind-' + kind }, KIND_LABEL[kind] || kind);
-  const KIND_NAMES = { quick: 'Quick study', topic: 'By topic', 'keep-missing': 'Keep missing', rotation: 'In rotation', mock: 'Mock interview', retake: 'Retake', normal: 'Set run' };
+  const KIND_NAMES = { quick: 'Quick study', topic: 'By topic', 'keep-missing': 'Keep missing', rotation: 'In rotation', mock: 'Mock interview', retake: 'Retake', normal: 'Set run', voice: 'Voice practice' };
   const attemptLabel = (a) => (C.isPeerAttempt(a) ? 'Practice with a person' : KIND_NAMES[a.kind || (a.retakeOf ? 'retake' : 'normal')] || 'Set run');
   // wording of a result status for one card
   function statusText(it) {
@@ -228,7 +228,7 @@
   let navStack = [];
   const vkey = (v) => v.name + ':' + (v.trackId || v.attemptId || '');
   function pushPrev(v) {
-    if (!v || v.name === 'take' || v.name === 'home') return;
+    if (!v || v.name === 'take' || v.name === 'home' || v.name === 'listen') return;
     if (navStack.length && vkey(navStack[navStack.length - 1]) === vkey(v)) navStack[navStack.length - 1] = v; else navStack.push(v);
     if (navStack.length > 20) navStack.shift();
   }
@@ -239,7 +239,7 @@
   }
   function parentView(v) {
     if (v.name === 'results') { const a = db.attempts[v.attemptId]; return a && db.tracks[a.trackId] ? { name: 'track', trackId: a.trackId } : { name: 'home' }; }
-    if (v.name === 'history' || v.name === 'review') return db.tracks[v.trackId] ? { name: 'track', trackId: v.trackId } : { name: 'home' };
+    if (v.name === 'history' || v.name === 'review' || v.name === 'listen') return db.tracks[v.trackId] ? { name: 'track', trackId: v.trackId } : { name: 'home' };
     return { name: 'home' };
   }
   function goBack() {
@@ -252,6 +252,7 @@
   function go(v, isBack) {
     stopTimer();
     swStop();
+    if (v.name !== 'listen') vzStopAll(); // leaving a voice run or Listen: the voice, the microphone and the screen request stop
     storyDraft = null;
     if (attempt && attempt.status === 'in-progress') { C.tick(attempt, Date.now()); C.saveAttempt(db, attempt); saveNow(); }
     attempt = null;
@@ -441,6 +442,8 @@
     root.appendChild(h('div', { class: 'row', style: 'margin-bottom:6px' },
       h('button', { id: 'mockBtn', class: 'primary', onclick: () => openMock(p) }, 'Mock interview'),
       C.isPeerTrack(p.id) ? h('button', { id: 'peerBtn', onclick: () => openPeer(p) }, 'Practice with a person') : null,
+      h('button', { id: 'voiceBtn', onclick: () => openVoice(p) }, 'Voice practice'),
+      h('button', { id: 'listenBtn', onclick: () => openListen(p) }, 'Listen'),
       h('button', { id: 'quickBtn', onclick: () => openQuickStudy(p) }, 'Quick study'),
       h('button', { id: 'topicBtn', disabled: !C.topicSummary(db, p.id).total, onclick: () => openTopicStudy(p) }, 'Study by topic'),
       h('button', { onclick: () => go({ name: 'history', trackId: p.id, setId: 'all' }) }, 'History and trends'),
@@ -675,7 +678,7 @@
   function start(track, set, mode, extra) {
     const pr = C.getTrackPrefs(db, track.id);
     const opts = Object.assign({ track, set, mode, now: Date.now(), pauseAllowed: !!pr.pauseAllowed, showTimer: !!pr.showStudyTimer, shuffleQuestions: !!pr.shuffleQuestions, shuffleOptions: !!pr.shuffleOptions }, extra || {});
-    try { attempt = C.createAttempt(opts); } catch (e) { return toast(e.message); }
+    try { attempt = extra && extra.voice ? C.createVoiceAttempt(opts) : C.createAttempt(opts); } catch (e) { return toast(e.message); }
     C.saveAttempt(db, attempt);
     save();
     pushPrev(view);
@@ -903,6 +906,8 @@
     const kind = C.kindOf(q);
     const checked = !!a.checked[q.id];
     const sel = a.answers[q.id] || [];
+    const voiceOn = C.isVoiceAttempt(a) && kind !== 'mc';
+    vzSync(q); // a new card on screen stops whatever the old one was doing (voice, read aloud)
     const c = C.progressCounts(a);
     const paused = !a.clock.running;
     const root = h('div');
@@ -920,7 +925,7 @@
 
     const left = h('div', { class: 'card' });
     left.appendChild(h('div', { class: 'row small muted' }, kindPill(kind), C.isKept(db, a, q) ? h('span', { class: 'pill good', id: 'keptPill' }, 'In rotation') : null, C.phaseOf(q) !== 'technical' ? h('span', { class: 'pill', id: 'stagePill' }, C.PHASE_LABEL[C.phaseOf(q)]) : null, h('span', null, areaName(p, q.area)), q.topic && q.topic !== areaName(p, q.area) ? h('span', null, '/ ' + q.topic) : null));
-    left.appendChild(h('div', { class: 'qtext', id: 'qtext' }, q.text));
+    left.appendChild(questionBlock(a, q, kind, checked));
 
     if (kind === 'mc') {
       const n = q.selectCount || q.correct.length;
@@ -941,6 +946,9 @@
           g.correct ? 'Correct.' : 'Incorrect. Correct answer: ' + C.correctLabels(q).join(', ') + '.'));
         left.appendChild(explainBlock(q));
       }
+    } else if (!checked && voiceOn) {
+      left.appendChild(voicePanel(q));
+      const hbv = hintBlock(q); if (hbv) left.appendChild(hbv);
     } else if (!checked) {
       left.appendChild(stopwatchBlock(q));
       left.appendChild(h('div', { class: 'note soft' }, kind === 'walkthrough' ? 'Say your steps out loud, in order. Then reveal the checklist.' : 'Say your answer out loud first. Then reveal the model answer.'));
@@ -1051,14 +1059,14 @@
   }
   function move(d) { if (!attempt.clock.running) return; C.goTo(attempt, attempt.currentIndex + d); persist(); render(); }
   function jump(i) { if (!attempt.clock.running) return; C.goTo(attempt, i); persist(); render(); }
-  function doPause() { swStop(); if (C.pauseAttempt(attempt, Date.now())) { if (study) study.runPaused(); persist(); render(true); } }
+  function doPause() { swStop(); vzStopAll(); if (C.pauseAttempt(attempt, Date.now())) { if (study) study.runPaused(); persist(); render(true); } }
   function doResume() { if (C.resumeAttempt(attempt, Date.now())) { if (study) study.runResumed(); persist(); render(true); startTimerKeep(); } }
 
   async function finishFlow() {
     if (!attempt.clock.running) return;
     swStop();
     const c = C.progressCounts(attempt);
-    const body = h('div', null,
+    const body = C.isVoiceAttempt(attempt) ? voiceFinishBody(c) : h('div', null,
       h('p', null, 'You answered or rated ' + c.answered + ' of ' + c.total + ' cards.'),
       c.unanswered ? h('p', { class: 'note' }, c.unanswered + ' card(s) are unanswered and will count as missed.') : null,
       c.flagged ? h('p', { class: 'note' }, c.flagged + ' card(s) are flagged for review.') : null,
@@ -1071,6 +1079,20 @@
     if (!attempt || attempt.status !== 'in-progress') return;
     stopTimer();
     swStop();
+    vzStopAll();
+    if (C.isVoiceAttempt(attempt)) {
+      if (C.voiceIsEmpty(attempt)) { // nothing was practiced: nothing is saved
+        const t = attempt.trackId;
+        C.deleteAttempt(db, attempt.id);
+        attempt = null;
+        saveNow();
+        document.querySelectorAll('.modal-back').forEach((m) => m.remove());
+        go({ name: 'track', trackId: t });
+        toast('No card was practiced, so nothing was saved.');
+        return;
+      }
+      C.voiceTrim(attempt); // cards that were never reached leave the run
+    }
     if (C.isPeerAttempt(attempt)) C.peerComplete(attempt, Date.now()); else C.finishAttempt(attempt, Date.now(), timedOut);
     C.saveAttempt(db, attempt);
     saveNow();
@@ -1081,6 +1103,616 @@
     render();
     if (timedOut) toast('Time is up. Your attempt was submitted.');
   }
+
+  // ---------- voice practice and Listen (1.3.16) ----------
+  // Voice practice: a normal study-mode run (kind "voice") on the usual practice screen, where the "say your answer out loud" part is a voice panel:
+  // Start reads the question aloud, a short thinking gap follows, then the answer is timed until Done (or until auto-finish hears 7 seconds of quiet),
+  // then the card's follow-up is read, then the usual reveal and self-rating. Listen is a separate screen that stores nothing.
+  // The sound goes through voice.js (the device's own voices; the microphone is used only to read the sound level; nothing is recorded or sent anywhere).
+  // Every question starts from a tap (an iPhone refuses speech that does not). The state here (vz, ls) is not saved: after a restart a card is simply "ready".
+  const NO_VOICE = { supported: () => false, voices: () => [], onVoices: () => () => {}, speak: (t, o) => { if (o && o.onError) o.onError('unsupported'); return 0; }, cancel() {}, speaking: () => false, prime() {}, openMic: async () => ({ ok: false, reason: 'unsupported' }), micState: () => 'off', level: () => -1, closeMic() {}, wakeOn: async () => false, wakeOff() {} };
+  const V = window.VoiceKit ? window.VoiceKit.create(window) : NO_VOICE;
+  const voiceCfg = () => C.cleanVoiceSettings(getSettings());
+  const sayChunks = (text) => C.speechChunks(C.speakable(text));
+  // The voice to use: the saved one if it is still there, else the best English voice.
+  function voiceOpts(extra) {
+    const cfg = voiceCfg();
+    const d = C.voiceDefault(V.voices(), cfg.voiceId);
+    return Object.assign({ voiceId: d ? d.id : '', rate: cfg.rate }, extra || {});
+  }
+  const isVoiceRun = () => !!attempt && C.isVoiceAttempt(attempt);
+  const MIC_TEXT = {
+    opening: 'Waiting for the microphone. If you are asked, allow it. You can always tap Done yourself.',
+    denied: 'The microphone is not allowed, so tap Done when you finish. (Allow it for this app in the device settings to use auto-finish.)',
+    nomic: 'No microphone was found, so tap Done when you finish.',
+    unsupported: 'This device cannot listen, so tap Done when you finish.',
+    lost: 'The microphone stopped (the screen locked or another app took it), so tap Done when you finish.',
+    error: 'The microphone could not start, so tap Done when you finish.'
+  };
+
+  function vzFresh() { return { qid: null, state: 'ready', mic: 'off', gapEndsAt: 0, si: null, follow: null, blocked: '', lost: false, noRead: 0, holdUntil: 0, timer: null, showQ: '' }; }
+  let vz = vzFresh();
+  let ls = null; // the Listen round: { set, i, state, ... } (not saved)
+
+  function vzClearTimer() { if (vz.timer) { clearInterval(vz.timer); vz.timer = null; } }
+  function vzStartTimer() { if (!vz.timer) vz.timer = setInterval(vzTick, 100); }
+  // Everything stops: voice, microphone, screen lock request, timers. Used when leaving a run, pausing, finishing, or when the app is hidden.
+  function vzStopAll() {
+    V.cancel();
+    vzClearTimer();
+    lsStopAll();
+    V.closeMic();
+    V.wakeOff();
+    vz = vzFresh();
+  }
+  // A new card on screen: whatever was happening for the old card stops (the microphone stays open for the round).
+  function vzSync(q) {
+    if (vz.qid === q.id) return;
+    V.cancel();
+    vzClearTimer();
+    Object.assign(vz, { qid: q.id, state: 'ready', si: null, follow: null, blocked: '', lost: false, noRead: 0, holdUntil: 0, showQ: '' });
+  }
+  const vzHere = (q) => isVoiceRun() && !!q && vz.qid === q.id && C.currentQuestion(attempt).id === q.id;
+
+  function vzOpenMic() {
+    if (vz.mic === 'opening') return;
+    vz.mic = 'opening';
+    V.openMic().then((r) => {
+      vz.mic = r.ok ? 'ok' : (r.reason === 'closed' ? 'off' : r.reason);
+      if (r.reason !== 'closed' && isVoiceRun() && view.name === 'take' && $('voicePanel')) render(true);
+    });
+  }
+
+  // ----- the run -----
+  function startVoice(p, set, cfg) {
+    vzStopAll();
+    if (cfg.auto) vzOpenMic(); // asks for the microphone now, from the tap that started the round (one question per round, not per card)
+    start(p, set, 'study', { kind: 'voice', voice: true, shuffleQuestions: false });
+    if (!isVoiceRun()) { vzStopAll(); return; }
+    V.wakeOn();
+  }
+
+  function vzStart(q) {
+    if (!isVoiceRun() || !attempt.clock.running || !vzHere(q) || vz.state !== 'ready') return;
+    const cfg = voiceCfg();
+    Object.assign(vz, { follow: null, blocked: '', lost: false, noRead: 0, si: null });
+    sw = { qid: q.id, elapsed: 0, running: false, since: 0 };
+    V.prime();
+    V.wakeOn();
+    if (cfg.auto && V.micState() !== 'ok' && vz.mic !== 'opening') vzOpenMic();
+    vzSpeakQuestion(q);
+  }
+  function vzSpeakQuestion(q) {
+    vz.state = 'speaking';
+    V.speak(sayChunks(q.text), voiceOpts({
+      onEnd: () => { if (vzHere(q) && vz.state === 'speaking') vzQuestionRead(q); },
+      onBlocked: () => { if (vzHere(q) && vz.state === 'speaking') vzBlocked('question'); },
+      onError: (code) => { if (!vzHere(q) || vz.state !== 'speaking') return; if (code === 'unsupported') vzQuestionRead(q); else vzBlocked('question'); }
+    }));
+    render(true);
+  }
+  function vzQuestionRead(q) {
+    const cfg = voiceCfg();
+    vz.state = 'gap';
+    vz.gapEndsAt = Date.now() + cfg.gap * 1000;
+    if (!cfg.gap) return vzBeginAnswer(q);
+    vzStartTimer();
+    render(true);
+  }
+  function vzBeginAnswer(q) {
+    vz.state = 'answer';
+    sw = { qid: q.id, elapsed: 0, running: true, since: Date.now() };
+    vz.si = C.silenceNew();
+    vz.noRead = 0;
+    vz.lost = false;
+    vz.holdUntil = 0;
+    vzStartTimer();
+    render(true);
+  }
+  // Blocked: the voice did not start (an iPhone wants a tap) or failed. The text is shown with a button; the person can also go on without the voice.
+  function vzBlocked(what) {
+    vzClearTimer();
+    vz.state = 'blocked';
+    vz.blocked = what;
+    render(true);
+  }
+  function vzHear(q) {
+    if (!vzHere(q) || vz.state !== 'blocked') return;
+    if (vz.blocked === 'follow') vzSpeakFollow(q); else vzSpeakQuestion(q);
+  }
+  function vzGoOn(q) {
+    if (!vzHere(q) || vz.state !== 'blocked') return;
+    if (vz.blocked === 'follow') vzBeginFollowAnswer(q); else vzQuestionRead(q);
+  }
+  function vzStopSpeaking(q) {
+    if (!vzHere(q) || (vz.state !== 'speaking' && vz.state !== 'fspeaking')) return;
+    V.cancel();
+    if (vz.state === 'fspeaking') return vzReveal(q);
+    vz.state = 'ready';
+    render(true);
+  }
+  function vzSkipGap(q) { if (vzHere(q) && vz.state === 'gap') vzBeginAnswer(q); }
+
+  function vzRepeat(q) {
+    if (!vzHere(q) || (vz.state !== 'answer' && vz.state !== 'fanswer')) return;
+    const text = vz.state === 'fanswer' && vz.follow ? vz.follow.text : q.text;
+    const after = () => { vz.holdUntil = Date.now() + 500; }; // the voice itself is not "speech"; a moment after it is ignored too
+    V.speak(sayChunks(text), voiceOpts({ onEnd: after, onBlocked: () => { after(); toast('The voice could not start. Tap Repeat again.'); }, onError: after }));
+  }
+
+  // Done (or auto-finish): the answer is over. Then the follow-up (if on and the card has one), else the reveal.
+  function vzFinishAnswer(q) {
+    if (!vzHere(q) || !attempt.clock.running) return;
+    if (vz.state === 'answer') {
+      V.cancel();
+      swStop();
+      C.voiceSetSpoke(attempt, q, swMs());
+      const cfg = voiceCfg();
+      const f = cfg.follow ? C.voiceFollowUpFor(db, attempt, q) : null;
+      if (!f) return vzReveal(q);
+      vz.follow = f;
+      C.voiceSetFollowUp(attempt, q, f.text);
+      persist();
+      return vzSpeakFollow(q);
+    }
+    if (vz.state === 'fanswer') { V.cancel(); vzReveal(q); }
+  }
+  function vzSpeakFollow(q) {
+    vzClearTimer();
+    vz.state = 'fspeaking';
+    V.speak(sayChunks(vz.follow.text), voiceOpts({
+      onEnd: () => { if (vzHere(q) && vz.state === 'fspeaking') vzBeginFollowAnswer(q); },
+      onBlocked: () => { if (vzHere(q) && vz.state === 'fspeaking') vzBlocked('follow'); },
+      onError: (code) => { if (!vzHere(q) || vz.state !== 'fspeaking') return; if (code === 'unsupported') vzBeginFollowAnswer(q); else vzBlocked('follow'); }
+    }));
+    render(true);
+  }
+  function vzBeginFollowAnswer(q) {
+    vz.state = 'fanswer';
+    vz.si = C.silenceNew();
+    vz.noRead = 0;
+    vz.lost = false;
+    vz.holdUntil = 0;
+    vzStartTimer();
+    render(true);
+  }
+  function vzReveal(q) {
+    if (!attempt || !attempt.clock.running) return;
+    V.cancel();
+    vzClearTimer();
+    vz.state = 'done';
+    vz.si = null;
+    reveal(q);
+  }
+
+  function vzHintText(cfg) {
+    if (!cfg.auto) return 'Auto-finish is off. Tap Done when you finish.';
+    if (vz.mic === 'opening') return MIC_TEXT.opening;
+    if (vz.lost || V.micState() === 'lost') return MIC_TEXT.lost;
+    if (V.micState() !== 'ok') return MIC_TEXT[vz.mic] || MIC_TEXT.error;
+    const si = vz.si;
+    if (si && si.heard && si.quietMs >= si.o.hintMs) return 'Quiet for ' + Math.floor(si.quietMs / 1000) + ' seconds. Say something to keep going, or tap Done.';
+    return 'Listening. Your answer ends after ' + Math.round(C.VOICE_QUIET_MS / 1000) + ' seconds of quiet. You can also tap Done.';
+  }
+
+  // Runs every 0.1 s while a gap or an answer is on screen: counts the gap down, moves the clock, reads the microphone level.
+  function vzTick() {
+    if (!isVoiceRun() || !attempt.clock.running) return vzClearTimer();
+    const q = C.currentQuestion(attempt);
+    if (vz.qid !== q.id) return vzClearTimer();
+    const now = Date.now();
+    if (vz.state === 'gap') {
+      if (now >= vz.gapEndsAt) return vzBeginAnswer(q);
+      const el = $('vzGapLeft');
+      if (el) el.textContent = String(Math.ceil((vz.gapEndsAt - now) / 1000));
+      return;
+    }
+    if (vz.state !== 'answer' && vz.state !== 'fanswer') return vzClearTimer();
+    const cfg = voiceCfg();
+    if (vz.state === 'answer') {
+      const clock = $('vzClock');
+      if (clock) { clock.textContent = C.formatDuration(swMs()); clock.className = 'swtime ' + swClass(q, swMs()); }
+    }
+    let lv = 0;
+    if (cfg.auto && vz.si && !vz.lost) {
+      const ms = V.micState();
+      if (ms === 'lost') { vz.lost = true; vz.mic = 'lost'; }
+      else if (ms === 'ok') {
+        lv = V.level();
+        if (lv < 0) { vz.noRead += 100; lv = 0; if (vz.noRead >= 1500) { vz.lost = true; vz.mic = 'lost'; } }
+        else {
+          vz.noRead = 0;
+          C.silenceFeed(vz.si, lv, now, V.speaking() || now < vz.holdUntil);
+          if (vz.si.ended) return vzFinishAnswer(q);
+        }
+      }
+    }
+    const bar = $('vzLevel');
+    if (bar) bar.style.width = Math.min(100, Math.round(lv * 400)) + '%';
+    const hint = $('vzHint');
+    if (hint) hint.textContent = vzHintText(cfg);
+  }
+
+  // The panel that replaces "say your answer out loud, then reveal" on a voice run.
+  function voicePanel(q) {
+    const cfg = voiceCfg();
+    const t = swTarget(q);
+    const walk = C.kindOf(q) === 'walkthrough';
+    const box = h('div', { class: 'voicepanel', id: 'voicePanel', 'data-state': vz.state });
+    const status = (...kids) => h('div', { class: 'vzstatus', id: 'vzStatus', 'aria-live': 'polite' }, ...kids);
+    const btn = (id, label, onclick, primary) => h('button', { id, class: primary ? 'primary' : '', onclick }, label);
+    const followText = vz.follow ? h('div', { class: 'vzfollow', id: 'vzFollowText' }, h('div', { class: 'small muted' }, 'Follow-up question'), cfg.hide ? '(hidden: listen to it)' : vz.follow.text) : null;
+    const meter = () => [
+      h('div', { class: 'vzlevel', id: 'vzMeter', 'aria-hidden': 'true' }, h('i', { id: 'vzLevel', style: 'width:0%' })),
+      h('div', { class: 'small muted', id: 'vzHint' }, vzHintText(cfg))];
+    switch (vz.state) {
+      case 'speaking':
+        box.appendChild(status('Listening to the question...'));
+        box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzStopBtn', 'Stop', () => vzStopSpeaking(q))));
+        break;
+      case 'gap':
+        box.appendChild(status('Think about it. Your answer starts in ', h('b', { id: 'vzGapLeft' }, String(Math.max(0, Math.ceil((vz.gapEndsAt - Date.now()) / 1000)))), ' seconds.'));
+        box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzSkipGapBtn', 'Start answering now', () => vzSkipGap(q), true)));
+        break;
+      case 'answer':
+        box.appendChild(status(walk ? 'Say your steps out loud, in order.' : 'Answer out loud.'));
+        box.appendChild(h('div', { class: 'stopwatch' }, h('span', { id: 'vzClock', class: 'swtime ' + swClass(q, swMs()), 'aria-label': 'answer clock' }, C.formatDuration(swMs())), h('span', { class: 'small muted' }, 'Aim for ' + t[0] + ' to ' + t[1] + ' seconds.')));
+        if (cfg.auto) box.appendChild(h('div', null, meter()));
+        else box.appendChild(h('div', { class: 'small muted', id: 'vzHint' }, vzHintText(cfg)));
+        box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzDoneBtn', 'Done' + kbd(' (Enter)'), () => vzFinishAnswer(q), true), btn('vzRepeatBtn', 'Repeat question' + kbd(' (R)'), () => vzRepeat(q))));
+        break;
+      case 'fspeaking':
+        box.appendChild(status('Listening to a follow-up question...'));
+        if (followText) box.appendChild(followText);
+        box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzStopBtn', 'Skip the follow-up', () => vzStopSpeaking(q))));
+        break;
+      case 'fanswer':
+        box.appendChild(status('Answer the follow-up out loud.'));
+        if (followText) box.appendChild(followText);
+        if (cfg.auto) box.appendChild(h('div', null, meter()));
+        else box.appendChild(h('div', { class: 'small muted', id: 'vzHint' }, vzHintText(cfg)));
+        box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzDoneBtn', 'Done, show the answer' + kbd(' (Enter)'), () => vzFinishAnswer(q), true), btn('vzRepeatBtn', 'Repeat follow-up' + kbd(' (R)'), () => vzRepeat(q))));
+        break;
+      case 'blocked':
+        box.appendChild(status('The voice did not start. Your device may need a tap to allow it, or the sound may be off (check the volume and the silent switch).'));
+        if (vz.blocked === 'follow' && followText) box.appendChild(followText);
+        box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzHearBtn', 'Tap to hear it', () => vzHear(q), true), btn('vzGoOnBtn', 'Go on without the voice', () => vzGoOn(q))));
+        break;
+      default: // ready
+        box.appendChild(status('Press Start. The question is read aloud' + (cfg.gap ? ', you get ' + cfg.gap + ' seconds to think' : '') + ', then your answer is timed. Aim for ' + t[0] + ' to ' + t[1] + ' seconds.'));
+        box.appendChild(h('div', { class: 'small muted', id: 'vzMic' }, cfg.auto ? (vz.mic === 'ok' ? 'Microphone is on. Your answer ends by itself after ' + Math.round(C.VOICE_QUIET_MS / 1000) + ' seconds of quiet, or tap Done.' : (MIC_TEXT[vz.mic] || 'Auto-finish needs the microphone. You will be asked to allow it.')) : 'Auto-finish is off. Tap Done when you finish.'));
+        box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzStartBtn', 'Start' + kbd(' (Enter)'), () => vzStart(q), true), btn('revealBtn', 'Show the answer without answering', () => { vzReveal(q); })));
+    }
+    return box;
+  }
+
+  // The question text on the practice screen: hidden on a voice run when that option is on; a "Read aloud" button on a normal run.
+  function questionBlock(a, q, kind, checked) {
+    const el = h('div', { class: 'qtext', id: 'qtext' }, q.text);
+    if (kind === 'mc') return el;
+    if (C.isVoiceAttempt(a)) {
+      if (!checked && voiceCfg().hide && vz.showQ !== q.id) return h('div', { class: 'qtext', id: 'qtext' }, h('em', null, 'The question is hidden. Listen to it. '), h('button', { id: 'vzShowQ', onclick: () => { vz.showQ = q.id; render(true); } }, 'Show the question'));
+      return el;
+    }
+    if (!V.supported()) return el;
+    return h('div', null, el, h('div', { class: 'row', style: 'margin:4px 0' }, h('button', { id: 'readAloudBtn', 'aria-pressed': V.speaking() ? 'true' : 'false', onclick: () => readAloud(q) }, V.speaking() ? 'Stop reading' : 'Read aloud')));
+  }
+  function readAloud(q) {
+    if (V.speaking()) { V.cancel(); return render(true); }
+    const same = () => !!attempt && view.name === 'take' && C.currentQuestion(attempt).id === q.id;
+    V.speak(sayChunks(q.text), voiceOpts({
+      onEnd: () => { if (same()) render(true); },
+      onBlocked: () => { toast('The voice did not start. Check the volume and the silent switch, then tap Read aloud again.'); if (same()) render(true); },
+      onError: () => { toast('The voice could not be played on this device.'); if (same()) render(true); }
+    }));
+    render(true);
+  }
+
+  // Keys on a voice run (Windows): Enter starts, finishes the answer, or plays a blocked voice; R repeats; S (the old stopwatch key) does nothing here.
+  function voiceKey(e, k, q, kind) {
+    if (kind === 'mc' || attempt.checked[q.id]) return false;
+    if (k === 'enter') {
+      e.preventDefault();
+      if (vz.state === 'ready') vzStart(q);
+      else if (vz.state === 'answer' || vz.state === 'fanswer') vzFinishAnswer(q);
+      else if (vz.state === 'blocked') vzHear(q);
+      return true;
+    }
+    if (k === 'r') { if (vz.state === 'answer' || vz.state === 'fanswer') vzRepeat(q); return true; }
+    if (k === 's') return true;
+    return false;
+  }
+
+  function voiceReached(a) { return a.questions.filter((x) => C.voiceCardReached(a, x)).length; }
+  function voiceFinishBody(c) {
+    const n = voiceReached(attempt);
+    return h('div', null,
+      h('p', null, n ? 'You practiced ' + n + ' of ' + c.total + ' cards. The cards you did not reach are left out of this run; they do not count as missed.' : 'No card was practiced yet, so nothing will be saved.'),
+      c.flagged ? h('p', { class: 'note' }, c.flagged + ' card(s) are flagged for review.') : null,
+      h('p', null, 'Finish and see your results?'));
+  }
+  function voiceSummaryLine(a) {
+    const d = C.voiceData(a);
+    const ids = Object.keys(d.spokeMs);
+    if (!ids.length) return null;
+    const avg = ids.reduce((t, id) => t + d.spokeMs[id], 0) / ids.length;
+    const over = a.questions.filter((q) => d.spokeMs[q.id] != null && d.spokeMs[q.id] / 1000 > swTarget(q)[1]).length;
+    const under = a.questions.filter((q) => d.spokeMs[q.id] != null && d.spokeMs[q.id] / 1000 < swTarget(q)[0]).length;
+    return h('div', { class: 'card', id: 'voiceSummary' }, h('strong', null, 'Voice practice'),
+      h('div', { class: 'small' }, ids.length + (ids.length === 1 ? ' answer' : ' answers') + ' timed. Average ' + C.formatDuration(avg) + '. ' + over + ' longer than the aim, ' + under + ' shorter.'));
+  }
+  function voiceInfo(a, q) {
+    const d = C.voiceData(a);
+    if (!d) return null;
+    const bits = [];
+    if (d.spokeMs[q.id] != null) { const t = swTarget(q); bits.push('Spoke ' + C.formatDuration(d.spokeMs[q.id]) + ' (aim ' + t[0] + ' to ' + t[1] + ' seconds)'); }
+    if (d.followUp[q.id]) bits.push('Follow-up asked: ' + d.followUp[q.id]);
+    return bits.length ? h('div', { class: 'small muted voiceinfo', style: 'margin:6px 0' }, bits.join('. ') + '.') : null;
+  }
+
+  // ----- the voice settings (shared by both setup dialogs) -----
+  function voiceBox() {
+    const cfg = voiceCfg();
+    const sel = h('select', { id: 'voiceSel', 'aria-label': 'Voice' });
+    const rate = h('input', { type: 'range', id: 'voiceRate', min: '0.7', max: '1.3', step: '0.05', 'aria-label': 'Speed' });
+    rate.value = String(cfg.rate);
+    const rateText = h('span', { id: 'voiceRateText', class: 'small' }, String(cfg.rate) + 'x');
+    const out = h('div', { class: 'small muted', id: 'voiceTestInfo' });
+    const fill = () => {
+      const all = V.voices();
+      const choices = C.voiceChoices(all);
+      sel.replaceChildren();
+      if (!choices.length) sel.appendChild(h('option', { value: '' }, 'Device voice (no English voice listed yet)'));
+      choices.forEach((v) => sel.appendChild(h('option', { value: v.id }, v.label + (v.quality >= 2 ? ' - better quality' : ''))));
+      const d = C.voiceDefault(all, voiceCfg().voiceId);
+      sel.value = d ? d.id : '';
+    };
+    fill();
+    let un = () => {};
+    un = V.onVoices(() => { if (!sel.isConnected) { un(); return; } fill(); });
+    sel.addEventListener('change', () => setSettings({ voiceId: sel.value }));
+    const setRate = () => { const r = Number(rate.value); rateText.textContent = (Math.round(r * 100) / 100) + 'x'; setSettings({ voiceRate: r }); };
+    rate.addEventListener('input', setRate);
+    rate.addEventListener('change', setRate);
+    const test = h('button', { id: 'voiceTestBtn', onclick: () => {
+      out.textContent = '';
+      V.speak(sayChunks('This is how the questions will sound.'), voiceOpts({
+        onBlocked: () => { out.textContent = 'The voice did not start. Check the volume and the silent switch.'; },
+        onError: () => { out.textContent = 'The voice could not be played on this device.'; }
+      }));
+    } }, 'Test voice');
+    return h('div', { class: 'voicebox', id: 'voiceBox' },
+      h('div', { class: 'row' }, h('label', null, 'Voice ', sel)),
+      h('div', { class: 'row' }, h('label', null, 'Speed ', rate, ' '), rateText, test),
+      out,
+      h('p', { class: 'small muted' }, 'A better voice sounds more natural. On an iPhone you can download one in Settings > Accessibility (the phone guide shows where). The microphone, when used, only hears whether you are still talking. Nothing is recorded.'));
+  }
+
+  function voiceUnavailable(title) {
+    return modal(title, h('p', null, 'This device has no voice to read the questions aloud, so this is not available here.'), [{ label: 'Close', value: null, kind: 'primary' }]);
+  }
+
+  function openVoice(p) {
+    if (!V.supported()) { voiceUnavailable('Voice practice'); return; }
+    const st = voiceCfg();
+    const formatSel = h('select', { 'aria-label': 'Format', id: 'voiceFormat' }, C.MOCK_FORMATS.map((f) => h('option', { value: f.id }, f.name)));
+    formatSel.value = st.format;
+    const countSel = h('select', { 'aria-label': 'Number of cards', id: 'voiceCount' }, C.VOICE_COUNTS.map((n) => h('option', { value: String(n) }, String(n))));
+    countSel.value = String(st.count);
+    const areaSel = h('select', { 'aria-label': 'Area', id: 'voiceArea' }, h('option', { value: 'all' }, 'All areas'), p.areas.map((d) => h('option', { value: d.id }, d.name)));
+    const focus = h('input', { type: 'checkbox', id: 'voiceFocus', checked: st.focus });
+    const gapQ = h('input', { type: 'checkbox', id: 'voiceGapQ', checked: st.gapQ });
+    const salary = h('input', { type: 'checkbox', id: 'voiceSalary', checked: st.salary });
+    const gapSel = h('select', { 'aria-label': 'Thinking time', id: 'voiceGap' }, C.VOICE_GAPS.map((n) => h('option', { value: String(n) }, n ? n + ' seconds' : 'None')));
+    gapSel.value = String(st.gap);
+    const auto = h('input', { type: 'checkbox', id: 'voiceAuto', checked: st.auto });
+    const follow = h('input', { type: 'checkbox', id: 'voiceFollow', checked: st.follow });
+    const hide = h('input', { type: 'checkbox', id: 'voiceHide', checked: st.hide });
+    const info = h('p', { class: 'small muted', id: 'voiceInfo' });
+    const cfg = () => ({ count: Number(countSel.value), format: formatSel.value, kinds: ['recall', 'walkthrough'], area: areaSel.value, focusWeak: focus.checked, includeGap: gapQ.checked, includeSalary: salary.checked });
+    const refresh = () => {
+      const f = formatSel.value;
+      const screenOk = f === 'full' || f === 'phone' || f === 'random';
+      gapQ.disabled = !screenOk; salary.disabled = !screenOk;
+      const plan = C.planMock(db, p.id, cfg());
+      info.textContent = !plan.total ? 'No cards match these choices.' : plan.total + ' cards' + (f === 'random' ? ' in random order' : ', in interview order') + '.';
+    };
+    formatSel.addEventListener('change', () => { salary.checked = formatSel.value === 'phone'; refresh(); });
+    [countSel, areaSel, focus, gapQ, salary].forEach((x) => x.addEventListener('change', refresh));
+    refresh();
+    const body = h('div', { class: 'vzdialog' },
+      h('p', { class: 'small muted', style: 'margin-top:0' }, 'Press Start on a card and a voice reads the question. After a short thinking time, answer out loud. Then reveal the answer and rate yourself honestly.'),
+      h('div', { class: 'row' }, h('label', null, 'Format ', formatSel)),
+      h('div', { class: 'row' }, h('label', null, 'Cards ', countSel), h('label', null, 'Technical area ', areaSel)),
+      h('div', null, h('label', null, focus, ' Focus on cards I have been missing (up to half of each stage)')),
+      h('div', null, h('label', null, gapQ, ' Include questions about my gap and why I left')),
+      h('div', null, h('label', null, salary, ' Include salary questions')),
+      h('div', { class: 'row' }, h('label', null, 'Thinking time before my answer ', gapSel)),
+      h('div', null, h('label', null, auto, ' End my answer by itself after 7 seconds of quiet (uses the microphone)')),
+      h('div', null, h('label', null, follow, ' Ask me one follow-up question after my answer')),
+      h('div', null, h('label', null, hide, ' Hide the question text while I answer')),
+      voiceBox(),
+      info);
+    modal('Voice practice', body, [{ label: 'Cancel', value: null }, { label: 'Start voice practice', value: 'go', kind: 'primary', onTap: () => V.prime() }]).then((v) => {
+      if (v !== 'go') return;
+      const c = cfg();
+      setSettings({ voiceCount: c.count, voiceFormat: c.format, voiceFocus: c.focusWeak, voiceGapQ: c.includeGap, voiceSalary: c.includeSalary, voiceGap: Number(gapSel.value), voiceAuto: auto.checked, voiceFollow: follow.checked, voiceHide: hide.checked });
+      const set = C.buildVoiceSet(db, p.id, c);
+      if (!set) return toast('No cards match these choices.');
+      startVoice(p, set, voiceCfg());
+    });
+  }
+
+  // ----- Listen: the voice reads the question, waits, then reads the key points (or the answer). Stores nothing, needs no microphone. -----
+  function lsClearTimer() { if (ls && ls.timer) { clearInterval(ls.timer); ls.timer = null; } }
+  function lsStopAll() { if (ls) { lsClearTimer(); ls = null; } }
+  const lsCard = () => ls.set.questions[ls.i];
+  const lsHere = (tok) => !!ls && view.name === 'listen' && ls.tok === tok;
+  function lsPrepared(q) {
+    if (!q.answerRef) return '';
+    const entry = C.answersList(db).find((x) => x.id === q.answerRef);
+    return entry && entry.text ? C.fillParts(entry.text, db.interview).map((x) => x.text).join('') : '';
+  }
+  function lsSpeak(text, tok, onEnd, what) {
+    V.speak(sayChunks(text), voiceOpts({
+      onEnd: () => { if (lsHere(tok)) onEnd(); },
+      onBlocked: () => { if (lsHere(tok)) { ls.state = 'blocked'; ls.blocked = what; render(true); } },
+      onError: (code) => { if (!lsHere(tok)) return; if (code === 'unsupported') onEnd(); else { ls.state = 'blocked'; ls.blocked = what; render(true); } }
+    }));
+  }
+  function lsSayQuestion() {
+    const q = lsCard();
+    const tok = ++ls.tok;
+    ls.state = 'q';
+    V.wakeOn();
+    lsSpeak(q.text, tok, () => lsWait(ls.pause * 1000), 'question');
+    render(true);
+  }
+  function lsWait(ms) {
+    const tok = ++ls.tok;
+    ls.state = 'pause';
+    ls.endsAt = Date.now() + ms;
+    lsClearTimer();
+    ls.timer = setInterval(() => {
+      if (!lsHere(tok)) return;
+      const left = ls.endsAt - Date.now();
+      if (left <= 0) { lsClearTimer(); lsSayAnswer(); return; }
+      const el = $('lsLeft'); if (el) el.textContent = String(Math.ceil(left / 1000));
+    }, 250);
+    render(true);
+  }
+  function lsSayAnswer() {
+    const q = lsCard();
+    const tok = ++ls.tok;
+    lsClearTimer();
+    ls.state = 'a';
+    ls.said = C.listenAnswerText(q, ls.read, lsPrepared(q));
+    lsSpeak(ls.said, tok, () => { ls.state = 'end'; render(true); }, 'answer');
+    render(true);
+  }
+  function lsPauseToggle() {
+    if (!ls) return;
+    if (ls.state === 'paused') {
+      const was = ls.paused; ls.paused = null;
+      if (was.state === 'q') return lsSayQuestion();
+      if (was.state === 'pause') return lsWait(Math.max(1000, was.left));
+      return lsSayAnswer();
+    }
+    if (ls.state !== 'q' && ls.state !== 'pause' && ls.state !== 'a') return;
+    const left = ls.state === 'pause' ? ls.endsAt - Date.now() : 0;
+    ls.tok += 1;
+    V.cancel();
+    lsClearTimer();
+    ls.paused = { state: ls.state, left };
+    ls.state = 'paused';
+    render(true);
+  }
+  function lsMove(d) {
+    if (!ls) return;
+    const n = ls.i + d;
+    if (n < 0 || n >= ls.set.questions.length) return;
+    ls.tok += 1;
+    V.cancel();
+    lsClearTimer();
+    ls.i = n;
+    ls.state = 'ready';
+    ls.paused = null;
+    ls.said = '';
+    render();
+  }
+  function lsHear() {
+    if (!ls || ls.state !== 'blocked') return;
+    if (ls.blocked === 'answer') lsSayAnswer(); else lsSayQuestion();
+  }
+  function lsStop() {
+    const t = ls ? ls.trackId : null;
+    go(t && db.tracks[t] ? { name: 'track', trackId: t } : { name: 'home' });
+  }
+
+  VIEWS.listen = function renderListen() {
+    if (!ls) return h('p', null, 'Nothing is playing. Choose Listen on a track page.');
+    const p = db.tracks[ls.trackId];
+    $('crumb').textContent = '/ ' + (p ? p.name : '') + ' / Listen';
+    const q = lsCard();
+    const n = ls.set.questions.length;
+    const root = h('div');
+    root.appendChild(h('div', { class: 'row between' }, h('h1', null, 'Listen'), h('button', { id: 'lsStopBtn', onclick: lsStop }, 'Stop listening')));
+    const card = h('div', { class: 'card', id: 'listenCard' });
+    card.appendChild(h('div', { class: 'row small muted' }, h('span', null, 'Card ' + (ls.i + 1) + ' of ' + n), kindPill(C.kindOf(q)), h('span', null, p ? areaName(p, q.area) : '')));
+    card.appendChild(h('div', { class: 'qtext', id: 'qtext' }, q.text));
+    const status = (...kids) => h('div', { class: 'vzstatus', id: 'lsStatus', 'aria-live': 'polite' }, ...kids);
+    const btn = (id, label, onclick, primary, disabled) => h('button', { id, class: primary ? 'primary' : '', disabled: !!disabled, onclick }, label);
+    const main = h('div', { class: 'row vzbtns' });
+    switch (ls.state) {
+      case 'q': card.appendChild(status('Listening to the question...')); main.appendChild(btn('lsPauseBtn', 'Pause', lsPauseToggle)); break;
+      case 'pause':
+        card.appendChild(status('Say the answer yourself now. The answer is read in ', h('b', { id: 'lsLeft' }, String(Math.max(0, Math.ceil((ls.endsAt - Date.now()) / 1000)))), ' seconds.'));
+        main.appendChild(btn('lsSkipBtn', 'Read it now', () => lsSayAnswer(), true)); main.appendChild(btn('lsPauseBtn', 'Pause', lsPauseToggle)); break;
+      case 'a': case 'end': case 'blocked':
+        card.appendChild(status(ls.state === 'a' ? 'Listening to the answer...' : ls.state === 'end' ? 'That is the end of this card.' : 'The voice did not start. Your device may need a tap, or the sound may be off (check the volume and the silent switch).'));
+        if (ls.said) card.appendChild(h('div', { class: 'explain', id: 'lsText' }, ls.said));
+        if (ls.state === 'a') main.appendChild(btn('lsPauseBtn', 'Pause', lsPauseToggle));
+        if (ls.state === 'blocked') main.appendChild(btn('lsHearBtn', 'Tap to hear it', lsHear, true));
+        if (ls.state === 'end') main.appendChild(btn('lsReplayBtn', 'Replay this card', () => lsSayQuestion()));
+        break;
+      case 'paused': card.appendChild(status('Paused.')); main.appendChild(btn('lsPauseBtn', 'Resume', lsPauseToggle, true)); break;
+      default: card.appendChild(status('Press Start. The question is read, there is a pause for you to answer, then the ' + (ls.read === 'answer' ? 'full answer' : ls.read === 'prepared' ? 'answer you prepared (or the key points)' : 'key points') + ' are read.')); main.appendChild(btn('lsStartBtn', 'Start' + kbd(' (Enter)'), () => lsSayQuestion(), true));
+    }
+    card.appendChild(main);
+    card.appendChild(h('div', { class: 'row vzbtns' }, btn('lsPrevBtn', 'Previous', () => lsMove(-1), false, ls.i === 0), btn('lsNextBtn', 'Next card', () => lsMove(1), ls.state === 'end' && ls.i < n - 1, ls.i >= n - 1)));
+    if (ls.state === 'end' && ls.i >= n - 1) card.appendChild(h('div', { class: 'note soft', id: 'lsLast' }, 'That was the last card. Choose Stop listening when you are done.'));
+    root.appendChild(card);
+    return root;
+  };
+  document.addEventListener('keydown', (e) => {
+    if (view.name !== 'listen' || !ls || document.querySelector('.modal-back')) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'enter') { e.preventDefault(); if (ls.state === 'ready') lsSayQuestion(); else if (ls.state === 'blocked') lsHear(); else if (ls.state === 'end') lsSayQuestion(); else if (ls.state === 'pause') lsSayAnswer(); }
+    else if (k === 'arrowright') lsMove(1);
+    else if (k === 'arrowleft') lsMove(-1);
+    else if (k === 'p' || k === ' ') { e.preventDefault(); lsPauseToggle(); }
+  });
+
+  function openListen(p) {
+    if (!V.supported()) { voiceUnavailable('Listen'); return; }
+    const st = voiceCfg();
+    const countSel = h('select', { 'aria-label': 'Number of cards', id: 'listenCount' }, C.VOICE_COUNTS.map((n) => h('option', { value: String(n) }, String(n))));
+    countSel.value = String(st.listenCount);
+    const areaSel = h('select', { 'aria-label': 'Area', id: 'listenArea' }, h('option', { value: 'all' }, 'All areas'), p.areas.map((d) => h('option', { value: d.id }, d.name)));
+    const focus = h('input', { type: 'checkbox', id: 'listenFocus', checked: st.focus });
+    const pauseSel = h('select', { 'aria-label': 'Pause', id: 'listenPause' }, C.LISTEN_PAUSES.map((n) => h('option', { value: String(n) }, n + ' seconds')));
+    pauseSel.value = String(st.listenPause);
+    const readSel = h('select', { 'aria-label': 'What is read after the pause', id: 'listenRead' }, C.LISTEN_READS.map((r) => h('option', { value: r.id }, r.name)));
+    readSel.value = st.listenRead;
+    const info = h('p', { class: 'small muted', id: 'listenInfo' });
+    const cfg = () => ({ count: Number(countSel.value), format: 'random', area: areaSel.value, focusWeak: focus.checked });
+    const refresh = () => { const plan = C.planMock(db, p.id, Object.assign({ kinds: ['recall', 'walkthrough'] }, cfg())); info.textContent = plan.total ? plan.total + ' cards, in random order.' : 'No cards match these choices.'; };
+    [countSel, areaSel, focus].forEach((x) => x.addEventListener('change', refresh));
+    refresh();
+    const body = h('div', { class: 'vzdialog' },
+      h('p', { class: 'small muted', style: 'margin-top:0' }, 'For studying without looking at the screen. The voice reads a question, waits while you answer out loud, then reads the answer. Nothing is saved and no microphone is used.'),
+      h('div', { class: 'row' }, h('label', null, 'Cards ', countSel), h('label', null, 'Technical area ', areaSel)),
+      h('div', null, h('label', null, focus, ' Focus on cards I have been missing')),
+      h('div', { class: 'row' }, h('label', null, 'Pause for my answer ', pauseSel)),
+      h('div', { class: 'row' }, h('label', null, 'Then read ', readSel)),
+      voiceBox(),
+      info);
+    modal('Listen', body, [{ label: 'Cancel', value: null }, { label: 'Start listening', value: 'go', kind: 'primary' }]).then((v) => {
+      if (v !== 'go') return;
+      const c = cfg();
+      setSettings({ listenCount: c.count, listenPause: Number(pauseSel.value), listenRead: readSel.value, voiceFocus: c.focusWeak });
+      const set = C.buildVoiceSet(db, p.id, c);
+      if (!set) return toast('No cards match these choices.');
+      const cf = voiceCfg();
+      vzStopAll();
+      ls = { set, trackId: p.id, i: 0, state: 'ready', read: cf.listenRead, pause: cf.listenPause, tok: 0, timer: null, endsAt: 0, paused: null, blocked: '', said: '' };
+      go({ name: 'listen', trackId: p.id, fresh: true });
+    });
+  }
+
 
   // ---------- practice with a person (1.3.15) ----------
   // A friend runs a mock interview on this device: they ask the cards, run the clock, give hints, tick the points they heard, and rate and tag each answer.
@@ -1438,6 +2070,7 @@
         ' Partly counts as missed when the app picks cards for you to review.' +
         (a.shuffle && ((a.shuffle.questions) || (a.shuffle.options && a.questions.some((q) => C.kindOf(q) === 'mc'))) ? ' Order was shuffled (' + [a.shuffle.questions ? 'cards' : null, (a.shuffle.options && a.questions.some((q) => C.kindOf(q) === 'mc')) ? 'multiple-choice answers' : null].filter(Boolean).join(' and ') + ').' : ''))));
 
+    if (C.isVoiceAttempt(a)) { const vl = voiceSummaryLine(a); if (vl) root.appendChild(vl); }
     if (a.rotationOut && a.rotationOut.length) {
       root.appendChild(h('div', { class: 'card', id: 'rotationOut' }, h('strong', null, a.rotationOut.length === 1 ? 'One card left your rotation' : a.rotationOut.length + ' cards left your rotation'),
         h('div', { class: 'small muted' }, 'You got ' + (a.rotationOut.length === 1 ? 'it' : 'them') + ' enough times in a row. Open a card below and tap Keep in rotation to put it back.'),
@@ -1486,6 +2119,7 @@
           C.isKept(db, a, q) ? h('span', { class: 'pill good' }, 'in rotation') : null,
           h('span', { class: 'muted small' }, areaName(p, q.area) + (q.topic && q.topic !== areaName(p, q.area) ? ' / ' + q.topic : ''))),
         h('div', { class: 'qtext' }, q.text),
+        C.isVoiceAttempt(a) ? voiceInfo(a, q) : null,
         peer ? h('div', { class: 'row small peerinfo', style: 'margin:6px 0' }, peerFeedbackPills(a, q, true)) : null,
         h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'keepResultBtn', 'data-i': String(it.index), onclick: () => { const r = C.toggleKept(db, a, q, Date.now()); if (r === null) toast('This card is not in your library any more (or was edited), so it cannot be kept.'); else { save(); render(true); } } }, C.isKept(db, a, q) ? 'Remove from rotation' : 'Keep in rotation')));
       if (it.kind === 'mc') {
@@ -2473,6 +3107,7 @@
     const q = C.currentQuestion(attempt);
     const kind = C.kindOf(q);
     if (C.isPeerAttempt(attempt) && peerKey(e, k, q)) return;
+    if (C.isVoiceAttempt(attempt) && voiceKey(e, k, q, kind)) return;
     if (k === 'arrowright') { move(1); e.preventDefault(); }
     else if (k === 'arrowleft') { move(-1); e.preventDefault(); }
     else if (k === 'f') { C.toggleFlag(attempt, q); persist(); render(true); }
@@ -2503,7 +3138,7 @@
   function flushAll() { if (attempt && attempt.status === 'in-progress') { C.tick(attempt, Date.now()); C.saveAttempt(db, attempt); } if (study) study.flush(); saveNow(); }
   window.addEventListener('beforeunload', flushAll);
   window.addEventListener('pagehide', flushAll);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (study) study.hidden(); flushAll(); } else if (study) study.tick(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { vzStopAll(); if (isVoiceRun() && view.name === 'take') render(true); if (study) study.hidden(); flushAll(); } else if (study) study.tick(); });
 
   $('homeBtn').addEventListener('click', async () => {
     if (view.name === 'take' && attempt && attempt.status === 'in-progress') {
@@ -2566,5 +3201,5 @@
   render();
 
   // test hook
-  window.__app = { applySync, get study() { return study; },  get db() { return db; }, get attempt() { return attempt; }, get view() { return view; }, get readOnly() { return readOnly; }, go, start, finish, resume, reveal, rate, handleText, importTexts, importFiles, openImport, openTopicStudy, openQuickStudy, openMock, openPromptPack, practiceArea, goBack, applyTextSize, getSettings, save, saveNow, load };
+  window.__app = { openVoice, openListen, vzStopAll, get vz() { return vz; }, get ls() { return ls; }, V, applySync, get study() { return study; },  get db() { return db; }, get attempt() { return attempt; }, get view() { return view; }, get readOnly() { return readOnly; }, go, start, finish, resume, reveal, rate, handleText, importTexts, importFiles, openImport, openTopicStudy, openQuickStudy, openMock, openPromptPack, practiceArea, goBack, applyTextSize, getSettings, save, saveNow, load };
 })();
