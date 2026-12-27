@@ -14,10 +14,10 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.3.16';
+  const APP_VERSION = '1.4.0';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
-  const SEED_LEVEL = 17; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
+  const SEED_LEVEL = 19; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
   // Cards added to a starter set after the first release. Existing libraries get each one once, when their seedLevel is below `since`.
   const SEED_ADDED_CARDS = [
     { since: 2, trackId: 'general', setId: 'general-interview', id: 'gen-why-hire' },
@@ -42,6 +42,11 @@
   // by the starter's current wording, once, in a library whose seedLevel is below `since`. Nothing else on the card is touched (not its story themes, picks, ratings or history).
   const SEED_CARD_REWORDS = [
     { since: 13, trackId: 'general', setId: 'general-interview', id: 'beh-teamwork', note: 'Reworded the "Teamwork" card: it now asks about a time you worked with your own team (the new "Working with another team" card covers the other side).' }
+  ];
+  // Follow-up questions on starter cards whose wording was corrected after the first release (1.3.17: "A on-premises site" became "An on-premises site"). The follow-up is replaced, once, in a library
+  // whose seedLevel is below `since`, and only while the card still has the old wording, so a follow-up the person edited is left alone. The key points of the follow-up are not touched.
+  const SEED_FOLLOWUP_FIXES = [
+    { since: 18, trackId: 'azure-essentials', setId: 'az-networking', id: 'az-net-connect', from: 'A on-premises site reaches the hub but not a spoke. What do you check?', to: 'An on-premises site reaches the hub but not a spoke. What do you check?' }
   ];
   // Whole tracks added to the starter content after the first release (1.3.6: Network Engineer; 1.3.11: System Administrator Interview Essentials; 1.3.12: Microsoft Azure Interview Essentials; 1.3.13: AWS Interview Essentials; 1.3.14: Network Interview Essentials). Each is added once, only to a library whose seedLevel is below `since`
   // and that has no track with that id, together with every starter set of that track. A track you delete later does not come back.
@@ -179,6 +184,10 @@
   // `start` (step 1; empty means the first sentence of the answer) and `hint` (step 2, a short summary; empty means the card's key points).
   const START_MAX = 140;
   const HINT_MAX = 280;
+  // 1.4.0: an optional `nudge` on a say-it card (recall or walkthrough): one short written pointer, shown as step 1 of the Hint. It points at where
+  // to start thinking and never states a key point or the answer. The starter cards all have one; a card you add yourself does not need one.
+  const NUDGE_MAX = 140;
+  function validNudge(v) { return typeof v === 'string' && v.trim().length > 0 && v.length <= NUDGE_MAX && !/[\r\n]/.test(v); }
   const HINT_PHASES = ['opening', 'screen', 'behavioral', 'closing'];
   function cleanHintLine(v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; }
 
@@ -288,6 +297,7 @@
       validateFollowUps(q, label, errors);
 
       if (kind === 'mc') {
+        if (q.nudge !== undefined) warnings.push(label + ': multiple-choice cards do not use "nudge"; it is ignored.');
         if (q.fixedOrder !== undefined && typeof q.fixedOrder !== 'boolean') pushErr(errors, label + ': "fixedOrder" must be true or false.');
         if (q.explanation !== undefined && typeof q.explanation !== 'string') pushErr(errors, label + ': "explanation" must be text.');
         else if (!nonEmpty(q.explanation)) warnings.push(label + ': has no explanation.');
@@ -324,6 +334,7 @@
       } else {
         if (q.options !== undefined || q.correct !== undefined) warnings.push(label + ': ' + kind + ' cards do not use "options" or "correct"; they are ignored.');
         if (!nonEmpty(q.answer)) pushErr(errors, label + ': "answer" is required for ' + kind + ' cards (the model answer, or what a strong answer covers).');
+        if (q.nudge !== undefined && !validNudge(q.nudge)) pushErr(errors, label + ': "nudge" must be one line of text, at most ' + NUDGE_MAX + ' characters (a short pointer for the Hint that does not give the answer away).');
         if (kind === 'recall') {
           if (q.keyPoints === undefined) warnings.push(label + ': has no "keyPoints", so there is no checklist to tick.');
           else if (!Array.isArray(q.keyPoints) || q.keyPoints.length === 0 || q.keyPoints.length > 12 || q.keyPoints.some((k) => !nonEmpty(k))) pushErr(errors, label + ': "keyPoints" must be a list of 1 to 12 non-empty texts.');
@@ -1059,6 +1070,12 @@
       const card = set && Array.isArray(set.questions) ? set.questions.find((q) => q.id === c.id) : null;
       if (card && !card.answerRef) card.answerRef = c.answerRef;
     });
+    SEED_FOLLOWUP_FIXES.filter((c) => level < c.since).forEach((c) => {
+      const set = db.sets[setKey(c.trackId, c.setId)];
+      const card = set && Array.isArray(set.questions) ? set.questions.find((q) => q.id === c.id) : null;
+      const fu = card && Array.isArray(card.followUps) ? card.followUps.find((f) => isObj(f) && f.text === c.from) : null;
+      if (fu) fu.text = c.to;
+    });
     SEED_ADDED_TRACKS.filter((x) => level < x.since).forEach((x) => {
       const tr = ((seed && seed.tracks) || []).find((t) => t.id === x.trackId);
       if (!tr || db.tracks[tr.id]) return; // not in the seed, or the library already has a track with this id: leave it alone
@@ -1069,6 +1086,19 @@
       });
       notes.push('Added the "' + tr.name + '" track with ' + added + ' study sets (see Home page).');
     });
+    // Level 19 (1.4.0): the written nudge for the say-it cards (the first line of the Hint). Added silently, with no note, and only where the library
+    // still has the starter card (same question text) and the card has no nudge yet, so a card you reworded or deleted, or a nudge you already have, is left alone.
+    if (level < 19) {
+      ((seed && seed.sets) || []).forEach((st) => {
+        const set = db.sets[setKey(st.trackId, st.id)];
+        if (!set || !Array.isArray(set.questions)) return;
+        (st.questions || []).forEach((fresh) => {
+          if (!fresh || typeof fresh.nudge !== 'string' || !fresh.nudge) return;
+          const card = set.questions.find((q) => isObj(q) && q.id === fresh.id);
+          if (card && card.nudge === undefined && card.text === fresh.text) card.nudge = fresh.nudge;
+        });
+      });
+    }
     applyPersonalSeed(db, mine, now, { cuesOnly: level >= 2, level }).forEach((n) => notes.push(n));
     db.seedLevel = SEED_LEVEL;
     return { changed: true, notes };
@@ -1493,12 +1523,18 @@
     return list;
   }
 
-  // ---------- the two-step Hint for cards without a story (opening, screening and closing cards) ----------
-  // Null for any other card (story cards keep their own Hint). Otherwise: step1 (a start line), step2 (a short summary or, when none is
-  // written, the card's key points as a list), and the state: 'written' (your answer is there), 'empty' (the card points to an answer you have
-  // not written) or 'none' (the card has no answer to write). Display only: nothing here changes the library.
+  // ---------- the two-step Hint for cards without a story ----------
+  // Null for a multiple-choice card and for a story card (story cards keep their own Hint). Every other say-it card has the two-step Hint:
+  // the General opening, screening and closing cards (step 1 comes from your written answer), and every other recall or walkthrough card
+  // (step 1 is the card's written nudge; step 2 lists its key points, or its steps in order). hintFor returns step1 (a start line), step2 (a short
+  // summary or, when none is written, the card's key points as a list), `walk` (true for a walkthrough card: the points are ordered steps) and the
+  // state: 'written' (your answer is there), 'empty' (the card points to an answer you have not written) or 'none' (the card has no answer to write).
+  // Display only: nothing here changes the library.
   function hintCardKind(q) {
-    return !!q && kindOf(q) === 'recall' && HINT_PHASES.indexOf(q.phase) >= 0 && !(Array.isArray(q.themes) && q.themes.length);
+    if (!q || kindOf(q) === 'mc') return false;
+    if (Array.isArray(q.themes) && q.themes.length) return false;
+    if (kindOf(q) === 'recall' && HINT_PHASES.indexOf(q.phase) >= 0) return true;
+    return checklistOf(q).length > 0;
   }
   function hintFor(db, q) {
     if (!hintCardKind(q)) return null;
@@ -1516,8 +1552,11 @@
       else { step1 = firstLine(fill(entry.text), START_MAX - 2); step1From = 'sentence'; }
       if (entry.hint) step2 = fill(entry.hint);
     }
-    if (!step1) { step1 = points[0] || ''; step1From = 'keypoint'; }
-    return { state, answerRef: q.answerRef || '', title: entry ? entry.title : '', step1, step1From, step2, points };
+    if (!step1) {
+      const nudge = cleanHintLine(q.nudge, NUDGE_MAX);
+      if (nudge) { step1 = nudge; step1From = 'nudge'; } else { step1 = points[0] || ''; step1From = 'keypoint'; }
+    }
+    return { state, answerRef: q.answerRef || '', title: entry ? entry.title : '', step1, step1From, step2, points, walk: kindOf(q) === 'walkthrough' };
   }
 
   // ---------- "This interview": details you type once, and the written answers fill in ----------
@@ -1847,6 +1886,23 @@
       .map((r) => ({ key: r.key, question: r.question, origin: r.origin, misses: r.outcomes.filter(Boolean).length, seen: r.outcomes.length, lastMissedAt: r.lastMissedAt, area: r.question.area, topic: r.question.topic || '' }))
       .filter((r) => r.misses >= o.minMisses && !!track)
       .sort((a, b) => b.misses - a.misses || b.lastMissedAt - a.lastMissedAt);
+  }
+
+  // 1.4.0: a practice set made from the copies of cards kept in past runs ("Cards I keep missing", "Practice the cards I missed or got partly") holds each card as it was when that run
+  // started, which may be from before the written nudges. This returns the set with each such card given the library's nudge, when the library still has
+  // the card (same set, same id) with the same question text. It never changes the set it is given or the stored run, and returns the same set when nothing is added.
+  function withNudges(db, trackId, set) {
+    if (!db || !set || !Array.isArray(set.questions)) return set;
+    let changed = false;
+    const questions = set.questions.map((q) => {
+      if (!isObj(q) || q.nudge !== undefined || kindOf(q) === 'mc') return q;
+      const o = isObj(q.origin) ? q.origin : { trackId, setId: set.id, qid: q.id };
+      const card = findQuestion(db, o.trackId, o.setId, o.qid);
+      if (!card || typeof card.nudge !== 'string' || !card.nudge || card.text !== q.text) return q;
+      changed = true;
+      return Object.assign({}, q, { nudge: card.nudge });
+    });
+    return changed ? Object.assign({}, set, { questions }) : set;
   }
 
   // A synthetic set holding copies of the given keepMissing entries (ids are renumbered; origin keeps history keys).
@@ -2898,17 +2954,43 @@
   const LISTEN_PAUSES = [5, 10, 20, 30];
   const LISTEN_READS = [{ id: 'points', name: 'The key points (or the steps)' }, { id: 'answer', name: 'The full model answer' }, { id: 'prepared', name: 'My prepared answer when I have one' }];
   const SPEECH_CHUNK = 220; // longest piece handed to the voice at one time (characters)
-  // Interviewer follow-ups for cards that have none of their own. Used only on the shared (General) track, where most cards have no follow-up.
-  const VOICE_GENERIC_FOLLOWUPS = [
-    'Can you give me a specific example of that?',
-    'What was the result?',
-    'What would you do differently next time?',
-    'How did you measure whether it worked?',
-    'What was your role in that, specifically?',
-    'Why did you choose that approach?',
-    'What was the hardest part?',
-    'How did the people involved react?'
-  ];
+  // Spoken follow-ups for the General interview track (Voice practice only). Most General cards have no follow-up written on the card, so each one has 2 or 3 interviewer questions here,
+  // written for that card (a general question such as "What was the result?" does not fit most of them). The key is the card's starter id; a Voice round copies cards under new ids (m1, m2, ...)
+  // and keeps the starter id in `origin.qid`. A card with its own written follow-up (beh-mistake, beh-conflict, gap-what, sal-expect) uses that one. Technical tracks never use any follow-up in Voice practice.
+  const VOICE_FOLLOWUPS = {
+    'gen-tell-me': ['Which part of your background is most relevant to this role?', 'What did you enjoy most about your most recent work?', 'What are you looking for in your next role?'],
+    'gen-why-role': ['What do you already know about our company?', 'What would you want to accomplish in your first 90 days?'],
+    'beh-learn': ['How did you decide what to learn first?', 'How did you know you had learned it well enough?', 'Where have you used it since?'],
+    'beh-improve': ['How did you decide what to improve?', 'How much time or effort did it save?', 'How did you get other people to use it?'],
+    'beh-deadline': ['What did you decide not to do, and why?', 'Did you tell anyone the deadline was at risk, and when?', 'What would you change to avoid the rush next time?'],
+    'beh-ownership': ['Why did you step in when it was not your job?', 'How did the person who owned it react?', 'Would you do it the same way again?'],
+    'beh-ambiguity': ['Who did you ask for more detail?', 'What assumptions did you make, and did you check them?', 'How did you know in the end that you had understood it correctly?'],
+    'beh-customer': ['How did you keep them informed while you worked on it?', 'How did you know they were satisfied afterwards?', 'What did you do to stop it happening again?'],
+    'beh-teamwork': ['What was your part, compared with the rest of the team?', 'What happened when someone on the team disagreed?', 'What did you learn from working with that team?'],
+    'beh-cross-team': ['How did you build trust with the other team?', 'What made it hard to work across two teams?', 'How did you keep both sides informed?'],
+    'beh-leadership': ['How did you get other people to go along with it?', 'What did you do when someone did not agree?', 'What would you do differently as a leader?'],
+    'gen-strengths': ['Which of those matters most for this role?', 'What are you doing to improve your weakness?', 'Can you give an example of your strength in action?'],
+    'gen-why-hire': ['What is the biggest gap between you and this job, and how would you close it?', 'What would you do in your first few weeks?', 'What do you bring that other candidates may not?'],
+    'gen-dont-know': ['Has that ever happened to you? What did you do?', 'What if the interviewer pushes you to answer anyway?', 'When do you say you do not know, and when do you try to work it out?'],
+    'gen-vague-question': ['What if the interviewer cannot give you more detail?', 'Has that ever happened to you at work? What did you do?', 'Which question would you ask first?'],
+    'gen-part-answer': ['How do you tell them which part you are sure of?', 'What if they ask you to guess the rest?', 'How would you find the rest of the answer after the interview?'],
+    'gen-unused-tool': ['What is the closest tool you have used, and how is it similar?', 'How would you learn it quickly if you got the job?', 'How do you answer without sounding unprepared?'],
+    'gen-troubleshoot': ['What do you check first, and why?', 'What do you do if that fix does not work?', 'When do you decide to escalate?'],
+    'gen-why-cloud': ['What have you done so far to prepare for cloud work?', 'Which part of cloud interests you most?', 'What would you want to learn in your first month?'],
+    'gen-five-years': ['What would you need from us to get there?', 'What if this role does not lead there?', 'Which skills do you plan to build in the next two years?'],
+    'gen-pressure': ['What is the first thing you do when several things go wrong at once?', 'How do you help the people around you when things get tense?', 'What do you do afterwards to reset?'],
+    'gen-questions': ['Is there anything you would like to add before we finish?', 'Is there anything about this role that concerns you?'],
+    'gap-why-left': ['What did you learn from that job?', 'What are you looking for in your next job?', 'What would your last manager say about your work?'],
+    'gap-no-job': ['How did you decide it was the right time to leave?', 'Looking back, would you do it the same way?', 'What would you do differently now?'],
+    'gap-skills': ['Which of those skills matters most for this role?', 'What did you learn most recently?', 'How do you decide what to study?'],
+    'gap-ready': ['What does your day look like now compared with a full-time job?', 'How would you handle a long shift or an unusual schedule?'],
+    'gap-stay': ['What would make you want to stay?', 'What would make you leave?', 'Where do you see this job leading?'],
+    'gap-clearance': ['What level is it, and when was it last active?', 'Would you need us to sponsor it before you start?'],
+    'sal-current': ['Is that base pay only, or total pay?', 'What would you want to earn in this role?'],
+    'sal-low': ['What if they will not move at all?', 'What else besides base pay matters to you?', 'Would you take the job at that number?'],
+    'sal-when': ['What if they ask about pay on the first call?', 'What do you say if they ask for a number before you know the job?'],
+    'sal-other-offer': ['What if they ask you to name the other company?', 'What if they ask you to decide on the spot?', 'Would you really take the other offer?']
+  };
   const isVoiceAttempt = (a) => isObj(a) && isObj(a.voice);
 
   // The device settings, cleaned: any bad or missing value falls back to its default.
@@ -2976,22 +3058,41 @@
     return out;
   }
 
-  // The voices a person can choose: English ones, best first (Premium, Enhanced, then the rest). `list` holds plain objects
-  // { name, lang, voiceURI, localService, default } as the browser reports them.
+  // The voices a person can choose: English ones, without the novelty and robotic voices, in this order: (1) voices the device tags Premium, Enhanced, neural or natural, (2) the plain voices
+  // that sound most like a person (Samantha first), (3) every other English voice, (4) the old Eloquence voices last. `list` holds plain objects
+  // { name, lang, voiceURI, localService, default } as the browser reports them. An iPhone often does not offer its downloaded Enhanced or Premium voices to a web app, so on a phone the list
+  // usually starts with Samantha. Names are matched on the part before the first " (" ("Eddy (English (United States))" is "eddy"), so a tag such as "(Enhanced)" does not matter.
+  const VOICE_HIDDEN_NAMES = ['albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos', 'good news', 'jester', 'organ', 'superstar', 'trinoids', 'whisper', 'wobble', 'zarvox', 'fred', 'junior', 'kathy', 'ralph'];
+  const VOICE_PREFERRED_NAMES = ['samantha', 'daniel', 'karen', 'moira', 'tessa', 'rishi'];
+  const VOICE_LAST_NAMES = ['eddy', 'flo', 'grandma', 'grandpa', 'reed', 'rocko', 'sandy', 'shelley'];
   function voiceQuality(v) {
     const n = String(v && v.name || '');
     if (/premium/i.test(n)) return 3;
     if (/enhanced|neural|natural/i.test(n)) return 2;
     return v && v.localService ? 1 : 0;
   }
-  function voiceChoices(list) {
+  const voiceBaseName = (v) => String(v && v.name || '').replace(/\s*\(.*$/, '').trim().toLowerCase();
+  function voiceRank(v) {
+    if (voiceQuality(v) >= 2) return 0;
+    const p = VOICE_PREFERRED_NAMES.indexOf(voiceBaseName(v));
+    if (p >= 0) return 1 + p;
+    return VOICE_LAST_NAMES.indexOf(voiceBaseName(v)) >= 0 ? 20 : 10;
+  }
+  // The English voices of a list, each once.
+  function voiceEnglish(list) {
     const en = (Array.isArray(list) ? list : []).filter((v) => v && typeof v.name === 'string' && /^en([-_]|$)/i.test(String(v.lang || '')));
     const seen = {};
-    return en.filter((v) => { const k = v.voiceURI || v.name; if (seen[k]) return false; seen[k] = true; return true; })
-      .sort((a, b) => voiceQuality(b) - voiceQuality(a) || (/^en[-_]US/i.test(b.lang) ? 1 : 0) - (/^en[-_]US/i.test(a.lang) ? 1 : 0) || a.name.localeCompare(b.name))
+    return en.filter((v) => { const k = v.voiceURI || v.name; if (seen[k]) return false; seen[k] = true; return true; });
+  }
+  const voiceIsHidden = (v) => VOICE_HIDDEN_NAMES.indexOf(voiceBaseName(v)) >= 0;
+  function voiceChoices(list) {
+    return voiceEnglish(list).filter((v) => !voiceIsHidden(v))
+      .sort((a, b) => voiceRank(a) - voiceRank(b) || voiceQuality(b) - voiceQuality(a) || (/^en[-_]US/i.test(b.lang) ? 1 : 0) - (/^en[-_]US/i.test(a.lang) ? 1 : 0) || a.name.localeCompare(b.name))
       .map((v) => ({ id: v.voiceURI || v.name, name: v.name, lang: v.lang, quality: voiceQuality(v), label: v.name + ' (' + String(v.lang).replace('_', '-') + ')' }));
   }
-  // The voice to use: the saved one if it is still there, else the best English one, else null (the browser's own default).
+  // How many English voices of the list are left out of the choices (novelty and robotic ones).
+  function voiceHiddenCount(list) { return voiceEnglish(list).filter(voiceIsHidden).length; }
+  // The voice to use: the saved one if it is still listed, else the first one, else null (the browser's own default).
   function voiceDefault(list, savedId) {
     const ch = voiceChoices(list);
     return ch.find((v) => v.id === savedId) || ch[0] || null;
@@ -3044,15 +3145,20 @@
     return true;
   }
 
-  // One spoken follow-up for a card: one of the card's own (chosen at random), else, on a shared track such as General where most cards have none, a generic one.
-  // Returns { text, keyPoints, generic } or null (the card goes straight to the reveal).
+  // One spoken follow-up for a card, only in a round on a shared (General interview) track: one of the card's own written follow-ups (chosen at random), else one of the questions written
+  // for that card in VOICE_FOLLOWUPS (looked up by the starter id in `origin.qid`, because a round renames its cards m1, m2, ...), else none. A round on a technical track never asks one,
+  // not even for the General cards that a mock-style round adds there. Returns { text, keyPoints } or null (the card goes straight to the reveal).
   function voiceFollowUpFor(db, attempt, q, rng) {
     const r = typeof rng === 'function' ? rng : Math.random;
-    const own = (Array.isArray(q && q.followUps) ? q.followUps : []).filter((f) => isObj(f) && typeof f.text === 'string' && f.text.trim());
-    if (own.length) { const f = own[Math.floor(r() * own.length) % own.length]; return { text: f.text.trim(), keyPoints: Array.isArray(f.keyPoints) ? f.keyPoints.filter((x) => typeof x === 'string') : [], generic: false }; }
-    const t = db && db.tracks ? db.tracks[cardTrackId(attempt, q)] : null;
-    if (t && t.shared) return { text: VOICE_GENERIC_FOLLOWUPS[Math.floor(r() * VOICE_GENERIC_FOLLOWUPS.length) % VOICE_GENERIC_FOLLOWUPS.length], keyPoints: [], generic: true };
-    return null;
+    const roundTrack = db && db.tracks && attempt ? db.tracks[attempt.trackId] : null;
+    if (!q || !roundTrack || !roundTrack.shared) return null;
+    const own = (Array.isArray(q.followUps) ? q.followUps : []).filter((f) => isObj(f) && typeof f.text === 'string' && f.text.trim());
+    if (own.length) { const f = own[Math.floor(r() * own.length) % own.length]; return { text: f.text.trim(), keyPoints: Array.isArray(f.keyPoints) ? f.keyPoints.filter((x) => typeof x === 'string') : [] }; }
+    const cardTrack = db.tracks[cardTrackId(attempt, q)];
+    const key = q.origin && q.origin.qid ? q.origin.qid : q.id;
+    const list = cardTrack && cardTrack.shared && Object.prototype.hasOwnProperty.call(VOICE_FOLLOWUPS, key) ? VOICE_FOLLOWUPS[key] : null;
+    if (!list || !list.length) return null;
+    return { text: list[Math.floor(r() * list.length) % list.length], keyPoints: [] };
   }
 
   // The end of a voice run: cards the person never reached (not shown, flagged, rated or answered out loud) leave the run, so they can never count as missed. Returns how many stay.
@@ -3153,6 +3259,7 @@
     mockHistory,
     keepMissing,
     buildKeepMissingSet,
+    withNudges,
     naturalCompare,
     partInfo,
     findPartGroups,
@@ -3165,7 +3272,7 @@
     planMock,
     PEER_TRACK_IDS, PEER_FORMATS, PEER_TAGS, PEER_NOTE_MAX, isPeerTrack, isPeerAttempt, peerTagName, peerAim, peerData, planPeer, buildPeerSet, createPeerAttempt,
     peerAnswerDone, peerRate, peerToggleTag, peerMarkHint, peerAskedCount, peerEndRound, peerSelfRate, peerComplete, peerSaveNote, peerBasis, peerViewAttempt, peerSummary, peerTagStats,
-    VOICE_GAPS, VOICE_COUNTS, VOICE_RATE_MIN, VOICE_RATE_MAX, VOICE_QUIET_MS, LISTEN_PAUSES, LISTEN_READS, VOICE_GENERIC_FOLLOWUPS, SILENCE, isVoiceAttempt, cleanVoiceSettings, speakable, speechChunks, voiceQuality, voiceChoices, voiceDefault,
+    VOICE_GAPS, VOICE_COUNTS, VOICE_RATE_MIN, VOICE_RATE_MAX, VOICE_QUIET_MS, LISTEN_PAUSES, LISTEN_READS, VOICE_FOLLOWUPS, VOICE_HIDDEN_NAMES, VOICE_PREFERRED_NAMES, VOICE_LAST_NAMES, SILENCE, isVoiceAttempt, cleanVoiceSettings, speakable, speechChunks, voiceQuality, voiceChoices, voiceHiddenCount, voiceDefault,
     buildVoiceSet, createVoiceAttempt, voiceData, voiceSetSpoke, voiceSetFollowUp, voiceFollowUpFor, voiceCardReached, voiceTrim, voiceIsEmpty, silenceNew, silenceFeed, listenAnswerText,
     scopeTrackIds,
     phaseOf,
@@ -3219,7 +3326,7 @@
     behavioralQuestions,
     saveAnswer,
     deleteAnswer,
-    answersList, hintFor, hintCardKind, START_MAX, HINT_MAX,
+    answersList, hintFor, hintCardKind, START_MAX, HINT_MAX, NUDGE_MAX,
     getInterview,
     saveInterview,
     clearInterview,

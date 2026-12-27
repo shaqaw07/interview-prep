@@ -1,5 +1,5 @@
 'use strict';
-/* Interview Prep v1.3 Mobile UI (phone build; shares its logic with the desktop app's core.js). Uses Core for all logic. All text goes in via textContent (never as markup). */
+/* Interview Prep v1.4 Mobile UI (phone build; shares its logic with the desktop app's core.js). Uses Core for all logic. All text goes in via textContent (never as markup). */
 (function () {
   const C = window.Core;
   const V_KEY = 'interviewprep.db.v1'; // used only when IndexedDB storage is not available (tests, plain browser)
@@ -8,7 +8,7 @@
   let db = C.createEmptyDb();
   const QL = window.QuickLogic;
   const ML = window.MobileLogic;
-  const APP_BUILD = '1.3.16';
+  const APP_BUILD = '1.4.0';
   const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
   let view = { name: 'home' };
   let attempt = null; // the attempt being taken (also lives in db.attempts)
@@ -676,6 +676,7 @@
 
 
   function start(track, set, mode, extra) {
+    set = C.withNudges(db, track.id, set); // cards copied from past runs ("Cards I keep missing", "Practice the cards I missed or got partly") get the library's written nudge (1.4.0)
     const pr = C.getTrackPrefs(db, track.id);
     const opts = Object.assign({ track, set, mode, now: Date.now(), pauseAllowed: !!pr.pauseAllowed, showTimer: !!pr.showStudyTimer, shuffleQuestions: !!pr.shuffleQuestions, shuffleOptions: !!pr.shuffleOptions }, extra || {});
     try { attempt = extra && extra.voice ? C.createVoiceAttempt(opts) : C.createAttempt(opts); } catch (e) { return toast(e.message); }
@@ -865,8 +866,9 @@
     return box;
   }
 
-  // Two steps, never saved and never scored. Step 1 is the start line of your written answer (or its first sentence, or the card's first key point);
-  // "More help" adds your short summary (or the card's key points when none is written).
+  // Two steps, never saved and never scored. Step 1 is the start line of your written answer (or its first sentence), or the card's written nudge,
+  // or (a card with no nudge) its first key point or first step; "More help" adds your short summary, or the card's key points (a numbered list of
+  // steps for a walkthrough card) when none is written.
   function hintStepsBlock(q) {
     const hf = C.hintFor(db, q);
     if (!hf) return null;
@@ -876,7 +878,7 @@
       h('button', { id: 'hintBtn', 'aria-expanded': open ? 'true' : 'false', onclick: () => { hintFor = open ? '' : hk; hintLevel = 1; render(true); startTimerKeep(); } }, (open ? 'Hide hint' : 'Hint: how do I start?') + kbd(' (H)')));
     if (!open) return box;
     const more = hintLevel >= 2;
-    box.appendChild(h('div', { class: 'small muted', style: 'margin-top:6px' }, hf.step1From === 'keypoint' ? 'First thing to cover:' : 'Start with:'));
+    box.appendChild(h('div', { class: 'small muted', style: 'margin-top:6px' }, hf.step1From === 'nudge' ? 'To get started:' : hf.step1From === 'keypoint' ? (hf.walk ? 'First step:' : 'First thing to cover:') : 'Start with:'));
     if (hf.step1) box.appendChild(h('div', { id: 'hintStep1', style: 'white-space:pre-wrap' }, hf.step1));
     if (hf.state === 'empty') {
       const noBackup = ML.needsImport(C, db);
@@ -889,8 +891,8 @@
       box.appendChild(h('div', { class: 'small muted', style: 'margin-top:8px' }, 'In short:'));
       box.appendChild(h('div', { id: 'hintStep2', style: 'white-space:pre-wrap' }, hf.step2));
     } else if (hf.points.length) {
-      box.appendChild(h('div', { class: 'small muted', style: 'margin-top:8px' }, 'Cover these points:'));
-      box.appendChild(h('ul', { id: 'hintStep2', style: 'margin:4px 0 0 18px;padding:0' }, ...hf.points.map((x) => h('li', null, x))));
+      box.appendChild(h('div', { class: 'small muted', style: 'margin-top:8px' }, hf.walk ? 'Cover these steps, in order:' : 'Cover these points:'));
+      box.appendChild(h(hf.walk ? 'ol' : 'ul', { id: 'hintStep2', style: 'margin:4px 0 0 ' + (hf.walk ? 22 : 18) + 'px;padding:0' }, ...hf.points.map((x) => h('li', null, x))));
     }
     return box;
   }
@@ -1367,11 +1369,11 @@
         box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzStopBtn', 'Skip the follow-up', () => vzStopSpeaking(q))));
         break;
       case 'fanswer':
-        box.appendChild(status('Answer the follow-up out loud.'));
+        box.appendChild(status('Answer the follow-up out loud (optional: it is not timed or rated).'));
         if (followText) box.appendChild(followText);
         if (cfg.auto) box.appendChild(h('div', null, meter()));
         else box.appendChild(h('div', { class: 'small muted', id: 'vzHint' }, vzHintText(cfg)));
-        box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzDoneBtn', 'Done, show the answer' + kbd(' (Enter)'), () => vzFinishAnswer(q), true), btn('vzRepeatBtn', 'Repeat follow-up' + kbd(' (R)'), () => vzRepeat(q))));
+        box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzDoneBtn', 'Done, show the answer' + kbd(' (Enter)'), () => vzFinishAnswer(q), true), btn('vzRepeatBtn', 'Repeat follow-up' + kbd(' (R)'), () => vzRepeat(q)), btn('vzSkipFollowBtn', 'Skip the follow-up', () => vzFinishAnswer(q))));
         break;
       case 'blocked':
         box.appendChild(status('The voice did not start. Your device may need a tap to allow it, or the sound may be off (check the volume and the silent switch).'));
@@ -1458,14 +1460,19 @@
     rate.value = String(cfg.rate);
     const rateText = h('span', { id: 'voiceRateText', class: 'small' }, String(cfg.rate) + 'x');
     const out = h('div', { class: 'small muted', id: 'voiceTestInfo' });
+    const found = h('div', { class: 'small muted', id: 'voiceFound' });
     const fill = () => {
       const all = V.voices();
       const choices = C.voiceChoices(all);
+      const hidden = C.voiceHiddenCount(all);
       sel.replaceChildren();
       if (!choices.length) sel.appendChild(h('option', { value: '' }, 'Device voice (no English voice listed yet)'));
       choices.forEach((v) => sel.appendChild(h('option', { value: v.id }, v.label + (v.quality >= 2 ? ' - better quality' : ''))));
       const d = C.voiceDefault(all, voiceCfg().voiceId);
       sel.value = d ? d.id : '';
+      found.textContent = choices.length
+        ? 'This device offers ' + choices.length + ' English voice' + (choices.length === 1 ? '' : 's') + (hidden ? ' (' + hidden + ' novelty or robotic one' + (hidden === 1 ? ' is' : 's are') + ' hidden).' : '.')
+        : 'This device has not listed an English voice yet.';
     };
     fill();
     let un = () => {};
@@ -1476,7 +1483,10 @@
     rate.addEventListener('change', setRate);
     const test = h('button', { id: 'voiceTestBtn', onclick: () => {
       out.textContent = '';
+      // Some phones only add voices to the list once speech has started from a tap, so the list is read again when the test starts and ends.
       V.speak(sayChunks('This is how the questions will sound.'), voiceOpts({
+        onStart: () => { if (sel.isConnected) fill(); },
+        onEnd: () => { if (sel.isConnected) fill(); },
         onBlocked: () => { out.textContent = 'The voice did not start. Check the volume and the silent switch.'; },
         onError: () => { out.textContent = 'The voice could not be played on this device.'; }
       }));
@@ -1485,7 +1495,8 @@
       h('div', { class: 'row' }, h('label', null, 'Voice ', sel)),
       h('div', { class: 'row' }, h('label', null, 'Speed ', rate, ' '), rateText, test),
       out,
-      h('p', { class: 'small muted' }, 'A better voice sounds more natural. On an iPhone you can download one in Settings > Accessibility (the phone guide shows where). The microphone, when used, only hears whether you are still talking. Nothing is recorded.'));
+      found,
+      h('p', { class: 'small muted' }, 'The list shows the voices this device gives to apps. An iPhone often does not offer its downloaded Enhanced or Premium voices to a web app, so Samantha may be the best voice there. The microphone, when used, only hears whether you are still talking. Nothing is recorded.'));
   }
 
   function voiceUnavailable(title) {
@@ -1507,6 +1518,7 @@
     gapSel.value = String(st.gap);
     const auto = h('input', { type: 'checkbox', id: 'voiceAuto', checked: st.auto });
     const follow = h('input', { type: 'checkbox', id: 'voiceFollow', checked: st.follow });
+    const followOk = !!(db.tracks[p.id] && db.tracks[p.id].shared); // follow-up questions are for the General interview track only
     const hide = h('input', { type: 'checkbox', id: 'voiceHide', checked: st.hide });
     const info = h('p', { class: 'small muted', id: 'voiceInfo' });
     const cfg = () => ({ count: Number(countSel.value), format: formatSel.value, kinds: ['recall', 'walkthrough'], area: areaSel.value, focusWeak: focus.checked, includeGap: gapQ.checked, includeSalary: salary.checked });
@@ -1529,7 +1541,7 @@
       h('div', null, h('label', null, salary, ' Include salary questions')),
       h('div', { class: 'row' }, h('label', null, 'Thinking time before my answer ', gapSel)),
       h('div', null, h('label', null, auto, ' End my answer by itself after 7 seconds of quiet (uses the microphone)')),
-      h('div', null, h('label', null, follow, ' Ask me one follow-up question after my answer')),
+      followOk ? h('div', null, h('label', null, follow, ' Ask me one follow-up question after my answer (optional, not timed or rated)')) : null,
       h('div', null, h('label', null, hide, ' Hide the question text while I answer')),
       voiceBox(),
       info);
@@ -3076,7 +3088,7 @@
         h('button', { class: 'primary', id: 'saveBackupBtn', onclick: () => { download('interview-prep-backup-' + stamp() + '.json', JSON.stringify(C.makeBackup(db, Date.now()), null, 1), 'application/json', () => { setMeta({ lastBackupAt: Date.now() }); const l = $('lastBackupLine'); if (l) l.textContent = 'Last backup: ' + dateText(Date.now()) + '.'; renderKeepModal(); }); } }, 'Save backup file'),
         h('button', { onclick: () => { document.querySelectorAll('.modal-back').forEach((m) => m.remove()); openImport(); } }, 'Restore from file...')),
       h('p', { class: 'small', id: 'lastBackupLine' }, getMeta().lastBackupAt ? 'Last backup: ' + dateText(getMeta().lastBackupAt) + '.' : 'No backup saved yet.'),
-      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.3 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
+      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.4 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
       syncBox(),
       textSizeBox(),
       h('p', { class: 'small ' + (storageOk && !readOnly ? 'muted' : ''), style: storageOk && !readOnly ? '' : 'color:var(--bad)' }, readOnly ? 'Saving is OFF because your saved data could not be used. Choose Start fresh or restore a backup.' : storageOk ? 'Storage: working.' : 'Storage: NOT working. Progress may be lost when the app closes. Save a backup.'));

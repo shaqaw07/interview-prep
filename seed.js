@@ -822,7 +822,8 @@ window.SEED = {
       "Verify the fix with the person who reported it",
       "Document what you found and what fixed it",
       "Escalate when you are stuck or the impact grows, and hand over what you already tried"
-     ]
+     ],
+     "nudge": "Think of a method you could follow for any fault: what you ask first, how you narrow it down, and how you finish."
     },
     {
      "id": "gen-why-cloud",
@@ -1715,7 +1716,8 @@ window.SEED = {
         "A NAT gateway needs an Elastic IP and a route to the internet gateway"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with what actually makes one subnet public and another private, then how a private one gets out."
     },
     {
      "id": "rc-browser",
@@ -1736,7 +1738,8 @@ window.SEED = {
      "targetSeconds": [
       60,
       90
-     ]
+     ],
+     "nudge": "Follow one request in order, from the browser's first lookup to the response coming back."
     },
     {
      "id": "rc-hybrid",
@@ -1763,7 +1766,8 @@ window.SEED = {
         "Without a backup, connectivity to AWS over that link is lost"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about what you need from the link: how soon, how consistent, how private. Which option fits which need?"
     },
     {
      "id": "rc-vm-container",
@@ -1789,7 +1793,8 @@ window.SEED = {
         "Smaller packages and lighter runtimes start faster"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare the three by how much you manage yourself and by the shape of the workload."
     },
     {
      "id": "rc-autoscaling",
@@ -1817,7 +1822,8 @@ window.SEED = {
         "A queue or cache to absorb bursts"
        ]
       }
-     ]
+     ],
+     "nudge": "Cover three things: what defines a new instance, what decides when to add or remove one, and what you would measure."
     },
     {
      "id": "rc-scale-types",
@@ -1837,7 +1843,8 @@ window.SEED = {
      "targetSeconds": [
       20,
       45
-     ]
+     ],
+     "nudge": "Contrast making one machine bigger with adding more machines. What does each ask of the design?"
     },
     {
      "id": "rc-s3-lifecycle",
@@ -1866,7 +1873,8 @@ window.SEED = {
         "Check access patterns before choosing a class"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about how often data is read, and what rules can move or remove it as it ages."
     },
     {
      "id": "rc-sql-nosql",
@@ -1893,7 +1901,8 @@ window.SEED = {
         "Test the failover and make the app reconnect"
        ]
       }
-     ]
+     ],
+     "nudge": "Start from how the data will be queried, then say what you gain and give up with each model."
     },
     {
      "id": "rc-storage-types",
@@ -1913,7 +1922,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Compare them by how the data is reached and who uses it: one machine, many machines, or an API."
     },
     {
      "id": "rc-shared-resp",
@@ -1933,7 +1943,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Split it into what the provider looks after and what stays with you, then use one real service as the example."
     },
     {
      "id": "rc-least-privilege",
@@ -1962,7 +1973,8 @@ window.SEED = {
         "A break-glass process for real emergencies"
        ]
       }
-     ]
+     ],
+     "nudge": "Start from what a new user gets by default, then how you keep permissions narrow and short-lived over time."
     },
     {
      "id": "rc-encryption",
@@ -1982,7 +1994,8 @@ window.SEED = {
      "targetSeconds": [
       45,
       75
-     ]
+     ],
+     "nudge": "Treat stored data and data moving across a network separately. For each, where do the keys or certificates come from?"
     },
     {
      "id": "rc-rto-rpo",
@@ -2010,7 +2023,8 @@ window.SEED = {
         "Confirm the targets with the business"
        ]
       }
-     ]
+     ],
+     "nudge": "Say each term in plain words (time lost, time down), then link the targets to cost and design."
     },
     {
      "id": "rc-az-failure",
@@ -2031,7 +2045,8 @@ window.SEED = {
      "targetSeconds": [
       60,
       90
-     ]
+     ],
+     "nudge": "Go layer by layer (app, data, network) and ask what happens to each if one zone disappears."
     },
     {
      "id": "rc-iac",
@@ -2063,7 +2078,8 @@ window.SEED = {
         "Limit manual console changes"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what is stored and where, then what that gives you over building by hand in a console."
     },
     {
      "id": "rc-cicd",
@@ -2085,7 +2101,8 @@ window.SEED = {
      "targetSeconds": [
       60,
       90
-     ]
+     ],
+     "nudge": "Walk the path from a code change to production, and say what check or safety net sits at each stage."
     },
     {
      "id": "rc-monitoring",
@@ -2106,7 +2123,8 @@ window.SEED = {
      "targetSeconds": [
       45,
       75
-     ]
+     ],
+     "nudge": "Think about what users feel, what tells you why, and how to keep alerts from turning into noise."
     },
     {
      "id": "rc-cost-cut",
@@ -2135,7 +2153,8 @@ window.SEED = {
         "Check dependencies and licensing"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about the order: what do you find out before you cut anything, then which kinds of spend can shrink?"
     },
     {
      "id": "rc-ec2-purchase",
@@ -2155,7 +2174,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Group the options by how long you commit and by whether the work can be interrupted."
     },
     {
      "id": "rc-outage",
@@ -2176,7 +2196,8 @@ window.SEED = {
      "targetSeconds": [
       60,
       90
-     ]
+     ],
+     "nudge": "Think about what you do while it is still down, what comes before the fix, and what happens afterward."
     }
    ]
   },
@@ -2203,7 +2224,8 @@ window.SEED = {
       "Check security group outbound rules, then network ACLs on both subnets (they are stateless, so allow return traffic on ephemeral ports)",
       "Check the instance itself: OS firewall, DNS settings and any proxy configuration"
      ],
-     "answer": "Work along the path from the instance outward: route, NAT, internet gateway, then the filters, then the instance. VPC Reachability Analyzer can test the path without sending real traffic."
+     "answer": "Work along the path from the instance outward: route, NAT, internet gateway, then the filters, then the instance. VPC Reachability Analyzer can test the path without sending real traffic.",
+     "nudge": "Trace one packet from the instance outward, one hop at a time, and ask at each hop what could stop it."
     },
     {
      "id": "wk-slow-site",
@@ -2221,7 +2243,8 @@ window.SEED = {
       "Mitigate (scale out, roll back a recent change, add caching), then confirm with the same metrics",
       "Record the root cause and the follow-up fix"
      ],
-     "answer": "Narrow it down tier by tier using data, mitigate first, then confirm the fix with the metrics that showed the problem."
+     "answer": "Narrow it down tier by tier using data, mitigate first, then confirm the fix with the metrics that showed the problem.",
+     "nudge": "Pin down what \"slow\" means first, then narrow it tier by tier, from the user toward the data."
     },
     {
      "id": "wk-ssh",
@@ -2238,7 +2261,8 @@ window.SEED = {
       "Check the private key: the right key pair, and file permissions that are not too open",
       "If it still fails, use Session Manager, EC2 Instance Connect or the serial console, and read the system log for boot or sshd problems or a full disk"
      ],
-     "answer": "Check outside-in (state, address, network rules, key), then use an out-of-band way into the instance."
+     "answer": "Check outside-in (state, address, network rules, key), then use an out-of-band way into the instance.",
+     "nudge": "Check from the instance outward: is it healthy, is it reachable, is it allowed, and are you who it expects?"
     },
     {
      "id": "wk-rds-connect",
@@ -2255,7 +2279,8 @@ window.SEED = {
       "Check credentials and secrets, including a recent rotation, and any IAM authentication settings",
       "Check the database itself: status available, maximum connections, free storage, CPU, and recent maintenance or failover events"
      ],
-     "answer": "A timeout usually points to the network or a security group; an authentication error points to credentials; a refused connection points to the database or its limits."
+     "answer": "A timeout usually points to the network or a security group; an authentication error points to credentials; a refused connection points to the database or its limits.",
+     "nudge": "Start with what the error says, then follow the path from the application to the database, one layer at a time."
     },
     {
      "id": "wk-bad-deploy",
@@ -2272,7 +2297,8 @@ window.SEED = {
       "Verify recovery with the same metrics that alerted",
       "Write a blameless review: cause, time to detect, fixes, and prevention (tests, canary releases, alarms)"
      ],
-     "answer": "Mitigate before you investigate, communicate clearly, and turn the lesson into a prevention step."
+     "answer": "Mitigate before you investigate, communicate clearly, and turn the lesson into a prevention step.",
+     "nudge": "Think about what protects users first, what you tell people, and what you prove afterward."
     },
     {
      "id": "wk-s3-403",
@@ -2289,7 +2315,8 @@ window.SEED = {
       "If the object uses a KMS key, check the caller can use the key as well",
       "Check organization policies (SCPs) and permissions boundaries"
      ],
-     "answer": "An explicit deny anywhere wins, so look for denies as well as missing allows. Remember KMS adds a second permission check."
+     "answer": "An explicit deny anywhere wins, so look for denies as well as missing allows. Remember KMS adds a second permission check.",
+     "nudge": "Find out who is asking and for what, then check every layer that can say no to that request."
     },
     {
      "id": "wk-lambda",
@@ -2306,7 +2333,8 @@ window.SEED = {
       "Check concurrency limits and throttling, and for asynchronous invocations the retries and dead-letter queue",
       "If latency is the problem, check cold starts and package size"
      ],
-     "answer": "Start with the logs and metrics, then work through timeout and memory, dependencies, networking and concurrency."
+     "answer": "Start with the logs and metrics, then work through timeout and memory, dependencies, networking and concurrency.",
+     "nudge": "Use the evidence the function leaves behind, then look at what it waits on and what limits it."
     },
     {
      "id": "wk-unhealthy-targets",
@@ -2323,7 +2351,8 @@ window.SEED = {
       "Check the load balancer is enabled in the targets' subnets and Availability Zones, and check network ACLs",
       "Adjust interval and threshold settings only after the underlying cause is fixed"
      ],
-     "answer": "Health check failures are almost always a mismatch (path, port, status code), a blocked path (security group), or an application that is not answering."
+     "answer": "Health check failures are almost always a mismatch (path, port, status code), a blocked path (security group), or an application that is not answering.",
+     "nudge": "Start with the reason the check gives, then follow the check from the balancer to the application."
     }
    ]
   },
@@ -2369,7 +2398,8 @@ window.SEED = {
         "IP addresses identify the end hosts and stay the same from source to destination (except with NAT)"
        ]
       }
-     ]
+     ],
+     "nudge": "Start at the lowest layer and work up: what does each one carry? Then place each device by what it looks at."
     },
     {
      "id": "fu-tcp-udp",
@@ -2407,7 +2437,8 @@ window.SEED = {
         "Zone transfers between DNS servers use TCP port 53"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare how much each protocol promises and what that costs, then match each to the kind of traffic that needs it."
     },
     {
      "id": "fu-unknown-unicast",
@@ -2481,7 +2512,8 @@ window.SEED = {
         "It can also be abused for ARP spoofing, which Dynamic ARP Inspection helps stop"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about who the sender needs to reach first, and what changes when the target is not on its own subnet."
     },
     {
      "id": "fu-packet-path",
@@ -2517,7 +2549,8 @@ window.SEED = {
         "Each router subtracts one; at zero the packet is discarded and an ICMP time exceeded message goes back to the sender (this is how traceroute works)"
        ]
       }
-     ]
+     ],
+     "nudge": "Follow one packet in order: what the sender decides first, then what the router does, and what happens to the headers."
     },
     {
      "id": "fu-subnet-hosts",
@@ -2590,7 +2623,8 @@ window.SEED = {
         "10.1.0.0/22 (four contiguous /24 networks)"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what the prefix tells you first, then find the boundaries that the address sits between."
     },
     {
      "id": "fu-private",
@@ -2657,7 +2691,8 @@ window.SEED = {
         "DNS returns the wrong address"
        ]
       }
-     ]
+     ],
+     "nudge": "Say which message each tool sends and what it expects back, then what the results show and what can mislead you."
     },
     {
      "id": "fu-no-gateway",
@@ -2724,7 +2759,8 @@ window.SEED = {
         "Check for stale cache (host cache, and TTL on the server)"
        ]
       }
-     ]
+     ],
+     "nudge": "Follow one lookup from your own resolver to the final answer, then list the record types by what each one stores."
     },
     {
      "id": "fu-dhcp",
@@ -2755,7 +2791,8 @@ window.SEED = {
         "Any ACL or DHCP snooping setting that blocks the traffic"
        ]
       }
-     ]
+     ],
+     "nudge": "Tell the exchange in order, then work out how a request crosses a router to reach a server on another subnet."
     },
     {
      "id": "fu-mtu",
@@ -2819,7 +2856,8 @@ window.SEED = {
         "Route between them with a router or layer 3 switch, and apply ACLs where needed"
        ]
       }
-     ]
+     ],
+     "nudge": "Define each domain by what it limits (who can collide, who hears a broadcast), then see how each device draws those lines."
     },
     {
      "id": "fu-duplex",
@@ -2884,7 +2922,8 @@ window.SEED = {
         "Think encapsulation mismatch, no keepalives from the far end, clocking problems on a serial link, or the far end shut down"
        ]
       }
-     ]
+     ],
+     "nudge": "Read it from the top: is the link up, do both ends agree, then group the counters by what usually causes them."
     }
    ]
   },
@@ -2923,7 +2962,8 @@ window.SEED = {
         "They need inter-VLAN routing: a router on a stick or a layer 3 switch with an interface per VLAN (SVI)"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what a VLAN splits apart, and what that means for subnets and for traffic that must cross between VLANs."
     },
     {
      "id": "sw-access-trunk",
@@ -2954,7 +2994,8 @@ window.SEED = {
         "Spanning tree is not blocking that VLAN on the path"
        ]
       }
-     ]
+     ],
+     "nudge": "Contrast what each port carries and who plugs into it, then show the commands that set each mode."
     },
     {
      "id": "sw-8021q",
@@ -2984,7 +3025,8 @@ window.SEED = {
         "Also shut down unused ports and put them in an unused VLAN"
        ]
       }
-     ]
+     ],
+     "nudge": "Describe what the tag adds to a frame, then explain the one VLAN that travels without it."
     },
     {
      "id": "sw-native-mismatch",
@@ -3050,7 +3092,8 @@ window.SEED = {
         "Then set the correct mode and let it join"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what it copies and between whom, then think about what could go wrong when a switch joins a network."
     },
     {
      "id": "sw-vtp-risk",
@@ -3115,7 +3158,8 @@ window.SEED = {
         "Verify with \"show spanning-tree vlan 10\""
        ]
       }
-     ]
+     ],
+     "nudge": "Start with what happens on a network that has a loop, then how switches agree who leads and which links stay quiet."
     },
     {
      "id": "sw-stp-states",
@@ -3145,7 +3189,8 @@ window.SEED = {
         "Root Guard: stops a port from accepting a better root bridge, protecting the intended root"
        ]
       }
-     ]
+     ],
+     "nudge": "List the states in order with what the port does in each, then why the old process was slow and what the newer one changed."
     },
     {
      "id": "sw-root",
@@ -3210,7 +3255,8 @@ window.SEED = {
         "The port shut down to prevent a possible loop; remove the switch (or approve it and reconfigure the port) and then re-enable the port"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about which ports should start forwarding at once, which must never, and what protects you if someone plugs in the wrong thing."
     },
     {
      "id": "sw-stp-output",
@@ -3239,7 +3285,8 @@ window.SEED = {
         "Follow the port that reports the change to the device that is flapping"
        ]
       }
-     ]
+     ],
+     "nudge": "Find where this switch sits in the tree first, then what each port is doing, and what would look wrong."
     },
     {
      "id": "sw-etherchannel",
@@ -3268,7 +3315,8 @@ window.SEED = {
         "Many flows from different addresses use the links in parallel; one flow cannot"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what you gain by bundling links, how the two ends agree to do it, and how traffic is spread across them."
     },
     {
      "id": "sw-lacp-modes",
@@ -3333,7 +3381,8 @@ window.SEED = {
         "Attacks above layer 2, so combine it with 802.1X, DHCP snooping and Dynamic ARP Inspection"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about what it limits on each port, how addresses get learned, and what the switch does when a rule is broken."
     },
     {
      "id": "sw-intervlan",
@@ -3363,7 +3412,8 @@ window.SEED = {
         "The SVI is not administratively shut down"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare the two designs by where the routing happens, what acts as the hosts' gateway, and how each one scales."
     },
     {
      "id": "sw-missing-vlan",
@@ -3428,7 +3478,8 @@ window.SEED = {
         "Use the neighbor's management IP to connect and continue upstream"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what each protocol tells you about a neighbor, how that helps in practice, and when it should be turned off."
     },
     {
      "id": "sw-trunk-output",
@@ -3457,7 +3508,8 @@ window.SEED = {
         "Create the VLAN (or fix the VTP situation if VLANs are supposed to come from a VTP server)"
        ]
       }
-     ]
+     ],
+     "nudge": "For each command, say what question it answers about a VLAN or a trunk, and what a bad answer looks like."
     }
    ]
   },
@@ -3496,7 +3548,8 @@ window.SEED = {
         "The next hop must be reachable through a connected route"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare how each one learns routes and reacts to a failure, then say where each fits best."
     },
     {
      "id": "rt-lookup",
@@ -3532,7 +3585,8 @@ window.SEED = {
         "The /8 only applies to destinations the /24 does not cover"
        ]
       }
-     ]
+     ],
+     "nudge": "Put the tie-breakers in order: when several routes match, which comparison decides first, and what comes next?"
     },
     {
      "id": "rt-ad",
@@ -3598,7 +3652,8 @@ window.SEED = {
         "To keep one unstable link from forcing every router to recompute"
        ]
       }
-     ]
+     ],
+     "nudge": "Contrast what each type of protocol knows about the network and how it finds paths, then place the named protocols."
     },
     {
      "id": "ospf-overview",
@@ -3627,7 +3682,8 @@ window.SEED = {
         "Area border routers (ABRs) connect an area to area 0; a virtual link is a workaround and not good design"
        ]
       }
-     ]
+     ],
+     "nudge": "Cover what kind of protocol it is, how it organizes a network, how it picks paths, and how routers talk to each other."
     },
     {
      "id": "ospf-states",
@@ -3665,7 +3721,8 @@ window.SEED = {
         "LSAck to confirm LSAs"
        ]
       }
-     ]
+     ],
+     "nudge": "Tell it as a conversation between two routers, in order, and say where it usually gets stuck."
     },
     {
      "id": "ospf-exstart",
@@ -3766,7 +3823,8 @@ window.SEED = {
         "Compare the output on both routers line by line"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about what two routers must agree on before they will talk, and what could still stop them."
     },
     {
      "id": "ospf-dr-bdr",
@@ -3794,7 +3852,8 @@ window.SEED = {
         "It should never become DR or BDR, for example a weak branch router on a shared segment"
        ]
       }
-     ]
+     ],
+     "nudge": "Picture a segment with many routers: what problem appears, and how does choosing a few of them solve it?"
     },
     {
      "id": "ospf-areas-lsas",
@@ -3830,7 +3889,8 @@ window.SEED = {
         "Smaller routing table and database, less CPU and fewer changes to process"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with why the network is split into areas, then which announcements stay inside an area and which cross out of it."
     },
     {
      "id": "ospf-cost-path",
@@ -3859,7 +3919,8 @@ window.SEED = {
         "\"ip ospf cost <value>\" under the interface sets it directly"
        ]
       }
-     ]
+     ],
+     "nudge": "Say how one interface gets its cost, how a whole path is scored, and what changes when the links are all very fast."
     },
     {
      "id": "ospf-timers",
@@ -3925,7 +3986,8 @@ window.SEED = {
         "If present, check whether a better route of another source or a longer prefix exists in \"show ip route\""
        ]
       }
-     ]
+     ],
+     "nudge": "Name the commands by the question each answers: who are my neighbors, what is the interface doing, what routes arrived?"
     },
     {
      "id": "ospf-hello-mismatch",
@@ -3990,7 +4052,8 @@ window.SEED = {
         "\"always\" advertises it even if the router has no default route, which can black-hole traffic if its own exit is down"
        ]
       }
-     ]
+     ],
+     "nudge": "Say where outside routes come from and how they enter, then think about what can go wrong when it happens in more than one place."
     },
     {
      "id": "ospf-summary",
@@ -4019,7 +4082,8 @@ window.SEED = {
         "Check \"show ip ospf database\" for the type 3 LSAs from the ABR"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what it replaces with what, where in the network it is configured, and what you gain against what it can hide."
     },
     {
      "id": "ospf-passive",
@@ -4048,7 +4112,8 @@ window.SEED = {
         "Then timers, area, mask and authentication"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about interfaces where you want a network known but never expect a neighbor. What does the setting change on them?"
     },
     {
      "id": "ospf-rid",
@@ -4077,7 +4142,8 @@ window.SEED = {
         "Change one router ID and restart its OSPF process"
        ]
       }
-     ]
+     ],
+     "nudge": "List where a router looks for its ID in order, when that choice is made, and why a clash or a change matters."
     },
     {
      "id": "ospf-v3-auth",
@@ -4106,7 +4172,8 @@ window.SEED = {
         "Configure the same type and key on both ends, then check \"show ip ospf interface\" for the authentication line"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what changes for IPv6 and what stays the same, then how routers prove who they are to each other."
     }
    ]
   },
@@ -4145,7 +4212,8 @@ window.SEED = {
         "It is not the same as a BGP AS number, though it looks like one"
        ]
       }
-     ]
+     ],
+     "nudge": "Cover where it comes from, what kind of protocol it is, how it talks to neighbors, and what sets it apart from the others."
     },
     {
      "id": "ei-metric",
@@ -4174,7 +4242,8 @@ window.SEED = {
         "Using load or reliability can make the metric change constantly and cause instability"
        ]
       }
-     ]
+     ],
+     "nudge": "Say which inputs the metric uses by default and which it ignores, and how you can change the result on a router."
     },
     {
      "id": "ei-dual",
@@ -4203,7 +4272,8 @@ window.SEED = {
         "It is slower, and in big networks it can lead to stuck-in-active problems"
        ]
       }
-     ]
+     ],
+     "nudge": "Define the four terms in the order a router uses them, then say what happens when the best path is lost."
     },
     {
      "id": "ei-feasible",
@@ -4268,7 +4338,8 @@ window.SEED = {
         "Check interface errors and drops and test with larger pings"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about what two routers must agree on, what can block them from talking, and where you would find the reason."
     },
     {
      "id": "ei-kvalue",
@@ -4333,7 +4404,8 @@ window.SEED = {
         "That limits how far a query travels and how many routers must reply"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what the router is waiting for and from whom, what happens when the wait is too long, and what design reduces the risk."
     },
     {
      "id": "ei-stub",
@@ -4362,7 +4434,8 @@ window.SEED = {
         "That is by design; do not configure it as a stub if it must act as transit"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about the routers at the edge of the network: why ask them questions at all, and what does marking them change?"
     },
     {
      "id": "ei-ad",
@@ -4427,7 +4500,8 @@ window.SEED = {
         "Check \"show ip eigrp topology all-links\" to see its reported distance"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with what the protocol does by default, then what you can change and what limits which paths may be used."
     },
     {
      "id": "ei-show",
@@ -4457,7 +4531,8 @@ window.SEED = {
         "Whether the link is congested or an MTU problem drops larger updates"
        ]
       }
-     ]
+     ],
+     "nudge": "Pair each command with the question it answers, and say which value or letter in the output tells you something is wrong."
     },
     {
      "id": "ei-vs-ospf",
@@ -4486,7 +4561,8 @@ window.SEED = {
         "Fewer protocols mean fewer redistribution points and simpler troubleshooting"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare them on openness, design and features, then say what else about a real network and its people would decide the choice."
     }
    ]
   },
@@ -4525,7 +4601,8 @@ window.SEED = {
         "BGP lets each party filter and influence routes, which is essential between different owners"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what kind of protocol it is and what it connects, then where you would meet it and what you do with it day to day."
     },
     {
      "id": "bg-ebgp-ibgp",
@@ -4554,7 +4631,8 @@ window.SEED = {
         "That is why the IGP must reach the external next hop or you use next-hop-self"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with what separates the two types, then the differences that follow from it: distance, hop limit, next hop and the mesh rule."
     },
     {
      "id": "bg-states",
@@ -4583,7 +4661,8 @@ window.SEED = {
         "Re-enable it with \"no neighbor ... shutdown\""
        ]
       }
-     ]
+     ],
+     "nudge": "List the states in order, then for each stuck state say what kind of problem it points to."
     },
     {
      "id": "bg-active",
@@ -4648,7 +4727,8 @@ window.SEED = {
         "Inbound (how others reach you): AS-path prepending, MED, and communities your provider honors"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what the router compares first, second and third, and what must be true before any comparison can apply."
     },
     {
      "id": "bg-localpref",
@@ -4713,7 +4793,8 @@ window.SEED = {
         "Traffic might also be coming from networks directly connected to B"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what you change in the route, who sees it, and which direction of traffic it influences. Why might it not work?"
     },
     {
      "id": "bg-network",
@@ -4743,7 +4824,8 @@ window.SEED = {
         "\"show ip bgp neighbors <peer> advertised-routes\" shows what you send"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about what the router insists on before it will advertise a prefix, and how you make sure that condition is always met."
     },
     {
      "id": "bg-filter",
@@ -4772,7 +4854,8 @@ window.SEED = {
         "Used to keep a route local to the neighbor's AS"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about what could go wrong if you accept or send everything, then which tools you use in each direction."
     },
     {
      "id": "bg-nexthop",
@@ -4838,7 +4921,8 @@ window.SEED = {
         "Address family configuration and the \"network\" statements on the other side"
        ]
       }
-     ]
+     ],
+     "nudge": "Read the summary line by line: what does each column tell you, and what is the difference between a number and a word at the end?"
     },
     {
      "id": "bg-rr",
@@ -4867,7 +4951,8 @@ window.SEED = {
         "With two route reflectors it can be about 2 sessions per client"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with the rule that forces a large number of sessions, then how a reflector gets around it and what keeps it loop-free."
     },
     {
      "id": "bg-bfd",
@@ -4896,7 +4981,8 @@ window.SEED = {
         "The routing protocol then reacts (removes routes, resets the neighbor)"
        ]
       }
-     ]
+     ],
+     "nudge": "Say why detection is slow by default, then list what you can do about it from crude to precise, and the risk of going too far."
     },
     {
      "id": "bg-private",
@@ -4971,7 +5057,8 @@ window.SEED = {
         "EIGRP: 224.0.0.10"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare the three delivery types by who receives a copy, then the address ranges worth knowing and how hosts and routers take part."
     },
     {
      "id": "mq-igmp",
@@ -5001,7 +5088,8 @@ window.SEED = {
         "Check IGMP snooping on the switches is not blocking the group"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about who talks to whom: what does a host tell its router, how is that kept up to date, and what changed between versions?"
     },
     {
      "id": "mq-snooping",
@@ -5066,7 +5154,8 @@ window.SEED = {
         "A unicast routing problem shows up as multicast failure"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what job it does between routers and what it relies on, then compare the modes by how they decide where traffic goes."
     },
     {
      "id": "mq-rpf",
@@ -5095,7 +5184,8 @@ window.SEED = {
         "Compare it with the interface the stream actually arrives on"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with the question a router asks about each arriving multicast packet, then why a correct network can still fail that check."
     },
     {
      "id": "mq-rp-trees",
@@ -5124,7 +5214,8 @@ window.SEED = {
         "(S,G): traffic from a specific source S for group G, on the shortest path tree"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what the meeting point is for, how receivers and sources each reach it, and how traffic can later take a shorter route."
     },
     {
      "id": "mq-sparse",
@@ -5189,7 +5280,8 @@ window.SEED = {
         "Remark or ignore markings that arrive from untrusted devices"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with when it matters at all, then walk the building blocks in the order a packet meets them."
     },
     {
      "id": "mq-dscp",
@@ -5255,7 +5347,8 @@ window.SEED = {
         "Check \"show policy-map interface\" for drops in each class"
        ]
       }
-     ]
+     ],
+     "nudge": "Contrast what each tool does with traffic over the limit, what that costs in delay, and where you would use each."
     }
    ]
   },
@@ -5294,7 +5387,8 @@ window.SEED = {
         "Voice and critical traffic must be protected when the link fills up"
        ]
       }
-     ]
+     ],
+     "nudge": "Contrast a LAN with a WAN by who owns the link, the distance and who you call when it fails, then list the connection types."
     },
     {
      "id": "wn-t1-ds3",
@@ -5324,7 +5418,8 @@ window.SEED = {
         "Cabling, smartjack and the loop from the carrier"
        ]
       }
-     ]
+     ],
+     "nudge": "Start from the smallest channel and build upward: how many of one make the next, and what the speeds are. Then the settings that must match."
     },
     {
      "id": "wn-ds3",
@@ -5389,7 +5484,8 @@ window.SEED = {
         "DS3 line alarms (loss of signal or frame) with every T1 down point to the line side or the carrier"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what it combines and how, then the two main ways of sharing a path, and what you check when it misbehaves."
     },
     {
      "id": "wn-demarc",
@@ -5418,7 +5514,8 @@ window.SEED = {
         "Prove it with a loopback at the smartjack before blaming your own gear or the carrier"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with where your responsibility ends, then what each box at that point lets you or the carrier do."
     },
     {
      "id": "wn-loopback",
@@ -5447,7 +5544,8 @@ window.SEED = {
         "Call to confirm and have it removed; it also happens when a carrier test is not cleared"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about testing a circuit one segment at a time: where do you start, which way do you move, and what must you do before and after?"
     },
     {
      "id": "wn-alarms",
@@ -5549,7 +5647,8 @@ window.SEED = {
         "\"debug ppp authentication\" shows the exchange (use carefully)"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what the two options are and which one is standard, then what happens to the link when the ends disagree."
     },
     {
      "id": "wn-mpls",
@@ -5578,7 +5677,8 @@ window.SEED = {
         "See whether each site receives the other's prefix; if not, open a ticket with the carrier with both circuit IDs and the evidence"
        ]
       }
-     ]
+     ],
+     "nudge": "Look at it as a customer: what the carrier gives you, the names of the three kinds of router, and what you have to agree with the carrier."
     },
     {
      "id": "wn-metro",
@@ -5609,7 +5709,8 @@ window.SEED = {
         "Ask the carrier for a loopback or test from their side"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what kinds of service exist, then what you should get in writing and what can go wrong when you extend your own network over it."
     },
     {
      "id": "wn-carrier",
@@ -5638,7 +5739,8 @@ window.SEED = {
         "Reopen with those details, ask for a specific test or a technician at the demarc, and escalate if needed"
        ]
       }
-     ]
+     ],
+     "nudge": "Think in order: what you prepare before calling, what you ask for on the first call, how you keep control, and how you close it."
     },
     {
      "id": "wn-fhrp",
@@ -5667,7 +5769,8 @@ window.SEED = {
         "Check the link between the routers and that the group numbers and virtual IP match"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with what hosts need when a gateway fails, then how the shared address works, how failover is tuned, and how it tracks an uplink."
     },
     {
      "id": "wn-backup",
@@ -5696,7 +5799,8 @@ window.SEED = {
         "Use IP SLA tracking on a remote target so the route is withdrawn when the target is unreachable"
        ]
       }
-     ]
+     ],
+     "nudge": "Ask what could fail at each level (path, device, detection, routing choice), then how you would prove the backup really works."
     }
    ]
   },
@@ -5735,7 +5839,8 @@ window.SEED = {
         "\"show access-lists\" shows the sequence numbers and hit counters"
        ]
       }
-     ]
+     ],
+     "nudge": "Say how a list is read and what happens when nothing matches, where it has to be attached, and what each type can look at."
     },
     {
      "id": "sc-acl-place",
@@ -5764,7 +5869,8 @@ window.SEED = {
         "Use \"reload in 5\" (and cancel it with \"reload cancel\" when you have verified the change) or a console or out-of-band path"
        ]
       }
-     ]
+     ],
+     "nudge": "Define the two directions first, then think about where each type of list works best, and what keeps you safe while you change one."
     },
     {
      "id": "sc-wildcard",
@@ -5865,7 +5971,8 @@ window.SEED = {
         "Fix with keepalives on the application or a longer timeout for that traffic"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what a firewall remembers that a list does not, then what else it does besides allow and block, and how you would troubleshoot one."
     },
     {
      "id": "sc-nat",
@@ -5896,7 +6003,8 @@ window.SEED = {
         "Routing from the users to the router and back is correct"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what problem it solves, the three ways to do it, and the four address names by where the address is seen and who it belongs to."
     },
     {
      "id": "sc-ipsec",
@@ -5926,7 +6034,8 @@ window.SEED = {
         "Check \"show crypto ipsec sa\" counters and the logs"
        ]
       }
-     ]
+     ],
+     "nudge": "Tell it in order: what is agreed first, what is built second, what the traffic uses, and what you would look at when it does not come up."
     },
     {
      "id": "sc-ipsec-mc",
@@ -5991,7 +6100,8 @@ window.SEED = {
         "Redundant AAA servers and console or out-of-band access"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what each letter stands for, then compare the two protocols by transport, what they protect and what they can control."
     },
     {
      "id": "sc-hardening",
@@ -6020,7 +6130,8 @@ window.SEED = {
         "SSH encrypts the session and can use keys and AAA"
        ]
       }
-     ]
+     ],
+     "nudge": "Group the actions: how admins get in, what is running that should not be, what you record, and how you keep it current."
     },
     {
      "id": "sc-stig",
@@ -6049,7 +6160,8 @@ window.SEED = {
         "Document an exception or plan of action, apply compensating controls where possible, and track it to closure"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what it is and who writes it, how findings are ranked, and in which parts of a device's life you use it."
     },
     {
      "id": "sc-8570",
@@ -6079,7 +6191,8 @@ window.SEED = {
         "Existing 8570 certifications carried over"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what the two directives are, how one replaced the other, and why a certification appears on so many postings."
     },
     {
      "id": "sc-classification",
@@ -6108,7 +6221,8 @@ window.SEED = {
         "Follow the incident procedure; speed and honesty matter more than embarrassment"
        ]
       }
-     ]
+     ],
+     "nudge": "In general terms: why levels run on separate networks, what must never happen between them, and what discipline that asks of an admin."
     },
     {
      "id": "sc-crypto",
@@ -6138,7 +6252,8 @@ window.SEED = {
         "Escalate key problems to the COMSEC custodian"
        ]
       }
-     ]
+     ],
+     "nudge": "In general terms, say what the device protects and between which networks, what it needs to work, and what you check when the link is down."
     },
     {
      "id": "sc-l2attacks",
@@ -6167,7 +6282,8 @@ window.SEED = {
         "Hosts with static addresses need static bindings or ARP ACLs"
        ]
       }
-     ]
+     ],
+     "nudge": "Pair each attack with the feature that stops it, from flooding the address table to unwanted devices on the spanning tree."
     },
     {
      "id": "sc-mgmt",
@@ -6243,7 +6359,8 @@ window.SEED = {
         "Whether voice traffic is marked EF and put in the priority queue"
        ]
       }
-     ]
+     ],
+     "nudge": "List the pieces of the system, then what the network must provide for them, and how problems show up for users."
     },
     {
      "id": "vo-signaling-media",
@@ -6272,7 +6389,8 @@ window.SEED = {
         "Check RTP ports in the firewall and ACLs and trace the path between the two endpoints"
        ]
       }
-     ]
+     ],
+     "nudge": "Separate the call setup from the voice itself: which protocols carry each, and what it means when a call connects but nobody hears anything."
     },
     {
      "id": "vo-rtp",
@@ -6337,7 +6455,8 @@ window.SEED = {
         "Plus signaling, and the link must also guarantee the priority queue for it"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what a codec does, compare the two common ones, and explain why the headers matter when you size a link."
     },
     {
      "id": "vo-qos-reqs",
@@ -6367,7 +6486,8 @@ window.SEED = {
         "The codec in use for that site"
        ]
       }
-     ]
+     ],
+     "nudge": "Name the three things that hurt a call, how much of each is tolerable, and how the network is set up to protect voice."
     },
     {
      "id": "vo-boot",
@@ -6396,7 +6516,8 @@ window.SEED = {
         "It is failing to get the config or reach the call controller: check option 150 and TFTP reachability, ACLs and routing, and whether the phone is defined on the controller"
        ]
       }
-     ]
+     ],
+     "nudge": "Walk through it in order from the moment the phone gets power, and say what could break at each step."
     },
     {
      "id": "vo-no-tftp",
@@ -6461,7 +6582,8 @@ window.SEED = {
         "Check \"show power inline\" for the used and remaining power and plan more capacity or a bigger power supply"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what it does, who supplies and who receives the power, the standards by power level, and where you look when a device stays dark."
     },
     {
      "id": "vo-registration",
@@ -6490,7 +6612,8 @@ window.SEED = {
         "Compare with a working floor's port configuration and trunk"
        ]
       }
-     ]
+     ],
+     "nudge": "Order your checks from the bottom up, from what the phone needs just to turn on to what the servers and security must allow."
     },
     {
      "id": "vo-sip",
@@ -6519,7 +6642,8 @@ window.SEED = {
         "Check the trunk status, carrier status and call capacity limits"
        ]
       }
-     ]
+     ],
+     "nudge": "Tell a basic call as a sequence of messages from the first request to hanging up, then say what the extra description carries."
     },
     {
      "id": "vo-oneway",
@@ -6584,7 +6708,8 @@ window.SEED = {
         "The dial plan and number format sent to the carrier; ask the carrier whether they see the calls"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what each connection type attaches to, how the digital lines are divided, and what you check on a gateway that has lost its provider."
     }
    ]
   },
@@ -6630,7 +6755,8 @@ window.SEED = {
         "Then restore the configuration, document what happened and report it"
        ]
       }
-     ]
+     ],
+     "nudge": "Think of it as before, during and after: what do you prepare, what do you do on the device, and how do you prove it worked or undo it?"
     },
     {
      "id": "op-ios-steps",
@@ -6651,7 +6777,8 @@ window.SEED = {
       "If anything is wrong, execute the backout plan: boot the old image and restore the saved configuration",
       "Document the result, update the records and notify the stakeholders that the window is closed"
      ],
-     "answer": "Plan, back up, verify the image, change the boot setting, reload with a way back, verify against your pre-change checks, and always know your backout before you start."
+     "answer": "Plan, back up, verify the image, change the boot setting, reload with a way back, verify against your pre-change checks, and always know your backout before you start.",
+     "nudge": "Work through it as a timeline for the night: the approval and preparation first, then the change itself, then the proof and the way back."
     },
     {
      "id": "op-ios-verify",
@@ -6716,7 +6843,8 @@ window.SEED = {
         "Restore from the last backup and re-apply; make saving part of the procedure"
        ]
       }
-     ]
+     ],
+     "nudge": "Say where copies live and when they are taken, how you spot a change, and what you can do to undo one quickly."
     },
     {
      "id": "op-change",
@@ -6745,7 +6873,8 @@ window.SEED = {
         "If it is truly urgent, do it with the approval of your lead and document immediately afterward"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what a change process is for, what a good request has to answer, and what happens before and after the work itself."
     },
     {
      "id": "op-mop",
@@ -6774,7 +6903,8 @@ window.SEED = {
         "Both are written so someone else can follow them"
        ]
       }
-     ]
+     ],
+     "nudge": "Think of it as a script someone else could run at night. What must it show before, during and after, and who has to approve it?"
     },
     {
      "id": "op-sop",
@@ -6803,7 +6933,8 @@ window.SEED = {
         "Review it after real incidents and update it"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what kind of task it covers and who it is for, what sections it needs, and how you keep it from going stale."
     },
     {
      "id": "op-snmp",
@@ -6832,7 +6963,8 @@ window.SEED = {
         "A link at 5% utilization with rising CRC errors still causes slowness and retransmissions"
        ]
       }
-     ]
+     ],
+     "nudge": "Name the pieces and how they talk, compare the versions by security, and say what you would measure with it."
     },
     {
      "id": "op-syslog",
@@ -6861,7 +6993,8 @@ window.SEED = {
         "Search all devices' logs around that timestamp for link, routing and configuration events"
        ]
       }
-     ]
+     ],
+     "nudge": "Say where messages go and over what, how severity is graded from worst to mildest, and what makes logs from many devices usable together."
     },
     {
      "id": "op-syslog-level",
@@ -6926,7 +7059,8 @@ window.SEED = {
         "Look for a backup, update or transfer; apply QoS or schedule it differently; consider more bandwidth if the use is legitimate"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what a flow record holds, where it goes, and what question it answers that SNMP counters cannot."
     },
     {
      "id": "op-capacity",
@@ -6955,7 +7089,8 @@ window.SEED = {
         "Check peak and 95th percentile values, drops and queue statistics"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about which numbers you would collect, how you turn them into a trend, and what you do when the trend crosses a line."
     },
     {
      "id": "op-ntp",
@@ -6984,7 +7119,8 @@ window.SEED = {
         "Fix NTP reachability and check \"show ntp associations\""
        ]
       }
-     ]
+     ],
+     "nudge": "Start with what breaks when clocks disagree, then how time is distributed to devices and how you check it."
     },
     {
      "id": "op-docs",
@@ -7013,7 +7149,8 @@ window.SEED = {
         "Avoid relying on the old diagram for changes until it is checked"
        ]
       }
-     ]
+     ],
+     "nudge": "List what should exist, who keeps each piece current and when, and why bad documents are a risk."
     },
     {
      "id": "op-monitor",
@@ -7042,7 +7179,8 @@ window.SEED = {
         "Configure dependencies (parent and child), correlate alerts and alert on the root cause"
        ]
       }
-     ]
+     ],
+     "nudge": "Group what you watch on a router, then how you decide when to alert, and how you keep alerts useful."
     },
     {
      "id": "op-safe-remote",
@@ -7071,7 +7209,8 @@ window.SEED = {
         "Document what you changed"
        ]
       }
-     ]
+     ],
+     "nudge": "Ask what you would do if the change cuts you off: what other way in do you have, and what brings the router back by itself?"
     }
    ]
   },
@@ -7100,7 +7239,8 @@ window.SEED = {
       "If DHCP failed: check the scope and relay (ip helper-address) for that VLAN",
       "Fix the cause, test from the user's PC, confirm with the user and document"
      ],
-     "answer": "Work bottom up: link, port, IP configuration, gateway, remote address, name. Isolating which step first fails tells you the layer to fix."
+     "answer": "Work bottom up: link, port, IP configuration, gateway, remote address, name. Isolating which step first fails tells you the layer to fix.",
+     "nudge": "Narrow it from the person to the cable to the port to the settings, and ask what the symptom says before you touch anything."
     },
     {
      "id": "tr-site-down",
@@ -7120,7 +7260,8 @@ window.SEED = {
       "Restore service (fail over to the backup, fix the configuration or get the carrier to repair), verify routing and applications from both ends",
       "Keep stakeholders updated at agreed intervals and document the cause and the timeline"
      ],
-     "answer": "Establish scope, find the first thing that is down on the path (circuit, routing, device, power), use the carrier and out-of-band access, then restore and verify from both ends."
+     "answer": "Establish scope, find the first thing that is down on the path (circuit, routing, device, power), use the carrier and out-of-band access, then restore and verify from both ends.",
+     "nudge": "Decide how big the problem is first, then check what your own tools already show, then work toward the far site one segment at a time."
     },
     {
      "id": "tr-vlan",
@@ -7139,7 +7280,8 @@ window.SEED = {
       "Check the MAC address table on each switch learns the host MACs on the expected ports and trunk",
       "Fix the cause (for example add the VLAN to the allowed list, fix the native VLAN or create the VLAN), then test again and clear the ARP caches if needed"
      ],
-     "answer": "Find where the path stops: access VLAN, VLAN existence, trunk status, allowed list, native VLAN, spanning tree, MAC learning."
+     "answer": "Find where the path stops: access VLAN, VLAN existence, trunk status, allowed list, native VLAN, spanning tree, MAC learning.",
+     "nudge": "The same-switch case works, so the problem is between the switches. Check the hosts, then each switch, then the link joining them."
     },
     {
      "id": "tr-ospf",
@@ -7159,7 +7301,8 @@ window.SEED = {
       "2-Way on a LAN: normal between two DROthers; only a problem if the DR or BDR is not Full",
       "Fix the mismatch, confirm Full and check the routes appear (\"show ip route ospf\")"
      ],
-     "answer": "Let the neighbor state guide you: no neighbor or Init means Hello problems (timers, area, authentication, filters); ExStart or Exchange means MTU; 2-Way is normal between DROthers."
+     "answer": "Let the neighbor state guide you: no neighbor or Init means Hello problems (timers, area, authentication, filters); ExStart or Exchange means MTU; 2-Way is normal between DROthers.",
+     "nudge": "Start with what state the neighbor shows, then compare the two routers' settings side by side and rule out the physical path."
     },
     {
      "id": "tr-eigrp",
@@ -7178,7 +7321,8 @@ window.SEED = {
       "Check CPU and memory on both routers and for route flapping or huge updates",
       "Fix the cause, watch the neighbor stay up and the routes remain stable, and document"
      ],
-     "answer": "The log message gives the reason; flapping with retry or hold-time messages usually points to a lossy link, MTU or congestion rather than configuration."
+     "answer": "The log message gives the reason; flapping with retry or hold-time messages usually points to a lossy link, MTU or congestion rather than configuration.",
+     "nudge": "A neighbor that flaps is different from one that never forms. Start with what the log says, then the link, then the settings."
     },
     {
      "id": "tr-bgp",
@@ -7198,7 +7342,8 @@ window.SEED = {
       "Open a ticket with the carrier with the evidence if the problem is on their side, and use the backup path meanwhile",
       "After restoring, verify prefixes sent and received and that traffic uses the expected path; document"
      ],
-     "answer": "First prove the TCP path and the circuit, then compare the session parameters on both ends, then read the last error and the policy."
+     "answer": "First prove the TCP path and the circuit, then compare the session parameters on both ends, then read the last error and the policy.",
+     "nudge": "Use the session state to decide where to look, then work from the circuit up to the configuration and anything that could block the session."
     },
     {
      "id": "tr-wan",
@@ -7217,7 +7362,8 @@ window.SEED = {
       "Switch to the backup path if one exists, and inform the stakeholders about the impact and the estimated time",
       "When restored, verify the interface, routing, error counters, and traffic from both ends, then close the ticket and document"
      ],
-     "answer": "Prove your side with the alarms and loopbacks, then give the carrier the evidence; keep the business running on the backup path while it is fixed."
+     "answer": "Prove your side with the alarms and loopbacks, then give the carrier the evidence; keep the business running on the backup path while it is fixed.",
+     "nudge": "Read what the interface says, think about whose responsibility each segment is, and how you could test one segment at a time."
     },
     {
      "id": "tr-acl",
@@ -7237,7 +7383,8 @@ window.SEED = {
       "Make the narrowest permit that fits (specific source, destination and port), apply it through change control, and retest",
       "Document the rule with the reason and the requester"
      ],
-     "answer": "Describe the exact flow, check routing both ways, then follow the packet through each filter in order; fix with the narrowest rule."
+     "answer": "Describe the exact flow, check routing both ways, then follow the packet through each filter in order; fix with the narrowest rule.",
+     "nudge": "Pin down exactly which traffic fails, prove the basics work, then follow that flow through every device that could be filtering it."
     },
     {
      "id": "tr-phone",
@@ -7257,7 +7404,8 @@ window.SEED = {
       "Move the phone to a known good port, or swap in a known good phone, to separate a port problem from a phone problem",
       "Fix, confirm the phone registers and can place and receive a call, and document"
      ],
-     "answer": "Power, VLAN, DHCP with option 150, reachability to TFTP and the controller, then the controller configuration; a known good port or phone separates the causes."
+     "answer": "Power, VLAN, DHCP with option 150, reachability to TFTP and the controller, then the controller configuration; a known good port or phone separates the causes.",
+     "nudge": "Follow the phone's own start-up in order, from power to the server it must find, and think about what might block each step."
     },
     {
      "id": "tr-ios",
@@ -7276,7 +7424,8 @@ window.SEED = {
       "Verify interfaces, routing neighbors, VPNs and services against the pre-change checklist",
       "Tell the stakeholders the upgrade was backed out, keep the failed image and the console log for the vendor or the next attempt, and document the lesson (verify the hash, check the file name, keep the old image)"
      ],
-     "answer": "Console in, find out why, boot the old image, restore the configuration, then record the lesson. Verifying the hash and keeping the old image prevent most of this."
+     "answer": "Console in, find out why, boot the old image, restore the configuration, then record the lesson. Verifying the hash and keeping the old image prevent most of this.",
+     "nudge": "Start with what the router tells you on its console, work out what kind of failure it is, then bring back a working image."
     },
     {
      "id": "tr-loss",
@@ -7296,7 +7445,8 @@ window.SEED = {
       "Ask the carrier for an end-to-end test if the evidence points to their segment",
       "Fix the cause, monitor to confirm, and record the baseline"
      ],
-     "answer": "Measure first, find which hop or link introduces the loss using counters on every hop, then decide between a physical, configuration, congestion or carrier cause."
+     "answer": "Measure first, find which hop or link introduces the loss using counters on every hop, then decide between a physical, configuration, congestion or carrier cause.",
+     "nudge": "Define and measure the problem before changing anything, then look for signs of trouble along the whole path between the sites."
     },
     {
      "id": "tr-storm",
@@ -7316,7 +7466,8 @@ window.SEED = {
       "Prevent a repeat: BPDU guard and PortFast on access ports, root guard where needed, storm control on ports, loop guard on uplinks, a known root bridge priority and documentation of cabling",
       "Report the cause and time to the stakeholders and document"
      ],
-     "answer": "Stop the storm first by isolating suspect ports, then find the loop through MAC flapping and spanning tree, then add protections so one cable cannot take down the network."
+     "answer": "Stop the storm first by isolating suspect ports, then find the loop through MAC flapping and spanning tree, then add protections so one cable cannot take down the network.",
+     "nudge": "Think about what makes a whole network collapse at once, how you see what is happening when devices struggle, and how you find the cause."
     }
    ]
   },
@@ -7355,7 +7506,8 @@ window.SEED = {
         "Problem: the underlying cause of one or more incidents; goal is to find and fix the root cause so it does not repeat"
        ]
       }
-     ]
+     ],
+     "nudge": "Describe the job in the order an alert travels, then say what is different about working it at night with fewer people."
     },
     {
      "id": "nw-handoff",
@@ -7384,7 +7536,8 @@ window.SEED = {
         "Confirm it with the people involved, then update the ticket so the record is clear"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about what the next person needs in the first five minutes, and how you would make sure nothing is lost between shifts."
     },
     {
      "id": "nw-escalate",
@@ -7413,7 +7566,8 @@ window.SEED = {
         "Note every attempt with times in the ticket"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what tells you it is time, who you go to, and what you hand them so they do not have to start over."
     },
     {
      "id": "nw-comms",
@@ -7442,7 +7596,8 @@ window.SEED = {
         "That the cause is not confirmed yet, and the time of the next update; I do not promise a fix time I cannot support"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about who needs to hear what and when, how often, and what you write once the problem is over."
     },
     {
      "id": "nw-3am",
@@ -7462,7 +7617,8 @@ window.SEED = {
       "Update stakeholders on the promised schedule and note every contact, with times, in the ticket",
       "After restoration, verify from both ends, record what happened and put it in the handoff for the day shift"
      ],
-     "answer": "Verify the alert, gather facts, decide severity, open tickets, escalate on time with good information, stay within authority, and leave a clear record."
+     "answer": "Verify the alert, gather facts, decide severity, open tickets, escalate on time with good information, stay within authority, and leave a clear record.",
+     "nudge": "Start by checking the alert itself, then what you can learn with approved tools, and what you do about the people affected."
     },
     {
      "id": "nw-exp-network",
@@ -7491,7 +7647,8 @@ window.SEED = {
         "Be exact; do not claim protocols or equipment you have not configured"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what is true for you in plain terms: what you worked on, at what layers, then one real example and where your experience ends."
     },
     {
      "id": "nw-exp-secure",
@@ -7520,7 +7677,8 @@ window.SEED = {
         "[Say what you actually did, and keep to the rules about what you may discuss]"
        ]
       }
-     ]
+     ],
+     "nudge": "Say only what you can say openly: the kind of network, the controls you followed, the discipline it needed. No site or operation details."
     },
     {
      "id": "nw-gap",
@@ -7549,7 +7707,8 @@ window.SEED = {
         "Open a carrier ticket with evidence if the problem looks external; this is where the study pays off"
        ]
       }
-     ]
+     ],
+     "nudge": "Be honest first, then add what you do bring, and show with one example how you would approach it and check before you change anything."
     },
     {
      "id": "nw-grow",
@@ -7578,7 +7737,8 @@ window.SEED = {
         "Take on monitoring, ticket handling and low-risk tasks, and ask questions"
        ]
       }
-     ]
+     ],
+     "nudge": "Name the real gaps, then the way you would close them in a new job: who you would ask, what you would read, what you would start with."
     },
     {
      "id": "nw-shift",
@@ -7607,7 +7767,8 @@ window.SEED = {
         "For example sleep consistency and the drive home, and how you plan to manage them"
        ]
       }
-     ]
+     ],
+     "nudge": "Answer both parts: how you feel about the schedule, and your practical plan for sleep, travel and your day. Know the rotation."
     },
     {
      "id": "nw-clearance",
@@ -7636,7 +7797,8 @@ window.SEED = {
         "Your personal information for their security office; they verify status and reinstate it"
        ]
       }
-     ]
+     ],
+     "nudge": "Answer in one clear sentence with the exact wording for your situation, then what would be needed to change it. Never stretch the truth."
     },
     {
      "id": "nw-motivation",
@@ -7665,7 +7827,8 @@ window.SEED = {
         "[Your honest answer]"
        ]
       }
-     ]
+     ],
+     "nudge": "The question has two halves: why this role, and where you go next. Plan one honest, positive sentence for each."
     },
     {
      "id": "nw-questions",
@@ -7694,7 +7857,8 @@ window.SEED = {
         "And ask about next steps and the timeline"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about what you need to know before saying yes to the job, and what would show you how the team really works."
     }
    ]
   },
@@ -7742,7 +7906,8 @@ window.SEED = {
         "Many companies run both and sync them"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what it stores, what it does for people logging in, how it is managed centrally, and what it depends on to work."
     },
     {
      "id": "sa-ad-structure",
@@ -7779,7 +7944,8 @@ window.SEED = {
         "A subnet missing from a site can send logons across the WAN"
        ]
       }
-     ]
+     ],
+     "nudge": "Go from the biggest boundary to the smallest, then say what each one is for and which is about physical layout instead of logical."
     },
     {
      "id": "sa-ad-fsmo",
@@ -7816,7 +7982,8 @@ window.SEED = {
         "Seize: forced, when the old DC is dead; never bring that DC back online afterward"
        ]
       }
-     ]
+     ],
+     "nudge": "Say how many roles there are and at which two levels they exist, then which one you notice most in daily work and how you move a role."
     },
     {
      "id": "sa-ad-gc",
@@ -7889,7 +8056,8 @@ window.SEED = {
         "NTLM: older challenge-response, used when Kerberos is not possible, and being phased out"
        ]
       }
-     ]
+     ],
+     "nudge": "Tell the logon as a ticket story: what you get first, what you swap it for, and what that means for the password. Then list what breaks it."
     },
     {
      "id": "sa-ad-groups",
@@ -7918,7 +8086,8 @@ window.SEED = {
         "Distribution groups are only for email lists and cannot be used for access control"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare the three scopes by who can be a member and where they can be used, then explain the habit of nesting them."
     },
     {
      "id": "sa-ad-replication",
@@ -7948,7 +8117,8 @@ window.SEED = {
         "Is the local DC up and replicating, and is DNS pointing to the right servers?"
        ]
       }
-     ]
+     ],
+     "nudge": "Say how a change spreads when any server can take it, what a site is for, and which tools you use to check health."
     },
     {
      "id": "sa-ad-files",
@@ -8031,7 +8201,8 @@ window.SEED = {
         "Look for applied versus denied GPOs and the reason"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what the policies do and when they refresh, then put the levels in the order they are applied and say who wins a conflict."
     },
     {
      "id": "sa-gpo-filter",
@@ -8060,7 +8231,8 @@ window.SEED = {
         "Give Read to Authenticated Users or Domain Computers and keep Apply for the group"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about three different ways to narrow who gets a policy, and what each one costs. Then what the odd one out does."
     },
     {
      "id": "sa-dns-ad",
@@ -8090,7 +8262,8 @@ window.SEED = {
         "Then connectivity and time"
        ]
       }
-     ]
+     ],
+     "nudge": "Ask how a computer finds a domain controller, who creates the records it uses, and what DNS settings a member must have."
     },
     {
      "id": "sa-dns-records",
@@ -8156,7 +8329,8 @@ window.SEED = {
         "Check the record exists on every server that hosts the zone"
        ]
       }
-     ]
+     ],
+     "nudge": "Define the two directions of lookup, then follow one name from the client until it gets an answer, including where the answer may come from."
     },
     {
      "id": "sa-dhcp-dora",
@@ -8221,7 +8395,8 @@ window.SEED = {
         "Check that the scope exists, is active and has free addresses"
        ]
       }
-     ]
+     ],
+     "nudge": "Walk through what a scope hands out, how you protect fixed addresses, how requests cross subnets, and how the service stays available."
     },
     {
      "id": "sa-dhcp-apipa",
@@ -8241,7 +8416,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Say what the address tells you about what happened, then check from the device outward, and use how many devices are affected to narrow it."
     }
    ]
   },
@@ -8317,7 +8493,8 @@ window.SEED = {
         "Record who asked, who approved and the time"
        ]
       }
-     ]
+     ],
+     "nudge": "Cover the two ends of the employee's time with you: what must happen before they start, and what must happen, in order, when they leave."
     },
     {
      "id": "sa-acct-lockout",
@@ -8346,7 +8523,8 @@ window.SEED = {
         "Set in the domain password policy, or in a fine-grained policy for selected users"
        ]
       }
-     ]
+     ],
+     "nudge": "Start by getting the user working again, then find out which computer keeps sending the wrong password, and why."
     },
     {
      "id": "sa-acct-password-policy",
@@ -8366,7 +8544,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Say where the rules are set, how some people get different rules, what the settings are, and what current advice says about them."
     },
     {
      "id": "sa-acct-service-accounts",
@@ -8396,7 +8575,8 @@ window.SEED = {
         "Rotate it on a schedule"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with why such accounts are risky, how you keep them under control, and what the managed kind does for you."
     },
     {
      "id": "sa-acct-laps",
@@ -8416,7 +8596,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Say what problem a shared local password creates, then how each machine gets its own, where it is kept and who may read it."
     }
    ]
   },
@@ -8455,7 +8636,8 @@ window.SEED = {
         "It scans for spam, phishing and malware before delivery"
        ]
       }
-     ]
+     ],
+     "nudge": "Follow one message from the sender's server to the inbox: how it finds you, what checks it passes, and what happens if it fails."
     },
     {
      "id": "sa-mail-connectors",
@@ -8475,7 +8657,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Say what an accepted domain means, what a connector is a path for, and the situations where you need one."
     },
     {
      "id": "sa-mail-trace",
@@ -8494,7 +8677,8 @@ window.SEED = {
       "Review mail flow rules, spam policies and the allow and block lists, and the message headers and SPF, DKIM and DMARC results",
       "Fix the cause, release from quarantine if safe, tell the user and document it"
      ],
-     "answer": "Scope it, trace it, then follow the status: delivered means look in the mailbox, filtered means read the policy, absent means it never arrived."
+     "answer": "Scope it, trace it, then follow the status: delivered means look in the mailbox, filtered means read the policy, absent means it never arrived.",
+     "nudge": "Get the facts first, then think about who can look where, and use the tools that show where the message went."
     },
     {
      "id": "sa-mail-spf-dkim-dmarc",
@@ -8523,7 +8707,8 @@ window.SEED = {
         "The DKIM signature travels with the message and stays valid if the content is unchanged"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what each one proves, then how the third ties the first two together and how you roll it out without losing mail."
     },
     {
      "id": "sa-mail-mx",
@@ -8588,7 +8773,8 @@ window.SEED = {
         "Synced users must exist in both places, with one source of authority on premises"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what two things it connects and what it lets users share, then the reasons a company would keep both."
     },
     {
      "id": "sa-mail-mailbox-types",
@@ -8653,7 +8839,8 @@ window.SEED = {
         "Check rule priority and any exception that is missing"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what a rule is made of, where order matters, what people use them for, and what can make one dangerous."
     },
     {
      "id": "sa-mail-permissions",
@@ -8764,7 +8951,8 @@ window.SEED = {
         "Hybrid-joined computers can still receive Group Policy from the on-premises domain"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare the two by where they live, how they sign people in and what they manage, then say how companies use both together."
     },
     {
      "id": "sa-entra-connect",
@@ -8794,7 +8982,8 @@ window.SEED = {
         "Check the user's attributes for duplicates or bad characters"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what has to be copied and which side stays in charge, then compare the ways a user can sign in by how simple and how resilient each is."
     },
     {
      "id": "sa-entra-ca",
@@ -8814,7 +9003,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Describe it as a rule: what it looks at, what it decides, and which rules most companies start with and how they stay safe while testing."
     },
     {
      "id": "sa-entra-mfa",
@@ -8834,7 +9024,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Name the kinds of proof, rank the methods from weak to strong, and say why it matters even when the password is already stolen."
     },
     {
      "id": "sa-entra-roles",
@@ -8854,7 +9045,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Separate the two kinds of roles by what they control, then say how you keep admin rights small, short and well watched."
     },
     {
      "id": "sa-entra-join",
@@ -8910,7 +9102,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Say what you can do to a device from the cloud, what compliance means, and how it can decide whether a user gets in."
     }
    ]
   },
@@ -8950,7 +9143,8 @@ window.SEED = {
         "Raise it with the vendor, record the issue, retest before resuming"
        ]
       }
-     ]
+     ],
+     "nudge": "Walk through it as a cycle: what you know, what you test, who gets it first, and how you prove it worked and report it."
     },
     {
      "id": "sa-patch-tools",
@@ -9051,7 +9245,8 @@ window.SEED = {
         "It causes replication errors; it is cleaned with repadmin /removelingeringobjects"
        ]
       }
-     ]
+     ],
+     "nudge": "Say how you boot into restore mode, compare the two restore types by what wins afterward, and why a very old backup is unusable."
     },
     {
      "id": "sa-ad-recycle-bin",
@@ -9071,7 +9266,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Start with the easiest recovery tool and what it needs, then the order things must come back in, and what to do if it was never turned on."
     },
     {
      "id": "sa-rpo-rto",
@@ -9147,7 +9343,8 @@ window.SEED = {
         "Update-Help if the help files are missing"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what is different about how commands pass data, how they are named, and what you can do with it that a command prompt cannot."
     },
     {
      "id": "sa-ps-pipeline",
@@ -9167,7 +9364,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Explain what moves through the pipe, then build the answer in stages: get, order, trim, and show."
     },
     {
      "id": "sa-ps-get-aduser",
@@ -9232,7 +9430,8 @@ window.SEED = {
         "-ErrorAction Stop turns them into terminating errors that catch can handle"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about what you do before, during and after a risky script: how you test it, how you preview it, and how you can undo it."
     },
     {
      "id": "sa-ps-bulk-users",
@@ -9251,7 +9450,8 @@ window.SEED = {
       "Assign the Microsoft 365 license and create the mailbox through the sync or the Graph module if that is part of the process",
       "Deliver the temporary passwords securely to the manager or by the agreed process, and keep the result file with the ticket"
      ],
-     "answer": "Validate the data, make it safe to rerun, test with -WhatIf and one user, create with New-ADUser into the right OU and groups, log everything, hand over credentials securely."
+     "answer": "Validate the data, make it safe to rerun, test with -WhatIf and one user, create with New-ADUser into the right OU and groups, log everything, hand over credentials securely.",
+     "nudge": "Think about the data first, then a safe loop: read it, check each row, avoid duplicates, create, then finish the setup and prove it worked."
     },
     {
      "id": "sa-ps-remoting",
@@ -9271,7 +9471,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Say what carries the commands, then compare working on one machine with working on many, and what rights you need."
     },
     {
      "id": "sa-ps-errors-graph",
@@ -9300,7 +9501,8 @@ window.SEED = {
         "No licenses of that type are left, or a conflicting service plan"
        ]
       }
-     ]
+     ],
+     "nudge": "Cover two parts: how a script notices and records a failure, and which modern tools replace the old ones for bulk work in Microsoft 365."
     }
    ]
   },
@@ -9376,7 +9578,8 @@ window.SEED = {
         "Document it, find the cause, and adjust capacity or cleanup so it does not repeat"
        ]
       }
-     ]
+     ],
+     "nudge": "Group what you watch, then say how you set thresholds, and how you stop alerts from becoming background noise."
     },
     {
      "id": "sa-ops-hardening",
@@ -9396,7 +9599,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Think from a clean install outward: the baseline, what to remove or turn on, how admins work, and what watches the server afterward."
     },
     {
      "id": "sa-ops-pki",
@@ -9416,7 +9620,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Say what a certificate proves and what it is made of, then why a date can take a service down and what else commonly goes wrong."
     },
     {
      "id": "sa-ops-process",
@@ -9436,7 +9641,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Say how you decide what comes first, when you hand something up and with what notes, and how a change to a live system is controlled."
     },
     {
      "id": "sa-ops-snapshot",
@@ -9584,7 +9790,8 @@ window.SEED = {
         "A mount hiding files underneath"
        ]
       }
-     ]
+     ],
+     "nudge": "Take the three resources in turn, name the tool you would reach for on each, and say what a bad reading looks like."
     },
     {
      "id": "sa-linux-systemd",
@@ -9604,7 +9811,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Say how you control a service and see what failed, then where the logs live and how you read them."
     },
     {
      "id": "sa-linux-users",
@@ -9624,7 +9832,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Say where accounts are kept, the commands that change them, and how you give admin rights without handing out the root login."
     },
     {
      "id": "sa-linux-packages",
@@ -9644,7 +9853,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Name the two families of tools, explain the difference between refreshing a list and installing, and how you trust what you install."
     },
     {
      "id": "sa-linux-ssh",
@@ -9664,7 +9874,8 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
-     ]
+     ],
+     "nudge": "Say how key login works, how to set it up, and how to lock the server down without cutting yourself off."
     }
    ]
   },
@@ -9693,7 +9904,8 @@ window.SEED = {
       "Read the events: 4625 on the computer or DC for the failure reason, 4740 for a lockout; for cloud sign-ins use the Entra sign-in logs and Conditional Access results",
       "Confirm the user can log in, explain what happened, and record it in the ticket"
      ],
-     "answer": "Scope first, then separate account, machine and network causes: locked or expired account, wrong password, DNS or time, broken secure channel, or a Conditional Access block."
+     "answer": "Scope first, then separate account, machine and network causes: locked or expired account, wrong password, DNS or time, broken secure channel, or a Conditional Access block.",
+     "nudge": "Start with what the user sees and who else is affected, then go from the simplest cause to the account, then the link to the domain."
     },
     {
      "id": "sa-tr-gpo",
@@ -9712,7 +9924,8 @@ window.SEED = {
       "Check infrastructure: can the client reach a domain controller and DNS, and does the GPO version match on all DCs (replication of SYSVOL)?",
       "Read the Group Policy operational event log for errors, fix the cause and recheck with gpresult"
      ],
-     "answer": "gpresult tells you what applied and what was denied; then check scope, filtering, precedence and the infrastructure underneath."
+     "answer": "gpresult tells you what applied and what was denied; then check scope, filtering, precedence and the infrastructure underneath.",
+     "nudge": "Narrow the problem to one setting and some computers, see what an affected computer thinks it received, then check where the policy applies."
     },
     {
      "id": "sa-tr-slow",
@@ -9731,7 +9944,8 @@ window.SEED = {
       "Compare with the baseline and recent changes; fix the cause (stop or reschedule the job, repair, add resources) and verify with the same measurements",
       "Add monitoring or an alert so you see it earlier next time"
      ],
-     "answer": "Measure before changing anything: split the problem into logon path (DC, DNS, GPO, scripts) and server resources (CPU, memory, disk, network), find the first bottleneck and fix that."
+     "answer": "Measure before changing anything: split the problem into logon path (DC, DNS, GPO, scripts) and server resources (CPU, memory, disk, network), find the first bottleneck and fix that.",
+     "nudge": "Define slow first, then split the problem into logging in and a sluggish server, and look for the thing that is consuming time."
     },
     {
      "id": "sa-tr-bounce",
@@ -9749,7 +9963,8 @@ window.SEED = {
       "If the recipient's side is blocking us, give the customer's administrator the details (time, addresses, message ID) so they can allow it",
       "Resend, confirm delivery with the user and document the cause"
      ],
-     "answer": "The status code tells you whose problem it is: 5.1.1 bad address, 5.2.2 full mailbox, 5.7.1 policy or authentication; check our DNS records and trace the message."
+     "answer": "The status code tells you whose problem it is: 5.1.1 bad address, 5.2.2 full mailbox, 5.7.1 policy or authentication; check our DNS records and trace the message.",
+     "nudge": "The returned message holds the answer. Read its code, decide whether the fault is the address or a policy, and trace the hop."
     },
     {
      "id": "sa-tr-replication",
@@ -9768,7 +9983,8 @@ window.SEED = {
       "Also check disk space, the Netlogon and DFS Replication services and the SYSVOL state",
       "Fix the cause, run repadmin /syncall, confirm repadmin /replsummary is clean and document the cause"
      ],
-     "answer": "Use repadmin and dcdiag to find which link fails and the error code, then check DNS, network ports, time and how long the DC has been disconnected."
+     "answer": "Use repadmin and dcdiag to find which link fails and the error code, then check DNS, network ports, time and how long the DC has been disconnected.",
+     "nudge": "Prove it with one small change, ask which tools give a view of all the servers, and what each pair of servers needs from the network."
     },
     {
      "id": "sa-tr-dns",
@@ -9787,7 +10003,8 @@ window.SEED = {
       "Check what DHCP hands out as DNS servers and suffix; fix the option and renew the lease",
       "Verify with nslookup and the application, and document the cause"
      ],
-     "answer": "Prove it is DNS, find which server the client asks and what it answers, then fix the record, forwarder, DHCP option or cache."
+     "answer": "Prove it is DNS, find which server the client asks and what it answers, then fix the record, forwarder, DHCP option or cache.",
+     "nudge": "The address works and the name does not, so start with how the client is told to look names up and test the name directly."
     },
     {
      "id": "sa-tr-disk",
@@ -9806,7 +10023,8 @@ window.SEED = {
       "Find the root cause (a log that never rotates, a failing backup job, a leak) and fix it",
       "Add monitoring and alerts (for example at 80 and 90 percent) and plan capacity"
      ],
-     "answer": "Get access, find what grew, free space safely, then fix the root cause and add an alert so it does not surprise you again."
+     "answer": "Get access, find what grew, free space safely, then fix the root cause and add an alert so it does not surprise you again.",
+     "nudge": "First get in and stay in, then find what filled the disk, make room without making things worse, and fix the cause so it does not return."
     },
     {
      "id": "sa-tr-share",
@@ -9824,7 +10042,8 @@ window.SEED = {
       "Check for stale cached credentials or a different account in use (net use, Credential Manager) and for a locked or expired account",
       "Fix the permission through the right group (not by adding the user directly), have the user test it and record the change and who approved it"
      ],
-     "answer": "Verify the path, then the user's token and groups, then both permission layers using Effective Access; fix it through groups and get approval for access changes."
+     "answer": "Verify the path, then the user's token and groups, then both permission layers using Effective Access; fix it through groups and get approval for access changes.",
+     "nudge": "Start with what the message and the path tell you, then check each layer that can say no and let the tools show the effective result."
     }
    ]
   },
@@ -9864,7 +10083,8 @@ window.SEED = {
         "Management groups apply the same policy across all of them"
        ]
       }
-     ]
+     ],
+     "nudge": "Go from the top boundary to the single resource, and say what each level is for and which settings flow down through them."
     },
     {
      "id": "az-fund-regions",
@@ -9893,7 +10113,8 @@ window.SEED = {
         "A second region with failover if the business needs region-level recovery"
        ]
       }
-     ]
+     ],
+     "nudge": "Contrast a single location with several, say what each choice protects against, and how the service promises change with the design."
     },
     {
      "id": "az-fund-shared",
@@ -9958,7 +10179,8 @@ window.SEED = {
         "Needs a role that can register providers at the subscription (Contributor or Owner)"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what sits between you and the resources whichever tool you use, and what that gives you in consistency and in repeatable deployment."
     },
     {
      "id": "az-fund-tools",
@@ -9987,7 +10209,8 @@ window.SEED = {
         "Get-AzVM (objects, so you can pipe to Where-Object or Select-Object)"
        ]
       }
-     ]
+     ],
+     "nudge": "Pair each tool with the kind of job it suits, and say what they all share and what you want to avoid in production."
     },
     {
      "id": "az-fund-locks",
@@ -10052,7 +10275,8 @@ window.SEED = {
         "Disks, and static public IPs, still cost money"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about the order: how you see where the money goes, who owns what, then which kinds of waste or pricing options can shrink the bill."
     }
    ]
   },
@@ -10090,7 +10314,8 @@ window.SEED = {
         "Keep at least two owners and an emergency (break-glass) account"
        ]
       }
-     ]
+     ],
+     "nudge": "Say which one holds the people and which holds the things you pay for, how many of each can relate, and what happens when one is moved."
     },
     {
      "id": "az-id-rbac-vs-entra",
@@ -10155,7 +10380,8 @@ window.SEED = {
         "Assign it to a group, not to the person"
        ]
       }
-     ]
+     ],
+     "nudge": "Break an assignment into its three parts, say how it travels down the hierarchy, and name the few roles worth knowing."
     },
     {
      "id": "az-id-managed",
@@ -10185,7 +10411,8 @@ window.SEED = {
         "The app requests a token and calls Key Vault; no password in configuration"
        ]
       }
-     ]
+     ],
+     "nudge": "Ask who holds the credential if no password is in the code, then compare the two kinds and what the identity still needs to be given."
     },
     {
      "id": "az-id-ca",
@@ -10214,7 +10441,8 @@ window.SEED = {
         "They are long, random passwords stored offline, monitored, and used only in an emergency"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with the basic protections every tenant should have, then how you roll out rules safely and how you avoid locking yourselves out."
     },
     {
      "id": "az-id-pim",
@@ -10243,7 +10471,8 @@ window.SEED = {
         "If that account is compromised the attacker gets full rights immediately"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with when an admin gets their rights: always, or only when needed? Then what is recorded and reviewed."
     },
     {
      "id": "az-id-least-priv",
@@ -10318,7 +10547,8 @@ window.SEED = {
         "Request a quota increase, or use another size or region"
        ]
       }
-     ]
+     ],
+     "nudge": "Start from what the workload needs, pick a family by its profile, then check it against real use and what limits the choice."
     },
     {
      "id": "az-vm-ha",
@@ -10419,7 +10649,8 @@ window.SEED = {
         "Never anything you need to keep: it is lost on redeploy or deallocate"
        ]
       }
-     ]
+     ],
+     "nudge": "Separate the disks a machine can have by purpose, then compare the disk types by performance, and say how data is protected."
     },
     {
      "id": "az-vm-vmss",
@@ -10448,7 +10679,8 @@ window.SEED = {
         "Roll the upgrade through the instances (manual, automatic or rolling), watching health"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what the group treats as one thing, what it can do automatically, and what the design must assume about each machine."
     },
     {
      "id": "az-vm-paas",
@@ -10477,7 +10709,8 @@ window.SEED = {
         "Swap back to roll back quickly"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about who patches and manages what in each choice, and how the shape of the work points to one of them."
     },
     {
      "id": "az-vm-sql",
@@ -10552,7 +10785,8 @@ window.SEED = {
         "You would have to re-address one of them, so plan ranges first"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what a virtual network is scoped to, then list what you must decide before building it and what can cause trouble later."
     },
     {
      "id": "az-net-nsg",
@@ -10617,7 +10851,8 @@ window.SEED = {
         "Then firewall rules decide what is allowed"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare the three by what layer they look at, where they sit and what each costs, then say why you might use more than one."
     },
     {
      "id": "az-net-connect",
@@ -10640,13 +10875,14 @@ window.SEED = {
      ],
      "followUps": [
       {
-       "text": "A on-premises site reaches the hub but not a spoke. What do you check?",
+       "text": "An on-premises site reaches the hub but not a spoke. What do you check?",
        "keyPoints": [
         "Peering settings: allow gateway transit on the hub and use remote gateway on the spoke",
         "Routes and NSGs, and that the address spaces do not overlap"
        ]
       }
-     ]
+     ],
+     "nudge": "Split the question in two: network to network inside Azure, and Azure to your own site. Name the options and what each one trades."
     },
     {
      "id": "az-net-lb",
@@ -10711,7 +10947,8 @@ window.SEED = {
         "Check with nslookup from the VM"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare two ways to reach a platform service privately, say which gives it an address in your network, and where each goes wrong."
     },
     {
      "id": "az-net-dns-routes",
@@ -10740,7 +10977,8 @@ window.SEED = {
         "Then ports and NSGs, and time"
        ]
       }
-     ]
+     ],
+     "nudge": "Take two halves in turn: who answers name lookups, and how you extend that to your own servers; then how a packet picks a route."
     },
     {
      "id": "az-net-retired",
@@ -10769,7 +11007,8 @@ window.SEED = {
         "Add a NAT gateway (recommended) or another explicit outbound method"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about which older network products and defaults have been replaced, and which direction the platform has moved for new networks."
     }
    ]
   },
@@ -10808,7 +11047,8 @@ window.SEED = {
         "Standard is cheaper per gigabyte for ordinary data"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what the account is as a container and an address, which services live in it, and which choices you make when you create it."
     },
     {
      "id": "az-sto-redundancy",
@@ -10873,7 +11113,8 @@ window.SEED = {
         "Use soft delete, versioning, immutability or Azure Backup"
        ]
       }
-     ]
+     ],
+     "nudge": "Say how data gets to the second region and when, what that means for the loss you can accept, and what replication cannot protect against."
     },
     {
      "id": "az-sto-tiers",
@@ -10938,7 +11179,8 @@ window.SEED = {
         "Otherwise rotate the account key that signed it, and use short expiry times from now on"
        ]
       }
-     ]
+     ],
+     "nudge": "Rank the ways to get in from best to worst, say what each one limits, and what else surrounds the account."
     },
     {
      "id": "az-sto-files",
@@ -10967,7 +11209,8 @@ window.SEED = {
         "Local speed for hot files, and one copy in Azure with backup"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what it replaces, how users are identified on it, and how the cloud share relates to a server on site. Mention one common blocker."
     },
     {
      "id": "az-sto-protect",
@@ -10996,7 +11239,8 @@ window.SEED = {
         "Otherwise recover from backup; this is why protection must be switched on in advance"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about the different ways data can disappear, and for each one the feature that gets it back or stops it happening."
     }
    ]
   },
@@ -11034,7 +11278,8 @@ window.SEED = {
         "It keeps traffic off the WAN link and uses the right replication schedule"
        ]
       }
-     ]
+     ],
+     "nudge": "List the ways to give cloud servers a directory, from reaching your own to using a managed one to avoiding it, with each trade-off."
     },
     {
      "id": "az-hy-arc",
@@ -11062,7 +11307,8 @@ window.SEED = {
         "Use Azure Update Manager schedules and maintenance configurations"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what runs outside Azure, what you install to connect it, and what you can manage centrally afterward."
     },
     {
      "id": "az-hy-migrate",
@@ -11091,7 +11337,8 @@ window.SEED = {
         "Migrate related servers together in a wave so latency and connectivity are not broken"
        ]
       }
-     ]
+     ],
+     "nudge": "Walk the project in order: discover, choose a strategy for each workload, build the destination, move with a test, then finish the job."
     },
     {
      "id": "az-hy-link",
@@ -11156,7 +11403,8 @@ window.SEED = {
         "Antivirus exclusions and profile size"
        ]
       }
-     ]
+     ],
+     "nudge": "Say who runs which part, the two kinds of desktops, how apps and users are connected, and how profiles follow users."
     },
     {
      "id": "az-hy-domain-join",
@@ -11185,7 +11433,8 @@ window.SEED = {
         "If not, fix the VNet or VM DNS settings"
        ]
       }
-     ]
+     ],
+     "nudge": "Ask what the new machine must be able to reach and how it finds the domain, then how the join is done and where it usually fails."
     }
    ]
   },
@@ -11224,7 +11473,8 @@ window.SEED = {
         "Then logs and guest performance counters through the agent"
        ]
       }
-     ]
+     ],
+     "nudge": "Separate the two kinds of data it holds, how each is stored and queried, and what must be switched on before some of it appears."
     },
     {
      "id": "az-mon-kql",
@@ -11325,7 +11575,8 @@ window.SEED = {
         "Rather than disabling the alert rules"
        ]
       }
-     ]
+     ],
+     "nudge": "Break a rule into what is watched and what happens when it fires, then how you route, tune and silence alerts."
     },
     {
      "id": "az-gov-policy",
@@ -11389,7 +11640,8 @@ window.SEED = {
         "Assign owners, enforce good settings with Azure Policy, and track the score over time"
        ]
       }
-     ]
+     ],
+     "nudge": "Split it into what it tells you about your setup and what it protects while running, and say what job it does not do."
     },
     {
      "id": "az-gov-health",
@@ -11465,7 +11717,8 @@ window.SEED = {
         "Separate administrators and permissions for the vault"
        ]
       }
-     ]
+     ],
+     "nudge": "Say where the backups are held and what defines how often and how long, what you can restore, and how you protect the backups themselves."
     },
     {
      "id": "az-bdr-asr",
@@ -11494,7 +11747,8 @@ window.SEED = {
         "Check the application works, record the time taken, and fix the gaps"
        ]
       }
-     ]
+     ],
+     "nudge": "Contrast the two by the kind of disaster each answers and how much data and time you can lose, and say why companies run both."
     },
     {
      "id": "az-bdr-rpo",
@@ -11559,7 +11813,8 @@ window.SEED = {
         "Design the app to pick up rotated values"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what it holds, how an application gets what it needs without a password in code, and which safeguards protect the vault itself."
     },
     {
      "id": "az-sec-encryption",
@@ -11588,7 +11843,8 @@ window.SEED = {
         "It adds responsibility: losing the key means losing the data"
        ]
       }
-     ]
+     ],
+     "nudge": "Treat data moving and data stored separately: what you get by default, what you can control, and what encryption does not replace."
     },
     {
      "id": "az-sec-access",
@@ -11618,7 +11874,8 @@ window.SEED = {
         "Move to Bastion or JIT"
        ]
       }
-     ]
+     ],
+     "nudge": "Start from why open management ports are a problem, then compare the safer ways in and what protects the admin's identity."
     }
    ]
   },
@@ -11657,7 +11914,8 @@ window.SEED = {
         "Used to share standard patterns such as a network or storage account"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what the idea buys you, then compare the three tools by how they relate to Azure, how they are written, and when each fits."
     },
     {
      "id": "az-iac-mode",
@@ -11722,7 +11980,8 @@ window.SEED = {
         "Get-AzVM -Status | Where-Object PowerState -eq 'VM deallocated'"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what the two share, how their output differs, and what habits keep a script from running against the wrong place."
     },
     {
      "id": "az-iac-automation",
@@ -11751,7 +12010,8 @@ window.SEED = {
         "Use a tag to select them and a managed identity with the VM Contributor role"
        ]
       }
-     ]
+     ],
+     "nudge": "List the automation services by the kind of job each suits, and say what triggers them and how you keep them safe."
     },
     {
      "id": "az-iac-pipelines",
@@ -11780,7 +12040,8 @@ window.SEED = {
         "Federated credentials need nothing stored and cannot be reused elsewhere"
        ]
       }
-     ]
+     ],
+     "nudge": "Walk the path from a pull request to Azure: what is checked before deployment, how the pipeline signs in, and what it is allowed to touch."
     },
     {
      "id": "az-iac-retired",
@@ -11808,7 +12069,8 @@ window.SEED = {
         "Microsoft's retirement announcements and the \"Azure updates\" page"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about which older tools for scripting, monitoring, patching and environment setup were replaced, and what took their place."
     }
    ]
   },
@@ -11837,7 +12099,8 @@ window.SEED = {
       "Check the load balancer or NAT rules if the VM is behind one, and that the health probe passes",
       "If the VM is not recoverable: redeploy it to another host, or restore from backup; record the cause"
      ],
-     "answer": "Work from outside in: VM state, address, NSG and routing (IP flow verify), then the guest OS (boot diagnostics, serial console, Run Command), then credentials."
+     "answer": "Work from outside in: VM state, address, NSG and routing (IP flow verify), then the guest OS (boot diagnostics, serial console, Run Command), then credentials.",
+     "nudge": "Start with whether the machine is even running, then follow the connection from your end to the VM, and finally look inside it."
     },
     {
      "id": "az-tr-network",
@@ -11856,7 +12119,8 @@ window.SEED = {
       "For peering or on-premises paths: check that peering is connected with the right transit settings, the VPN or ExpressRoute is up, address spaces do not overlap, and on-premises firewalls and routes know the Azure ranges",
       "Fix one thing at a time, retest and document"
      ],
-     "answer": "Split name resolution from connectivity, then follow the path: outbound method, routes, NSGs on both ends, guest firewall, and the remote side; Network Watcher shows where it stops."
+     "answer": "Split name resolution from connectivity, then follow the path: outbound method, routes, NSGs on both ends, guest firewall, and the remote side; Network Watcher shows where it stops.",
+     "nudge": "Pin down exactly what fails, test names apart from addresses, then check what lets traffic out, what filters it, and the platform tools."
     },
     {
      "id": "az-tr-access",
@@ -11875,7 +12139,8 @@ window.SEED = {
       "Check the activity log for the failed operation and the caller to confirm what was denied",
       "Fix by granting the smallest role at the smallest scope (to a group), and record the change"
      ],
-     "answer": "Separate RBAC (role, scope, plane) from other blockers: locks, Policy, Conditional Access and PIM activation; the activity log and sign-in logs show what was denied."
+     "answer": "Separate RBAC (role, scope, plane) from other blockers: locks, Policy, Conditional Access and PIM activation; the activity log and sign-in logs show what was denied.",
+     "nudge": "Start with the exact error, then check the layers that decide permission one at a time, including the ones that can override a good role."
     },
     {
      "id": "az-tr-storage",
@@ -11894,7 +12159,8 @@ window.SEED = {
       "Look at the storage diagnostic logs and the activity log to see the exact failure reason",
       "Fix the cause, test from the same place the application runs, and avoid widening access more than needed"
      ],
-     "answer": "Read the error code, then check identity and role (data plane), the SAS or key, the firewall and private endpoint with DNS, and account settings; the diagnostic logs confirm."
+     "answer": "Read the error code, then check identity and role (data plane), the SAS or key, the firewall and private endpoint with DNS, and account settings; the diagnostic logs confirm.",
+     "nudge": "Start from what the failure says, then ask who is asking and with which credential, and what lies between them and the data."
     },
     {
      "id": "az-tr-bill",
@@ -11912,7 +12178,8 @@ window.SEED = {
       "Prevent a repeat: budgets with alerts, anomaly alerts, policies that limit sizes and regions, auto-shutdown for non-production, reservations or savings plans for steady workloads, and Advisor cost recommendations",
       "Report the cause and the savings to the owners"
      ],
-     "answer": "Find what grew and when with Cost Management, trace it to an owner and a change, check for abuse, fix it, and put budgets, alerts and policy in place."
+     "answer": "Find what grew and when with Cost Management, trace it to an owner and a change, check for abuse, fix it, and put budgets, alerts and policy in place.",
+     "nudge": "Work out where the change is compared with earlier, who owns it, and which usual causes (including a security one) apply, before you cut."
     },
     {
      "id": "az-tr-deploy",
@@ -11931,7 +12198,8 @@ window.SEED = {
       "If a partial deployment left a mess in Complete mode or a half-created resource, review it before cleaning up",
       "Record the lesson in the pipeline checks (what-if, policy validation)"
      ],
-     "answer": "Find the first error in the deployment operations, classify it (provider, quota, name, SKU, permission, policy, template), fix and redeploy, and add a check so it is caught earlier."
+     "answer": "Find the first error in the deployment operations, classify it (provider, quota, name, SKU, permission, policy, template), fix and redeploy, and add a check so it is caught earlier.",
+     "nudge": "Find the failing resource and what it reports, match it to the usual causes, then check the deployer's rights and the template itself."
     },
     {
      "id": "az-tr-vpn",
@@ -11950,7 +12218,8 @@ window.SEED = {
       "If needed, reset the connection or the gateway (understanding the short outage), and check for a recent maintenance event on the Azure side with Service Health",
       "Open a support case with logs if the cause is on the platform, and document the fix; consider a second tunnel or an active-active gateway for resilience"
      ],
-     "answer": "Check tunnel status and gateway health first, then the shared key and the IKE and IPsec settings on both sides, the local network gateway, and finally routes, NSGs and firewalls if the tunnel is up."
+     "answer": "Check tunnel status and gateway health first, then the shared key and the IKE and IPsec settings on both sides, the local network gateway, and finally routes, NSGs and firewalls if the tunnel is up.",
+     "nudge": "Confirm what is affected and since when, check both ends of the tunnel, and then what each side expects to send through it."
     }
    ]
   },
@@ -11989,7 +12258,8 @@ window.SEED = {
         "Use AZ IDs (for example use1-az1) when two accounts must refer to the same zone"
        ]
       }
-     ]
+     ],
+     "nudge": "Go from the largest unit to the smallest, say what each gives you for availability, then what you weigh when you choose where to run."
     },
     {
      "id": "aws-orgs-accounts",
@@ -12018,7 +12288,8 @@ window.SEED = {
         "Applies to member accounts, not to the management account"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what one account is a boundary for, why a company has many, and what the organization service and its companions add on top."
     },
     {
      "id": "aws-well-architected",
@@ -12047,7 +12318,8 @@ window.SEED = {
         "Test recovery procedures, scale horizontally, stop guessing capacity, manage change through automation"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what it is, how it is organized, what the review produces, and why it is something you return to."
     },
     {
      "id": "aws-global-services",
@@ -12112,7 +12384,8 @@ window.SEED = {
         "Then the role of the container or instance they run on"
        ]
       }
-     ]
+     ],
+     "nudge": "Separate how you reach AWS from how you prove who you are, then say how people and applications should each get credentials."
     }
    ]
   },
@@ -12151,7 +12424,8 @@ window.SEED = {
         "The permissions policy says what the role can do once assumed"
        ]
       }
-     ]
+     ],
+     "nudge": "Define the four building blocks, then say what makes a role different from a user and where roles are the better choice."
     },
     {
      "id": "aws-iam-eval",
@@ -12180,7 +12454,8 @@ window.SEED = {
         "Access to other buckets is still allowed"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with what happens when nothing says yes, then which answer wins when two disagree, and how the limits around a permission work."
     },
     {
      "id": "aws-iam-cross-account",
@@ -12245,7 +12520,8 @@ window.SEED = {
         "Fixing a mistaken policy that locked everyone out"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about the most powerful identity in the account: how you protect its sign-in, whether it ever needs keys, and when you should use it."
     },
     {
      "id": "aws-iam-guardrails",
@@ -12310,7 +12586,8 @@ window.SEED = {
         "Look at every Region, including ones you do not use"
        ]
       }
-     ]
+     ],
+     "nudge": "Order your actions: what you do in the first minute, what you investigate, what you clean up afterward, and how you prevent a repeat."
     }
    ]
   },
@@ -12385,7 +12662,8 @@ window.SEED = {
         "Give the role least privilege, so stolen credentials do little"
        ]
       }
-     ]
+     ],
+     "nudge": "Say how you size from real data and what an image is, then what to be careful about at launch, including credentials."
     },
     {
      "id": "aws-elb",
@@ -12414,7 +12692,8 @@ window.SEED = {
         "Or put an ALB behind Global Accelerator for static anycast addresses"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare the three by the layer they work at and the traffic they handle, and say how you choose and keep them healthy."
     },
     {
      "id": "aws-asg-health",
@@ -12479,7 +12758,8 @@ window.SEED = {
         "The execution role lets ECS itself pull the image and send logs"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what each service is and who runs the control plane and the servers, then how you choose and which two roles tasks use."
     },
     {
      "id": "aws-compute-retired",
@@ -12508,7 +12788,8 @@ window.SEED = {
         "Check the AMI IDs in your launch templates and rebuild from a current image"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about the older operating system image, the old launch settings, and the mesh and code services, and what replaced each."
     }
    ]
   },
@@ -12547,7 +12828,8 @@ window.SEED = {
         "Routing through another AZ also adds cross-AZ data charges"
        ]
       }
-     ]
+     ],
+     "nudge": "Design from the outside in: the address plan and zones first, then what sits in which tier, then how traffic flows and how the tiers talk."
     },
     {
      "id": "aws-vpc-endpoints",
@@ -12612,7 +12894,8 @@ window.SEED = {
         "With a Transit Gateway, use separate route tables to keep the three isolated"
        ]
       }
-     ]
+     ],
+     "nudge": "Contrast the two by how many networks they join and how well they scale, then what each costs and when each fits."
     },
     {
      "id": "aws-route53",
@@ -12641,7 +12924,8 @@ window.SEED = {
         "Attach a health check to the primary so Route 53 returns the secondary when it fails"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what the service answers and checks, how an alias differs from an ordinary record, then the routing policies by what each decides."
     },
     {
      "id": "aws-cloudfront",
@@ -12670,7 +12954,8 @@ window.SEED = {
         "Keep the ALB security group closed to everything else"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what it does for speed and load, what it can sit in front of, and how you keep the origin private and the content fresh."
     },
     {
      "id": "aws-nat-ipv4",
@@ -12745,7 +13030,8 @@ window.SEED = {
         "Only if there is no alternative: turn off Block Public Access on purpose and add a narrow bucket policy"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with what a new bucket does by default, then the layers you add: who may read, encryption, how traffic arrives, and monitoring."
     },
     {
      "id": "aws-s3-protect",
@@ -12810,7 +13096,8 @@ window.SEED = {
         "Not EFS, which uses NFS and is for Linux clients"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare the four by how the data is accessed and who can share it, then say what you ask yourself when you choose."
     }
    ]
   },
@@ -12849,7 +13136,8 @@ window.SEED = {
         "Point the application at the new endpoint, after checking the data"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what AWS looks after and what is still yours, then how Aurora differs underneath and which workloads point to each."
     },
     {
      "id": "aws-rds-replicas",
@@ -12914,7 +13202,8 @@ window.SEED = {
         "Choose a key with higher cardinality, or add a suffix to spread the writes"
        ]
       }
-     ]
+     ],
+     "nudge": "Start from how the data will be read, then how you choose a key, how you query it, and how you pay for it."
     },
     {
      "id": "aws-db-cache",
@@ -12989,7 +13278,8 @@ window.SEED = {
         "Both the key policy and the IAM permissions must allow the use of the key"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what stays inside the service, how it protects the keys that protect your data, the kinds of keys, and who can use a key."
     },
     {
      "id": "aws-audit-trio",
@@ -13054,7 +13344,8 @@ window.SEED = {
         "Then investigate with CloudTrail and flow logs"
        ]
       }
-     ]
+     ],
+     "nudge": "Group the services by their job (detect, centralize, find exposure, check configuration) and say what each one watches."
     },
     {
      "id": "aws-waf-shield",
@@ -13119,7 +13410,8 @@ window.SEED = {
         "A new instance with the same weakness would be compromised again"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about what you do to stop the damage, what you must keep before you change anything, and how you recover and learn."
     }
    ]
   },
@@ -13158,7 +13450,8 @@ window.SEED = {
         "Use provisioned concurrency, reduce package size and initialization work, or SnapStart where supported"
        ]
       }
-     ]
+     ],
+     "nudge": "Say how you pay, the main limits, what happens when many requests arrive at once, and why handlers must cope with a retry."
     },
     {
      "id": "aws-messaging",
@@ -13187,7 +13480,8 @@ window.SEED = {
         "Each consumer retries and fails on its own without affecting the others"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare the three by how messages are delivered and who receives them, then name when each one fits and what handles high-volume streams."
     },
     {
      "id": "aws-sqs-dlq",
@@ -13298,7 +13592,8 @@ window.SEED = {
         "Match the method to the RPO"
        ]
       }
-     ]
+     ],
+     "nudge": "Order the options from cheapest and slowest to dearest and fastest, then say how business targets and budget pick one."
     },
     {
      "id": "aws-cloudwatch-agent",
@@ -13363,7 +13658,8 @@ window.SEED = {
         "Read the change set and use DeletionPolicy Snapshot or Retain for stateful resources"
        ]
       }
-     ]
+     ],
+     "nudge": "Say how a template becomes resources, how you preview a change, what happens when an update fails, and how you protect important resources."
     },
     {
      "id": "aws-ssm",
@@ -13392,7 +13688,8 @@ window.SEED = {
         "The instance can reach the Systems Manager endpoints through NAT or VPC endpoints"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what jobs it handles across many machines, how you get a shell without opening a port, and what an instance needs before it shows up."
     },
     {
      "id": "aws-cost-tools",
@@ -13421,7 +13718,8 @@ window.SEED = {
         "Then check what changed in that period with CloudTrail and deployments"
        ]
       }
-     ]
+     ],
+     "nudge": "Think about the order: how spend is labeled and viewed, how you are warned, which tools suggest savings, and what pricing lowers the rate."
     },
     {
      "id": "aws-cost-transfer",
@@ -13486,7 +13784,8 @@ window.SEED = {
       "Take a snapshot before any repair, and consider an alarm with the recover action on the system check to automate the fix",
       "Find the cause (a full disk, a bad update, an out-of-memory condition), fix it, and add monitoring so you hear about it earlier"
      ],
-     "answer": "Identify which status check failed: system problems are fixed by moving the instance to a new host with a stop and start, instance problems by reading the console output and repairing the operating system, using a helper instance if it cannot boot."
+     "answer": "Identify which status check failed: system problems are fixed by moving the instance to a new host with a stop and start, instance problems by reading the console output and repairing the operating system, using a helper instance if it cannot boot.",
+     "nudge": "Find out which kind of check failed, because the two kinds point to different owners and different fixes. Then follow the path for each."
     },
     {
      "id": "aws-wk-bill-spike",
@@ -13504,7 +13803,8 @@ window.SEED = {
       "Fix it: stop or delete the waste, add lifecycle and retention rules, move traffic to gateway endpoints, or commit to Savings Plans for steady usage",
       "Prevent a repeat: set a budget with alerts, turn on Cost Anomaly Detection, require cost allocation tags, and review the bill monthly"
      ],
-     "answer": "Find the service, then the usage type, account and date; rule out a security incident; remove the waste; then add budgets, anomaly detection and tagging so the next spike is found in days, not at the end of the month."
+     "answer": "Find the service, then the usage type, account and date; rule out a security incident; remove the waste; then add budgets, anomaly detection and tagging so the next spike is found in days, not at the end of the month.",
+     "nudge": "Compare with last month to find where the change is, narrow it by cause and by place, and look for things nobody remembers creating."
     },
     {
      "id": "aws-wk-cfn-rollback",
@@ -13522,7 +13822,8 @@ window.SEED = {
       "Validate the template and test the fix in a non-production account; use a change set to check what will be replaced before applying",
       "Add the fix to version control, and consider turning off rollback during development to inspect the failed resources, and protecting stateful resources with DeletionPolicy"
      ],
-     "answer": "Start with the first failed event, classify the cause, then use the right recovery for the stack state: delete and recreate after a failed create, continue the rollback after a failed rollback, and use change sets before the next update."
+     "answer": "Start with the first failed event, classify the cause, then use the right recovery for the stack state: delete and recreate after a failed create, continue the rollback after a failed rollback, and use change sets before the next update.",
+     "nudge": "Find what failed first, sort the cause into a few kinds, then handle each kind of stuck state and look for manual changes."
     },
     {
      "id": "aws-wk-assume-role",
@@ -13541,7 +13842,8 @@ window.SEED = {
       "Check role chaining (a role assuming another role has a one-hour session limit), the Region or STS endpoint in use, and that the role exists in that account",
       "Use the IAM policy simulator or Access Analyzer to confirm the fix, then test again"
      ],
-     "answer": "Compare the caller and the role: the trust policy must name the caller, the caller must be allowed to assume, conditions such as MFA or external ID must be met, and no service control policy, boundary or deny may block it."
+     "answer": "Compare the caller and the role: the trust policy must name the caller, the caller must be allowed to assume, conditions such as MFA or external ID must be met, and no service control policy, boundary or deny may block it.",
+     "nudge": "Start from the error, then check both sides: the role must trust the caller, and the caller must be allowed to ask."
     },
     {
      "id": "aws-wk-stale-content",
@@ -13559,7 +13861,8 @@ window.SEED = {
       "Check that the page is not requesting an old file name or another origin, and that DNS points at the right distribution",
       "Fix it for the future: use versioned file names (a hash in the name) for assets, a short TTL or no-cache for the HTML entry file, and an invalidation step in the deployment pipeline"
      ],
-     "answer": "Find which cache holds the old copy (browser, edge, or origin) from the headers, clear it with an invalidation, and prevent the problem with versioned file names, sensible TTLs and a pipeline step."
+     "answer": "Find which cache holds the old copy (browser, edge, or origin) from the headers, clear it with an invalidation, and prevent the problem with versioned file names, sensible TTLs and a pipeline step.",
+     "nudge": "Follow the content outward from the source: is the new file there, which cache serves it, how long it keeps it, and how you force a refresh."
     }
    ]
   },
@@ -13599,7 +13902,8 @@ window.SEED = {
         "A layer 3 switch does both"
        ]
       }
-     ]
+     ],
+     "nudge": "Go through the layers with what each one carries, then how naming the layer helps you find a fault and the ways you can search for it."
     },
     {
      "id": "ne-tcp-udp",
@@ -13628,7 +13932,8 @@ window.SEED = {
         "TCP port 53 is used for large answers and zone transfers, so allow both through a firewall"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare what each protocol promises and what that costs, match each to the kind of traffic that needs it, and say what ports are for."
     },
     {
      "id": "ne-packet-journey",
@@ -13658,7 +13963,8 @@ window.SEED = {
         "The TTL goes down by one"
        ]
       }
-     ]
+     ],
+     "nudge": "Follow the request in order: the first lookup, the decisions on your own network and at each router, and finally the connection itself."
     },
     {
      "id": "ne-arp-switch",
@@ -13687,7 +13993,8 @@ window.SEED = {
         "Check spanning tree and the cabling at both ports"
        ]
       }
-     ]
+     ],
+     "nudge": "Cover two learning jobs: how a host finds an address on its network, and how a switch builds its table and treats traffic it does not know."
     },
     {
      "id": "ne-ports-mc",
@@ -13762,7 +14069,8 @@ window.SEED = {
         "They start at .0, .64, .128 and .192"
        ]
       }
-     ]
+     ],
+     "nudge": "Work from the prefix: what it says about host bits and block size, then find which block the host is in and what lies at its two ends."
     },
     {
      "id": "ne-subnet-mc",
@@ -13864,7 +14172,8 @@ window.SEED = {
         "Plan address space so networks do not overlap"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what problem it solves and the three flavors, then think about what stops working or gets harder when addresses are rewritten."
     },
     {
      "id": "ne-ipv6",
@@ -13893,7 +14202,8 @@ window.SEED = {
         "Sent to solicited-node multicast addresses, not to broadcast"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare it with IPv4 on address size, how hosts get addresses, what replaces some old tools, and what you must not block."
     }
    ]
   },
@@ -13933,7 +14243,8 @@ window.SEED = {
         "The gateway interface and DHCP relay for that VLAN are up"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what a VLAN separates, what each type of port carries and who plugs into it, and how traffic gets from one VLAN to another."
     },
     {
      "id": "ne-stp",
@@ -13962,7 +14273,8 @@ window.SEED = {
         "BPDU guard shuts the port if a BPDU arrives, which means a switch was plugged in where only a host should be"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with the problem of a loop at layer 2, then how switches agree on a topology, who leads it, and which protections you add at the edge."
     },
     {
      "id": "ne-stp-root-mc",
@@ -14027,7 +14339,8 @@ window.SEED = {
         "Many different flows spread across the links"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what you gain by bundling links, how the two ends agree to do it, what has to match, and why one flow does not use all links."
     },
     {
      "id": "ne-l2security-mc",
@@ -14093,7 +14406,8 @@ window.SEED = {
         "The SVI is not administratively shut down"
        ]
       }
-     ]
+     ],
+     "nudge": "Say why traffic cannot simply pass between VLANs, compare the two ways to provide that, and how you control what passes."
     }
    ]
   },
@@ -14132,7 +14446,8 @@ window.SEED = {
         "Give it an administrative distance higher than the protocol's, for example 250"
        ]
       }
-     ]
+     ],
+     "nudge": "Order the tie-breakers from the first one the router checks to the last, then say what happens with equal paths and with a backup route."
     },
     {
      "id": "ne-ad-mc",
@@ -14197,7 +14512,8 @@ window.SEED = {
         "Fix the MTU or set the same MTU, and check for a duplicate router ID"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what kind of protocol it is and how routers reach the same picture, what two routers must settle first, and where it usually gets stuck."
     },
     {
      "id": "ne-ospf-mc",
@@ -14263,7 +14579,8 @@ window.SEED = {
         "The source interface and multihop for loopback peering, and authentication"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what it connects and how sessions are made, the two kinds of sessions, how it chooses a path from attributes, and why filtering matters."
     },
     {
      "id": "ne-fhrp",
@@ -14292,7 +14609,8 @@ window.SEED = {
         "Preemption on the standby so it takes over"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what hosts need when a gateway fails, how a shared address provides it, who takes the role, and how failover is tuned."
     }
    ]
   },
@@ -14331,7 +14649,8 @@ window.SEED = {
         "The problem is name resolution: the client's DNS servers, the resolver or a firewall blocking port 53"
        ]
       }
-     ]
+     ],
+     "nudge": "Follow one lookup from your own machine to the answer, list the records worth knowing, and say how you test and read the failure messages."
     },
     {
      "id": "ne-dhcp",
@@ -14361,7 +14680,8 @@ window.SEED = {
         "DHCP snooping trust settings on the path"
        ]
       }
-     ]
+     ],
+     "nudge": "Tell the exchange in order and what the client gets, then what to check when it gets nothing, working from the client toward the server."
     },
     {
      "id": "ne-lb-mc",
@@ -14427,7 +14747,8 @@ window.SEED = {
         "A missing intermediate or an untrusted issuer on those clients"
        ]
       }
-     ]
+     ],
+     "nudge": "Tell the setup of a secure connection in order, what usually goes wrong with certificates, and what is changing about their lifetimes."
     }
    ]
   },
@@ -14466,7 +14787,8 @@ window.SEED = {
         "Overlapping channels cause more interference than sharing the same channel"
        ]
       }
-     ]
+     ],
+     "nudge": "Say why a shared medium behaves differently from a cable, compare the bands, and name the decisions to make before placing access points."
     },
     {
      "id": "ne-wifi-sec-mc",
@@ -14531,7 +14853,8 @@ window.SEED = {
         "Tune power and minimum data rates, enable fast roaming and band steering"
        ]
       }
-     ]
+     ],
+     "nudge": "Narrow it to who and where, then check the client, then the radio environment, then capacity and the wired side, and fix in that order."
     },
     {
      "id": "ne-wifi-standards",
@@ -14560,7 +14883,8 @@ window.SEED = {
         "The 6 GHz band does not allow WPA2"
        ]
       }
-     ]
+     ],
+     "nudge": "Put the generation names next to their technical names and what is new in each, then say what the current security standard requires."
     }
    ]
   },
@@ -14599,7 +14923,8 @@ window.SEED = {
         "A 0 bit must match and a 1 bit is ignored, so 0.0.0.255 means a whole /24"
        ]
       }
-     ]
+     ],
+     "nudge": "Say how a list is read and what happens when nothing matches, the two types, where they are attached, and what a list cannot remember."
     },
     {
      "id": "ne-acl-mc",
@@ -14664,7 +14989,8 @@ window.SEED = {
         "It is dropped as an unknown or invalid packet"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what a stateful firewall remembers that a plain list does not, and what the next generation adds on top."
     },
     {
      "id": "ne-vpn",
@@ -14694,7 +15020,8 @@ window.SEED = {
         "MTU: lower the tunnel MTU or clamp the TCP MSS"
        ]
       }
-     ]
+     ],
+     "nudge": "Contrast the two kinds by what they connect, then tell how the tunnel is set up in two stages and what has to be settled between the peers."
     },
     {
      "id": "ne-aaa-mc",
@@ -14760,7 +15087,8 @@ window.SEED = {
         "Monitor it and keep its firmware current"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what you split and what controls the paths between the parts, why that limits damage, and which zones most networks have."
     }
    ]
   },
@@ -14799,7 +15127,8 @@ window.SEED = {
         "Policy picks the best path for each application and monitors link quality"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare the three by cost, quality guarantees and how quickly they can be set up, then say what decides between them."
     },
     {
      "id": "ne-sdwan-mc",
@@ -14865,7 +15194,8 @@ window.SEED = {
         "Prevent it by planning address space before building"
        ]
       }
-     ]
+     ],
+     "nudge": "Compare the main ways to link to a cloud by speed, cost and consistency, then what you must plan for either way."
     },
     {
      "id": "ne-qos",
@@ -14894,7 +15224,8 @@ window.SEED = {
         "Policing is used to enforce a limit and drops or re-marks immediately"
        ]
       }
-     ]
+     ],
+     "nudge": "Start with when it matters at all, then walk one packet through the stages in order, and say why every device on the path must agree."
     }
    ]
   },
@@ -14933,7 +15264,8 @@ window.SEED = {
         "v3 adds authentication, encryption and per-user access control"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what question each of the three data types answers, and how you turn that data into alerts that people can act on."
     },
     {
      "id": "ne-ntp-mc",
@@ -14998,7 +15330,8 @@ window.SEED = {
         "Keep out-of-band access, make the change in small steps and do not save until verified"
        ]
       }
-     ]
+     ],
+     "nudge": "Think of a change as before, during and after: what you write and approve, how you protect yourself, and when you decide to go back."
     },
     {
      "id": "ne-automation",
@@ -15027,7 +15360,8 @@ window.SEED = {
         "It makes tasks safe to repeat or retry"
        ]
       }
-     ]
+     ],
+     "nudge": "Say what it replaces, where a careful beginner would start, which tools and interfaces exist, and what keeps it safe."
     },
     {
      "id": "ne-interface-errors-mc",
@@ -15091,7 +15425,8 @@ window.SEED = {
       "Check what is specific to the machine: a proxy or VPN client, a local firewall, a recent change; if many users are affected, check the gateway, NAT, routes, ACLs and the internet circuit",
       "Fix the cause, confirm with the user, and note the root cause and the fix in the ticket"
      ],
-     "answer": "Find the scope, then walk up the layers: link, address and gateway, public IP, then name resolution, until you find where the path breaks."
+     "answer": "Find the scope, then walk up the layers: link, address and gateway, public IP, then name resolution, until you find where the path breaks.",
+     "nudge": "Narrow it from what exactly fails, through the physical connection and the computer's configuration, then test outward step by step."
     },
     {
      "id": "ne-wk-slow-network",
@@ -15110,7 +15445,8 @@ window.SEED = {
       "Fix the cause: limit or reschedule the heavy flow, repair the error source (cable, optics, duplex), add capacity or QoS; then measure again against the baseline",
       "Add monitoring and alert thresholds so the next occurrence is caught earlier"
      ],
-     "answer": "Measure and scope first, separate network from application, follow utilization, errors, latency and top talkers along the path, fix the cause, and compare with the baseline."
+     "answer": "Measure and scope first, separate network from application, follow utilization, errors, latency and top talkers along the path, fix the cause, and compare with the baseline.",
+     "nudge": "Define slow and who feels it, separate network from application, then look along the path for strain and gather numbers before you conclude."
     },
     {
      "id": "ne-wk-new-port",
@@ -15128,7 +15464,8 @@ window.SEED = {
       "Check addressing: DHCP (a relay, snooping trust settings, scope exhaustion) or the static address, mask and gateway, and look for a duplicate address",
       "Test the gateway, then a remote address, fix the problem and record the port description and VLAN"
      ],
-     "answer": "Work from the port outward: link state, err-disabled reasons, VLAN, authentication, MAC learning, then addressing."
+     "answer": "Work from the port outward: link state, err-disabled reasons, VLAN, authentication, MAC learning, then addressing.",
+     "nudge": "Start at the cable, then ask what the switch has done to the port, which network it belongs to, and whether the device is allowed on."
     },
     {
      "id": "ne-wk-broadcast-storm",
@@ -15146,7 +15483,8 @@ window.SEED = {
       "Find the root cause from the change history, the port that caused it and the configuration involved",
       "Prevent a repeat: PortFast with BPDU guard on access ports, storm control on broadcast and multicast, root guard and loop guard, a deliberately set root bridge, and clear rules about unmanaged switches"
      ],
-     "answer": "Recognize the storm, break the loop by removing the suspect link, verify spanning tree and recovery, then find the cause and add BPDU guard, storm control and a fixed root bridge."
+     "answer": "Recognize the storm, break the loop by removing the suspect link, verify spanning tree and recovery, then find the cause and add BPDU guard, storm control and a fixed root bridge.",
+     "nudge": "Recognize what a storm looks like, stabilize the network first, then find the cause, remove it, and confirm recovery."
     },
     {
      "id": "ne-wk-vpn-down",
@@ -15164,7 +15502,8 @@ window.SEED = {
       "Check MTU: if pings work but large transfers stall, lower the tunnel MTU or clamp the TCP MSS",
       "Fix it, test with a real application, document the cause, and add alerts for tunnel state and a backup tunnel or path"
      ],
-     "answer": "Check the underlay first, then the IKE stage, then the IPsec stage and selectors, then routing, NAT exemption and MTU, and add monitoring and a backup path."
+     "answer": "Check the underlay first, then the IKE stage, then the IPsec stage and selectors, then routing, NAT exemption and MTU, and add monitoring and a backup path.",
+     "nudge": "First decide what kind of failure it is, then check the path beneath the tunnel, each stage of the setup, and finally the routes."
     }
    ]
   }

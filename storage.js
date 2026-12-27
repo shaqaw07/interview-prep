@@ -1,5 +1,5 @@
 'use strict';
-/* Interview Prep v1.3 Mobile: storage in IndexedDB with an in-memory copy, so the page keeps the same synchronous
+/* Interview Prep v1.4 Mobile: storage in IndexedDB with an in-memory copy, so the page keeps the same synchronous
    load/save calls as the desktop app. Every save starts its IndexedDB write immediately (nothing is delayed),
    which matters on iPhone where a page can be closed without warning. */
 (function (root, factory) {
