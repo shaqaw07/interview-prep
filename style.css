@@ -265,7 +265,7 @@ button.tagbtn.work.on{background:var(--warn-bg);border-color:var(--warn);color:v
 @media (max-width:480px){.voicebox input[type=range]{width:100%}.voicebox select{width:100%}}
 
 /* 1.3.16: easier taps in the Voice practice and Listen dialogs */
-#voiceFormat, #voiceCount, #voiceArea, #voiceGap, #voiceSel, #voiceNatural, #listenCount, #listenArea, #listenPause, #listenRead { min-height: 40px; }
+#voiceFormat, #voiceCount, #voiceArea, #voiceGap, #voiceQuiet, #voiceSel, #voiceNatural, #listenCount, #listenArea, #listenPause, #listenRead { min-height: 40px; }
 .vzdialog .row > label { min-width: 0; max-width: 100%; }
 .vzdialog select { max-width: 100%; box-sizing: border-box; }
 .voicebox input[type=range] { height: 36px; }
@@ -279,3 +279,18 @@ button.tagbtn.work.on{background:var(--warn-bg);border-color:var(--warn);color:v
 .roombox #roomBtn{min-height:40px}
 #vzRecPill{margin-left:8px}
 #vzStopTakeBtn, #vzAgainBtn, #vzPlayBtn, #vzDoneBtn{min-height:44px}
+/* Overview videos (1.7.0) */
+.vidplayer{background:#000;border-radius:8px;overflow:hidden;aspect-ratio:16/9;width:100%;max-width:900px;position:relative}
+.vidplayer iframe,.vidplayer video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.vidplaceholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;text-align:center;color:#ddd}
+.vidplaceholder .muted{color:#ccc}
+.vidplayer #vidFileError{position:absolute;left:0;right:0;bottom:0;margin:0;background:rgba(255,255,255,.92)}
+a.btn{display:inline-block;font:inherit;padding:6px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;text-decoration:none}
+a.btn:hover{border-color:var(--accent)}
+a.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vidrow .pill{font-size:12px}
+#vidNote{width:100%;box-sizing:border-box}
+#vidPlay,#vidFrom,#vidYT,#vidAddBtn,#vidAddSubmit,#vidAddCancel,#vidPlaylistLink,#vidRemove,#vidBack{min-height:44px}
+#vidPlaylistLink,#vidYT{display:inline-flex;align-items:center}
+#vidStopped{min-height:40px;font-size:16px}
+#vidNote,#vidLink,#vidTitle,#vidNewGroup{font-size:16px}

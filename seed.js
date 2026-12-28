@@ -368,12 +368,12 @@ window.SEED = {
      "topic": "Why this role",
      "difficulty": "medium",
      "text": "Why do you want this role at this company?",
-     "answer": "One specific, researched thing about the company, one thing from your own experience that fits what the role needs, and what you want to do there. An answer that would fit any company is a weak answer.",
+     "answer": "Say how your experience fits what the role needs, how you would help the team, and what you want to learn or do there. Keep it true and short.",
      "keyPoints": [
-      "One specific thing about the company (product, customers, technology), researched, not guessed",
-      "One thing from your experience that fits what the role needs",
-      "What you want to do or learn there",
-      "Not an answer that would fit any company"
+      "How your experience fits what the role needs",
+      "How you would help the team: the value you bring",
+      "What you want to learn or do there",
+      "True and short"
      ],
      "targetSeconds": [
       45,
@@ -1215,6 +1215,29 @@ window.SEED = {
      "targetSeconds": [
       30,
       60
+     ],
+     "group": "salary",
+     "answerRef": "other-offer"
+    },
+    {
+     "id": "sal-has-offer",
+     "kind": "recall",
+     "area": "g-screening",
+     "phase": "screen",
+     "topic": "Competing offers",
+     "difficulty": "easy",
+     "text": "Do you have another offer?",
+     "answer": "Answer truthfully. If you have another offer, say so factually, say you are very interested in this role, and give the timeline. If you do not, say so plainly and say you are very interested in this role. Never bluff, and you do not have to name the company.",
+     "keyPoints": [
+      "Answer truthfully: yes or no",
+      "If yes: state it factually, no bluffing",
+      "If no: say so plainly, without apology",
+      "Say you are interested in this role",
+      "Be clear about the timeline if you have one"
+     ],
+     "targetSeconds": [
+      15,
+      30
      ],
      "group": "salary",
      "answerRef": "other-offer"
@@ -15507,5 +15530,64 @@ window.SEED = {
     }
    ]
   }
- ]
+ ],
+ "videos": {
+  "playlist": "PLVPdqFCAnL4s",
+  "groups": [
+   "Networking",
+   "System Admin",
+   "Azure",
+   "AWS"
+  ],
+  "items": [
+   {
+    "id": "qUHyCjOo8Z8",
+    "group": "Networking",
+    "since": 21,
+    "title": "Networking was HARD until I Learned these 20 Concepts"
+   },
+   {
+    "id": "ejzVUectnc4",
+    "group": "Networking",
+    "since": 21,
+    "title": "give me 22 minutes, you'll never struggle with networking again"
+   },
+   {
+    "id": "QxsqVuwWrZs",
+    "group": "System Admin",
+    "since": 21,
+    "title": "Learn Windows Server 2022 in Just 30 Mins"
+   },
+   {
+    "id": "85-bp7XxWDQ",
+    "group": "System Admin",
+    "since": 21,
+    "title": "Learn Microsoft Active Directory (ADDS) in 30mins"
+   },
+   {
+    "id": "w_G1Rufop-s",
+    "group": "Azure",
+    "since": 21,
+    "title": "Prepare for Microsoft Certification Exam AZ-104 Microsoft Azure Administrator"
+   },
+   {
+    "id": "liRgZeF6mbk",
+    "group": "Azure",
+    "since": 21,
+    "title": "90% Of Azure EXPLAINED In 20 Minutes   COMPLETE Crash Course For Beginners"
+   },
+   {
+    "id": "01yVc3xJ7Jk",
+    "group": "AWS",
+    "since": 21,
+    "title": "The Ultimate Overview of AWS Services For Beginners"
+   },
+   {
+    "id": "ujeEIbu_JxE",
+    "group": "AWS",
+    "since": 21,
+    "title": "Learn 97% of AWS in Under 30 Minutes (Beginner to Pro)"
+   }
+  ]
+ }
 };

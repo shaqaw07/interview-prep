@@ -14,10 +14,10 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.6.0';
+  const APP_VERSION = '1.7.0';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
-  const SEED_LEVEL = 19; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
+  const SEED_LEVEL = 21; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
   // Cards added to a starter set after the first release. Existing libraries get each one once, when their seedLevel is below `since`.
   const SEED_ADDED_CARDS = [
     { since: 2, trackId: 'general', setId: 'general-interview', id: 'gen-why-hire' },
@@ -32,7 +32,8 @@
     { since: 12, trackId: 'general', setId: 'general-interview', id: 'gen-why-cloud' },
     { since: 12, trackId: 'general', setId: 'general-interview', id: 'gen-five-years' },
     { since: 12, trackId: 'general', setId: 'general-interview', id: 'gen-pressure' },
-    { since: 13, trackId: 'general', setId: 'general-interview', id: 'beh-cross-team', after: 'beh-teamwork' }
+    { since: 13, trackId: 'general', setId: 'general-interview', id: 'beh-cross-team', after: 'beh-teamwork' },
+    { since: 20, trackId: 'general', setId: 'general-salary', id: 'sal-has-offer', after: 'sal-other-offer' }
   ];
   // Links added to cards that already exist in an installed library (the seed otherwise only adds cards). A link is set once, only if the card has none.
   const SEED_CARD_LINKS = [
@@ -41,7 +42,8 @@
   // Starter cards whose wording changed after the first release (1.3.10: the Teamwork card now asks about your own team). The question, the guidance and the key points are replaced
   // by the starter's current wording, once, in a library whose seedLevel is below `since`. Nothing else on the card is touched (not its story themes, picks, ratings or history).
   const SEED_CARD_REWORDS = [
-    { since: 13, trackId: 'general', setId: 'general-interview', id: 'beh-teamwork', note: 'Reworded the "Teamwork" card: it now asks about a time you worked with your own team (the new "Working with another team" card covers the other side).' }
+    { since: 13, trackId: 'general', setId: 'general-interview', id: 'beh-teamwork', note: 'Reworded the "Teamwork" card: it now asks about a time you worked with your own team (the new "Working with another team" card covers the other side).' },
+    { since: 20, trackId: 'general', setId: 'general-interview', id: 'gen-why-role', note: 'Changed the advice on the "Why do you want this role" card: it now leads with how your experience fits the role and how you would help the team.' }
   ];
   // Follow-up questions on starter cards whose wording was corrected after the first release (1.3.17: "A on-premises site" became "An on-premises site"). The follow-up is replaced, once, in a library
   // whose seedLevel is below `since`, and only while the card still has the old wording, so a follow-up the person edited is left alone. The key points of the follow-up are not touched.
@@ -97,8 +99,8 @@
     },
     {
       id: 'why-role', title: 'Why this role and this company',
-      guide: ['One specific thing about the company (its product, customers or technology). Research it; do not guess.', 'One thing from your experience that fits what the role needs.', 'Avoid answers that would fit any company.'],
-      template: 'What interests me about ___ is ___.\nThe role needs ___, and I have done ___ that is relevant.\nI would also like to ___.'
+      guide: ['Say how your experience fits what the role needs.', 'Say how you would help the team: the value you bring.', 'Say what you want to learn or do there.', 'Keep it true and short.'],
+      template: 'The role needs ___, and I have done ___ that is relevant.\nI would help the team by ___.\nI also want to ___.'
     },
     {
       id: 'strengths-weaknesses', title: 'Strengths and weaknesses',
@@ -853,7 +855,7 @@
   const DEFAULT_TRACK_PREFS = { pauseAllowed: true, showStudyTimer: false, shuffleQuestions: true, shuffleOptions: true, keepMissingMinMisses: 2, rotationAutoRemove: 3 };
 
   function createEmptyDb() {
-    return { dbVersion: DB_VERSION, appVersion: APP_VERSION, seeded: false, seedLevel: 0, tracks: {}, sets: {}, attempts: {}, prefs: {}, trackPrefs: {}, stories: {}, answers: {}, sessions: {}, picks: {}, rotation: {}, rotationGone: {}, study: { log: {} }, interview: emptyInterview() };
+    return { dbVersion: DB_VERSION, appVersion: APP_VERSION, seeded: false, seedLevel: 0, tracks: {}, sets: {}, attempts: {}, prefs: {}, trackPrefs: {}, stories: {}, answers: {}, sessions: {}, picks: {}, rotation: {}, rotationGone: {}, study: { log: {} }, interview: emptyInterview(), videos: emptyVideos() };
   }
 
   function normalizeDb(db) {
@@ -869,6 +871,7 @@
     pruneStoryPicks(base);
     pruneRotation(base);
     base.interview = cleanInterview(db.interview);
+    base.videos = cleanVideos(db.videos);
     return base;
   }
 
@@ -901,6 +904,7 @@
     seedDb(db, (seed && seed.tracks) || []);
     ((seed && seed.sets) || []).forEach((x) => { if (db.tracks[x.trackId]) addQuestionSet(db, x); });
     applyPersonalSeed(db, mine, now);
+    applySeedVideos(db, seed && seed.videos, null);
     db.seedLevel = SEED_LEVEL;
     return db;
   }
@@ -932,6 +936,7 @@
       if (cue && !(typeof cur.cue === 'string' && cur.cue.trim())) { cur.cue = cue; nc += 1; }
     });
     const addedAnswers = [];
+    const replacedAnswers = [];
     (Array.isArray(mine.answers) ? mine.answers : []).forEach((a) => {
       if (!isObj(a)) return;
       // An existing answer keeps its wording, but a missing hint line is filled in (never replaced), like the story cue lines.
@@ -949,7 +954,16 @@
       const newer = typeof a.since === 'number' && opts && typeof opts.level === 'number' && a.since > opts.level;
       if (opts && opts.cuesOnly && !newer) return;
       const cur = db.answers[a.id];
-      if (cur && typeof cur.text === 'string' && cur.text.trim()) { if (cur.text.trim() !== String(a.text || '').trim()) kept.push(cur.title); return; }
+      if (cur && typeof cur.text === 'string' && cur.text.trim()) {
+        const same = cur.text.trim() === String(a.text || '').trim();
+        // 1.6.1: an answer that still says exactly what an earlier version shipped (`replaces`) gets the new wording, once (and the hint line that goes with it). One you changed is kept.
+        if (!same && newer && Array.isArray(a.replaces) && a.replaces.some((r) => String(r || '').trim() === cur.text.trim())) {
+          if (saveAnswer(db, { id: a.id, title: cur.title, text: a.text, start: a.start || '', hint: a.hint || '' }, t).ok) replacedAnswers.push(cur.title);
+          return;
+        }
+        if (!same) kept.push(cur.title);
+        return;
+      }
       if (saveAnswer(db, { id: a.id, title: a.title, text: a.text, start: a.start, hint: a.hint }, t).ok) { na += 1; addedAnswers.push(a.title); }
     });
     // Version 1.3.5. Everything below is "due" for a new library (no opts.level) and, for an existing one, only when its entry says `since: N` with N above the library's level.
@@ -1000,6 +1014,7 @@
     } else if (ns && na) notes.push('Added your ' + ns + ' ' + (ns === 1 ? 'story' : 'stories') + ' and ' + na + ' prepared ' + (na === 1 ? 'answer' : 'answers') + ' (see My story bank and My answers).');
     else if (ns) notes.push(storiesNote);
     else if (na) notes.push(answersNote);
+    if (replacedAnswers.length) notes.push('Updated ' + replacedAnswers.length + ' prepared ' + (replacedAnswers.length === 1 ? 'answer' : 'answers') + ' that still had the earlier wording: ' + replacedAnswers.join('; ') + '.');
     if (npick) notes.push('Set your favorite story (My pick) for ' + npick + ' ' + (npick === 1 ? 'question' : 'questions') + (nback ? ', with a backup for ' + nback : '') + ' (see Story picks on the Home page).');
     const updating = !!(opts && typeof opts.level === 'number'); // a new library is not told about tags and card edits (it simply starts that way)
     if (ntag && updating) notes.push('Added a theme to ' + ntag + ' ' + (ntag === 1 ? 'story' : 'stories') + ' so it also fits the ' + tagNames.join(' and ') + (tagNames.length === 1 ? ' question.' : ' questions.'));
@@ -1099,6 +1114,9 @@
         });
       });
     }
+    // Level 21 (1.7.0): the Overview videos section with its starter videos (only the ones the person has not removed).
+    const videosAdded = applySeedVideos(db, seed && seed.videos, { level });
+    if (videosAdded.length) notes.push('Added the Overview videos section with ' + videosAdded.length + ' ' + (videosAdded.length === 1 ? 'video' : 'videos') + ' (see Home page).');
     applyPersonalSeed(db, mine, now, { cuesOnly: level >= 2, level }).forEach((n) => notes.push(n));
     db.seedLevel = SEED_LEVEL;
     return { changed: true, notes };
@@ -1775,6 +1793,8 @@
       if (!cur.offers.some((o) => o.company || o.by)) { cur.offers = inc.offers; cur.offerPick = inc.offerPick; }
       out.interview = cur;
     }
+    // Overview videos (1.7.0): a restore replaces the list and the progress with the backup's; a merge only adds (see mergeVideos).
+    out.videos = mode === 'replace' ? cleanVideos(incoming.videos) : mergeVideos(out.videos, incoming.videos);
     pruneStoryPicks(out);
     pruneRotation(out);
     migrateDb(out);
@@ -2310,9 +2330,253 @@
     return api;
   }
 
+  // ---------- Overview videos (1.7.0) ----------
+  // A short list of other people's YouTube videos. The app keeps only each video's 11-character id (from the link), a title and a group, and the
+  // person's own progress on it: watched, where they stopped, a short note. The videos themselves are never stored here: the phone plays them in
+  // YouTube's own player, and Windows opens them on YouTube or plays the person's own saved copy from a folder on that computer.
+  const VIDEO_TITLE_MAX = 200;
+  const VIDEO_GROUP_MAX = 40;
+  const VIDEO_NOTE_MAX = 500;
+  const VIDEO_GROUPS_MAX = 20;
+  const VIDEO_ITEMS_MAX = 500;
+  const VIDEO_REMOVED_MAX = 500;
+  const VIDEO_SECONDS_MAX = 100 * 3600 - 1;
+  const VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+  const VIDEO_PLAYLIST_RE = /^[A-Za-z0-9_-]{10,64}$/;
+  const VIDEO_FILE_RE = /\.(mp4|m4v|webm|mov)$/i;
+  const finiteNum = (n) => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
+
+  function emptyVideos() { return { items: {}, groups: [], state: {}, removed: [] }; }
+  const cleanVideoTitle = (t) => (typeof t === 'string' ? t.replace(/\s+/g, ' ').trim().slice(0, VIDEO_TITLE_MAX) : '');
+  const cleanVideoGroup = (g) => (typeof g === 'string' ? g.replace(/\s+/g, ' ').trim().slice(0, VIDEO_GROUP_MAX) : '');
+  const videoGroupKey = (g) => String(g).trim().toLowerCase();
+
+  // The 11-character id from a YouTube link: youtu.be/ID, youtube.com/watch?v=ID, /live/ID, /shorts/ID, /embed/ID. Any other site is refused.
+  // Returns { ok, id } or { ok: false, error }.
+  function parseVideoLink(text) {
+    const bad = { ok: false, error: 'I could not find a YouTube video in that. Paste the link you get from YouTube (Share, then Copy link).' };
+    let s = typeof text === 'string' ? text.trim() : '';
+    if (!s) return { ok: false, error: 'Paste a YouTube link first.' };
+    if (/\s/.test(s)) return { ok: false, error: 'That looks like more than one link. Paste just one YouTube link.' };
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = 'https://' + s;
+    let u;
+    try { u = new URL(s); } catch (e) { return bad; }
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return bad;
+    const host = u.hostname.toLowerCase().replace(/^(www|m)\./, '');
+    let id = '';
+    if (host === 'youtu.be') id = u.pathname.split('/').filter(Boolean)[0] || '';
+    else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      const parts = u.pathname.split('/').filter(Boolean);
+      if (parts[0] === 'watch') id = u.searchParams.get('v') || '';
+      else if (['live', 'shorts', 'embed', 'v'].indexOf(parts[0]) >= 0) id = parts[1] || '';
+    } else return { ok: false, error: 'Only YouTube links can be added (youtu.be or youtube.com).' };
+    if (!VIDEO_ID_RE.test(id)) return bad;
+    return { ok: true, id };
+  }
+
+  // "32:10" or "1:05:30" -> seconds. Blank means "no place" (0). Returns { ok, seconds } or { ok: false, error }.
+  function parseVideoTime(text) {
+    const s = typeof text === 'string' ? text.trim() : '';
+    if (!s) return { ok: true, seconds: 0, blank: true };
+    const bad = { ok: false, error: 'Type the time like 32:10 (minutes:seconds) or 1:05:30 (hours:minutes:seconds).' };
+    const p = s.split(':');
+    if (p.length < 2 || p.length > 3 || !p.every((x) => /^\d+$/.test(x))) return bad;
+    const n = p.map(Number);
+    let sec;
+    if (p.length === 2) { if (p[0].length > 3 || p[1].length !== 2 || n[1] > 59) return bad; sec = n[0] * 60 + n[1]; }
+    else { if (p[0].length > 2 || p[1].length !== 2 || p[2].length !== 2 || n[1] > 59 || n[2] > 59) return bad; sec = n[0] * 3600 + n[1] * 60 + n[2]; }
+    if (sec > VIDEO_SECONDS_MAX) return bad;
+    return { ok: true, seconds: sec };
+  }
+  function formatVideoTime(sec) {
+    const t = Math.max(0, Math.floor(Number(sec) || 0));
+    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    return h > 0 ? h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') : m + ':' + String(s).padStart(2, '0');
+  }
+
+  function cleanVideoState(raw) {
+    if (!isObj(raw)) return null;
+    const out = { watched: raw.watched === true, stoppedAt: 0, note: '', updatedAt: finiteNum(raw.updatedAt) };
+    const n = Number(raw.stoppedAt);
+    if (Number.isFinite(n) && n > 0) out.stoppedAt = Math.min(Math.floor(n), VIDEO_SECONDS_MAX);
+    if (typeof raw.note === 'string') out.note = raw.note.replace(/\r\n?/g, '\n').slice(0, VIDEO_NOTE_MAX);
+    return out;
+  }
+  // Always returns a clean { items, groups, state, removed }: only valid ids, no state for a video that is not in the list, every group named once.
+  function cleanVideos(raw) {
+    const out = emptyVideos();
+    if (!isObj(raw)) return out;
+    if (isObj(raw.items)) {
+      Object.keys(raw.items).forEach((id) => {
+        const v = raw.items[id];
+        if (!VIDEO_ID_RE.test(id) || !isObj(v) || v.id !== id || Object.keys(out.items).length >= VIDEO_ITEMS_MAX) return;
+        const title = cleanVideoTitle(v.title), group = cleanVideoGroup(v.group);
+        if (title && group) out.items[id] = { id, title, group, seq: Number.isInteger(v.seq) && v.seq >= 0 ? v.seq : 0, added: finiteNum(v.added) };
+      });
+    }
+    const seen = new Set();
+    const addGroup = (g) => { const name = cleanVideoGroup(g); const k = videoGroupKey(name); if (name && !seen.has(k) && out.groups.length < VIDEO_GROUPS_MAX) { seen.add(k); out.groups.push(name); } };
+    (Array.isArray(raw.groups) ? raw.groups : []).forEach(addGroup);
+    Object.keys(out.items).sort((a, b) => out.items[a].seq - out.items[b].seq || out.items[a].added - out.items[b].added).forEach((id) => {
+      const k = videoGroupKey(out.items[id].group);
+      if (seen.has(k)) { out.items[id].group = out.groups.find((g) => videoGroupKey(g) === k); } else { addGroup(out.items[id].group); if (!seen.has(k)) delete out.items[id]; }
+    });
+    if (isObj(raw.state)) {
+      Object.keys(raw.state).forEach((id) => { const st = out.items[id] ? cleanVideoState(raw.state[id]) : null; if (st) out.state[id] = st; });
+    }
+    const gone = new Set();
+    (Array.isArray(raw.removed) ? raw.removed : []).forEach((id) => { if (typeof id === 'string' && VIDEO_ID_RE.test(id) && !out.items[id] && !gone.has(id) && gone.size < VIDEO_REMOVED_MAX) { gone.add(id); out.removed.push(id); } });
+    return out;
+  }
+  const nextVideoSeq = (v) => Object.keys(v.items).reduce((m, id) => Math.max(m, v.items[id].seq), 0) + 1;
+
+  // fields: { link, title, group }. Returns { ok, id } or { ok: false, error }. A video that is already in the list is refused, whichever link form it came in.
+  function videoAdd(db, fields, now) {
+    const f = isObj(fields) ? fields : {};
+    const v = db.videos;
+    const link = parseVideoLink(f.link);
+    if (!link.ok) return link;
+    const id = link.id;
+    if (v.items[id]) return { ok: false, error: 'That video is already in your list: "' + v.items[id].title + '".' };
+    const title = cleanVideoTitle(f.title);
+    if (!title) return { ok: false, error: 'Type the video\'s title (the app cannot look it up).' };
+    let group = cleanVideoGroup(f.group);
+    if (!group) return { ok: false, error: 'Choose a group, or type a new group name.' };
+    const have = v.groups.find((g) => videoGroupKey(g) === videoGroupKey(group));
+    if (have) group = have;
+    else if (v.groups.length >= VIDEO_GROUPS_MAX) return { ok: false, error: 'There are already ' + VIDEO_GROUPS_MAX + ' groups. Pick one of them.' };
+    if (Object.keys(v.items).length >= VIDEO_ITEMS_MAX) return { ok: false, error: 'The list is full (' + VIDEO_ITEMS_MAX + ' videos).' };
+    if (!have) v.groups.push(group);
+    v.items[id] = { id, title, group, seq: nextVideoSeq(v), added: typeof now === 'number' ? Math.floor(now) : Date.now() };
+    v.removed = v.removed.filter((x) => x !== id); // adding a video again lifts its "removed" mark
+    return { ok: true, id };
+  }
+
+  // Takes a video out of the list, with its progress and note. The id is remembered so a starter video that was removed does not come back with an update.
+  function videoRemove(db, id) {
+    const v = db.videos;
+    const it = v.items[id];
+    if (!it) return false;
+    delete v.items[id];
+    delete v.state[id];
+    v.removed = v.removed.filter((x) => x !== id).concat(id).slice(-VIDEO_REMOVED_MAX);
+    if (!Object.keys(v.items).some((x) => videoGroupKey(v.items[x].group) === videoGroupKey(it.group))) v.groups = v.groups.filter((g) => videoGroupKey(g) !== videoGroupKey(it.group));
+    return true;
+  }
+
+  // patch: any of { watched (true/false), stoppedAt (whole seconds, 0 = none), note (text, at most 500 characters) }. Returns { ok, state }.
+  function videoSetState(db, id, patch, now) {
+    const v = db.videos;
+    if (!v.items[id] || !isObj(patch)) return { ok: false };
+    const cur = Object.assign({ watched: false, stoppedAt: 0, note: '', updatedAt: 0 }, v.state[id] || {});
+    if ('watched' in patch) cur.watched = patch.watched === true;
+    if ('stoppedAt' in patch) { const n = Number(patch.stoppedAt); cur.stoppedAt = Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), VIDEO_SECONDS_MAX) : 0; }
+    if ('note' in patch) cur.note = typeof patch.note === 'string' ? patch.note.replace(/\r\n?/g, '\n').slice(0, VIDEO_NOTE_MAX) : '';
+    cur.updatedAt = typeof now === 'number' ? Math.max(1, Math.floor(now)) : Date.now();
+    v.state[id] = cur;
+    return { ok: true, state: cur };
+  }
+
+  // The list as the screen shows it: [{ group, items: [{ id, title, group, watched, stoppedAt, note }] }], groups in order, empty groups left out.
+  function videosList(db) {
+    const v = db.videos;
+    return v.groups.map((g) => ({
+      group: g,
+      items: Object.keys(v.items).map((id) => v.items[id]).filter((it) => videoGroupKey(it.group) === videoGroupKey(g))
+        .sort((a, b) => a.seq - b.seq || a.added - b.added || (a.title < b.title ? -1 : 1))
+        .map((it) => Object.assign({ watched: false, stoppedAt: 0, note: '' }, v.state[it.id] || {}, { id: it.id, title: it.title, group: it.group }))
+    })).filter((x) => x.items.length);
+  }
+  function videoCounts(db) {
+    const ids = Object.keys(db.videos.items);
+    return { total: ids.length, watched: ids.filter((id) => db.videos.state[id] && db.videos.state[id].watched).length };
+  }
+
+  // The starter videos (seed.videos: { playlist, groups, items: [{ id, title, group, since }] }). Added only when missing and not removed by the person.
+  // A new library gets them all; an older library only the ones marked `since: N` with N above its seed level. Returns the titles added.
+  function applySeedVideos(db, seedVideos, opts) {
+    const added = [];
+    if (!isObj(seedVideos) || !Array.isArray(seedVideos.items)) return added;
+    const v = db.videos;
+    const level = opts && typeof opts.level === 'number' ? opts.level : null;
+    const due = (x) => level === null || (typeof x.since === 'number' && x.since > level);
+    const groupsBefore = v.groups.slice();
+    const sameGroup = (a, b) => videoGroupKey(a) === videoGroupKey(b);
+    seedVideos.items.forEach((x) => {
+      if (!isObj(x) || !due(x) || !VIDEO_ID_RE.test(x.id) || v.items[x.id] || v.removed.indexOf(x.id) >= 0) return;
+      const title = cleanVideoTitle(x.title);
+      const name = cleanVideoGroup(x.group);
+      if (!title || !name || Object.keys(v.items).length >= VIDEO_ITEMS_MAX) return;
+      let group = v.groups.find((g) => sameGroup(g, name));
+      if (!group) { if (v.groups.length >= VIDEO_GROUPS_MAX) return; v.groups.push(name); group = name; }
+      v.items[x.id] = { id: x.id, title, group, seq: nextVideoSeq(v), added: 0 };
+      added.push(title);
+    });
+    // groups that are new here go after the person's own, in the starter's order
+    const order = (Array.isArray(seedVideos.groups) ? seedVideos.groups : []).map(videoGroupKey);
+    const rank = (g) => { const i = order.indexOf(videoGroupKey(g)); return i < 0 ? 999 : i; };
+    const fresh = v.groups.filter((g) => !groupsBefore.some((b) => sameGroup(b, g))).sort((a, b) => rank(a) - rank(b));
+    v.groups = groupsBefore.concat(fresh);
+    return added;
+  }
+
+  // A restore in "merge" mode: nothing is taken away. Videos are added (the backup's title and group win on the same video), the newer progress wins, and a video in either list stays.
+  function mergeVideos(cur, inc) {
+    const out = cleanVideos(cur);
+    const add = cleanVideos(inc);
+    Object.keys(add.items).sort((a, b) => add.items[a].seq - add.items[b].seq).forEach((id) => {
+      const it = add.items[id];
+      out.items[id] = out.items[id] ? Object.assign({}, out.items[id], { title: it.title, group: it.group }) : { id, title: it.title, group: it.group, seq: nextVideoSeq(out), added: it.added };
+    });
+    out.groups = out.groups.concat(add.groups.filter((g) => !out.groups.some((x) => videoGroupKey(x) === videoGroupKey(g))));
+    Object.keys(add.state).forEach((id) => { const c = out.state[id]; if (!c || add.state[id].updatedAt > c.updatedAt) out.state[id] = add.state[id]; });
+    out.removed = out.removed.concat(add.removed.filter((id) => out.removed.indexOf(id) < 0));
+    return cleanVideos(out);
+  }
+
+  // ----- matching the person's saved video files (Windows) to the list -----
+  // A file name is compared with a video's title: lower case, no extension, punctuation and extra spaces ignored. A name that holds the video's own id
+  // (for example "Title [QxsqVuwWrZs].mp4") is an exact match. Each file is used for one video only.
+  function videoNameKey(name) {
+    return String(name == null ? '' : name).replace(VIDEO_FILE_RE, '').replace(/\[[A-Za-z0-9_-]{11}\]/g, ' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  }
+  const videoTokens = (k) => (k ? k.split(' ') : []);
+  function videoOverlap(a, b) {
+    const A = new Set(videoTokens(a)), B = new Set(videoTokens(b));
+    let both = 0;
+    A.forEach((t) => { if (B.has(t)) both += 1; });
+    const all = A.size + B.size - both;
+    return { score: all ? both / all : 0, both };
+  }
+  // items: [{ id, title }]; files: [{ name }]; saved: { videoId: fileName } (earlier choices). Returns [{ id, status, file }] in the items' order;
+  // status: "saved" (an earlier choice that is still in the folder), "matched" (same title or the video's id in the name), "check" (a close name: please confirm), "none".
+  function matchVideoFiles(items, files, saved) {
+    const names = (Array.isArray(files) ? files : []).map((f) => (isObj(f) ? f.name : f)).filter((n) => typeof n === 'string' && n).sort();
+    const list = (Array.isArray(items) ? items : []).filter((x) => isObj(x) && typeof x.id === 'string');
+    const out = {};
+    const used = new Set();
+    const pick = (id, status, file) => { out[id] = { id, status, file }; used.add(file); };
+    const sv = isObj(saved) ? saved : {};
+    list.forEach((it) => { const f = sv[it.id]; if (typeof f === 'string' && names.indexOf(f) >= 0 && !used.has(f)) pick(it.id, 'saved', f); });
+    // a saved choice of '' means "this video has no saved copy" (the person said so): it is not matched by name again
+    const none = (it) => sv[it.id] === '';
+    list.forEach((it) => {
+      if (out[it.id] || none(it)) return;
+      const key = videoNameKey(it.title);
+      const hit = names.find((n) => !used.has(n) && (n.indexOf(it.id) >= 0 || (key && videoNameKey(n) === key)));
+      if (hit) pick(it.id, 'matched', hit);
+    });
+    const pairs = [];
+    list.forEach((it) => { if (out[it.id] || none(it)) return; const key = videoNameKey(it.title); names.forEach((n) => { if (used.has(n)) return; const o = videoOverlap(key, videoNameKey(n)); if (o.score >= 0.6 && o.both >= 2) pairs.push({ id: it.id, file: n, score: o.score }); }); });
+    pairs.sort((a, b) => b.score - a.score || (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
+    pairs.forEach((p) => { if (!out[p.id] && !used.has(p.file)) pick(p.id, 'check', p.file); });
+    return list.map((it) => out[it.id] || { id: it.id, status: 'none', file: '' });
+  }
+
   // ---------- the sync file (1.3.8) ----------
-  // Practice data only: finished attempts, kept cards (with removal records) and study time. Never tracks, sets, stories, answers, picks, interview
-  // details or settings; the two devices keep their own of those. Loading always merges and can be repeated safely.
+  // Practice data only: finished attempts, kept cards (with removal records), study time and (1.7.0) your progress on the Overview videos (watched, stopped at,
+  // notes; the newest change of each video wins). Never tracks, sets, stories, answers, picks, interview details, the video list itself or settings; the two
+  // devices keep their own of those. Loading always merges and can be repeated safely.
   const SYNC_FORMAT = 'interview-sync';
   const SYNC_VERSION = 1;
 
@@ -2321,7 +2585,7 @@
     Object.keys(db.attempts || {}).forEach((id) => { const a = db.attempts[id]; if (isObj(a) && a.status === 'finished') attempts[id] = clone(a); });
     return {
       format: SYNC_FORMAT, formatVersion: SYNC_VERSION, appVersion: APP_VERSION, createdAt: new Date(now).toISOString(), device: String(device || 'device').slice(0, 20),
-      data: { attempts, rotation: clone(db.rotation || {}), rotationGone: clone(db.rotationGone || {}), study: clone(db.study || { log: {} }) }
+      data: { attempts, rotation: clone(db.rotation || {}), rotationGone: clone(db.rotationGone || {}), study: clone(db.study || { log: {} }), videos: { state: clone((db.videos && db.videos.state) || {}) } }
     };
   }
 
@@ -2356,6 +2620,16 @@
     mergeRotation(out, cleanRotation(d.rotation), cleanGone(d.rotationGone));
     mergeStudy(out, d.study);
     pruneRotation(out);
+    // video progress: the newest change of each video wins; a video this library does not have is skipped
+    let videosUpdated = 0, videosSkipped = 0;
+    const vstate = isObj(d.videos) && isObj(d.videos.state) ? d.videos.state : {};
+    Object.keys(vstate).forEach((id) => {
+      const inc = VIDEO_ID_RE.test(id) ? cleanVideoState(vstate[id]) : null;
+      if (!inc) { videosSkipped += 1; return; }
+      if (!out.videos.items[id]) { videosSkipped += 1; return; }
+      const cur = out.videos.state[id];
+      if ((!cur || inc.updatedAt > cur.updatedAt) && JSON.stringify(cur) !== JSON.stringify(inc)) { out.videos.state[id] = inc; videosUpdated += 1; }
+    });
     const keptAfter = Object.keys(out.rotation);
     const logA = out.study.log, logB = JSON.parse(studyBefore);
     const studyDays = Object.keys(logA).filter((k) => JSON.stringify(logA[k]) !== JSON.stringify(logB[k])).length;
@@ -2366,7 +2640,7 @@
         attemptsAdded: added, attemptsAlreadyHere: had,
         keptAdded: keptAfter.filter((k) => keptBefore.indexOf(k) < 0).length,
         keptRemoved: keptBefore.filter((k) => keptAfter.indexOf(k) < 0).length,
-        studyDays, from: typeof file.device === 'string' ? file.device : '', createdAt: file.createdAt || ''
+        studyDays, videosUpdated, from: typeof file.device === 'string' ? file.device : '', createdAt: file.createdAt || ''
       }
     };
   }
@@ -2379,6 +2653,7 @@
     if (sm.keptAdded) out.push(n(sm.keptAdded, 'card', 'cards') + ' added to Cards I\'m keeping.');
     if (sm.keptRemoved) out.push(n(sm.keptRemoved, 'card was', 'cards were') + ' taken out of Cards I\'m keeping (removed on the other device).');
     if (sm.studyDays) out.push('Study time updated for ' + n(sm.studyDays, 'day', 'days') + '.');
+    if (sm.videosUpdated) out.push('Overview video progress (watched, stopped at, notes) updated for ' + n(sm.videosUpdated, 'video', 'videos') + '.');
     if (!out.length) out.push('Everything in this file was already here, so nothing changed.');
     out.push('Your stories, answers, tracks and settings were not touched.');
     return out;
@@ -2949,6 +3224,7 @@
   // Everything here is pure (no speech, no microphone, no DOM): the browser parts are in voice.js. Settings are per device (localStorage), not in backups.
   const VOICE_GAPS = [0, 3, 5]; // seconds of thinking time between the end of the question and the start of the answer clock
   const VOICE_COUNTS = [5, 8, 10, 15];
+  const VOICE_QUIETS = [5, 7, 10, 15]; // seconds of quiet that end an answer by themselves (auto-finish; 1.6.1: a setting, 7 is the default)
   const VOICE_RATE_MIN = 0.7;
   const VOICE_RATE_MAX = 1.3;
   const VOICE_QUIET_MS = 7000; // auto-finish: this much continuous quiet after the person has started speaking ends the answer
@@ -2958,7 +3234,7 @@
   // Recording (1.5.0): each answer in a Voice round can be recorded ("take"), played back at once, and replaced by recording again. The audio lives only on the device,
   // in the browser storage (rec.js), never in a backup or the sync file, and is deleted automatically (there is no Delete button): the oldest beyond VOICE_KEEP go,
   // and so do a run's recordings when the run is deleted. Nothing is transcribed or scored.
-  const VOICE_KEEP = 20; // recordings kept on one device
+  const VOICE_KEEP = 40; // recordings kept on one device (1.6.1: 40, because a follow-up answer is a recording of its own: key attemptId:qid:f)
   // Natural voices (1.6.0): the questions of the built-in cards can be read by a recorded voice (natural.js and voice.js) instead of the device voice: A (US woman), B (US man),
   // "AB" (A on the 1st, 3rd, ... card of a round and B on the 2nd, 4th, ...) or "off" (device voice only). The choice is per device (a setting, not in backups); the default is A.
   const NATURAL_MODES = ['A', 'B', 'AB', 'off'];
@@ -2969,7 +3245,7 @@
   // and keeps the starter id in `origin.qid`. A card with its own written follow-up (beh-mistake, beh-conflict, gap-what, sal-expect) uses that one. Technical tracks never use any follow-up in Voice practice.
   const VOICE_FOLLOWUPS = {
     'gen-tell-me': ['Which part of your background is most relevant to this role?', 'What did you enjoy most about your most recent work?', 'What are you looking for in your next role?'],
-    'gen-why-role': ['What do you already know about our company?', 'What would you want to accomplish in your first 90 days?'],
+    'gen-why-role': ['How do you think you would fit in with our team?', 'What would you want to accomplish in your first 90 days?'],
     'beh-learn': ['How did you decide what to learn first?', 'How did you know you had learned it well enough?', 'Where have you used it since?'],
     'beh-improve': ['How did you decide what to improve?', 'How much time or effort did it save?', 'How did you get other people to use it?'],
     'beh-deadline': ['What did you decide not to do, and why?', 'Did you tell anyone the deadline was at risk, and when?', 'What would you change to avoid the rush next time?'],
@@ -2999,7 +3275,8 @@
     'sal-current': ['Is that base pay only, or total pay?', 'What would you want to earn in this role?'],
     'sal-low': ['What if they will not move at all?', 'What else besides base pay matters to you?', 'Would you take the job at that number?'],
     'sal-when': ['What if they ask about pay on the first call?', 'What do you say if they ask for a number before you know the job?'],
-    'sal-other-offer': ['What if they ask you to name the other company?', 'What if they ask you to decide on the spot?', 'Would you really take the other offer?']
+    'sal-other-offer': ['What if they ask you to name the other company?', 'What if they ask you to decide on the spot?', 'Would you really take the other offer?'],
+    'sal-has-offer': ['How soon do you have to answer them?', 'What would make you choose this role over that one?']
   };
   const isVoiceAttempt = (a) => isObj(a) && isObj(a.voice);
 
@@ -3013,6 +3290,7 @@
       rate: Number.isFinite(rate) && rate >= VOICE_RATE_MIN && rate <= VOICE_RATE_MAX ? Math.round(rate * 20) / 20 : 1,
       gap: pick(Number(s.voiceGap), VOICE_GAPS, 3),
       auto: s.voiceAuto !== false,
+      quiet: pick(Number(s.voiceQuiet), VOICE_QUIETS, 7), // 1.6.1: how many seconds of quiet end an answer by themselves
       follow: s.voiceFollow !== false,
       hide: s.voiceHide === true,
       count: pick(Number(s.voiceCount), VOICE_COUNTS, 8),
@@ -3128,7 +3406,7 @@
 
   function createVoiceAttempt(opts) {
     const a = createAttempt(Object.assign({}, opts, { mode: 'study', kind: 'voice', shuffleQuestions: false, shuffleOptions: false }));
-    a.voice = { v: 1, spokeMs: {}, followUp: {}, tags: {}, recorded: {} }; // tags: the self-review tags per card; recorded: cards that had a recording made (the audio is not in the run)
+    a.voice = { v: 1, spokeMs: {}, followUp: {}, tags: {}, recorded: {}, recordedF: {} }; // tags: the self-review tags per card; recorded / recordedF: cards whose answer / follow-up answer had a recording made (the audio is not in the run)
     return a;
   }
 
@@ -3138,7 +3416,7 @@
     const raw = attempt.voice;
     const ids = {};
     (Array.isArray(attempt.questions) ? attempt.questions : []).forEach((q) => { if (q && typeof q.id === 'string') ids[q.id] = true; });
-    const spokeMs = {}, followUp = {}, tags = {}, recorded = {};
+    const spokeMs = {}, followUp = {}, tags = {}, recorded = {}, recordedF = {};
     if (isObj(raw.spokeMs)) Object.keys(raw.spokeMs).forEach((id) => { const n = raw.spokeMs[id]; if (ids[id] && Number.isFinite(n) && n >= 0 && n <= 86400000) spokeMs[id] = Math.round(n); });
     if (isObj(raw.followUp)) Object.keys(raw.followUp).forEach((id) => { const t = raw.followUp[id]; if (ids[id] && typeof t === 'string' && t.trim()) followUp[id] = t.trim().slice(0, 300); });
     if (isObj(raw.tags)) Object.keys(raw.tags).forEach((id) => {
@@ -3147,7 +3425,8 @@
       if (list.length) tags[id] = list;
     });
     if (isObj(raw.recorded)) Object.keys(raw.recorded).forEach((id) => { if (ids[id] && raw.recorded[id]) recorded[id] = 1; });
-    return { spokeMs, followUp, tags, recorded };
+    if (isObj(raw.recordedF)) Object.keys(raw.recordedF).forEach((id) => { if (ids[id] && raw.recordedF[id]) recordedF[id] = 1; });
+    return { spokeMs, followUp, tags, recorded, recordedF };
   }
 
   // How long the person spoke on this card (ms). Only for a run in progress.
@@ -3178,11 +3457,12 @@
     if (list.length) attempt.voice.tags[q.id] = list; else delete attempt.voice.tags[q.id];
     return true;
   }
-  // A recording was made for this card (kept even if the audio is later deleted automatically, so the screens can say so).
-  function voiceMarkRecorded(attempt, q) {
+  // A recording was made for this card (kept even if the audio is later deleted automatically, so the screens can say so). `follow` true: it was the follow-up answer (1.6.1).
+  function voiceMarkRecorded(attempt, q, follow) {
     if (!isVoiceAttempt(attempt) || attempt.status !== 'in-progress' || !q || kindOf(q) === 'mc') return false;
-    if (!isObj(attempt.voice.recorded)) attempt.voice.recorded = {};
-    attempt.voice.recorded[q.id] = 1;
+    const k = follow ? 'recordedF' : 'recorded';
+    if (!isObj(attempt.voice[k])) attempt.voice[k] = {};
+    attempt.voice[k][q.id] = 1;
     return true;
   }
   // The result of a Room check (the quiet level of the room and the level of the person's voice, both 0 to 1, measured on the voice band):
@@ -3233,7 +3513,7 @@
     const ids = {};
     keep.forEach((q) => { ids[q.id] = true; });
     ['answers', 'checked', 'flagged', 'ticks'].forEach((k) => { if (isObj(attempt[k])) Object.keys(attempt[k]).forEach((id) => { if (!ids[id]) delete attempt[k][id]; }); });
-    ['spokeMs', 'followUp', 'tags', 'recorded'].forEach((k) => { if (isObj(attempt.voice[k])) Object.keys(attempt.voice[k]).forEach((id) => { if (!ids[id]) delete attempt.voice[k][id]; }); });
+    ['spokeMs', 'followUp', 'tags', 'recorded', 'recordedF'].forEach((k) => { if (isObj(attempt.voice[k])) Object.keys(attempt.voice[k]).forEach((id) => { if (!ids[id]) delete attempt.voice[k][id]; }); });
     attempt.questions = keep;
     attempt.currentIndex = Math.max(0, Math.min(attempt.currentIndex || 0, keep.length - 1));
     return { kept: keep.length, dropped };
@@ -3246,14 +3526,17 @@
   // any 0.15 s noise, so a room with a fan, a cough or a gain-pumping microphone almost never ended an answer.
   //   - The room's noise CEILING is measured, not guessed: from the thinking gap (silenceCeiling) or the last Room check, else learned from the first readings. It is kept
   //     up to date from the readings that are not speech (their 90th percentile), so a room that slowly gets louder is followed.
-  //   - The line is a fixed margin above the ceiling (1.6 times, at least +0.006); once the person has spoken it stays between 0.3 and 0.55 of their own speech level (the middle of the recent speech readings).
+  //   - The line is a fixed margin above the ceiling (1.6 times, at least +0.006); once the person has spoken it stays between 0.12 and 0.25 of their own speech level
+  //     (the peak of the recent speech readings; 1.6.1: it was 0.3 to 0.55, which counted a soft sentence after a loud one as silence and cut people off).
+  //   - The ceiling that follows the readings is kept within 1.6 times the measured one (`driftMax`), unless a steady noise was recognised: soft speech cannot pull it up (1.6.1).
   //   - SPEECH is a loud reading that comes with at least 3 other loud readings among the last 6 (0.4 s of sound): a click or a cough does not restart the count.
-  //     Every other reading, even a lone loud one, counts as quiet. 7 seconds of that after speech was heard end the answer.
+  //     Every other reading, even a lone loud one, counts as quiet. The wait (5, 7, 10 or 15 seconds, 7 by default: the setting "voiceQuiet") of that after speech was heard ends the answer.
+  //   - WEAK (1.6.1): when the person's voice is under 2 times the room ceiling (`minSnr`) the rule cannot tell them apart, so it never ends the answer and the screen says to tap Stop/Done.
   //   - STEADY sound (loud, but varying less than 18 percent over the last second, as a fan or a hum does; or varying less than 30 percent and clearly quieter than the person's voice) is not speech. It does not count as speech, and after 4 seconds the
   //     ceiling is raised to it (`noisy` is set so the screen can say the room is noisy).
   //   - Time while the voice itself is talking is ignored. Readings that stop (page hidden) are never counted as quiet (a step is at most 0.3 s).
   // A person who never speaks, or a room where voice and noise are about as loud, never ends by itself: Done or Stop ends the answer.
-  const SILENCE = { quietMs: VOICE_QUIET_MS, minSpeechMs: 500, minThreshold: 0.012, maxGuess: 0.03, margin: 1.6, add: 0.006, peakShare: 0.55, peakFloor: 0.3, steadyCvQuiet: 0.3, steadyShare: 0.6, denseOf: 6, denseNeed: 4, steadyCv: 0.18, steadyMs: 4000, settleMs: 1500, calMin: 10, calSpread: 6, maxStepMs: 300, hintMs: 4000 };
+  const SILENCE = { quietMs: VOICE_QUIET_MS, minSpeechMs: 500, minThreshold: 0.012, maxGuess: 0.03, margin: 1.6, add: 0.006, peakShare: 0.25, peakFloor: 0.12, driftMax: 1.6, minSnr: 2, steadyCvQuiet: 0.3, steadyShare: 0.6, denseOf: 6, denseNeed: 4, steadyCv: 0.18, steadyMs: 4000, settleMs: 1500, calMin: 10, calSpread: 6, maxStepMs: 300, hintMs: 4000 };
   const pctOf = (arr, p) => { const a = arr.slice().sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))] : 0; };
   const cvOf = (arr) => { if (arr.length < 2) return 1; const m = arr.reduce((t, x) => t + x, 0) / arr.length; if (!(m > 0)) return 0; const v = arr.reduce((t, x) => t + (x - m) * (x - m), 0) / arr.length; return Math.sqrt(v) / m; };
   // The noise ceiling from readings taken while the room was quiet (the thinking gap or a Room check): their 90th percentile, or null when there are too few readings or they
@@ -3266,11 +3549,14 @@
     if (hi / lo > o.calSpread) return null;
     return Math.max(hi, 0.0005);
   }
+  // True when the person's voice is hardly louder than the room (their level under minSnr times the room ceiling): the rule cannot tell voice from room then, so it never ends the answer.
+  // (Not after a steady noise was recognised: the ceiling then follows it and the answer ends as before, see `noisy`.)
+  const silenceWeak = (st) => st.heard && !st.noisy && st.peak < st.o.minSnr * (st.ceil != null ? st.ceil : st.threshold / st.o.margin);
   // opts: the times above, and `ceil` (a measured ceiling, from silenceCeiling or the Room check).
   function silenceNew(opts) {
     const o = Object.assign({}, SILENCE, opts || {});
     const fixed = Number.isFinite(o.ceil) && o.ceil > 0 ? Math.min(1, o.ceil) : null;
-    return { o, ceil: fixed, fixed, lastAt: null, recent: [], quiet: [], flags: [], loud: [], peak: 0, speechMs: 0, sinceSpeech: 1e9, steadyFor: 0, noisy: false, heard: false, quietMs: 0, ended: false, threshold: o.minThreshold };
+    return { o, ceil: fixed, fixed, lastAt: null, recent: [], quiet: [], flags: [], loud: [], peak: 0, speechMs: 0, sinceSpeech: 1e9, steadyFor: 0, noisy: false, weak: false, heard: false, quietMs: 0, ended: false, threshold: o.minThreshold };
   }
   function silenceFeed(st, level, now, ignore) {
     const o = st.o;
@@ -3282,7 +3568,7 @@
     st.recent.push(lv); if (st.recent.length > 20) st.recent.shift();
     const base = st.ceil != null ? st.ceil : Math.min(o.maxGuess, Math.max(o.minThreshold / o.margin, pctOf(st.recent, 0.3) * 1.5)); // until a ceiling is known: a guess from the quieter readings, never above 0.03
     let thr = Math.max(base * o.margin, base + o.add);
-    if (st.peak > 0) thr = Math.min(Math.max(thr, o.peakFloor * st.peak), Math.max(o.peakShare * st.peak, base * 1.25)); // once this person's voice level is known: never below 0.3 of it (room noise well under the voice is not speech), never above 0.55 of it
+    if (st.peak > 0) thr = Math.min(Math.max(thr, o.peakFloor * st.peak), Math.max(o.peakShare * st.peak, base * 1.25)); // once this person's voice level is known: never below 0.12 of it (room noise well under the voice is not speech), never above 0.25 of it (or 1.25 times the room line)
     st.threshold = thr;
     const loud = lv > thr;
     st.flags.push(loud ? 1 : 0); if (st.flags.length > o.denseOf) st.flags.shift();
@@ -3291,7 +3577,7 @@
     const steady = dense && (cv < o.steadyCv || (st.peak > 0 && cv < o.steadyCvQuiet && lv < o.steadyShare * st.peak)); // steady, or only a little uneven and clearly quieter than this person's voice
     if (steady) {
       st.steadyFor += dt;
-      if (st.steadyFor >= o.steadyMs) { st.ceil = Math.max(st.ceil || 0, pctOf(st.recent, 0.9)); st.noisy = true; st.flags = []; st.steadyFor = 0; }
+      if (st.steadyFor >= o.steadyMs) { st.ceil = Math.max(st.ceil || 0, pctOf(st.recent, 0.9)); st.steadyCeil = st.ceil; st.noisy = true; st.flags = []; st.steadyFor = 0; }
       return st; // steady sound is neither speech nor quiet
     }
     st.steadyFor = 0;
@@ -3301,14 +3587,17 @@
       st.quietMs = 0;
       st.loud.push(Math.min(lv, 0.4)); if (st.loud.length > 40) st.loud.shift();
       if (st.speechMs >= o.minSpeechMs) { st.heard = true; st.peak = pctOf(st.loud, 0.5); } // the person's own level: the middle of the recent speech readings (one cough cannot move it)
+      st.weak = silenceWeak(st);
       return st;
     }
     st.sinceSpeech += dt;
     if (!loud && st.sinceSpeech >= o.settleMs) { // a quiet reading, more than 1.5 s after speech (the dips between words must not raise the ceiling): it keeps the ceiling up to date
       st.quiet.push(lv); if (st.quiet.length > 60) st.quiet.shift();
-      if (st.quiet.length >= 20) { const adaptive = pctOf(st.quiet, 0.9); st.ceil = st.fixed != null ? Math.max(adaptive, st.fixed * 0.6) : Math.max(adaptive, 0.0005); }
+      if (st.quiet.length >= 20) { const adaptive = pctOf(st.quiet, 0.9); st.ceil = st.fixed != null ? Math.max(Math.min(adaptive, Math.max(st.fixed * o.driftMax, st.steadyCeil || 0)), st.fixed * 0.6) : Math.max(adaptive, 0.0005); }
     }
     if (st.heard) {
+      st.weak = silenceWeak(st);
+      if (st.weak) { st.quietMs = 0; return st; } // never ends an answer it cannot hear properly (the card says so; the person taps Stop)
       st.quietMs += dt;
       if (st.quietMs >= o.quietMs) st.ended = true;
     }
@@ -3369,7 +3658,7 @@
     planMock,
     PEER_TRACK_IDS, PEER_FORMATS, PEER_TAGS, PEER_NOTE_MAX, isPeerTrack, isPeerAttempt, peerTagName, peerAim, peerData, planPeer, buildPeerSet, createPeerAttempt,
     peerAnswerDone, peerRate, peerToggleTag, peerMarkHint, peerAskedCount, peerEndRound, peerSelfRate, peerComplete, peerSaveNote, peerBasis, peerViewAttempt, peerSummary, peerTagStats,
-    VOICE_GAPS, VOICE_COUNTS, NATURAL_MODES, VOICE_RATE_MIN, VOICE_RATE_MAX, VOICE_QUIET_MS, LISTEN_PAUSES, LISTEN_READS, VOICE_FOLLOWUPS, VOICE_HIDDEN_NAMES, VOICE_PREFERRED_NAMES, VOICE_LAST_NAMES, SILENCE, isVoiceAttempt, cleanVoiceSettings, speakable, speechChunks, voiceQuality, voiceChoices, voiceHiddenCount, voiceDefault,
+    VOICE_GAPS, VOICE_COUNTS, VOICE_QUIETS, NATURAL_MODES, VOICE_RATE_MIN, VOICE_RATE_MAX, VOICE_QUIET_MS, LISTEN_PAUSES, LISTEN_READS, VOICE_FOLLOWUPS, VOICE_HIDDEN_NAMES, VOICE_PREFERRED_NAMES, VOICE_LAST_NAMES, SILENCE, isVoiceAttempt, cleanVoiceSettings, speakable, speechChunks, voiceQuality, voiceChoices, voiceHiddenCount, voiceDefault,
     buildVoiceSet, createVoiceAttempt, voiceData, voiceSetSpoke, voiceSetFollowUp, voiceToggleTag, voiceMarkRecorded, voiceTagCounts, roomVerdict, voiceFollowUpFor, voiceCardReached, voiceTrim, voiceIsEmpty, silenceNew, silenceFeed, silenceCeiling, VOICE_KEEP, TAKE_MAX_MS, TAKE_MIN_MS, listenAnswerText,
     scopeTrackIds,
     phaseOf,
@@ -3479,6 +3768,25 @@
     validateSyncFile,
     applySyncFile,
     syncSummaryText,
+    VIDEO_ID_RE,
+    VIDEO_PLAYLIST_RE,
+    VIDEO_FILE_RE,
+    VIDEO_NOTE_MAX,
+    VIDEO_TITLE_MAX,
+    parseVideoLink,
+    parseVideoTime,
+    formatVideoTime,
+    emptyVideos,
+    cleanVideos,
+    videoAdd,
+    videoRemove,
+    videoSetState,
+    videosList,
+    videoCounts,
+    applySeedVideos,
+    mergeVideos,
+    videoNameKey,
+    matchVideoFiles,
     isKept,
     toggleKept,
     removeKept,

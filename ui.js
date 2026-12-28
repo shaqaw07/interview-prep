@@ -1,5 +1,5 @@
 'use strict';
-/* Interview Prep v1.6 Mobile UI (phone build; shares its logic with the desktop app's core.js). Uses Core for all logic. All text goes in via textContent (never as markup). */
+/* Interview Prep v1.7 Mobile UI (phone build; shares its logic with the desktop app's core.js). Uses Core for all logic. All text goes in via textContent (never as markup). */
 (function () {
   const C = window.Core;
   const V_KEY = 'interviewprep.db.v1'; // used only when IndexedDB storage is not available (tests, plain browser)
@@ -8,7 +8,7 @@
   let db = C.createEmptyDb();
   const QL = window.QuickLogic;
   const ML = window.MobileLogic;
-  const APP_BUILD = '1.6.0';
+  const APP_BUILD = '1.7.0';
   const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
   let view = { name: 'home' };
   let attempt = null; // the attempt being taken (also lives in db.attempts)
@@ -226,19 +226,21 @@
   // Back button. navStack holds the screens we came from. Going to a screen that is already in the stack drops the
   // screens above it, so "Back to <track>" buttons do not pile up screens. Home clears the stack.
   let navStack = [];
-  const vkey = (v) => v.name + ':' + (v.trackId || v.attemptId || '');
+  const vkey = (v) => v.name + ':' + (v.trackId || v.attemptId || v.id || '');
   function pushPrev(v) {
     if (!v || v.name === 'take' || v.name === 'home' || v.name === 'listen') return;
     if (navStack.length && vkey(navStack[navStack.length - 1]) === vkey(v)) navStack[navStack.length - 1] = v; else navStack.push(v);
     if (navStack.length > 20) navStack.shift();
   }
   function viewExists(v) {
-    if (v.name === 'home' || v.name === 'stories' || v.name === 'answers' || v.name === 'live' || v.name === 'picks') return true;
+    if (v.name === 'home' || v.name === 'stories' || v.name === 'answers' || v.name === 'live' || v.name === 'picks' || v.name === 'videos') return true;
+    if (v.name === 'video') return !!db.videos.items[v.id];
     if (v.name === 'results') return !!(db.attempts[v.attemptId] && db.tracks[db.attempts[v.attemptId].trackId]);
     return !!db.tracks[v.trackId];
   }
   function parentView(v) {
     if (v.name === 'results') { const a = db.attempts[v.attemptId]; return a && db.tracks[a.trackId] ? { name: 'track', trackId: a.trackId } : { name: 'home' }; }
+    if (v.name === 'video') return { name: 'videos' };
     if (v.name === 'history' || v.name === 'review' || v.name === 'listen') return db.tracks[v.trackId] ? { name: 'track', trackId: v.trackId } : { name: 'home' };
     return { name: 'home' };
   }
@@ -252,6 +254,7 @@
   function go(v, isBack) {
     stopTimer();
     swStop();
+    vidStop(); // an Overview videos player ends when the page is left
     if (v.name !== 'listen') vzStopAll(); // leaving a voice run or Listen: the voice, the microphone and the screen request stop
     storyDraft = null;
     if (attempt && attempt.status === 'in-progress') { C.tick(attempt, Date.now()); C.saveAttempt(db, attempt); saveNow(); }
@@ -400,6 +403,7 @@
         h('button', { id: 'interviewBtn', onclick: () => go({ name: 'interview' }) }, 'This interview' + (itv.company ? ' (' + (itv.company.length > 22 ? itv.company.slice(0, 21) + '…' : itv.company) + ')' : '')),
         h('button', { id: 'storiesBtn', onclick: () => go({ name: 'stories' }) }, 'My story bank (' + nStories + ')'),
         h('button', { id: 'picksBtn', onclick: () => go({ name: 'picks' }) }, 'Story picks (' + picksSet + ' of ' + picksTotal + ')'),
+        h('button', { id: 'videosBtn', onclick: vidEnter }, 'Overview videos (' + C.videoCounts(db).total + ')'),
         h('button', { id: 'answersBtn', onclick: () => go({ name: 'answers' }) }, 'My answers (' + nAnswers + ' written)'),
         h('button', { id: 'reviewBtn', disabled: !ids.length, onclick: () => go({ name: 'review', trackId: ids.find((x) => !db.tracks[x].shared) || ids[0] }) }, 'Night-before review'))));
     return root;
@@ -1111,8 +1115,8 @@
   // ---------- voice practice and Listen (1.3.16) ----------
   // Voice practice: a normal study-mode run (kind "voice") on the usual practice screen, where the "say your answer out loud" part is a voice panel:
   // Start reads the question aloud, a short thinking gap follows (the quiet room is measured in it), then the answer is timed and, with "Record my answers" on, recorded
-  // as a "take" until Stop (or until auto-finish hears 7 seconds of quiet); the review lets the person play the take back, record again, or tap Done; then the card's
-  // follow-up is read (not recorded), then the usual reveal, the self-review tags and the self-rating. Without recording, Done ends the answer, as in 1.4.
+  // as a "take" until Stop (or until auto-finish hears the chosen wait of quiet: 5, 7, 10 or 15 seconds, 7 at first); the review lets the person play the take back, record again, or tap Done; then the card's
+  // follow-up is read and answered (recorded too, as a take of its own: Stop, review, Done; or Skip the follow-up), then the usual reveal, the self-review tags and the self-rating. Without recording, Done ends the answer, as in 1.4.
   // Listen is a separate screen that stores nothing and uses no microphone.
   // The sound goes through voice.js (the device's own voices; the microphone reads the sound level and records the take) and rec.js (keeps the takes on this device only).
   // Nothing is transcribed, scored or sent anywhere.
@@ -1153,12 +1157,14 @@
     error: 'The microphone could not start, so tap Done when you finish.'
   };
 
-  function vzFresh() { return { qid: null, state: 'ready', mic: 'off', micJob: null, gapEndsAt: 0, gapStart: 0, cal: [], ceil: null, si: null, follow: null, blocked: '', lost: false, noRead: 0, holdUntil: 0, timer: null, showQ: '', rec: false, recWhy: '', takeStart: 0, takeMs: 0, take: '', again: false }; }
+  function vzFresh() { return { qid: null, state: 'ready', mic: 'off', micJob: null, gapEndsAt: 0, gapStart: 0, cal: [], ceil: null, si: null, follow: null, blocked: '', lost: false, noRead: 0, holdUntil: 0, timer: null, showQ: '', rec: false, recWhy: '', takeStart: 0, takeMs: 0, take: '', again: false, f: false }; }
   let vz = vzFresh();
   let ls = null; // the Listen round: { set, i, state, ... } (not saved)
 
   // ----- recorded answers (1.5.0): rec.js keeps the audio on this device; the run itself only remembers that a card was recorded (voice.recorded) -----
   const recKey = (a, q) => String(a.id) + ':' + String(q.id);
+  const recKeyF = (a, q) => recKey(a, q) + ':f'; // the follow-up answer of the same card (1.6.1): a recording of its own
+  const vzTakeKey = (a, q) => (vz.f ? recKeyF(a, q) : recKey(a, q)); // the take that is being recorded or reviewed
   let playKey = ''; // the take that is playing or paused (one at a time, in the whole app)
   let recWarned = false;
   const vzClockMs = () => (vz.rec ? Date.now() - vz.takeStart : swMs());
@@ -1222,7 +1228,7 @@
     V.cancel();
     playStop();
     vzClearTimer();
-    Object.assign(vz, { qid: q.id, state: 'ready', si: null, follow: null, blocked: '', lost: false, noRead: 0, holdUntil: 0, showQ: '', rec: false, recWhy: '', take: '', takeMs: 0, again: false, cal: [], ceil: null });
+    Object.assign(vz, { qid: q.id, state: 'ready', si: null, follow: null, blocked: '', lost: false, noRead: 0, holdUntil: 0, showQ: '', rec: false, recWhy: '', take: '', takeMs: 0, again: false, f: false, cal: [], ceil: null });
     if (left && vzRecOn(voiceCfg())) vzCloseMic();
   }
   const vzHere = (q) => isVoiceRun() && !!q && vz.qid === q.id && C.currentQuestion(attempt).id === q.id;
@@ -1279,6 +1285,8 @@
     vzStartTimer();
     render(true);
   }
+  // A new auto-finish rule for one answer: the measured room ceiling and the wait the person chose (5, 7, 10 or 15 seconds; 1.6.1).
+  const vzSilence = () => C.silenceNew({ ceil: vz.ceil, quietMs: (voiceCfg().quiet || 7) * 1000 });
   // The noise ceiling for auto-finish: measured in the thinking gap, else the last Room check when it is recent.
   function vzGapCeiling(cfg) {
     const g = C.silenceCeiling(vz.cal);
@@ -1308,12 +1316,13 @@
     vz.ceil = vz.ceil || vzGapCeiling(cfg);
     vz.state = 'answer';
     sw = { qid: q.id, elapsed: 0, running: true, since: Date.now() };
-    vz.si = C.silenceNew({ ceil: vz.ceil });
+    vz.si = vzSilence();
     vz.noRead = 0;
     vz.lost = false;
     vz.holdUntil = 0;
     vz.take = '';
     vz.again = false;
+    vz.f = false;
     vzTakeBegin();
     vzStartTimer();
     render(true);
@@ -1352,27 +1361,28 @@
   // ----- a recorded take -----
   // The take ends (Stop, auto-finish, the 5-minute limit, or leaving the card). A take of at least 1 second replaces the card's earlier one and is saved (the run remembers it
   // was recorded); a shorter one is dropped and the earlier one stays. Returns true when the take was kept.
+  // 1.6.1: the follow-up answer is a take of its own (key attemptId:qid:f; the run remembers it in voice.recordedF). It is not timed: the spoken time of the card stays the main answer's.
   function vzEndTake(q, leaving) {
     if (!vz.rec) return false;
-    const att = attempt, key = recKey(att, q);
+    const att = attempt, fol = vz.f, key = vzTakeKey(att, q);
     const ms = Math.min(C.TAKE_MAX_MS, Math.max(0, Date.now() - vz.takeStart));
     const keep = ms >= C.TAKE_MIN_MS;
     const had = Rec.has(key);
     vz.rec = false;
     const job = V.recStop();
-    if (!leaving) { swStop(); V.cancel(); }
-    if (keep) { C.voiceSetSpoke(att, q, ms); C.voiceMarkRecorded(att, q); vz.take = 'saved'; vz.takeMs = ms; } // the run remembers the recording at once (a Finish a moment later must not lose that)
+    if (!leaving) { if (!fol) swStop(); V.cancel(); }
+    if (keep) { if (!fol) C.voiceSetSpoke(att, q, ms); C.voiceMarkRecorded(att, q, fol); vz.take = 'saved'; vz.takeMs = ms; } // the run remembers the recording at once (a Finish a moment later must not lose that)
     else {
-      if (!had) C.voiceSetSpoke(att, q, ms); // the card still counts as answered, as in 1.4
+      if (!had && !fol) C.voiceSetSpoke(att, q, ms); // the card still counts as answered, as in 1.4
       vz.take = had ? 'kept-old' : 'short';
       vz.takeMs = had && Rec.meta(key) ? Rec.meta(key).ms : 0;
     }
     persist();
-    const unflag = () => { if (att.voice && att.voice.recorded && att.voice.recorded[q.id]) { delete att.voice.recorded[q.id]; if (db.attempts[att.id]) save(); } }; // the audio could not be saved after all
+    const unflag = () => { const m = att.voice && att.voice[fol ? 'recordedF' : 'recorded']; if (m && m[q.id]) { delete m[q.id]; if (db.attempts[att.id]) save(); } }; // the audio could not be saved after all
     const again = () => { if (isVoiceRun() && attempt === att && view.name === 'take' && vz.qid === q.id) render(true); else if (view && view.name === 'results' && view.attemptId === att.id) render(true); };
     job.then((r) => {
       if (!keep) return null;
-      if (!r || !r.ok) { unflag(); if (vz.qid === q.id && vz.state === 'review') vz.take = 'failed'; return null; }
+      if (!r || !r.ok) { unflag(); if (vz.qid === q.id && vz.f === fol && (vz.state === 'review' || vz.state === 'freview')) vz.take = 'failed'; return null; }
       return Rec.put(key, { bytes: r.bytes, mime: r.mime, ms, attemptId: att.id, qid: q.id }, C.VOICE_KEEP);
     }).then((res) => {
       if (keep && res) {
@@ -1394,28 +1404,30 @@
   }
   // Stop (or auto-finish, the time limit, a lost microphone): the take ends and the review shows.
   function vzStopTake(q, note) {
-    if (!vzHere(q) || vz.state !== 'answer' || !vz.rec) return;
+    if (!vzHere(q) || (vz.state !== 'answer' && vz.state !== 'fanswer') || !vz.rec) return;
+    const fol = vz.state === 'fanswer';
     vzEndTake(q, false);
-    vz.state = 'review';
+    vz.state = fol ? 'freview' : 'review';
     vz.again = false;
     vz.si = null;
     vzClearTimer();
     const cfg = voiceCfg();
-    const follow = cfg.auto && cfg.follow && !!(db.tracks[attempt.trackId] && db.tracks[attempt.trackId].shared);
-    if (!follow) vzCloseMic(); // the microphone is on only while answering (kept only when a follow-up may need auto-finish)
+    const follow = vzWantsMic(cfg) && cfg.follow && !!(db.tracks[attempt.trackId] && db.tracks[attempt.trackId].shared);
+    if (fol || !follow) vzCloseMic(); // the microphone is on only while answering (kept only when a follow-up may need it, for auto-finish or to record it)
     if (note) toast(note);
     render(true);
   }
   // Record again: the same card, the same question (not read again), no thinking time; the earlier take is replaced when the new one is saved.
+  const vzInReview = () => vz.state === 'review' || vz.state === 'freview';
   function vzAgain(q) {
-    if (!vzHere(q) || vz.state !== 'review' || vz.again || !attempt.clock.running) return;
+    if (!vzHere(q) || !vzInReview() || vz.again || !attempt.clock.running) return;
     playStop();
     vz.again = true;
     V.prime();
     if (V.micState() === 'ok') return vzAgainGo(q);
     render(true);
     vzOpenMic().then(() => {
-      if (!vzHere(q) || vz.state !== 'review' || !vz.again) return;
+      if (!vzHere(q) || !vzInReview() || !vz.again) return;
       if (V.micState() === 'ok') return vzAgainGo(q);
       vz.again = false;
       toast('The microphone could not start. Your earlier take was kept.');
@@ -1424,9 +1436,9 @@
   }
   function vzAgainGo(q) {
     vz.again = false;
-    vz.state = 'answer';
-    sw = { qid: q.id, elapsed: 0, running: true, since: Date.now() };
-    vz.si = C.silenceNew({ ceil: vz.ceil });
+    vz.state = vz.f ? 'fanswer' : 'answer'; // the follow-up is recorded again without touching the main answer's clock
+    if (!vz.f) sw = { qid: q.id, elapsed: 0, running: true, since: Date.now() };
+    vz.si = vzSilence();
     vz.noRead = 0;
     vz.lost = false;
     vz.holdUntil = 0;
@@ -1439,7 +1451,7 @@
   // Done: the answer is over. Without recording, Done (or auto-finish) ends the answer; with recording, Stop ends the take and Done comes after the review.
   function vzFinishAnswer(q) {
     if (!vzHere(q) || !attempt.clock.running) return;
-    if (vz.state === 'answer' && vz.rec) return vzStopTake(q);
+    if ((vz.state === 'answer' || vz.state === 'fanswer') && vz.rec) return vzStopTake(q);
     if (vz.state === 'answer') {
       V.cancel();
       swStop();
@@ -1447,7 +1459,15 @@
       return vzAfterAnswer(q);
     }
     if (vz.state === 'review') { playStop(); return vzAfterAnswer(q); }
+    if (vz.state === 'freview') { playStop(); return vzReveal(q); }
     if (vz.state === 'fanswer') { V.cancel(); vzReveal(q); }
+  }
+  // "Skip the follow-up": what was recorded so far is kept (as when leaving the card), then the answer is shown.
+  function vzSkipFollow(q) {
+    if (!vzHere(q) || !attempt.clock.running || (vz.state !== 'fanswer' && vz.state !== 'fspeaking')) return;
+    vzHarvest();
+    V.cancel();
+    vzReveal(q);
   }
   // Then the follow-up (if on and the card has one), else the reveal.
   function vzAfterAnswer(q) {
@@ -1457,7 +1477,7 @@
     vz.follow = f;
     C.voiceSetFollowUp(attempt, q, f.text);
     persist();
-    if (cfg.auto && V.micState() !== 'ok' && vz.mic !== 'opening') vzOpenMic();
+    if (vzWantsMic(cfg) && V.micState() !== 'ok' && vz.mic !== 'opening') vzOpenMic();
     return vzSpeakFollow(q);
   }
   function vzSpeakFollow(q) {
@@ -1472,10 +1492,14 @@
   }
   function vzBeginFollowAnswer(q) {
     vz.state = 'fanswer';
-    vz.si = C.silenceNew({ ceil: vz.ceil });
+    vz.f = true;
+    vz.si = vzSilence();
     vz.noRead = 0;
     vz.lost = false;
     vz.holdUntil = 0;
+    vz.take = '';
+    vz.again = false;
+    vzTakeBegin(); // 1.6.1: the follow-up answer is recorded like the main one (Stop, Play, Record again, Done)
     vzStartTimer();
     render(true);
   }
@@ -1483,6 +1507,7 @@
     if (!attempt || !attempt.clock.running) return;
     V.cancel();
     playStop();
+    vzHarvest(); // a follow-up take that is still being recorded is stopped and kept
     vzClearTimer();
     if (vzRecOn(voiceCfg())) vzCloseMic(); // the microphone is on only while answering
     vz.state = 'done';
@@ -1493,15 +1518,16 @@
   function vzHintText(cfg) {
     const stop = vz.rec ? 'Stop' : 'Done';
     const mt = (k) => (vz.rec ? String(MIC_TEXT[k]).replace('Done', 'Stop') : MIC_TEXT[k]);
-    const pre = vzRecOn(cfg) && vz.state === 'answer' && !vz.rec ? 'This answer is not being recorded. ' : '';
+    const pre = vzRecOn(cfg) && (vz.state === 'answer' || vz.state === 'fanswer') && !vz.rec ? 'This answer is not being recorded. ' : '';
     if (!cfg.auto) return vz.rec ? 'Recording. Tap Stop when you finish.' : pre + 'Auto-finish is off. Tap Done when you finish.';
     if (vz.mic === 'opening') return mt('opening');
     if (vz.lost || V.micState() === 'lost') return pre + mt('lost');
     if (V.micState() !== 'ok') return pre + (mt(vz.mic) || mt('error'));
     const si = vz.si;
     if (si && si.noisy) return 'The room is too noisy for auto-finish. Tap ' + stop + ' when you finish.';
+    if (si && si.weak) return 'Auto-finish cannot hear your voice well enough over the room, so it will not end this answer. Tap ' + stop + ' when you finish.';
     if (si && si.heard && si.quietMs >= si.o.hintMs) return 'Quiet for ' + Math.floor(si.quietMs / 1000) + ' seconds. Say something to keep going, or tap ' + stop + '.';
-    return 'Listening. Your answer ends after ' + Math.round(C.VOICE_QUIET_MS / 1000) + ' seconds of quiet. You can also tap ' + stop + '.';
+    return 'Listening. Your answer ends after ' + cfg.quiet + ' seconds of quiet. You can also tap ' + stop + '.';
   }
 
   // Runs every 0.1 s while a gap or an answer is on screen: counts the gap down, measures the quiet room in the gap, moves the clock, reads the microphone level.
@@ -1522,6 +1548,11 @@
     if (vz.state === 'answer') {
       const clock = $('vzClock');
       if (clock) { clock.textContent = C.formatDuration(vzClockMs()); clock.className = 'swtime ' + swClass(q, vzClockMs()); }
+      if (vz.rec && now - vz.takeStart >= C.TAKE_MAX_MS) return vzStopTake(q, 'This take reached 5 minutes, so it was stopped.');
+    } else if (vz.state === 'fanswer') {
+      if (!vz.rec && vz.recWhy === 'nomic' && vzRecOn(cfg) && V.micState() === 'ok') { vzTakeBegin(); if (vz.rec) return render(true); } // the microphone came on late: the follow-up take starts now
+      const clock = $('vzClock');
+      if (clock && vz.rec) clock.textContent = C.formatDuration(vzClockMs());
       if (vz.rec && now - vz.takeStart >= C.TAKE_MAX_MS) return vzStopTake(q, 'This take reached 5 minutes, so it was stopped.');
     }
     let lv = 0;
@@ -1556,10 +1587,10 @@
     error: 'The microphone could not start, so your answers will not be recorded. Tap Done when you finish.'
   };
   function vzReadyMic(cfg) {
-    const autoOnly = cfg.auto ? (vz.mic === 'ok' ? 'Microphone is on. Your answer ends by itself after ' + Math.round(C.VOICE_QUIET_MS / 1000) + ' seconds of quiet, or tap Done.' : (MIC_TEXT[vz.mic] || 'Auto-finish needs the microphone. You will be asked to allow it.')) : 'Auto-finish is off. Tap Done when you finish.';
+    const autoOnly = cfg.auto ? (vz.mic === 'ok' ? 'Microphone is on. Your answer ends by itself after ' + cfg.quiet + ' seconds of quiet, or tap Done.' : (MIC_TEXT[vz.mic] || 'Auto-finish needs the microphone. You will be asked to allow it.')) : 'Auto-finish is off. Tap Done when you finish.';
     if (!cfg.record || !V.canRecord()) return autoOnly;
     if (REC_MIC_TEXT[vz.mic]) return REC_MIC_TEXT[vz.mic];
-    return 'Your answer is recorded so you can play it back. Only your answer is recorded, and the microphone is closed between cards. ' + (cfg.auto ? 'The take ends by itself after ' + Math.round(C.VOICE_QUIET_MS / 1000) + ' seconds of quiet, or tap Stop.' : 'Tap Stop when you finish.');
+    return 'Your answer (and the follow-up answer, if there is one) is recorded so you can play it back. Only your answers are recorded, and the microphone is closed between cards. ' + (cfg.auto ? 'The take ends by itself after ' + cfg.quiet + ' seconds of quiet, or tap Stop.' : 'Tap Stop when you finish.');
   }
 
   // The panel that replaces "say your answer out loud, then reveal" on a voice run.
@@ -1590,13 +1621,16 @@
         else box.appendChild(h('div', { class: 'small muted', id: 'vzHint' }, vzHintText(cfg)));
         box.appendChild(h('div', { class: 'row vzbtns' }, vz.rec ? btn('vzStopTakeBtn', 'Stop' + kbd(' (Enter)'), () => vzStopTake(q), true) : btn('vzDoneBtn', 'Done' + kbd(' (Enter)'), () => vzFinishAnswer(q), true), btn('vzRepeatBtn', 'Repeat question' + kbd(' (R)'), () => vzRepeat(q))));
         break;
-      case 'review': {
-        const key = recKey(attempt, q);
-        const msg = vz.again ? 'Starting the microphone...' : vz.take === 'saved' ? 'Recorded ' + C.formatDuration(vz.takeMs) + '. Play it back, record it again, or tap Done.'
+      case 'review':
+      case 'freview': {
+        const fr = vz.state === 'freview';
+        const key = fr ? recKeyF(attempt, q) : recKey(attempt, q);
+        const msg = vz.again ? 'Starting the microphone...' : vz.take === 'saved' ? (fr ? 'Follow-up recorded ' : 'Recorded ') + C.formatDuration(vz.takeMs) + '. Play it back, record it again, or tap Done.'
           : vz.take === 'kept-old' ? 'That take was under 1 second, so your earlier one was kept. Play it, record again, or tap Done.'
           : vz.take === 'failed' ? 'The recording did not work on this device. Record again, or tap Done.'
           : 'Nothing was recorded (under 1 second). Record again, or tap Done.';
         box.appendChild(status(msg));
+        if (fr && followText) box.appendChild(followText);
         box.appendChild(h('div', { class: 'row vzbtns' },
           Rec.has(key) ? playBtn(key, 'vzPlayBtn') : null,
           h('button', { id: 'vzAgainBtn', disabled: vz.again, onclick: () => vzAgain(q) }, 'Record again' + kbd(' (A)')),
@@ -1609,11 +1643,12 @@
         box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzStopBtn', 'Skip the follow-up', () => vzStopSpeaking(q))));
         break;
       case 'fanswer':
-        box.appendChild(status('Answer the follow-up out loud (optional: it is not timed' + (vzRecOn(cfg) ? ', rated or recorded).' : ' or rated).')));
+        box.appendChild(status((vz.rec ? 'Recording. ' : '') + 'Answer the follow-up out loud (optional: it is not timed or rated).'));
         if (followText) box.appendChild(followText);
-        if (cfg.auto) box.appendChild(h('div', null, meter()));
+        if (vz.rec) box.appendChild(h('div', { class: 'stopwatch' }, h('span', { id: 'vzClock', class: 'swtime', 'aria-label': 'follow-up recording clock' }, C.formatDuration(vzClockMs())), h('span', { class: 'pill warn', id: 'vzRecPill' }, 'Recording')));
+        if (cfg.auto || vz.rec) box.appendChild(h('div', null, meter()));
         else box.appendChild(h('div', { class: 'small muted', id: 'vzHint' }, vzHintText(cfg)));
-        box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzDoneBtn', 'Done, show the answer' + kbd(' (Enter)'), () => vzFinishAnswer(q), true), btn('vzRepeatBtn', 'Repeat follow-up' + kbd(' (R)'), () => vzRepeat(q)), btn('vzSkipFollowBtn', 'Skip the follow-up', () => vzFinishAnswer(q))));
+        box.appendChild(h('div', { class: 'row vzbtns' }, vz.rec ? btn('vzStopTakeBtn', 'Stop' + kbd(' (Enter)'), () => vzStopTake(q), true) : btn('vzDoneBtn', 'Done, show the answer' + kbd(' (Enter)'), () => vzFinishAnswer(q), true), btn('vzRepeatBtn', 'Repeat follow-up' + kbd(' (R)'), () => vzRepeat(q)), btn('vzSkipFollowBtn', 'Skip the follow-up', () => vzSkipFollow(q))));
         break;
       case 'blocked':
         box.appendChild(status('The voice did not start. Your device may need a tap to allow it, or the sound may be off (check the volume and the silent switch).'));
@@ -1660,13 +1695,14 @@
     if (k === 'enter') {
       e.preventDefault();
       if (vz.state === 'ready') vzStart(q);
-      else if (vz.state === 'answer' || vz.state === 'review' || vz.state === 'fanswer') vzFinishAnswer(q);
+      else if (vz.state === 'answer' || vz.state === 'review' || vz.state === 'fanswer' || vz.state === 'freview') vzFinishAnswer(q);
       else if (vz.state === 'blocked') vzHear(q);
       return true;
     }
     if (k === 'r') { if (vz.state === 'answer' || vz.state === 'fanswer') vzRepeat(q); return true; }
-    if (vz.state === 'review') {
-      if ((k === 'p' || k === ' ') && Rec.has(recKey(attempt, q))) { e.preventDefault(); playToggle(recKey(attempt, q)); return true; }
+    if (vz.state === 'review' || vz.state === 'freview') {
+      const rk = vz.state === 'freview' ? recKeyF(attempt, q) : recKey(attempt, q);
+      if ((k === 'p' || k === ' ') && Rec.has(rk)) { e.preventDefault(); playToggle(rk); return true; }
       if (k === 'a') { vzAgain(q); return true; }
     }
     if (k === 's') return true;
@@ -1710,20 +1746,25 @@
     const key = recKey(a, q);
     const rec = Rec.has(key) ? h('div', { class: 'row voicerec', style: 'margin:6px 0' }, playBtn(key, 'vzResPlay' + q.id, 'Play my answer'))
       : d.recorded[q.id] ? h('div', { class: 'small muted voicerec', style: 'margin:6px 0' }, 'The recording is no longer on this device.') : null;
+    const keyF = recKeyF(a, q);
+    const recF = Rec.has(keyF) ? h('div', { class: 'row voicerec', style: 'margin:6px 0' }, playBtn(keyF, 'vzResPlayF' + q.id, 'Play my follow-up answer'))
+      : d.recordedF[q.id] ? h('div', { class: 'small muted voicerec', style: 'margin:6px 0' }, 'The follow-up recording is no longer on this device.') : null;
     const tg = d.tags[q.id] || [];
     const tags = tg.length ? h('div', { class: 'row small voicetags', style: 'margin:6px 0' }, tg.map(tagPill)) : null;
-    if (!rec && !tags) return info;
-    return h('div', { class: 'voiceextra' }, info, rec, tags);
+    if (!rec && !recF && !tags) return info;
+    return h('div', { class: 'voiceextra' }, info, rec, recF, tags);
   }
   // On a revealed voice card, above the rating buttons: your recording (if there is one) and the self-review tags (any number; tap again to remove).
   function voiceReveal(a, q) {
     if (!C.isVoiceAttempt(a) || C.kindOf(q) === 'mc') return null;
     const key = recKey(a, q);
     const m = Rec.meta(key);
+    const keyF = recKeyF(a, q), mF = Rec.meta(keyF);
     const d = C.voiceData(a);
     const tags = (d && d.tags[q.id]) || [];
     return h('div', { class: 'voicereview', id: 'voiceReview' },
       m ? h('div', { class: 'row', id: 'voiceRecRow', style: 'margin:6px 0' }, h('span', null, 'Your recording (' + C.formatDuration(m.ms) + ')'), playBtn(key, 'vzRevPlayBtn')) : null,
+      mF ? h('div', { class: 'row', id: 'voiceRecRowF', style: 'margin:6px 0' }, h('span', null, 'Your follow-up recording (' + C.formatDuration(mF.ms) + ')'), playBtn(keyF, 'vzRevPlayFBtn')) : null,
       h('div', { class: 'small muted' }, 'Tag what you noticed (optional). Tap again to remove a tag.'),
       h('div', { class: 'row', id: 'voiceTags' }, C.PEER_TAGS.map((t) => h('button', { class: 'tagbtn ' + t.tone + (tags.indexOf(t.id) >= 0 ? ' on' : ''), 'data-tag': t.id, 'aria-pressed': tags.indexOf(t.id) >= 0 ? 'true' : 'false', onclick: () => voiceTagTap(q, t.id) }, t.name))));
   }
@@ -1867,6 +1908,10 @@
     const canRec = V.canRecord();
     const record = h('input', { type: 'checkbox', id: 'voiceRecord', checked: st.record && canRec, disabled: !canRec });
     const auto = h('input', { type: 'checkbox', id: 'voiceAuto', checked: st.auto });
+    const quietSel = h('select', { 'aria-label': 'Wait before ending my answer', id: 'voiceQuiet' }, C.VOICE_QUIETS.map((n) => h('option', { value: String(n) }, n + ' seconds')));
+    quietSel.value = String(st.quiet);
+    quietSel.disabled = !st.auto;
+    auto.addEventListener('change', () => { quietSel.disabled = !auto.checked; });
     const follow = h('input', { type: 'checkbox', id: 'voiceFollow', checked: st.follow });
     const followOk = !!(db.tracks[p.id] && db.tracks[p.id].shared); // follow-up questions are for the General interview track only
     const hide = h('input', { type: 'checkbox', id: 'voiceHide', checked: st.hide });
@@ -1892,7 +1937,8 @@
       h('div', { class: 'row' }, h('label', null, 'Thinking time before my answer ', gapSel)),
       h('div', null, h('label', null, record, ' Record my answers so I can play them back (kept on this device only; the newest ' + C.VOICE_KEEP + ' are kept)')),
       canRec ? null : h('p', { class: 'small muted', id: 'voiceRecordNo' }, 'This device cannot record, so answers are timed but not recorded.'),
-      h('div', null, h('label', null, auto, ' End my answer by itself after 7 seconds of quiet (uses the microphone)')),
+      h('div', null, h('label', null, auto, ' End my answer by itself when I stop talking (uses the microphone)')),
+      h('div', { class: 'row' }, h('label', null, 'How long it waits in quiet before ending my answer ', quietSel)),
       followOk ? h('div', null, h('label', null, follow, ' Ask me one follow-up question after my answer (optional, not timed or rated)')) : null,
       h('div', null, h('label', null, hide, ' Hide the question text while I answer')),
       voiceBox(),
@@ -1902,7 +1948,7 @@
     modal('Voice practice', body, [{ label: 'Cancel', value: null }, { label: 'Start voice practice', value: 'go', kind: 'primary', onTap: () => V.prime() }]).then((v) => {
       if (v !== 'go') return;
       const c = cfg();
-      setSettings({ voiceCount: c.count, voiceFormat: c.format, voiceFocus: c.focusWeak, voiceGapQ: c.includeGap, voiceSalary: c.includeSalary, voiceGap: Number(gapSel.value), voiceAuto: auto.checked, voiceRecord: record.disabled ? st.record : record.checked, voiceFollow: follow.checked, voiceHide: hide.checked });
+      setSettings({ voiceCount: c.count, voiceFormat: c.format, voiceFocus: c.focusWeak, voiceGapQ: c.includeGap, voiceSalary: c.includeSalary, voiceGap: Number(gapSel.value), voiceAuto: auto.checked, voiceQuiet: Number(quietSel.value), voiceRecord: record.disabled ? st.record : record.checked, voiceFollow: follow.checked, voiceHide: hide.checked });
       const set = C.buildVoiceSet(db, p.id, c);
       if (!set) return toast('No cards match these choices.');
       startVoice(p, set, voiceCfg());
@@ -2861,6 +2907,287 @@
     return root;
   };
 
+  // ---------- Overview videos (1.7.0) ----------
+  // This whole region is the same text in the Windows app and the phone app (a test compares them). Windows has window.AppVideo (the folder with the person's own
+  // saved copies, see videofiles.js); the phone has not. The phone plays a video in YouTube's own player, created only when Play is tapped; Windows opens the video on
+  // YouTube (in the browser) or plays the saved copy here. No YouTube script is loaded, so the app cannot know how far a video was watched: the person sets
+  // Watched and Stopped at themselves. Every address below is built from an id that Core.parseVideoLink has checked, never from typed text.
+  const VID_EMBED = 'https://www.youtube-nocookie.com/embed/';
+  const VID_WATCH = 'https://www.youtube.com/watch?v=';
+  const VID_PLAYLIST = 'https://www.youtube.com/playlist?list=';
+  const VID_BEAT_MS = 30000;
+  let vid = { id: '', mode: '' }; // the open video page; mode: '' (nothing playing), 'frame' (YouTube's player is in the page) or 'file' (a saved copy plays)
+  let vidUi = { adding: false, matching: false };
+  let vidFiles = { dir: '', files: [], more: false, error: '', loaded: false }; // the saved files in this computer's folder (Windows)
+  const vidFlat = () => [].concat(...C.videosList(db).map((g) => g.items));
+  const vidWatchUrl = (id, sec) => VID_WATCH + id + (sec > 0 ? '&t=' + sec + 's' : '');
+  const vidFrameUrl = (id, sec) => VID_EMBED + id + '?autoplay=1&playsinline=1&rel=0' + (sec > 0 ? '&start=' + sec : '');
+  const vidPlaylistId = () => { const v = window.SEED && window.SEED.videos; return v && C.VIDEO_PLAYLIST_RE.test(String(v.playlist)) ? v.playlist : ''; };
+  const vidStopped = (id) => { const s = db.videos.state[id]; return s && s.stoppedAt > 0 ? s.stoppedAt : 0; };
+  function vidStop() { vid = { id: '', mode: '' }; vidUi = { adding: false, matching: false }; } // called by go(): leaving the page ends the player (the page is rebuilt)
+
+  // While a video page is open with something playing and the window is showing, the study timer (if it is running) is kept from pausing as "away":
+  // taps inside YouTube's player never reach this page.
+  function vidBeat() {
+    if (view.name === 'video' && vid.mode && document.visibilityState === 'visible' && study && document.querySelector('#vidPlayer iframe, #vidPlayer video')) study.touch();
+  }
+  setInterval(vidBeat, VID_BEAT_MS);
+
+  // ----- Windows: the saved copies -----
+  function vidSavedMap() {
+    const m = getSettings().videoFiles;
+    const out = {};
+    if (m && typeof m === 'object' && !Array.isArray(m)) Object.keys(m).forEach((k) => { if (typeof m[k] === 'string') out[k] = m[k]; }); // '' = the person chose "no saved copy"
+    return out;
+  }
+  // The saved copy of a video: the one the person chose (and is still in the folder), or one with exactly the same title or the video's id in its name.
+  function vidSavedFile(id) {
+    if (!window.AppVideo || !vidFiles.files.length) return null;
+    const r = C.matchVideoFiles(vidFlat(), vidFiles.files, vidSavedMap()).find((x) => x.id === id);
+    return r && (r.status === 'saved' || r.status === 'matched') ? vidFiles.files.find((f) => f.name === r.file) || null : null;
+  }
+  function vidApplyList(r) {
+    vidFiles = r && r.ok ? { dir: r.dir, files: r.files, more: !!r.more, error: '', loaded: true } : { dir: (r && r.dir) || '', files: [], more: false, error: (r && r.error) || 'unreadable', loaded: true };
+  }
+  function vidLoadFiles() {
+    if (!window.AppVideo) return Promise.resolve();
+    const info = window.AppVideo.folderSync();
+    if (!(info && info.dir)) { vidFiles = { dir: '', files: [], more: false, error: 'none', loaded: true }; return Promise.resolve(); }
+    return window.AppVideo.list().then(vidApplyList).catch(() => vidApplyList({ ok: false, dir: info.dir, error: 'unreadable' }));
+  }
+  const vidFolderProblem = (code) => (code === 'none' ? 'No folder is chosen yet.' : code === 'missing' ? 'That folder is not there any more. Choose the folder again.' : code === 'unsaved' ? 'The folder could not be remembered. Try again.' : 'That folder could not be read.');
+  function vidChoose() {
+    window.AppVideo.pick().then((r) => {
+      if (r && r.canceled) return;
+      vidApplyList(r);
+      vidUi.matching = vidFiles.error === '' && vidFiles.files.length > 0;
+      if (view.name === 'videos') render(true);
+      if (r && !r.ok) toast(vidFolderProblem(r.error));
+    }).catch(() => toast('The folder could not be opened.'));
+  }
+  function vidForget() {
+    window.AppVideo.forget().then(() => { vidFiles = { dir: '', files: [], more: false, error: 'none', loaded: true }; vidUi.matching = false; setSettings({ videoFiles: {} }); if (view.name === 'videos') render(true); }).catch(() => toast('The folder could not be forgotten.'));
+  }
+  function vidLookAgain() {
+    vidLoadFiles().then(() => { if (view.name === 'videos') render(true); });
+  }
+  // Opens the list: on Windows the folder is read again first, so a file saved a moment ago is there.
+  function vidEnter() {
+    go({ name: 'videos' });
+    if (window.AppVideo) vidLoadFiles().then(() => { if (view.name === 'videos' && !vidUi.adding && !vidUi.matching) render(true); });
+  }
+
+  function vidFolderBox() {
+    const box = h('div', { class: 'card', id: 'vidFolderBox' }, h('h3', { style: 'margin-top:0' }, 'Your saved copies on this computer'));
+    if (!vidFiles.loaded) { box.appendChild(h('p', { class: 'small muted' }, 'Looking at your folder…')); return box; }
+    if (!vidFiles.dir) {
+      box.appendChild(h('p', { class: 'small muted' }, 'If you keep your own copy of a video, you can play it here without the internet. Choose the folder that has your saved video files. The app only reads the list of files in that folder; it never copies, moves or changes them.'));
+      box.appendChild(h('button', { id: 'vidChooseBtn', class: 'primary', onclick: vidChoose }, 'Choose folder'));
+      return box;
+    }
+    box.appendChild(h('p', { class: 'small', style: 'word-break:break-all;margin:4px 0' }, vidFiles.dir));
+    if (vidFiles.error) box.appendChild(h('p', { class: 'small', role: 'alert', style: 'color:var(--bad)' }, vidFolderProblem(vidFiles.error)));
+    else {
+      const all = vidFlat();
+      const have = all.filter((x) => vidSavedFile(x.id)).length;
+      box.appendChild(h('p', { class: 'small muted', id: 'vidFolderStatus' }, vidFiles.files.length + ' video ' + (vidFiles.files.length === 1 ? 'file' : 'files') + ' found. ' + have + ' of ' + all.length + ' videos have a saved copy.' + (vidFiles.more ? ' (Only the first part of a very large folder is used.)' : '')));
+    }
+    box.appendChild(h('div', { class: 'row' },
+      h('button', { id: 'vidMatchBtn', disabled: !vidFiles.files.length, onclick: () => { vidUi.matching = !vidUi.matching; vidUi.adding = false; render(true); } }, 'Check these matches'),
+      h('button', { id: 'vidAgainBtn', onclick: vidLookAgain }, 'Look again'),
+      h('button', { id: 'vidChooseBtn', onclick: vidChoose }, 'Choose another folder'),
+      h('button', { id: 'vidForgetBtn', onclick: vidForget }, 'Forget this folder')));
+    return box;
+  }
+
+  // "Check these matches": for each video, which saved file is its copy. A close name is suggested but only counts once the person saves.
+  const VID_STATUS = { saved: 'Your choice', matched: 'Same name', check: 'Please check', none: 'No saved copy' };
+  function vidMatchPanel() {
+    const files = vidFiles.files;
+    const items = vidFlat();
+    const res = C.matchVideoFiles(items, files, vidSavedMap());
+    const panel = h('div', { class: 'card', id: 'vidMatchPanel' }, h('h3', { style: 'margin-top:0' }, 'Check these matches'),
+      h('p', { class: 'small muted' }, 'For each video, choose which of your saved files is its copy (or "No saved copy"). A name that only looks close is marked "Please check": it counts once you press Save.'));
+    const msg = h('div', { class: 'small', id: 'vidMatchMsg', role: 'alert', style: 'color:var(--bad);min-height:1.2em' });
+    const selects = [];
+    items.forEach((it, i) => {
+      const sel = h('select', { 'aria-label': 'Saved copy of ' + it.title, 'data-video': it.id, style: 'max-width:100%' }, h('option', { value: '' }, '(no saved copy)'), files.map((f) => h('option', { value: f.name }, f.name)));
+      sel.value = res[i].file || '';
+      const pill = h('span', { class: 'pill ' + (res[i].status === 'matched' || res[i].status === 'saved' ? 'good' : res[i].status === 'check' ? 'warn' : '') }, VID_STATUS[res[i].status]);
+      sel.addEventListener('change', () => { pill.textContent = sel.value ? VID_STATUS.saved : VID_STATUS.none; pill.className = 'pill ' + (sel.value ? 'good' : ''); msg.textContent = ''; });
+      selects.push(sel);
+      panel.appendChild(h('div', { class: 'card', style: 'margin:6px 0;padding:8px 10px' }, h('div', { class: 'row between' }, h('strong', null, it.title), pill), h('div', { style: 'margin-top:6px' }, sel)));
+    });
+    panel.appendChild(msg);
+    panel.appendChild(h('div', { class: 'row' },
+      h('button', { id: 'vidMatchSave', class: 'primary', onclick: () => {
+        const chosen = selects.filter((s) => s.value);
+        const names = chosen.map((s) => s.value);
+        if (new Set(names).size !== names.length) { msg.textContent = 'The same file is chosen for two videos. Change one of them.'; return; }
+        const map = {};
+        selects.forEach((s) => { map[s.getAttribute('data-video')] = s.value; }); // '' for a video the person said has no saved copy
+        setSettings({ videoFiles: map });
+        vidUi.matching = false;
+        toast(chosen.length + ' of ' + items.length + ' videos have a saved copy.');
+        render(true);
+      } }, 'Save'),
+      h('button', { id: 'vidMatchCancel', onclick: () => { vidUi.matching = false; render(true); } }, 'Cancel')));
+    return panel;
+  }
+
+  // ----- the add form -----
+  function vidAddPanel() {
+    const link = h('input', { type: 'text', id: 'vidLink', 'aria-label': 'YouTube link', placeholder: 'Paste the YouTube link', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', style: 'width:100%' });
+    const title = h('input', { type: 'text', id: 'vidTitle', 'aria-label': 'Video title', placeholder: 'Type the video title (the app cannot look it up)', maxlength: String(C.VIDEO_TITLE_MAX), autocomplete: 'off', style: 'width:100%' });
+    const groups = db.videos.groups;
+    const sel = h('select', { id: 'vidGroup', 'aria-label': 'Group' }, groups.map((g) => h('option', { value: g }, g)), h('option', { value: '__new' }, 'A new group…'));
+    const newName = h('input', { type: 'text', id: 'vidNewGroup', 'aria-label': 'New group name', placeholder: 'New group name', maxlength: '40', autocomplete: 'off' });
+    const syncGroup = () => { newName.hidden = sel.value !== '__new'; };
+    if (!groups.length) sel.value = '__new';
+    sel.addEventListener('change', syncGroup);
+    syncGroup();
+    const msg = h('div', { class: 'small', id: 'vidAddMsg', role: 'alert', style: 'color:var(--bad);min-height:1.2em' });
+    const add = () => {
+      const r = C.videoAdd(db, { link: link.value, title: title.value, group: sel.value === '__new' ? newName.value : sel.value }, Date.now());
+      if (!r.ok) { msg.textContent = r.error; return; }
+      save();
+      vidUi.adding = false;
+      toast('Added: ' + db.videos.items[r.id].title);
+      render(true);
+    };
+    [link, title, newName].forEach((el) => el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }));
+    return h('div', { class: 'card', id: 'vidAddPanel' }, h('h3', { style: 'margin-top:0' }, 'Add a video'),
+      h('p', { class: 'small muted' }, 'In YouTube choose Share, then Copy link, and paste it here. Only YouTube links work.'),
+      h('div', { style: 'margin:6px 0' }, link), h('div', { style: 'margin:6px 0' }, title),
+      h('div', { class: 'row', style: 'margin:6px 0' }, sel, newName), msg,
+      h('div', { class: 'row' }, h('button', { id: 'vidAddSubmit', class: 'primary', onclick: add }, 'Add'), h('button', { id: 'vidAddCancel', onclick: () => { vidUi.adding = false; render(true); } }, 'Cancel')));
+  }
+
+  // ----- the list -----
+  VIEWS.videos = function renderVideos() {
+    $('crumb').textContent = '/ overview videos';
+    const root = h('div');
+    const counts = C.videoCounts(db);
+    root.appendChild(h('h1', null, 'Overview videos'));
+    root.appendChild(h('p', { class: 'muted' }, window.AppVideo
+      ? 'Short overview videos by other people, kept here as links. Each one opens on YouTube in your browser; if you keep your own saved copy, you can play it here without the internet.'
+      : 'Short overview videos by other people, kept here as links. A video plays here in YouTube\'s own player, and loads from YouTube only when you tap Play. Your progress and notes stay on this phone.'));
+    const pl = vidPlaylistId();
+    root.appendChild(h('div', { class: 'row', style: 'margin-bottom:10px' },
+      h('span', { class: 'small muted', id: 'vidCounts' }, counts.watched + ' of ' + counts.total + ' watched'),
+      h('span', { style: 'flex:1' }),
+      pl ? h('a', { class: 'btn', id: 'vidPlaylistLink', href: VID_PLAYLIST + pl, target: '_blank', rel: 'noopener noreferrer' }, 'Watch the whole playlist on YouTube') : null,
+      h('button', { id: 'vidAddBtn', onclick: () => { vidUi.adding = !vidUi.adding; vidUi.matching = false; render(true); } }, 'Add a video')));
+    if (vidUi.adding) root.appendChild(vidAddPanel());
+    if (window.AppVideo) { root.appendChild(vidFolderBox()); if (vidUi.matching && vidFiles.files.length) root.appendChild(vidMatchPanel()); }
+    const list = C.videosList(db);
+    if (!list.length) root.appendChild(h('p', { class: 'muted', id: 'vidEmpty' }, 'No videos yet. Tap "Add a video" and paste a YouTube link.'));
+    list.forEach((g) => {
+      root.appendChild(h('h2', null, g.group));
+      g.items.forEach((it) => {
+        const pills = [it.watched ? h('span', { class: 'pill good' }, 'Watched') : null, it.stoppedAt > 0 ? h('span', { class: 'pill warn' }, 'Stopped at ' + C.formatVideoTime(it.stoppedAt)) : null,
+          it.note ? h('span', { class: 'pill' }, 'Has notes') : null, window.AppVideo && vidSavedFile(it.id) ? h('span', { class: 'pill' }, 'Saved copy') : null];
+        root.appendChild(h('div', { class: 'card vidrow', 'data-video': it.id }, h('div', { class: 'row between' },
+          h('div', { style: 'flex:1;min-width:200px' }, h('strong', null, it.title), h('div', { class: 'row', style: 'margin-top:4px;gap:6px' }, pills)),
+          h('button', { class: 'primary', onclick: () => go({ name: 'video', id: it.id }) }, 'Open'))));
+      });
+    });
+    root.appendChild(h('div', { class: 'row', style: 'margin-top:12px' }, h('button', { onclick: () => go({ name: 'home' }) }, 'Done')));
+    return root;
+  };
+
+  // ----- one video -----
+  function vidPlayFrame(id, sec) {
+    const box = $('vidPlayer');
+    if (!box) return;
+    const title = db.videos.items[id] ? db.videos.items[id].title : 'video';
+    box.replaceChildren(h('iframe', { src: vidFrameUrl(id, sec), title: 'YouTube player: ' + title, allow: 'autoplay; encrypted-media; fullscreen; picture-in-picture', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' }));
+    vid = { id, mode: 'frame' };
+  }
+  function vidPlayFile(id, sec) {
+    const box = $('vidPlayer');
+    const f = vidSavedFile(id);
+    if (!box || !f) return;
+    const el = h('video', { controls: true, preload: 'metadata', 'aria-label': 'Saved copy: ' + f.name });
+    const warn = h('p', { class: 'small', role: 'alert', style: 'color:var(--bad);padding:8px', id: 'vidFileError' });
+    el.addEventListener('loadedmetadata', () => { if (sec > 0 && el.duration > sec) el.currentTime = sec; });
+    el.addEventListener('error', () => { warn.textContent = 'This file could not be played here (' + f.name + '). It may be in a format this app cannot play. Use Watch on YouTube instead.'; });
+    el.setAttribute('src', f.url);
+    box.replaceChildren(el, warn);
+    vid = { id, mode: 'file' };
+    const p = el.play && el.play(); // started by the tap on Play; a refusal just leaves the player paused
+    if (p && p.catch) p.catch(() => {});
+  }
+  // The "Stopped at" field: a time like 32:10 -> saved. Returns the seconds, or null when the text is not a time (the message says so).
+  function vidSaveStop(id, input, note) {
+    const r = C.parseVideoTime(input.value);
+    if (!r.ok) { note.textContent = r.error; return null; }
+    C.videoSetState(db, id, { stoppedAt: r.seconds }, Date.now());
+    save();
+    input.value = r.seconds > 0 ? C.formatVideoTime(r.seconds) : '';
+    note.textContent = r.seconds > 0 ? 'Saved: stopped at ' + C.formatVideoTime(r.seconds) + '.' : 'Cleared.';
+    const link = $('vidYT'); if (link) link.setAttribute('href', vidWatchUrl(id, r.seconds));
+    return r.seconds;
+  }
+
+  VIEWS.video = function renderVideo() {
+    const it = db.videos.items[view.id];
+    if (!it) return h('div', null, h('p', null, 'This video is not in your list any more.'), h('button', { onclick: () => go({ name: 'videos' }) }, 'Back to the list'));
+    $('crumb').textContent = '/ ' + it.group;
+    const id = it.id;
+    const st = db.videos.state[id] || { watched: false, stoppedAt: 0, note: '' };
+    const saved = window.AppVideo ? vidSavedFile(id) : null;
+    const root = h('div');
+    root.appendChild(h('h1', null, it.title));
+    root.appendChild(h('div', { class: 'row', style: 'margin-bottom:8px;gap:6px' }, h('span', { class: 'pill' }, it.group)));
+    // the player area and the ways to watch
+    const player = h('div', { id: 'vidPlayer', class: 'vidplayer' });
+    const ytLink = h('a', { class: 'btn', id: 'vidYT', href: vidWatchUrl(id, st.stoppedAt), target: '_blank', rel: 'noopener noreferrer' }, window.AppVideo ? 'Watch on YouTube' : 'Open in YouTube');
+    if (window.AppVideo) {
+      player.appendChild(h('div', { class: 'vidplaceholder' }, saved
+        ? [h('p', { class: 'small muted' }, 'Your saved copy: ' + saved.name), h('button', { id: 'vidPlay', class: 'primary', onclick: () => vidPlayFile(id, 0) }, 'Play my saved copy')]
+        : h('p', { class: 'small muted' }, 'No saved copy of this video was found in your folder. Use Watch on YouTube, or choose the folder on the list page.')));
+    } else {
+      player.appendChild(h('div', { class: 'vidplaceholder' }, h('p', { class: 'small muted' }, 'The video loads from YouTube when you tap Play.'), h('button', { id: 'vidPlay', class: 'primary', onclick: () => vidPlayFrame(id, 0) }, 'Play')));
+    }
+    root.appendChild(player);
+    root.appendChild(h('div', { class: 'row', style: 'margin:8px 0' }, ytLink,
+      window.AppVideo ? null : h('span', { class: 'small muted' }, 'If the player shows an error or says the video is unavailable, use Open in YouTube.')));
+    // progress
+    const stopInput = h('input', { type: 'text', id: 'vidStopped', 'aria-label': 'Stopped at (for example 32:10)', placeholder: '32:10', value: st.stoppedAt > 0 ? C.formatVideoTime(st.stoppedAt) : '', autocomplete: 'off', inputmode: 'numeric', style: 'width:8em' });
+    const stopNote = h('div', { class: 'small muted', id: 'vidStopNote', role: 'status', style: 'min-height:1.2em' });
+    stopInput.addEventListener('change', () => { vidSaveStop(id, stopInput, stopNote); });
+    stopInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); vidSaveStop(id, stopInput, stopNote); } });
+    const canFrom = !window.AppVideo || !!saved;
+    const from = canFrom ? h('button', { id: 'vidFrom', onclick: () => {
+      const sec = vidSaveStop(id, stopInput, stopNote);
+      if (sec === null) return;
+      if (!sec) { stopNote.textContent = 'Type a time first, for example 32:10.'; return; }
+      if (window.AppVideo) { const v = document.querySelector('#vidPlayer video'); if (v && vid.mode === 'file') { try { v.currentTime = sec; } catch (e) { /* not ready yet */ } const p = v.play && v.play(); if (p && p.catch) p.catch(() => {}); } else vidPlayFile(id, sec); }
+      else vidPlayFrame(id, sec);
+    } }, 'Play from there') : null;
+    const watched = h('input', { type: 'checkbox', id: 'vidWatched', checked: !!st.watched });
+    watched.addEventListener('change', () => { C.videoSetState(db, id, { watched: watched.checked }, Date.now()); save(); });
+    const note = h('textarea', { id: 'vidNote', 'aria-label': 'My notes on this video', maxlength: String(C.VIDEO_NOTE_MAX), placeholder: 'A few words of your own: what to remember or review', style: 'min-height:90px;font-family:inherit' });
+    note.value = st.note || '';
+    const count = h('span', { class: 'small muted', id: 'vidNoteCount' }, note.value.length + ' / ' + C.VIDEO_NOTE_MAX);
+    note.addEventListener('input', () => { C.videoSetState(db, id, { note: note.value }, Date.now()); save(); count.textContent = (db.videos.state[id] ? db.videos.state[id].note.length : 0) + ' / ' + C.VIDEO_NOTE_MAX; });
+    root.appendChild(h('div', { class: 'card' },
+      h('label', { class: 'row', style: 'gap:8px;margin-bottom:8px' }, watched, h('span', null, 'I have watched this video')),
+      h('div', { class: 'row' }, h('label', { for: 'vidStopped' }, 'Stopped at'), stopInput, from),
+      stopNote,
+      h('h3', null, 'My notes'), note, h('div', { style: 'text-align:right' }, count)));
+    root.appendChild(h('div', { class: 'row', style: 'margin-top:8px' },
+      h('button', { id: 'vidBack', onclick: () => go({ name: 'videos' }) }, 'Back to the list'),
+      h('span', { style: 'flex:1' }),
+      h('button', { id: 'vidRemove', class: 'danger', onclick: async () => {
+        if (!(await confirmBox('Remove this video?', 'It is taken out of your list together with your notes and where you stopped. You can add it again later with its YouTube link.', 'Remove', 'danger'))) return;
+        C.videoRemove(db, id); save(); toast('Removed.'); go({ name: 'videos' });
+      } }, 'Remove this video')));
+    return root;
+  };
+  // ----- end Overview videos -----
+
   // ---------- night-before review ----------
   function cardAnswerBlock(q) {
     const kind = C.kindOf(q);
@@ -3443,7 +3770,7 @@
         h('button', { class: 'primary', id: 'saveBackupBtn', onclick: () => { download('interview-prep-backup-' + stamp() + '.json', JSON.stringify(C.makeBackup(db, Date.now()), null, 1), 'application/json', () => { setMeta({ lastBackupAt: Date.now() }); const l = $('lastBackupLine'); if (l) l.textContent = 'Last backup: ' + dateText(Date.now()) + '.'; renderKeepModal(); }); } }, 'Save backup file'),
         h('button', { onclick: () => { document.querySelectorAll('.modal-back').forEach((m) => m.remove()); openImport(); } }, 'Restore from file...')),
       h('p', { class: 'small', id: 'lastBackupLine' }, getMeta().lastBackupAt ? 'Last backup: ' + dateText(getMeta().lastBackupAt) + '.' : 'No backup saved yet.'),
-      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.6 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
+      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.7 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
       Nat.available() ? h('p', { class: 'small muted', id: 'voiceCredit' }, 'Natural voices (Voice practice): spoken once, before this app was built, with the Kokoro 82M model (Apache 2.0 licence). Nothing is made or sent from this device.') : null,
       syncBox(),
       textSizeBox(),
@@ -3569,5 +3896,5 @@
   render();
 
   // test hook
-  window.__app = { openVoice, openListen, vzStopAll, get vz() { return vz; }, get ls() { return ls; }, V, Rec, Nat, recKey, playToggle, applySync, get study() { return study; },  get db() { return db; }, get attempt() { return attempt; }, get view() { return view; }, get readOnly() { return readOnly; }, go, start, finish, resume, reveal, rate, handleText, importTexts, importFiles, openImport, openTopicStudy, openQuickStudy, openMock, openPromptPack, practiceArea, goBack, applyTextSize, getSettings, save, saveNow, load };
+  window.__app = { vidBeat, vidEnter, get vid() { return vid; }, get vidFiles() { return vidFiles; }, openVoice, openListen, vzStopAll, get vz() { return vz; }, get ls() { return ls; }, V, Rec, Nat, recKey, recKeyF, playToggle, applySync, get study() { return study; },  get db() { return db; }, get attempt() { return attempt; }, get view() { return view; }, get readOnly() { return readOnly; }, go, start, finish, resume, reveal, rate, handleText, importTexts, importFiles, openImport, openTopicStudy, openQuickStudy, openMock, openPromptPack, practiceArea, goBack, applyTextSize, getSettings, save, saveNow, load };
 })();
