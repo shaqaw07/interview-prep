@@ -265,7 +265,17 @@ button.tagbtn.work.on{background:var(--warn-bg);border-color:var(--warn);color:v
 @media (max-width:480px){.voicebox input[type=range]{width:100%}.voicebox select{width:100%}}
 
 /* 1.3.16: easier taps in the Voice practice and Listen dialogs */
-#voiceFormat, #voiceCount, #voiceArea, #voiceGap, #voiceSel, #listenCount, #listenArea, #listenPause, #listenRead { min-height: 40px; }
+#voiceFormat, #voiceCount, #voiceArea, #voiceGap, #voiceSel, #voiceNatural, #listenCount, #listenArea, #listenPause, #listenRead { min-height: 40px; }
 .vzdialog .row > label { min-width: 0; max-width: 100%; }
 .vzdialog select { max-width: 100%; box-sizing: border-box; }
 .voicebox input[type=range] { height: 36px; }
+
+/* 1.5.0: recorded answers, the Room check, the review tags */
+.playbtn{min-width:96px}
+.voicereview{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:8px}
+.voicereview .row{align-items:center;gap:6px;flex-wrap:wrap}
+.voiceextra .voicerec button{min-height:40px}
+.roombox{margin:10px 0}
+.roombox #roomBtn{min-height:40px}
+#vzRecPill{margin-left:8px}
+#vzStopTakeBtn, #vzAgainBtn, #vzPlayBtn, #vzDoneBtn{min-height:44px}

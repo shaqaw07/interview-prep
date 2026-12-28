@@ -1,5 +1,5 @@
 'use strict';
-/* Interview Prep v1.4 Mobile UI (phone build; shares its logic with the desktop app's core.js). Uses Core for all logic. All text goes in via textContent (never as markup). */
+/* Interview Prep v1.6 Mobile UI (phone build; shares its logic with the desktop app's core.js). Uses Core for all logic. All text goes in via textContent (never as markup). */
 (function () {
   const C = window.Core;
   const V_KEY = 'interviewprep.db.v1'; // used only when IndexedDB storage is not available (tests, plain browser)
@@ -8,7 +8,7 @@
   let db = C.createEmptyDb();
   const QL = window.QuickLogic;
   const ML = window.MobileLogic;
-  const APP_BUILD = '1.4.0';
+  const APP_BUILD = '1.6.0';
   const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
   let view = { name: 'home' };
   let attempt = null; // the attempt being taken (also lives in db.attempts)
@@ -369,7 +369,7 @@
         h('span', null, trackName(a.trackId) + ' / ' + a.setTitle + (C.isPeerAttempt(a) ? ' (with a person, ' + C.peerAskedCount(a) + ' of ' + a.questions.length + ' asked)' : ' (' + a.mode + ', ' + C.progressCounts(a).answered + ' of ' + a.questions.length + ' answered)')),
         h('span', { class: 'row' },
           h('button', { class: 'primary', onclick: () => resume(a.id) }, 'Resume'),
-          h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Discard attempt?', 'This attempt will be deleted.', 'Discard', 'danger')) { C.deleteAttempt(db, a.id); save(); render(); } } }, 'Discard')))));
+          h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Discard attempt?', 'This attempt will be deleted.', 'Discard', 'danger')) { C.deleteAttempt(db, a.id); dropRun(a.id); save(); render(); } } }, 'Discard')))));
       root.appendChild(card);
     }
     if (!ids.length) root.appendChild(h('p', { class: 'muted' }, 'No tracks yet. Use Import to add a track file.'));
@@ -499,12 +499,12 @@
           h('td', null, dateText(a.startedAt)), h('td', null, a.setTitle), h('td', null, attemptLabel(a)),
           h('td', null, peerRun && C.peerBasis(a) === 'none' ? 'not rated' : pctText(s.percent) + ' got it (' + s.correctCount + '/' + s.total + ')' + (s.partlyCount ? ', ' + s.partlyCount + ' partly' : '') + (peerRun && C.peerBasis(a) === 'friend' ? ' (your friend\'s ratings)' : '')),
           h('td', null, h('button', { onclick: () => go({ name: 'results', attemptId: a.id }) }, 'View'),
-            ' ', h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Delete this result?', 'It will be removed from history.', 'Delete', 'danger')) { C.deleteAttempt(db, a.id); save(); render(); } } }, 'Delete'))));
+            ' ', h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Delete this result?', 'It will be removed from history.', 'Delete', 'danger')) { C.deleteAttempt(db, a.id); dropRun(a.id); save(); render(); } } }, 'Delete'))));
       });
       root.appendChild(h('table', null, h('thead', null, h('tr', null, ['Date', 'Set', 'Type', 'Result', ''].map((x) => h('th', null, x)))), tb));
     }
     root.appendChild(h('div', { style: 'margin-top:24px' },
-      h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Remove track?', 'This deletes the track, its sets, its attempts and its logged Claude sessions. Your stories and answers are kept.', 'Remove everything', 'danger')) { C.deleteTrack(db, p.id); save(); go({ name: 'home' }); } } }, 'Remove this track')));
+      h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Remove track?', 'This deletes the track, its sets, its attempts and its logged Claude sessions. Your stories and answers are kept.', 'Remove everything', 'danger')) { const gone = Object.keys(db.attempts).filter((k) => db.attempts[k].trackId === p.id); C.deleteTrack(db, p.id); gone.forEach(dropRun); save(); go({ name: 'home' }); } } }, 'Remove this track')));
     return root;
   };
 
@@ -959,6 +959,7 @@
     } else {
       if (sw.qid === q.id && sw.elapsed) left.appendChild(h('div', { class: 'small muted', id: 'spoke' }, 'You spoke for ' + C.formatDuration(sw.elapsed) + ' (aim: ' + swTarget(q)[0] + ' to ' + swTarget(q)[1] + ' seconds).'));
       revealedBody(a, q, kind, left);
+      const vr = voiceReveal(a, q); if (vr) left.appendChild(vr);
       const cur = sel[0];
       left.appendChild(h('div', { class: 'ratebox' }, h('div', { class: 'small muted' }, 'How did you do? Be honest: partly counts as missed in your review loop.'),
         h('div', { class: 'row', id: 'ratingRow' }, C.RATINGS.map((r, i) => h('button', { class: 'rate ' + r + (cur === r ? ' on' : ''), 'data-rating': r, 'aria-pressed': cur === r ? 'true' : 'false', onclick: () => rate(q, r) }, (i + 1) + '. ' + C.RATING_LABEL[r])))));
@@ -1086,6 +1087,7 @@
       if (C.voiceIsEmpty(attempt)) { // nothing was practiced: nothing is saved
         const t = attempt.trackId;
         C.deleteAttempt(db, attempt.id);
+        dropRun(attempt.id);
         attempt = null;
         saveNow();
         document.querySelectorAll('.modal-back').forEach((m) => m.remove());
@@ -1108,20 +1110,39 @@
 
   // ---------- voice practice and Listen (1.3.16) ----------
   // Voice practice: a normal study-mode run (kind "voice") on the usual practice screen, where the "say your answer out loud" part is a voice panel:
-  // Start reads the question aloud, a short thinking gap follows, then the answer is timed until Done (or until auto-finish hears 7 seconds of quiet),
-  // then the card's follow-up is read, then the usual reveal and self-rating. Listen is a separate screen that stores nothing.
-  // The sound goes through voice.js (the device's own voices; the microphone is used only to read the sound level; nothing is recorded or sent anywhere).
+  // Start reads the question aloud, a short thinking gap follows (the quiet room is measured in it), then the answer is timed and, with "Record my answers" on, recorded
+  // as a "take" until Stop (or until auto-finish hears 7 seconds of quiet); the review lets the person play the take back, record again, or tap Done; then the card's
+  // follow-up is read (not recorded), then the usual reveal, the self-review tags and the self-rating. Without recording, Done ends the answer, as in 1.4.
+  // Listen is a separate screen that stores nothing and uses no microphone.
+  // The sound goes through voice.js (the device's own voices; the microphone reads the sound level and records the take) and rec.js (keeps the takes on this device only).
+  // Nothing is transcribed, scored or sent anywhere.
   // Every question starts from a tap (an iPhone refuses speech that does not). The state here (vz, ls) is not saved: after a restart a card is simply "ready".
-  const NO_VOICE = { supported: () => false, voices: () => [], onVoices: () => () => {}, speak: (t, o) => { if (o && o.onError) o.onError('unsupported'); return 0; }, cancel() {}, speaking: () => false, prime() {}, openMic: async () => ({ ok: false, reason: 'unsupported' }), micState: () => 'off', level: () => -1, closeMic() {}, wakeOn: async () => false, wakeOff() {} };
+  const NO_VOICE = { supported: () => false, canClip: () => false, voices: () => [], onVoices: () => () => {}, speak: (t, o) => { if (o && o.onError) o.onError('unsupported'); return 0; }, cancel() {}, speaking: () => false, prime() {}, openMic: async () => ({ ok: false, reason: 'unsupported' }), micState: () => 'off', level: () => -1, closeMic() {}, wakeOn: async () => false, wakeOff() {}, canRecord: () => false, recStart: () => ({ ok: false, reason: 'unsupported' }), recStop: async () => ({ ok: false, reason: 'norecording' }), recActive: () => false, canPlay: () => false, play: () => false, pausePlay: () => false, resumePlay: () => false, stopPlay() {}, playerState: () => 'idle' };
   const V = window.VoiceKit ? window.VoiceKit.create(window) : NO_VOICE;
+  const NO_REC = { init: async () => ({ ok: false, mode: 'memory' }), put: async () => ({ ok: false, removed: [] }), get: async () => null, removeRun: async () => 0, has: () => false, meta: () => null, list: () => [], totalBytes: () => 0, mode: () => 'memory', error: () => '', KEEP: 20 };
+  const Rec = window.RecKit ? window.RecKit.create({ indexedDB: (() => { try { return window.indexedDB || null; } catch (e) { return null; } })() }) : NO_REC;
+  Rec.init().then(() => { if (view && view.name === 'results') render(true); }); // the list of recordings is known a moment after the app starts
   const voiceCfg = () => C.cleanVoiceSettings(getSettings());
   const sayChunks = (text) => C.speechChunks(C.speakable(text));
-  // The voice to use: the saved one if it is still there, else the best English voice.
-  function voiceOpts(extra) {
+  // Natural voices (1.6.0, natural.js): recorded voices A and B for the questions of the built-in cards. Where there is no clip (a card the person wrote, changed or imported, a Listen
+  // text, a voice that is not loaded yet) the device voice reads, so nothing is ever left silent.
+  const NO_NAT = { slots: () => [], available: () => false, info: () => null, state: () => 'none', ready: () => false, wanted: () => [], slotFor: () => '', has: () => false, clip: () => null, load: async () => false, ensure: async () => false, onChange: () => () => {}, statusText: () => 'The natural voices are not in this app. The device voice is used.' };
+  const Nat = window.NaturalKit ? window.NaturalKit.create(window) : NO_NAT;
+  Nat.ensure(voiceCfg().natural); // reads the chosen voice's file in the background (the phone fetches it once and keeps it); until it is ready the device voice is used
+  // The voice to use: the saved one if it is still there, else the best English voice. `text` (what is about to be spoken) and `idx` (the card's place in the round, 0 for the
+  // first) let a natural voice read it: the clip is found by the exact spoken text, and there is none for any other text.
+  function voiceOpts(extra, text, idx) {
     const cfg = voiceCfg();
     const d = C.voiceDefault(V.voices(), cfg.voiceId);
-    return Object.assign({ voiceId: d ? d.id : '', rate: cfg.rate }, extra || {});
+    const o = { voiceId: d ? d.id : '', rate: cfg.rate };
+    if (text != null) {
+      const slot = Nat.slotFor(cfg.natural, idx);
+      const c = slot ? Nat.clip(slot, C.speakable(text)) : null;
+      if (c) o.clip = c;
+    }
+    return Object.assign(o, extra || {});
   }
+  const cardIndex = (q) => (attempt && Array.isArray(attempt.questions) && q ? Math.max(0, attempt.questions.findIndex((x) => x.id === q.id)) : 0);
   const isVoiceRun = () => !!attempt && C.isVoiceAttempt(attempt);
   const MIC_TEXT = {
     opening: 'Waiting for the microphone. If you are asked, allow it. You can always tap Done yourself.',
@@ -1132,43 +1153,98 @@
     error: 'The microphone could not start, so tap Done when you finish.'
   };
 
-  function vzFresh() { return { qid: null, state: 'ready', mic: 'off', gapEndsAt: 0, si: null, follow: null, blocked: '', lost: false, noRead: 0, holdUntil: 0, timer: null, showQ: '' }; }
+  function vzFresh() { return { qid: null, state: 'ready', mic: 'off', micJob: null, gapEndsAt: 0, gapStart: 0, cal: [], ceil: null, si: null, follow: null, blocked: '', lost: false, noRead: 0, holdUntil: 0, timer: null, showQ: '', rec: false, recWhy: '', takeStart: 0, takeMs: 0, take: '', again: false }; }
   let vz = vzFresh();
   let ls = null; // the Listen round: { set, i, state, ... } (not saved)
 
+  // ----- recorded answers (1.5.0): rec.js keeps the audio on this device; the run itself only remembers that a card was recorded (voice.recorded) -----
+  const recKey = (a, q) => String(a.id) + ':' + String(q.id);
+  let playKey = ''; // the take that is playing or paused (one at a time, in the whole app)
+  let recWarned = false;
+  const vzClockMs = () => (vz.rec ? Date.now() - vz.takeStart : swMs());
+  const vzRecOn = (cfg) => !!cfg.record && V.canRecord(); // recording is wanted and this device can do it
+  const vzWantsMic = (cfg) => cfg.auto || vzRecOn(cfg);
+  function syncPlay() {
+    document.querySelectorAll('button[data-play]').forEach((b) => {
+      const on = !!playKey && b.getAttribute('data-play') === playKey && V.playerState() === 'playing';
+      b.textContent = on ? 'Pause' : (b.getAttribute('data-label') || 'Play');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function playStop() { playKey = ''; V.stopPlay(); syncPlay(); }
+  // Play / Pause for one take. Playing starts it; Pause stops it where it is; Play again carries on. (No seeking.)
+  function playToggle(key) {
+    const st = V.playerState();
+    if (playKey === key && st === 'playing') { V.pausePlay(); return syncPlay(); }
+    if (playKey === key && st === 'paused') { V.resumePlay(); return syncPlay(); }
+    playKey = key;
+    V.stopPlay();
+    syncPlay();
+    Rec.get(key).then((r) => {
+      if (playKey !== key) return;
+      if (!r) { playKey = ''; toast('That recording is not on this device any more.'); return syncPlay(); }
+      const gone = (msg) => { if (playKey === key) playKey = ''; if (msg) toast(msg); syncPlay(); };
+      const started = V.play(r.bytes, r.mime, {
+        onEnd: () => gone(''),
+        onError: (code) => gone(code === 'blocked' ? 'The sound did not start. Tap Play again.' : 'This device could not play that recording.')
+      });
+      if (!started) return;
+      syncPlay();
+    }).catch(() => { if (playKey === key) playKey = ''; syncPlay(); });
+  }
+  function playBtn(key, id, label) {
+    const on = playKey === key && V.playerState() === 'playing';
+    return h('button', { id, class: 'playbtn', 'data-play': key, 'data-label': label || 'Play', 'aria-pressed': on ? 'true' : 'false', onclick: () => playToggle(key) }, on ? 'Pause' : (label || 'Play'));
+  }
+  // A run was deleted (Discard, Delete this result, Remove track, an empty run): its recordings go with it.
+  function dropRun(id) { Rec.removeRun(id).then(() => { if (view && view.name === 'results') render(true); }).catch(() => {}); }
+
   function vzClearTimer() { if (vz.timer) { clearInterval(vz.timer); vz.timer = null; } }
   function vzStartTimer() { if (!vz.timer) vz.timer = setInterval(vzTick, 100); }
-  // Everything stops: voice, microphone, screen lock request, timers. Used when leaving a run, pausing, finishing, or when the app is hidden.
+  function vzCloseMic() { V.closeMic(); if (vz.mic === 'ok' || vz.mic === 'lost' || vz.mic === 'opening') vz.mic = 'off'; }
+  // Everything stops: voice, microphone, recording, play-back, screen lock request, timers. Used when leaving a run, pausing, finishing, or when the app is hidden.
+  // A take that is being recorded is stopped and kept (see vzHarvest).
   function vzStopAll() {
+    vzHarvest();
     V.cancel();
+    playStop();
     vzClearTimer();
     lsStopAll();
     V.closeMic();
     V.wakeOff();
     vz = vzFresh();
   }
-  // A new card on screen: whatever was happening for the old card stops (the microphone stays open for the round).
+  // A new card on screen: whatever was happening for the old card stops (the microphone stays open for the round, except while recording: it is closed between cards).
   function vzSync(q) {
     if (vz.qid === q.id) return;
+    const left = vz.qid !== null;
+    vzHarvest();
     V.cancel();
+    playStop();
     vzClearTimer();
-    Object.assign(vz, { qid: q.id, state: 'ready', si: null, follow: null, blocked: '', lost: false, noRead: 0, holdUntil: 0, showQ: '' });
+    Object.assign(vz, { qid: q.id, state: 'ready', si: null, follow: null, blocked: '', lost: false, noRead: 0, holdUntil: 0, showQ: '', rec: false, recWhy: '', take: '', takeMs: 0, again: false, cal: [], ceil: null });
+    if (left && vzRecOn(voiceCfg())) vzCloseMic();
   }
   const vzHere = (q) => isVoiceRun() && !!q && vz.qid === q.id && C.currentQuestion(attempt).id === q.id;
 
+  // Asks for the microphone (from a tap). Returns a promise that ends when the answer is known.
   function vzOpenMic() {
-    if (vz.mic === 'opening') return;
+    if (vz.mic === 'opening' && vz.micJob) return vz.micJob;
     vz.mic = 'opening';
-    V.openMic().then((r) => {
+    const job = V.openMic().then((r) => {
       vz.mic = r.ok ? 'ok' : (r.reason === 'closed' ? 'off' : r.reason);
-      if (r.reason !== 'closed' && isVoiceRun() && view.name === 'take' && $('voicePanel')) render(true);
+      if (vz.micJob === job) vz.micJob = null;
+      if (r.reason !== 'closed' && isVoiceRun() && view.name === 'take' && $('voicePanel') && vz.state !== 'answer' && vz.state !== 'fanswer') render(true);
+      return r;
     });
+    vz.micJob = job;
+    return job;
   }
 
   // ----- the run -----
   function startVoice(p, set, cfg) {
     vzStopAll();
-    if (cfg.auto) vzOpenMic(); // asks for the microphone now, from the tap that started the round (one question per round, not per card)
+    if (vzWantsMic(cfg)) vzOpenMic(); // asks for the microphone now, from the tap that started the round (one question per round, not per card)
     start(p, set, 'study', { kind: 'voice', voice: true, shuffleQuestions: false });
     if (!isVoiceRun()) { vzStopAll(); return; }
     V.wakeOn();
@@ -1177,11 +1253,11 @@
   function vzStart(q) {
     if (!isVoiceRun() || !attempt.clock.running || !vzHere(q) || vz.state !== 'ready') return;
     const cfg = voiceCfg();
-    Object.assign(vz, { follow: null, blocked: '', lost: false, noRead: 0, si: null });
+    Object.assign(vz, { follow: null, blocked: '', lost: false, noRead: 0, si: null, take: '', again: false });
     sw = { qid: q.id, elapsed: 0, running: false, since: 0 };
     V.prime();
     V.wakeOn();
-    if (cfg.auto && V.micState() !== 'ok' && vz.mic !== 'opening') vzOpenMic();
+    if (vzWantsMic(cfg) && V.micState() !== 'ok' && vz.mic !== 'opening') vzOpenMic();
     vzSpeakQuestion(q);
   }
   function vzSpeakQuestion(q) {
@@ -1190,24 +1266,55 @@
       onEnd: () => { if (vzHere(q) && vz.state === 'speaking') vzQuestionRead(q); },
       onBlocked: () => { if (vzHere(q) && vz.state === 'speaking') vzBlocked('question'); },
       onError: (code) => { if (!vzHere(q) || vz.state !== 'speaking') return; if (code === 'unsupported') vzQuestionRead(q); else vzBlocked('question'); }
-    }));
+    }, q.text, cardIndex(q)));
     render(true);
   }
   function vzQuestionRead(q) {
     const cfg = voiceCfg();
     vz.state = 'gap';
-    vz.gapEndsAt = Date.now() + cfg.gap * 1000;
+    vz.gapStart = Date.now();
+    vz.gapEndsAt = vz.gapStart + cfg.gap * 1000;
+    vz.cal = []; // the quiet room is measured during the thinking time (see vzTick)
     if (!cfg.gap) return vzBeginAnswer(q);
     vzStartTimer();
     render(true);
   }
+  // The noise ceiling for auto-finish: measured in the thinking gap, else the last Room check when it is recent.
+  function vzGapCeiling(cfg) {
+    const g = C.silenceCeiling(vz.cal);
+    if (g) return g;
+    return cfg.roomCeil && cfg.roomAt && Date.now() - cfg.roomAt < 6 * 3600 * 1000 ? cfg.roomCeil : null;
+  }
+  // Starts recording this take (when recording is on and possible). Without it the answer works as in 1.4: Done ends it.
+  function vzTakeBegin() {
+    const cfg = voiceCfg();
+    vz.rec = false;
+    vz.recWhy = '';
+    vz.takeStart = Date.now();
+    if (!vzRecOn(cfg)) return;
+    const r = !V.canRecord() ? { ok: false, reason: 'unsupported' } : V.micState() !== 'ok' ? { ok: false, reason: 'nomic' } : V.recStart();
+    vz.rec = !!r.ok;
+    vz.recWhy = r.ok ? '' : r.reason;
+  }
   function vzBeginAnswer(q) {
+    const cfg = voiceCfg();
+    if (vzRecOn(cfg) && vz.mic === 'opening') { // the first time the browser is asking for the microphone: the take waits for the answer
+      vz.state = 'gap';
+      vz.gapEndsAt = Math.min(vz.gapEndsAt || Date.now(), Date.now());
+      vzStartTimer();
+      render(true);
+      return;
+    }
+    vz.ceil = vz.ceil || vzGapCeiling(cfg);
     vz.state = 'answer';
     sw = { qid: q.id, elapsed: 0, running: true, since: Date.now() };
-    vz.si = C.silenceNew();
+    vz.si = C.silenceNew({ ceil: vz.ceil });
     vz.noRead = 0;
     vz.lost = false;
     vz.holdUntil = 0;
+    vz.take = '';
+    vz.again = false;
+    vzTakeBegin();
     vzStartTimer();
     render(true);
   }
@@ -1239,25 +1346,119 @@
     if (!vzHere(q) || (vz.state !== 'answer' && vz.state !== 'fanswer')) return;
     const text = vz.state === 'fanswer' && vz.follow ? vz.follow.text : q.text;
     const after = () => { vz.holdUntil = Date.now() + 500; }; // the voice itself is not "speech"; a moment after it is ignored too
-    V.speak(sayChunks(text), voiceOpts({ onEnd: after, onBlocked: () => { after(); toast('The voice could not start. Tap Repeat again.'); }, onError: after }));
+    V.speak(sayChunks(text), voiceOpts({ onEnd: after, onBlocked: () => { after(); toast('The voice could not start. Tap Repeat again.'); }, onError: after }, text, cardIndex(q)));
   }
 
-  // Done (or auto-finish): the answer is over. Then the follow-up (if on and the card has one), else the reveal.
+  // ----- a recorded take -----
+  // The take ends (Stop, auto-finish, the 5-minute limit, or leaving the card). A take of at least 1 second replaces the card's earlier one and is saved (the run remembers it
+  // was recorded); a shorter one is dropped and the earlier one stays. Returns true when the take was kept.
+  function vzEndTake(q, leaving) {
+    if (!vz.rec) return false;
+    const att = attempt, key = recKey(att, q);
+    const ms = Math.min(C.TAKE_MAX_MS, Math.max(0, Date.now() - vz.takeStart));
+    const keep = ms >= C.TAKE_MIN_MS;
+    const had = Rec.has(key);
+    vz.rec = false;
+    const job = V.recStop();
+    if (!leaving) { swStop(); V.cancel(); }
+    if (keep) { C.voiceSetSpoke(att, q, ms); C.voiceMarkRecorded(att, q); vz.take = 'saved'; vz.takeMs = ms; } // the run remembers the recording at once (a Finish a moment later must not lose that)
+    else {
+      if (!had) C.voiceSetSpoke(att, q, ms); // the card still counts as answered, as in 1.4
+      vz.take = had ? 'kept-old' : 'short';
+      vz.takeMs = had && Rec.meta(key) ? Rec.meta(key).ms : 0;
+    }
+    persist();
+    const unflag = () => { if (att.voice && att.voice.recorded && att.voice.recorded[q.id]) { delete att.voice.recorded[q.id]; if (db.attempts[att.id]) save(); } }; // the audio could not be saved after all
+    const again = () => { if (isVoiceRun() && attempt === att && view.name === 'take' && vz.qid === q.id) render(true); else if (view && view.name === 'results' && view.attemptId === att.id) render(true); };
+    job.then((r) => {
+      if (!keep) return null;
+      if (!r || !r.ok) { unflag(); if (vz.qid === q.id && vz.state === 'review') vz.take = 'failed'; return null; }
+      return Rec.put(key, { bytes: r.bytes, mime: r.mime, ms, attemptId: att.id, qid: q.id }, C.VOICE_KEEP);
+    }).then((res) => {
+      if (keep && res) {
+        if (!db.attempts[att.id]) Rec.removeRun(att.id); // the run was deleted while this was being saved
+        else if (res.ok) save();
+        else unflag();
+        if (res.ok && res.saved === 'memory' && !recWarned) { recWarned = true; toast('This device could not save recordings, so they will play only until you close the app.'); }
+      }
+      again();
+    }).catch(() => { again(); });
+    return keep;
+  }
+  // Leaving the card or the round while a take is being recorded: the take is stopped and kept.
+  function vzHarvest() {
+    if (!vz.rec) return false;
+    const q = isVoiceRun() ? attempt.questions.find((x) => x.id === vz.qid) : null;
+    if (!q) { vz.rec = false; V.recStop(); return false; }
+    return vzEndTake(q, true);
+  }
+  // Stop (or auto-finish, the time limit, a lost microphone): the take ends and the review shows.
+  function vzStopTake(q, note) {
+    if (!vzHere(q) || vz.state !== 'answer' || !vz.rec) return;
+    vzEndTake(q, false);
+    vz.state = 'review';
+    vz.again = false;
+    vz.si = null;
+    vzClearTimer();
+    const cfg = voiceCfg();
+    const follow = cfg.auto && cfg.follow && !!(db.tracks[attempt.trackId] && db.tracks[attempt.trackId].shared);
+    if (!follow) vzCloseMic(); // the microphone is on only while answering (kept only when a follow-up may need auto-finish)
+    if (note) toast(note);
+    render(true);
+  }
+  // Record again: the same card, the same question (not read again), no thinking time; the earlier take is replaced when the new one is saved.
+  function vzAgain(q) {
+    if (!vzHere(q) || vz.state !== 'review' || vz.again || !attempt.clock.running) return;
+    playStop();
+    vz.again = true;
+    V.prime();
+    if (V.micState() === 'ok') return vzAgainGo(q);
+    render(true);
+    vzOpenMic().then(() => {
+      if (!vzHere(q) || vz.state !== 'review' || !vz.again) return;
+      if (V.micState() === 'ok') return vzAgainGo(q);
+      vz.again = false;
+      toast('The microphone could not start. Your earlier take was kept.');
+      render(true);
+    });
+  }
+  function vzAgainGo(q) {
+    vz.again = false;
+    vz.state = 'answer';
+    sw = { qid: q.id, elapsed: 0, running: true, since: Date.now() };
+    vz.si = C.silenceNew({ ceil: vz.ceil });
+    vz.noRead = 0;
+    vz.lost = false;
+    vz.holdUntil = 0;
+    vz.take = '';
+    vzTakeBegin();
+    vzStartTimer();
+    render(true);
+  }
+
+  // Done: the answer is over. Without recording, Done (or auto-finish) ends the answer; with recording, Stop ends the take and Done comes after the review.
   function vzFinishAnswer(q) {
     if (!vzHere(q) || !attempt.clock.running) return;
+    if (vz.state === 'answer' && vz.rec) return vzStopTake(q);
     if (vz.state === 'answer') {
       V.cancel();
       swStop();
       C.voiceSetSpoke(attempt, q, swMs());
-      const cfg = voiceCfg();
-      const f = cfg.follow ? C.voiceFollowUpFor(db, attempt, q) : null;
-      if (!f) return vzReveal(q);
-      vz.follow = f;
-      C.voiceSetFollowUp(attempt, q, f.text);
-      persist();
-      return vzSpeakFollow(q);
+      return vzAfterAnswer(q);
     }
+    if (vz.state === 'review') { playStop(); return vzAfterAnswer(q); }
     if (vz.state === 'fanswer') { V.cancel(); vzReveal(q); }
+  }
+  // Then the follow-up (if on and the card has one), else the reveal.
+  function vzAfterAnswer(q) {
+    const cfg = voiceCfg();
+    const f = cfg.follow ? C.voiceFollowUpFor(db, attempt, q) : null;
+    if (!f) return vzReveal(q);
+    vz.follow = f;
+    C.voiceSetFollowUp(attempt, q, f.text);
+    persist();
+    if (cfg.auto && V.micState() !== 'ok' && vz.mic !== 'opening') vzOpenMic();
+    return vzSpeakFollow(q);
   }
   function vzSpeakFollow(q) {
     vzClearTimer();
@@ -1266,12 +1467,12 @@
       onEnd: () => { if (vzHere(q) && vz.state === 'fspeaking') vzBeginFollowAnswer(q); },
       onBlocked: () => { if (vzHere(q) && vz.state === 'fspeaking') vzBlocked('follow'); },
       onError: (code) => { if (!vzHere(q) || vz.state !== 'fspeaking') return; if (code === 'unsupported') vzBeginFollowAnswer(q); else vzBlocked('follow'); }
-    }));
+    }, vz.follow.text, cardIndex(q)));
     render(true);
   }
   function vzBeginFollowAnswer(q) {
     vz.state = 'fanswer';
-    vz.si = C.silenceNew();
+    vz.si = C.silenceNew({ ceil: vz.ceil });
     vz.noRead = 0;
     vz.lost = false;
     vz.holdUntil = 0;
@@ -1281,42 +1482,50 @@
   function vzReveal(q) {
     if (!attempt || !attempt.clock.running) return;
     V.cancel();
+    playStop();
     vzClearTimer();
+    if (vzRecOn(voiceCfg())) vzCloseMic(); // the microphone is on only while answering
     vz.state = 'done';
     vz.si = null;
     reveal(q);
   }
 
   function vzHintText(cfg) {
-    if (!cfg.auto) return 'Auto-finish is off. Tap Done when you finish.';
-    if (vz.mic === 'opening') return MIC_TEXT.opening;
-    if (vz.lost || V.micState() === 'lost') return MIC_TEXT.lost;
-    if (V.micState() !== 'ok') return MIC_TEXT[vz.mic] || MIC_TEXT.error;
+    const stop = vz.rec ? 'Stop' : 'Done';
+    const mt = (k) => (vz.rec ? String(MIC_TEXT[k]).replace('Done', 'Stop') : MIC_TEXT[k]);
+    const pre = vzRecOn(cfg) && vz.state === 'answer' && !vz.rec ? 'This answer is not being recorded. ' : '';
+    if (!cfg.auto) return vz.rec ? 'Recording. Tap Stop when you finish.' : pre + 'Auto-finish is off. Tap Done when you finish.';
+    if (vz.mic === 'opening') return mt('opening');
+    if (vz.lost || V.micState() === 'lost') return pre + mt('lost');
+    if (V.micState() !== 'ok') return pre + (mt(vz.mic) || mt('error'));
     const si = vz.si;
-    if (si && si.heard && si.quietMs >= si.o.hintMs) return 'Quiet for ' + Math.floor(si.quietMs / 1000) + ' seconds. Say something to keep going, or tap Done.';
-    return 'Listening. Your answer ends after ' + Math.round(C.VOICE_QUIET_MS / 1000) + ' seconds of quiet. You can also tap Done.';
+    if (si && si.noisy) return 'The room is too noisy for auto-finish. Tap ' + stop + ' when you finish.';
+    if (si && si.heard && si.quietMs >= si.o.hintMs) return 'Quiet for ' + Math.floor(si.quietMs / 1000) + ' seconds. Say something to keep going, or tap ' + stop + '.';
+    return 'Listening. Your answer ends after ' + Math.round(C.VOICE_QUIET_MS / 1000) + ' seconds of quiet. You can also tap ' + stop + '.';
   }
 
-  // Runs every 0.1 s while a gap or an answer is on screen: counts the gap down, moves the clock, reads the microphone level.
+  // Runs every 0.1 s while a gap or an answer is on screen: counts the gap down, measures the quiet room in the gap, moves the clock, reads the microphone level.
   function vzTick() {
     if (!isVoiceRun() || !attempt.clock.running) return vzClearTimer();
     const q = C.currentQuestion(attempt);
     if (vz.qid !== q.id) return vzClearTimer();
     const now = Date.now();
+    const cfg = voiceCfg();
     if (vz.state === 'gap') {
-      if (now >= vz.gapEndsAt) return vzBeginAnswer(q);
+      if (now >= vz.gapEndsAt) { if (vzRecOn(cfg) && vz.mic === 'opening') return; return vzBeginAnswer(q); }
+      if (cfg.auto && V.micState() === 'ok' && !V.speaking() && now >= vz.holdUntil && now - vz.gapStart >= 1000) { const g = V.level(); if (g >= 0) vz.cal.push(g); }
       const el = $('vzGapLeft');
       if (el) el.textContent = String(Math.ceil((vz.gapEndsAt - now) / 1000));
       return;
     }
     if (vz.state !== 'answer' && vz.state !== 'fanswer') return vzClearTimer();
-    const cfg = voiceCfg();
     if (vz.state === 'answer') {
       const clock = $('vzClock');
-      if (clock) { clock.textContent = C.formatDuration(swMs()); clock.className = 'swtime ' + swClass(q, swMs()); }
+      if (clock) { clock.textContent = C.formatDuration(vzClockMs()); clock.className = 'swtime ' + swClass(q, vzClockMs()); }
+      if (vz.rec && now - vz.takeStart >= C.TAKE_MAX_MS) return vzStopTake(q, 'This take reached 5 minutes, so it was stopped.');
     }
     let lv = 0;
-    if (cfg.auto && vz.si && !vz.lost) {
+    if ((cfg.auto || vz.rec) && vz.si && !vz.lost) {
       const ms = V.micState();
       if (ms === 'lost') { vz.lost = true; vz.mic = 'lost'; }
       else if (ms === 'ok') {
@@ -1324,15 +1533,33 @@
         if (lv < 0) { vz.noRead += 100; lv = 0; if (vz.noRead >= 1500) { vz.lost = true; vz.mic = 'lost'; } }
         else {
           vz.noRead = 0;
-          C.silenceFeed(vz.si, lv, now, V.speaking() || now < vz.holdUntil);
-          if (vz.si.ended) return vzFinishAnswer(q);
+          if (cfg.auto) {
+            C.silenceFeed(vz.si, lv, now, V.speaking() || now < vz.holdUntil);
+            if (vz.si.ended) return vz.rec ? vzStopTake(q) : vzFinishAnswer(q);
+          }
         }
       }
     }
+    if (vz.lost && vz.rec) return vzStopTake(q, 'The microphone stopped, so the take ended.');
     const bar = $('vzLevel');
     if (bar) bar.style.width = Math.min(100, Math.round(lv * 400)) + '%';
     const hint = $('vzHint');
     if (hint) hint.textContent = vzHintText(cfg);
+  }
+
+  // Ready screen: what the microphone will do.
+  const REC_MIC_TEXT = {
+    denied: 'The microphone is not allowed, so your answers will not be recorded. Tap Done when you finish. (Allow it for this app in the device settings to record.)',
+    nomic: 'No microphone was found, so your answers will not be recorded. Tap Done when you finish.',
+    unsupported: 'This device cannot listen, so your answers will not be recorded. Tap Done when you finish.',
+    lost: 'The microphone stopped (the screen locked or another app took it), so this answer may not be recorded. Tap Done when you finish.',
+    error: 'The microphone could not start, so your answers will not be recorded. Tap Done when you finish.'
+  };
+  function vzReadyMic(cfg) {
+    const autoOnly = cfg.auto ? (vz.mic === 'ok' ? 'Microphone is on. Your answer ends by itself after ' + Math.round(C.VOICE_QUIET_MS / 1000) + ' seconds of quiet, or tap Done.' : (MIC_TEXT[vz.mic] || 'Auto-finish needs the microphone. You will be asked to allow it.')) : 'Auto-finish is off. Tap Done when you finish.';
+    if (!cfg.record || !V.canRecord()) return autoOnly;
+    if (REC_MIC_TEXT[vz.mic]) return REC_MIC_TEXT[vz.mic];
+    return 'Your answer is recorded so you can play it back. Only your answer is recorded, and the microphone is closed between cards. ' + (cfg.auto ? 'The take ends by itself after ' + Math.round(C.VOICE_QUIET_MS / 1000) + ' seconds of quiet, or tap Stop.' : 'Tap Stop when you finish.');
   }
 
   // The panel that replaces "say your answer out loud, then reveal" on a voice run.
@@ -1353,23 +1580,36 @@
         box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzStopBtn', 'Stop', () => vzStopSpeaking(q))));
         break;
       case 'gap':
-        box.appendChild(status('Think about it. Your answer starts in ', h('b', { id: 'vzGapLeft' }, String(Math.max(0, Math.ceil((vz.gapEndsAt - Date.now()) / 1000)))), ' seconds.'));
+        box.appendChild(status(vzRecOn(cfg) && vz.mic === 'opening' && Date.now() >= vz.gapEndsAt ? 'Waiting for the microphone. If you are asked, allow it.' : ['Think about it. Your answer starts in ', h('b', { id: 'vzGapLeft' }, String(Math.max(0, Math.ceil((vz.gapEndsAt - Date.now()) / 1000)))), ' seconds.']));
         box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzSkipGapBtn', 'Start answering now', () => vzSkipGap(q), true)));
         break;
       case 'answer':
-        box.appendChild(status(walk ? 'Say your steps out loud, in order.' : 'Answer out loud.'));
-        box.appendChild(h('div', { class: 'stopwatch' }, h('span', { id: 'vzClock', class: 'swtime ' + swClass(q, swMs()), 'aria-label': 'answer clock' }, C.formatDuration(swMs())), h('span', { class: 'small muted' }, 'Aim for ' + t[0] + ' to ' + t[1] + ' seconds.')));
-        if (cfg.auto) box.appendChild(h('div', null, meter()));
+        box.appendChild(status((vz.rec ? 'Recording. ' : '') + (walk ? 'Say your steps out loud, in order.' : 'Answer out loud.')));
+        box.appendChild(h('div', { class: 'stopwatch' }, h('span', { id: 'vzClock', class: 'swtime ' + swClass(q, vzClockMs()), 'aria-label': 'answer clock' }, C.formatDuration(vzClockMs())), h('span', { class: 'small muted' }, 'Aim for ' + t[0] + ' to ' + t[1] + ' seconds.'), vz.rec ? h('span', { class: 'pill warn', id: 'vzRecPill' }, 'Recording') : null));
+        if (cfg.auto || vz.rec) box.appendChild(h('div', null, meter()));
         else box.appendChild(h('div', { class: 'small muted', id: 'vzHint' }, vzHintText(cfg)));
-        box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzDoneBtn', 'Done' + kbd(' (Enter)'), () => vzFinishAnswer(q), true), btn('vzRepeatBtn', 'Repeat question' + kbd(' (R)'), () => vzRepeat(q))));
+        box.appendChild(h('div', { class: 'row vzbtns' }, vz.rec ? btn('vzStopTakeBtn', 'Stop' + kbd(' (Enter)'), () => vzStopTake(q), true) : btn('vzDoneBtn', 'Done' + kbd(' (Enter)'), () => vzFinishAnswer(q), true), btn('vzRepeatBtn', 'Repeat question' + kbd(' (R)'), () => vzRepeat(q))));
         break;
+      case 'review': {
+        const key = recKey(attempt, q);
+        const msg = vz.again ? 'Starting the microphone...' : vz.take === 'saved' ? 'Recorded ' + C.formatDuration(vz.takeMs) + '. Play it back, record it again, or tap Done.'
+          : vz.take === 'kept-old' ? 'That take was under 1 second, so your earlier one was kept. Play it, record again, or tap Done.'
+          : vz.take === 'failed' ? 'The recording did not work on this device. Record again, or tap Done.'
+          : 'Nothing was recorded (under 1 second). Record again, or tap Done.';
+        box.appendChild(status(msg));
+        box.appendChild(h('div', { class: 'row vzbtns' },
+          Rec.has(key) ? playBtn(key, 'vzPlayBtn') : null,
+          h('button', { id: 'vzAgainBtn', disabled: vz.again, onclick: () => vzAgain(q) }, 'Record again' + kbd(' (A)')),
+          btn('vzDoneBtn', 'Done' + kbd(' (Enter)'), () => vzFinishAnswer(q), true)));
+        break;
+      }
       case 'fspeaking':
         box.appendChild(status('Listening to a follow-up question...'));
         if (followText) box.appendChild(followText);
         box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzStopBtn', 'Skip the follow-up', () => vzStopSpeaking(q))));
         break;
       case 'fanswer':
-        box.appendChild(status('Answer the follow-up out loud (optional: it is not timed or rated).'));
+        box.appendChild(status('Answer the follow-up out loud (optional: it is not timed' + (vzRecOn(cfg) ? ', rated or recorded).' : ' or rated).')));
         if (followText) box.appendChild(followText);
         if (cfg.auto) box.appendChild(h('div', null, meter()));
         else box.appendChild(h('div', { class: 'small muted', id: 'vzHint' }, vzHintText(cfg)));
@@ -1380,10 +1620,13 @@
         if (vz.blocked === 'follow' && followText) box.appendChild(followText);
         box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzHearBtn', 'Tap to hear it', () => vzHear(q), true), btn('vzGoOnBtn', 'Go on without the voice', () => vzGoOn(q))));
         break;
-      default: // ready
-        box.appendChild(status('Press Start. The question is read aloud' + (cfg.gap ? ', you get ' + cfg.gap + ' seconds to think' : '') + ', then your answer is timed. Aim for ' + t[0] + ' to ' + t[1] + ' seconds.'));
-        box.appendChild(h('div', { class: 'small muted', id: 'vzMic' }, cfg.auto ? (vz.mic === 'ok' ? 'Microphone is on. Your answer ends by itself after ' + Math.round(C.VOICE_QUIET_MS / 1000) + ' seconds of quiet, or tap Done.' : (MIC_TEXT[vz.mic] || 'Auto-finish needs the microphone. You will be asked to allow it.')) : 'Auto-finish is off. Tap Done when you finish.'));
+      default: { // ready
+        box.appendChild(status('Press Start. The question is read aloud' + (cfg.gap ? ', you get ' + cfg.gap + ' seconds to think' : '') + ', then your answer is timed' + (vzRecOn(cfg) ? ' and recorded' : '') + '. Aim for ' + t[0] + ' to ' + t[1] + ' seconds.'));
+        box.appendChild(h('div', { class: 'small muted', id: 'vzMic' }, vzReadyMic(cfg)));
+        const old = Rec.meta(recKey(attempt, q));
+        if (old) box.appendChild(h('div', { class: 'row', id: 'vzOldTake' }, h('span', null, 'Your last take on this card (' + C.formatDuration(old.ms) + ')'), playBtn(recKey(attempt, q), 'vzOldPlayBtn')));
         box.appendChild(h('div', { class: 'row vzbtns' }, btn('vzStartBtn', 'Start' + kbd(' (Enter)'), () => vzStart(q), true), btn('revealBtn', 'Show the answer without answering', () => { vzReveal(q); })));
+      }
     }
     return box;
   }
@@ -1406,21 +1649,26 @@
       onEnd: () => { if (same()) render(true); },
       onBlocked: () => { toast('The voice did not start. Check the volume and the silent switch, then tap Read aloud again.'); if (same()) render(true); },
       onError: () => { toast('The voice could not be played on this device.'); if (same()) render(true); }
-    }));
+    }, q.text, cardIndex(q)));
     render(true);
   }
 
-  // Keys on a voice run (Windows): Enter starts, finishes the answer, or plays a blocked voice; R repeats; S (the old stopwatch key) does nothing here.
+  // Keys on a voice run (Windows): Enter starts, stops the take, finishes the answer, or plays a blocked voice; R repeats; in the review P or Space plays and pauses and A records again;
+  // S (the old stopwatch key) does nothing here.
   function voiceKey(e, k, q, kind) {
     if (kind === 'mc' || attempt.checked[q.id]) return false;
     if (k === 'enter') {
       e.preventDefault();
       if (vz.state === 'ready') vzStart(q);
-      else if (vz.state === 'answer' || vz.state === 'fanswer') vzFinishAnswer(q);
+      else if (vz.state === 'answer' || vz.state === 'review' || vz.state === 'fanswer') vzFinishAnswer(q);
       else if (vz.state === 'blocked') vzHear(q);
       return true;
     }
     if (k === 'r') { if (vz.state === 'answer' || vz.state === 'fanswer') vzRepeat(q); return true; }
+    if (vz.state === 'review') {
+      if ((k === 'p' || k === ' ') && Rec.has(recKey(attempt, q))) { e.preventDefault(); playToggle(recKey(attempt, q)); return true; }
+      if (k === 'a') { vzAgain(q); return true; }
+    }
     if (k === 's') return true;
     return false;
   }
@@ -1433,34 +1681,81 @@
       c.flagged ? h('p', { class: 'note' }, c.flagged + ' card(s) are flagged for review.') : null,
       h('p', null, 'Finish and see your results?'));
   }
+  function voiceTopTags(a) {
+    const tc = C.voiceTagCounts(a);
+    const order = (t) => C.PEER_TAGS.findIndex((x) => x.id === t);
+    return Object.keys(tc).sort((x, y) => tc[y] - tc[x] || order(x) - order(y)).map((t) => ({ id: t, n: tc[t] }));
+  }
   function voiceSummaryLine(a) {
     const d = C.voiceData(a);
     const ids = Object.keys(d.spokeMs);
-    if (!ids.length) return null;
-    const avg = ids.reduce((t, id) => t + d.spokeMs[id], 0) / ids.length;
+    const tags = voiceTopTags(a);
+    if (!ids.length && !tags.length) return null;
+    const avg = ids.length ? ids.reduce((t, id) => t + d.spokeMs[id], 0) / ids.length : 0;
     const over = a.questions.filter((q) => d.spokeMs[q.id] != null && d.spokeMs[q.id] / 1000 > swTarget(q)[1]).length;
     const under = a.questions.filter((q) => d.spokeMs[q.id] != null && d.spokeMs[q.id] / 1000 < swTarget(q)[0]).length;
     return h('div', { class: 'card', id: 'voiceSummary' }, h('strong', null, 'Voice practice'),
-      h('div', { class: 'small' }, ids.length + (ids.length === 1 ? ' answer' : ' answers') + ' timed. Average ' + C.formatDuration(avg) + '. ' + over + ' longer than the aim, ' + under + ' shorter.'));
+      ids.length ? h('div', { class: 'small' }, ids.length + (ids.length === 1 ? ' answer' : ' answers') + ' timed. Average ' + C.formatDuration(avg) + '. ' + over + ' longer than the aim, ' + under + ' shorter.') : null,
+      tags.length ? h('div', { class: 'small', id: 'voiceTagSummary' }, 'Tagged most often: ' + tags.slice(0, 3).map((x) => C.peerTagName(x.id) + ' (' + x.n + ')').join(', ') + '.') : null);
   }
+  const tagPill = (t) => h('span', { class: 'pill ' + (C.PEER_TAGS.find((x) => x.id === t).tone === 'good' ? 'good' : 'warn') }, C.peerTagName(t));
+  // On the results screen: how long the answer was, the follow-up, Play for the recording, and the tags.
   function voiceInfo(a, q) {
     const d = C.voiceData(a);
     if (!d) return null;
     const bits = [];
     if (d.spokeMs[q.id] != null) { const t = swTarget(q); bits.push('Spoke ' + C.formatDuration(d.spokeMs[q.id]) + ' (aim ' + t[0] + ' to ' + t[1] + ' seconds)'); }
     if (d.followUp[q.id]) bits.push('Follow-up asked: ' + d.followUp[q.id]);
-    return bits.length ? h('div', { class: 'small muted voiceinfo', style: 'margin:6px 0' }, bits.join('. ') + '.') : null;
+    const info = bits.length ? h('div', { class: 'small muted voiceinfo', style: 'margin:6px 0' }, bits.join('. ') + '.') : null;
+    const key = recKey(a, q);
+    const rec = Rec.has(key) ? h('div', { class: 'row voicerec', style: 'margin:6px 0' }, playBtn(key, 'vzResPlay' + q.id, 'Play my answer'))
+      : d.recorded[q.id] ? h('div', { class: 'small muted voicerec', style: 'margin:6px 0' }, 'The recording is no longer on this device.') : null;
+    const tg = d.tags[q.id] || [];
+    const tags = tg.length ? h('div', { class: 'row small voicetags', style: 'margin:6px 0' }, tg.map(tagPill)) : null;
+    if (!rec && !tags) return info;
+    return h('div', { class: 'voiceextra' }, info, rec, tags);
+  }
+  // On a revealed voice card, above the rating buttons: your recording (if there is one) and the self-review tags (any number; tap again to remove).
+  function voiceReveal(a, q) {
+    if (!C.isVoiceAttempt(a) || C.kindOf(q) === 'mc') return null;
+    const key = recKey(a, q);
+    const m = Rec.meta(key);
+    const d = C.voiceData(a);
+    const tags = (d && d.tags[q.id]) || [];
+    return h('div', { class: 'voicereview', id: 'voiceReview' },
+      m ? h('div', { class: 'row', id: 'voiceRecRow', style: 'margin:6px 0' }, h('span', null, 'Your recording (' + C.formatDuration(m.ms) + ')'), playBtn(key, 'vzRevPlayBtn')) : null,
+      h('div', { class: 'small muted' }, 'Tag what you noticed (optional). Tap again to remove a tag.'),
+      h('div', { class: 'row', id: 'voiceTags' }, C.PEER_TAGS.map((t) => h('button', { class: 'tagbtn ' + t.tone + (tags.indexOf(t.id) >= 0 ? ' on' : ''), 'data-tag': t.id, 'aria-pressed': tags.indexOf(t.id) >= 0 ? 'true' : 'false', onclick: () => voiceTagTap(q, t.id) }, t.name))));
+  }
+  function voiceTagTap(q, t) {
+    if (!attempt || !attempt.clock.running) return;
+    if (C.voiceToggleTag(attempt, q, t)) { persist(); render(true); }
   }
 
   // ----- the voice settings (shared by both setup dialogs) -----
   function voiceBox() {
     const cfg = voiceCfg();
-    const sel = h('select', { id: 'voiceSel', 'aria-label': 'Voice' });
+    const sel = h('select', { id: 'voiceSel', 'aria-label': Nat.available() ? 'Device voice' : 'Voice' });
     const rate = h('input', { type: 'range', id: 'voiceRate', min: '0.7', max: '1.3', step: '0.05', 'aria-label': 'Speed' });
     rate.value = String(cfg.rate);
     const rateText = h('span', { id: 'voiceRateText', class: 'small' }, String(cfg.rate) + 'x');
     const out = h('div', { class: 'small muted', id: 'voiceTestInfo' });
     const found = h('div', { class: 'small muted', id: 'voiceFound' });
+    // The natural voices (1.6.0): which recorded voice reads the questions of the built-in cards. Shown only where this app has them.
+    const natSel = h('select', { id: 'voiceNatural', 'aria-label': 'Voice for the questions' });
+    const natInfo = h('div', { class: 'small muted', id: 'voiceNaturalInfo', 'aria-live': 'polite' });
+    const natShow = () => { natInfo.textContent = Nat.statusText(natSel.value); };
+    if (Nat.available()) {
+      Nat.slots().forEach((id) => natSel.appendChild(h('option', { value: id }, Nat.info(id).label)));
+      if (Nat.slots().length > 1) natSel.appendChild(h('option', { value: 'AB' }, 'Alternate A and B (a different voice on each question)'));
+      natSel.appendChild(h('option', { value: 'off' }, 'Device voice only'));
+      natSel.value = cfg.natural;
+      if (natSel.value !== cfg.natural) natSel.value = 'off';
+      natShow();
+      natSel.addEventListener('change', () => { setSettings({ voiceNatural: natSel.value }); Nat.ensure(natSel.value); natShow(); });
+      let unNat = () => {};
+      unNat = Nat.onChange(() => { if (!natSel.isConnected) { unNat(); return; } natShow(); });
+    }
     const fill = () => {
       const all = V.voices();
       const choices = C.voiceChoices(all);
@@ -1483,20 +1778,73 @@
     rate.addEventListener('change', setRate);
     const test = h('button', { id: 'voiceTestBtn', onclick: () => {
       out.textContent = '';
+      const T = 'This is how the questions will sound.';
+      const mode = voiceCfg().natural;
+      if (Nat.available() && mode !== 'off') { Nat.ensure(mode); natShow(); } // a voice that could not be loaded is tried again
       // Some phones only add voices to the list once speech has started from a tap, so the list is read again when the test starts and ends.
-      V.speak(sayChunks('This is how the questions will sound.'), voiceOpts({
+      // "Alternate A and B" plays one sentence in each voice.
+      const say = (idx, then) => V.speak(sayChunks(T), voiceOpts({
         onStart: () => { if (sel.isConnected) fill(); },
-        onEnd: () => { if (sel.isConnected) fill(); },
+        onEnd: () => { if (sel.isConnected) fill(); if (then) then(); },
         onBlocked: () => { out.textContent = 'The voice did not start. Check the volume and the silent switch.'; },
         onError: () => { out.textContent = 'The voice could not be played on this device.'; }
-      }));
+      }, T, idx));
+      say(0, mode === 'AB' ? () => { if (sel.isConnected) say(1); } : null);
     } }, 'Test voice');
     return h('div', { class: 'voicebox', id: 'voiceBox' },
-      h('div', { class: 'row' }, h('label', null, 'Voice ', sel)),
+      Nat.available() ? h('div', { class: 'row' }, h('label', null, 'Voice for the questions ', natSel)) : null,
+      Nat.available() ? natInfo : null,
+      h('div', { class: 'row' }, h('label', null, (Nat.available() ? 'Device voice ' : 'Voice '), sel)),
       h('div', { class: 'row' }, h('label', null, 'Speed ', rate, ' '), rateText, test),
       out,
       found,
-      h('p', { class: 'small muted' }, 'The list shows the voices this device gives to apps. An iPhone often does not offer its downloaded Enhanced or Premium voices to a web app, so Samantha may be the best voice there. The microphone, when used, only hears whether you are still talking. Nothing is recorded.'));
+      Nat.available() ? h('p', { class: 'small muted' }, 'The device voice reads Listen, any card you wrote, changed or imported, and the questions while a natural voice is not ready.') : null,
+      h('p', { class: 'small muted' }, 'The list shows the voices this device gives to apps. An iPhone often does not offer its downloaded Enhanced or Premium voices to a web app, so Samantha may be the best voice there.'));
+  }
+
+  // "Check my room" (Voice practice setup): 3 seconds of quiet, then 3 seconds of talking. Shows whether auto-finish can tell the two apart here, and keeps the result
+  // (used for auto-finish when the thinking time is too short to measure the room). Nothing is recorded in the room check.
+  function roomBox() {
+    const btn = h('button', { id: 'roomBtn' }, 'Check my room');
+    const out = h('div', { class: 'small', id: 'roomOut', 'aria-live': 'polite' });
+    const lvl = (x) => Math.min(100, Math.round(x * 400));
+    const show = () => {
+      const c = voiceCfg();
+      const v = C.roomVerdict(c.roomCeil, c.roomVoice);
+      out.textContent = v.kind === 'none' ? 'Not checked yet. It takes 6 seconds.' : v.text + ' (Room level ' + lvl(c.roomCeil) + ', your voice ' + lvl(c.roomVoice) + ', out of 100.)';
+    };
+    show();
+    const pctile = (list, p) => { const s = list.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))] : 0; };
+    let timer = null, busy = false;
+    const end = () => { if (timer) { clearInterval(timer); timer = null; } busy = false; V.closeMic(); btn.disabled = false; };
+    btn.addEventListener('click', async () => {
+      if (busy) return;
+      busy = true;
+      btn.disabled = true;
+      out.textContent = 'Asking for the microphone...';
+      V.prime();
+      const r = await V.openMic();
+      if (!btn.isConnected) { end(); return; }
+      if (!r.ok) { out.textContent = String(MIC_TEXT[r.reason] || MIC_TEXT.error).replace('Done', 'Stop'); end(); return; }
+      const quiet = [], voice = [];
+      const t0 = Date.now();
+      out.textContent = 'Stay quiet for 3 seconds...';
+      timer = setInterval(() => {
+        if (!btn.isConnected) return end();
+        const t = Date.now() - t0;
+        const lv = V.level();
+        if (t < 3000) { if (t >= 300 && lv >= 0) quiet.push(lv); }
+        else if (t < 6000) { out.textContent = 'Now talk for 3 seconds, as if you were answering a question.'; if (lv >= 0) voice.push(lv); }
+        else {
+          end();
+          if (quiet.length < 10 || voice.length < 10) { out.textContent = 'The microphone gave no sound readings. Check it and try again.'; return; }
+          const room = Math.max(C.silenceCeiling(quiet) || pctile(quiet, 0.9), 0.0005);
+          setSettings({ roomCeil: room, roomVoice: pctile(voice, 0.75), roomAt: Date.now() });
+          show();
+        }
+      }, 100);
+    });
+    return h('div', { class: 'roombox', id: 'roomBox' }, h('div', { class: 'row' }, btn, h('span', { class: 'small muted' }, 'Optional: see if auto-finish can tell your voice from the room noise.')), out);
   }
 
   function voiceUnavailable(title) {
@@ -1516,6 +1864,8 @@
     const salary = h('input', { type: 'checkbox', id: 'voiceSalary', checked: st.salary });
     const gapSel = h('select', { 'aria-label': 'Thinking time', id: 'voiceGap' }, C.VOICE_GAPS.map((n) => h('option', { value: String(n) }, n ? n + ' seconds' : 'None')));
     gapSel.value = String(st.gap);
+    const canRec = V.canRecord();
+    const record = h('input', { type: 'checkbox', id: 'voiceRecord', checked: st.record && canRec, disabled: !canRec });
     const auto = h('input', { type: 'checkbox', id: 'voiceAuto', checked: st.auto });
     const follow = h('input', { type: 'checkbox', id: 'voiceFollow', checked: st.follow });
     const followOk = !!(db.tracks[p.id] && db.tracks[p.id].shared); // follow-up questions are for the General interview track only
@@ -1540,15 +1890,19 @@
       h('div', null, h('label', null, gapQ, ' Include questions about my gap and why I left')),
       h('div', null, h('label', null, salary, ' Include salary questions')),
       h('div', { class: 'row' }, h('label', null, 'Thinking time before my answer ', gapSel)),
+      h('div', null, h('label', null, record, ' Record my answers so I can play them back (kept on this device only; the newest ' + C.VOICE_KEEP + ' are kept)')),
+      canRec ? null : h('p', { class: 'small muted', id: 'voiceRecordNo' }, 'This device cannot record, so answers are timed but not recorded.'),
       h('div', null, h('label', null, auto, ' End my answer by itself after 7 seconds of quiet (uses the microphone)')),
       followOk ? h('div', null, h('label', null, follow, ' Ask me one follow-up question after my answer (optional, not timed or rated)')) : null,
       h('div', null, h('label', null, hide, ' Hide the question text while I answer')),
       voiceBox(),
+      roomBox(),
+      h('p', { class: 'small muted', id: 'voiceMicInfo' }, 'The microphone is used to hear whether you are still talking and, if you turn recording on, to record your answers. Recordings stay on this device: they are never uploaded, and they are not in backups or the sync file. Nothing is transcribed or scored.'),
       info);
     modal('Voice practice', body, [{ label: 'Cancel', value: null }, { label: 'Start voice practice', value: 'go', kind: 'primary', onTap: () => V.prime() }]).then((v) => {
       if (v !== 'go') return;
       const c = cfg();
-      setSettings({ voiceCount: c.count, voiceFormat: c.format, voiceFocus: c.focusWeak, voiceGapQ: c.includeGap, voiceSalary: c.includeSalary, voiceGap: Number(gapSel.value), voiceAuto: auto.checked, voiceFollow: follow.checked, voiceHide: hide.checked });
+      setSettings({ voiceCount: c.count, voiceFormat: c.format, voiceFocus: c.focusWeak, voiceGapQ: c.includeGap, voiceSalary: c.includeSalary, voiceGap: Number(gapSel.value), voiceAuto: auto.checked, voiceRecord: record.disabled ? st.record : record.checked, voiceFollow: follow.checked, voiceHide: hide.checked });
       const set = C.buildVoiceSet(db, p.id, c);
       if (!set) return toast('No cards match these choices.');
       startVoice(p, set, voiceCfg());
@@ -1961,6 +2315,7 @@
     if (!r.asked) {
       stopTimer();
       C.deleteAttempt(db, attempt.id);
+      dropRun(attempt.id);
       attempt = null;
       saveNow();
       go({ name: 'track', trackId });
@@ -3088,7 +3443,8 @@
         h('button', { class: 'primary', id: 'saveBackupBtn', onclick: () => { download('interview-prep-backup-' + stamp() + '.json', JSON.stringify(C.makeBackup(db, Date.now()), null, 1), 'application/json', () => { setMeta({ lastBackupAt: Date.now() }); const l = $('lastBackupLine'); if (l) l.textContent = 'Last backup: ' + dateText(Date.now()) + '.'; renderKeepModal(); }); } }, 'Save backup file'),
         h('button', { onclick: () => { document.querySelectorAll('.modal-back').forEach((m) => m.remove()); openImport(); } }, 'Restore from file...')),
       h('p', { class: 'small', id: 'lastBackupLine' }, getMeta().lastBackupAt ? 'Last backup: ' + dateText(getMeta().lastBackupAt) + '.' : 'No backup saved yet.'),
-      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.4 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
+      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.6 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
+      Nat.available() ? h('p', { class: 'small muted', id: 'voiceCredit' }, 'Natural voices (Voice practice): spoken once, before this app was built, with the Kokoro 82M model (Apache 2.0 licence). Nothing is made or sent from this device.') : null,
       syncBox(),
       textSizeBox(),
       h('p', { class: 'small ' + (storageOk && !readOnly ? 'muted' : ''), style: storageOk && !readOnly ? '' : 'color:var(--bad)' }, readOnly ? 'Saving is OFF because your saved data could not be used. Choose Start fresh or restore a backup.' : storageOk ? 'Storage: working.' : 'Storage: NOT working. Progress may be lost when the app closes. Save a backup.'));
@@ -3213,5 +3569,5 @@
   render();
 
   // test hook
-  window.__app = { openVoice, openListen, vzStopAll, get vz() { return vz; }, get ls() { return ls; }, V, applySync, get study() { return study; },  get db() { return db; }, get attempt() { return attempt; }, get view() { return view; }, get readOnly() { return readOnly; }, go, start, finish, resume, reveal, rate, handleText, importTexts, importFiles, openImport, openTopicStudy, openQuickStudy, openMock, openPromptPack, practiceArea, goBack, applyTextSize, getSettings, save, saveNow, load };
+  window.__app = { openVoice, openListen, vzStopAll, get vz() { return vz; }, get ls() { return ls; }, V, Rec, Nat, recKey, playToggle, applySync, get study() { return study; },  get db() { return db; }, get attempt() { return attempt; }, get view() { return view; }, get readOnly() { return readOnly; }, go, start, finish, resume, reveal, rate, handleText, importTexts, importFiles, openImport, openTopicStudy, openQuickStudy, openMock, openPromptPack, practiceArea, goBack, applyTextSize, getSettings, save, saveNow, load };
 })();
