@@ -3,7 +3,7 @@
  * Interview Prep core logic. Pure functions only (no DOM, no Electron), so it runs in the
  * app and in Node tests. Every time-dependent function takes `now` (ms) as an argument.
  *
- * Vocabulary: a TRACK is what you prepare for (for example "AWS Cloud Engineer"). A track has AREAS (topic groups).
+ * Vocabulary: a TRACK is what you prepare for (for example "AWS Cloud Engineer Full"). A track has AREAS (topic groups).
  * An interview SET is a group of cards. A card (also called a question) has a KIND:
  *   mc           multiple choice (graded automatically)
  *   recall       "say it, then reveal": you answer out loud, reveal the model answer, and rate yourself
@@ -14,10 +14,10 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.7.0';
+  const APP_VERSION = '1.8.1';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
-  const SEED_LEVEL = 21; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
+  const SEED_LEVEL = 24; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
   // Cards added to a starter set after the first release. Existing libraries get each one once, when their seedLevel is below `since`.
   const SEED_ADDED_CARDS = [
     { since: 2, trackId: 'general', setId: 'general-interview', id: 'gen-why-hire' },
@@ -50,15 +50,29 @@
   const SEED_FOLLOWUP_FIXES = [
     { since: 18, trackId: 'azure-essentials', setId: 'az-networking', id: 'az-net-connect', from: 'A on-premises site reaches the hub but not a spoke. What do you check?', to: 'An on-premises site reaches the hub but not a spoke. What do you check?' }
   ];
-  // Whole tracks added to the starter content after the first release (1.3.6: Network Engineer; 1.3.11: System Administrator Interview Essentials; 1.3.12: Microsoft Azure Interview Essentials; 1.3.13: AWS Interview Essentials; 1.3.14: Network Interview Essentials). Each is added once, only to a library whose seedLevel is below `since`
+  // Whole tracks added to the starter content after the first release (1.3.6: Network Engineer, now "Network Engineer Full"; 1.3.11: System Administrator Interview Essentials; 1.3.12: Microsoft Azure Interview Essentials; 1.3.13: AWS Interview Essentials; 1.3.14: Network Interview Essentials; 1.8.0: Linux Interview Essentials and PowerShell Interview Essentials). Each is added once, only to a library whose seedLevel is below `since`
   // and that has no track with that id, together with every starter set of that track. A track you delete later does not come back.
   const SEED_ADDED_TRACKS = [
     { since: 11, trackId: 'network-engineer' },
     { since: 14, trackId: 'sysadmin-essentials' },
     { since: 15, trackId: 'azure-essentials' },
     { since: 16, trackId: 'aws-essentials' },
-    { since: 17, trackId: 'network-essentials' }
+    { since: 17, trackId: 'network-essentials' },
+    { since: 23, trackId: 'linux-essentials' },
+    { since: 23, trackId: 'powershell-essentials' }
   ];
+  // Level 22 (1.7.1): the two longer starter tracks got "Full" in their names, and the last set (number 12) was taken out of the Network Engineer Full track.
+  // Both are done once per library by retireStarterItems (a name you changed yourself is left alone).
+  const TRACK_RENAMES = [
+    { id: 'cloud-engineer', from: 'AWS Cloud Engineer', to: 'AWS Cloud Engineer Full' },
+    { id: 'network-engineer', from: 'Network Engineer', to: 'Network Engineer Full' }
+  ];
+  // The set taken out in 1.7.1 is recognised by these ids only (its title for the notice is read from the library itself). The old starter description of the Network Engineer track is
+  // recognised by a hash of its text, so an edited description is never replaced.
+  const RETIRED_SET = { trackId: 'network-engineer', setId: 'net-nightwatch', areaId: 'nightwatch' };
+  const OLD_NETWORK_DESCRIPTION_HASH = 'c3d99124';
+  // Tracks that are always last on Home, in this order (1.7.1). Everything else keeps the library's own order.
+  const TRACKS_LAST = ['cloud-engineer', 'network-engineer'];
   const MAX_ERRORS = 40;
   const KINDS = ['mc', 'recall', 'walkthrough'];
   // Stages of a real interview, in order. A card's stage is its "phase"; without one, cards with story themes are behavioral
@@ -437,6 +451,14 @@
     const parts = [kindOf(q), String(q.text || '').trim(), (q.options || []).slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map((o) => o.id + '=' + String(o.text || '').trim()).join('|'), (q.correct || []).slice().sort().join(','), (q.steps || []).map((s) => String(s).trim()).join('|')];
     const str = parts.join('\u0001');
     let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, '0');
+  }
+
+  // A short hash of a text (the same arithmetic as fingerprint).
+  function textHash(str) {
+    let h = 0x811c9dc5;
+    str = String(str);
     for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
     return h.toString(16).padStart(8, '0');
   }
@@ -1114,12 +1136,91 @@
         });
       });
     }
-    // Level 21 (1.7.0): the Overview videos section with its starter videos (only the ones the person has not removed).
+    // Level 21 (1.7.0): the Overview videos section with its starter videos (only the ones the person has not removed). Level 23 (1.8.0): nine more starter videos (Linux and PowerShell). Level 24 (1.8.1): three more (two in System Admin, one in Networking).
+    // A library that already has the section is told how many videos were added to it; only a library that did not have the section is told that the section was added.
     const videosAdded = applySeedVideos(db, seed && seed.videos, { level });
-    if (videosAdded.length) notes.push('Added the Overview videos section with ' + videosAdded.length + ' ' + (videosAdded.length === 1 ? 'video' : 'videos') + ' (see Home page).');
+    if (videosAdded.length) {
+      const n = videosAdded.length;
+      if (level >= 21) notes.push('Added ' + n + ' ' + (n === 1 ? 'video' : 'videos') + ' to the Overview videos section (see Home page).');
+      else notes.push('Added the Overview videos section with ' + n + ' ' + (n === 1 ? 'video' : 'videos') + ' (see Home page).');
+    }
+    // Level 23 (1.8.0): the starter groups of the Overview videos are shown in a new order (AWS, Azure, System Admin, Networking, Linux, PowerShell). Silent, once per library.
+    if (level < 23) reorderStarterVideoGroups(db, seed && seed.videos);
+    // Level 22 (1.7.1): the two tracks get "Full" in their names; the 12th set is taken out of the Network Engineer Full track.
+    if (level < 22) retireStarterItems(db, seed).forEach((n) => notes.push(n));
     applyPersonalSeed(db, mine, now, { cuesOnly: level >= 2, level }).forEach((n) => notes.push(n));
     db.seedLevel = SEED_LEVEL;
     return { changed: true, notes };
+  }
+
+  // Level 23 (1.8.0). Puts the starter groups of the Overview videos that the library has into the starter's order, using the places those groups already take in the list,
+  // so a group you made yourself keeps its place and the groups of your own are not moved. The videos inside a group, and your ticks, notes and stopped-at times, are not touched.
+  // Done once per run of applySeedUpdates (and again after a restore of an older backup). Returns true when the order changed.
+  function reorderStarterVideoGroups(db, seedVideos) {
+    const v = db && db.videos;
+    if (!isObj(v) || !Array.isArray(v.groups) || !isObj(seedVideos) || !Array.isArray(seedVideos.groups)) return false;
+    const order = seedVideos.groups.map(videoGroupKey);
+    const isStarter = (g) => order.indexOf(videoGroupKey(g)) >= 0;
+    const places = [];
+    v.groups.forEach((g, i) => { if (isStarter(g)) places.push(i); });
+    const starters = v.groups.filter(isStarter).sort((a, b) => order.indexOf(videoGroupKey(a)) - order.indexOf(videoGroupKey(b)));
+    const next = v.groups.slice();
+    places.forEach((place, i) => { next[place] = starters[i]; });
+    const changed = next.some((g, i) => g !== v.groups[i]);
+    if (changed) v.groups = next;
+    return changed;
+  }
+
+  // Level 22 (1.7.1). Changes one library, once per run of applySeedUpdates (and again after a restore of an older backup, which brings the old names and the old set back).
+  // 1. A track still carrying its starter name gets the new one (a name you typed yourself is left alone). 2. The set with the retired id (the 12th set of the Network Engineer track) is deleted with
+  // its area, its kept-in-rotation cards, and the attempts that were made only on that set (rounds that mixed several sets are left as they are: their cards are copies).
+  // 3. The AWS Interview Essentials description names the longer track by its new name. Returns the lines for the "Your library was updated" box.
+  function retireStarterItems(db, seed) {
+    const notes = [];
+    const done = [];
+    TRACK_RENAMES.forEach((r) => {
+      const t = db.tracks && db.tracks[r.id];
+      if (!isObj(t) || t.name !== r.from) return;
+      t.name = r.to;
+      if (t.shortName === r.from) t.shortName = r.to;
+      done.push('"' + r.from + '" to "' + r.to + '"');
+    });
+    if (done.length) notes.push('Renamed ' + done.join(' and ') + '.');
+    const key = setKey(RETIRED_SET.trackId, RETIRED_SET.setId);
+    const net = db.tracks && db.tracks[RETIRED_SET.trackId];
+    if (isObj(db.sets) && isObj(db.sets[key])) {
+      const title = String(db.sets[key].title || '').trim() || RETIRED_SET.setId;
+      deleteSet(db, RETIRED_SET.trackId, RETIRED_SET.setId);
+      Object.keys(db.attempts || {}).forEach((id) => { const a = db.attempts[id]; if (isObj(a) && a.trackId === RETIRED_SET.trackId && a.setId === RETIRED_SET.setId) delete db.attempts[id]; });
+      pruneRotation(db);
+      notes.push('Removed the "' + title + '" set from the ' + (isObj(net) && net.name ? net.name : 'Network Engineer Full') + ' track.');
+    }
+    if (isObj(net)) {
+      if (Array.isArray(net.areas) && net.areas.some((d) => d && d.id === RETIRED_SET.areaId)) {
+        const inUse = Object.keys(db.sets || {}).some((k) => isObj(db.sets[k]) && db.sets[k].trackId === RETIRED_SET.trackId && Array.isArray(db.sets[k].questions) && db.sets[k].questions.some((q) => q && q.area === RETIRED_SET.areaId));
+        if (!inUse) net.areas = net.areas.filter((d) => !(d && d.id === RETIRED_SET.areaId));
+      }
+      if (typeof net.description === 'string' && textHash(net.description) === OLD_NETWORK_DESCRIPTION_HASH) {
+        const st = ((seed && seed.tracks) || []).find((t) => t.id === RETIRED_SET.trackId);
+        if (st && typeof st.description === 'string' && st.description) net.description = st.description;
+      }
+    }
+    const aws = db.tracks && db.tracks['aws-essentials'];
+    if (isObj(aws) && typeof aws.description === 'string') aws.description = aws.description.replace('alongside the larger AWS Cloud Engineer track.', 'alongside the larger AWS Cloud Engineer Full track.');
+    return notes;
+  }
+
+  // The order of the track cards on Home (and in the Night-before review drop-down): shared tracks (General) first, then every other track in the library's own order,
+  // then the two longer starter tracks. A display rule only: nothing in the library is moved. Returns track ids.
+  function homeTrackOrder(db) {
+    const ids = Object.keys((db && db.tracks) || {});
+    const rank = (id) => {
+      const t = db.tracks[id];
+      if (t && t.shared) return 0;
+      const last = TRACKS_LAST.indexOf(id);
+      return last >= 0 ? 2 + last : 1;
+    };
+    return ids.map((id, i) => ({ id, i, r: rank(id) })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.id);
   }
 
   function setKey(trackId, setId) {
@@ -3179,7 +3280,7 @@
     const lines = [];
     lines.push(track.shared
       ? 'I want to practice general and behavioral interview questions (not tied to one role). Please act as the interviewer.'
-      : 'I want to practice for an interview. The role is: ' + track.name + '. Please act as the interviewer.');
+      : 'I want to practice for an interview. The role is: ' + (TRACKS_LAST.indexOf(track.id) >= 0 ? String(track.name).replace(/ Full$/, '') : track.name) + '. Please act as the interviewer.');
     lines.push('');
     lines.push('How to run it:');
     lines.push('- Ask one question at a time and wait for my answer. Do not answer for me.');
@@ -3784,6 +3885,10 @@
     videosList,
     videoCounts,
     applySeedVideos,
+    retireStarterItems,
+    reorderStarterVideoGroups,
+    homeTrackOrder,
+    TRACK_RENAMES,
     mergeVideos,
     videoNameKey,
     matchVideoFiles,

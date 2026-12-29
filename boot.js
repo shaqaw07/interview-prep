@@ -1,5 +1,5 @@
 'use strict';
-/* Interview Prep v1.7 Mobile: start-up. Opens IndexedDB storage first, then loads the app, then registers the offline worker. */
+/* Interview Prep v1.8 Mobile: start-up. Opens IndexedDB storage first, then loads the app, then registers the offline worker. */
 (function () {
   function loadScript(src) {
     return new Promise((resolve, reject) => {

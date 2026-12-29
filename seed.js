@@ -32,8 +32,8 @@ window.SEED = {
    "format": "track",
    "formatVersion": 1,
    "id": "cloud-engineer",
-   "name": "AWS Cloud Engineer",
-   "shortName": "AWS Cloud Engineer",
+   "name": "AWS Cloud Engineer Full",
+   "shortName": "AWS Cloud Engineer Full",
    "description": "Practice for AWS cloud engineer interviews: core concepts and troubleshooting walkthroughs. Written as study guidance; check technical details against the official AWS documentation. Behavioral and general questions are in the General interview track.",
    "areas": [
     {
@@ -74,9 +74,9 @@ window.SEED = {
    "format": "track",
    "formatVersion": 1,
    "id": "network-engineer",
-   "name": "Network Engineer",
-   "shortName": "Network Engineer",
-   "description": "Learn and practice for network engineer and administrator interviews: fundamentals, switching, OSPF, EIGRP, BGP, multicast and QoS, WAN circuits, security, voice, operations, troubleshooting walkthroughs and operations-center (night watch) questions. Work through the sets in order. Written as study guidance; check technical details against the vendor documentation. Behavioral and general questions are in the General interview track.",
+   "name": "Network Engineer Full",
+   "shortName": "Network Engineer Full",
+   "description": "Learn and practice for network engineer and administrator interviews: fundamentals, switching, OSPF, EIGRP, BGP, multicast and QoS, WAN circuits, security, voice, operations and troubleshooting walkthroughs. Work through the sets in order. Written as study guidance; check technical details against the vendor documentation. Behavioral and general questions are in the General interview track.",
    "areas": [
     {
      "id": "fundamentals",
@@ -117,10 +117,6 @@ window.SEED = {
     {
      "id": "troubleshooting",
      "name": "Troubleshooting"
-    },
-    {
-     "id": "nightwatch",
-     "name": "Night watch and your experience"
     }
    ]
   },
@@ -230,7 +226,7 @@ window.SEED = {
    "id": "aws-essentials",
    "name": "AWS Interview Essentials",
    "shortName": "AWS Essentials",
-   "description": "A short list of the technical questions most often asked in AWS cloud engineer and administrator interviews: fundamentals, IAM, compute, networking, storage, databases, security, serverless and messaging, operations, disaster recovery and cost, and troubleshooting walkthroughs. It sits alongside the larger AWS Cloud Engineer track. Technical only, 50 cards.",
+   "description": "A short list of the technical questions most often asked in AWS cloud engineer and administrator interviews: fundamentals, IAM, compute, networking, storage, databases, security, serverless and messaging, operations, disaster recovery and cost, and troubleshooting walkthroughs. It sits alongside the larger AWS Cloud Engineer Full track. Technical only, 50 cards.",
    "areas": [
     {
      "id": "fundamentals",
@@ -321,6 +317,86 @@ window.SEED = {
     {
      "id": "operations",
      "name": "Operations and automation"
+    },
+    {
+     "id": "troubleshooting",
+     "name": "Troubleshooting"
+    }
+   ]
+  },
+  {
+   "format": "track",
+   "formatVersion": 1,
+   "id": "linux-essentials",
+   "name": "Linux Interview Essentials",
+   "shortName": "Linux Essentials",
+   "description": "A short list of the 25 technical questions most often asked in Linux administrator and cloud engineer interviews: basics and the filesystem, permissions and sudo, processes, services, logs and packages, networking, storage, scheduling and scripting, and troubleshooting walkthroughs. It sits beside the Linux set of the System Administrator Interview Essentials track. Written as study guidance, not as a claim of experience.",
+   "areas": [
+    {
+     "id": "fundamentals",
+     "name": "Linux fundamentals"
+    },
+    {
+     "id": "shell",
+     "name": "Shell, commands and scripting"
+    },
+    {
+     "id": "permissions",
+     "name": "Permissions, users and sudo"
+    },
+    {
+     "id": "services",
+     "name": "Processes, services and logs"
+    },
+    {
+     "id": "packages",
+     "name": "Packages and updates"
+    },
+    {
+     "id": "networking",
+     "name": "Networking"
+    },
+    {
+     "id": "storage",
+     "name": "Storage"
+    },
+    {
+     "id": "troubleshooting",
+     "name": "Troubleshooting"
+    }
+   ]
+  },
+  {
+   "format": "track",
+   "formatVersion": 1,
+   "id": "powershell-essentials",
+   "name": "PowerShell Interview Essentials",
+   "shortName": "PowerShell Essentials",
+   "description": "A short list of the 25 technical questions most often asked in Windows administrator and automation interviews: finding commands and the object pipeline, working with objects and scripting, everyday administration and automation, remoting, errors and security, and troubleshooting walkthroughs. It sits beside the PowerShell set of the System Administrator Interview Essentials track. Written as study guidance, not as a claim of experience.",
+   "areas": [
+    {
+     "id": "basics",
+     "name": "Basics and the pipeline"
+    },
+    {
+     "id": "objects",
+     "name": "Working with objects"
+    },
+    {
+     "id": "scripting",
+     "name": "Scripting and functions"
+    },
+    {
+     "id": "admin",
+     "name": "Administration and automation"
+    },
+    {
+     "id": "remoting",
+     "name": "Remoting"
+    },
+    {
+     "id": "security",
+     "name": "Security and logging"
     },
     {
      "id": "troubleshooting",
@@ -7491,397 +7567,6 @@ window.SEED = {
      ],
      "answer": "Stop the storm first by isolating suspect ports, then find the loop through MAC flapping and spanning tree, then add protections so one cable cannot take down the network.",
      "nudge": "Think about what makes a whole network collapse at once, how you see what is happening when devices struggle, and how you find the cause."
-    }
-   ]
-  },
-  {
-   "format": "interview-set",
-   "formatVersion": 1,
-   "trackId": "network-engineer",
-   "id": "net-nightwatch",
-   "title": "12. Night watch, NOSC and your experience",
-   "description": "Operations-center work, shift handoff, escalation, honest answers about experience and gaps, clearance wording and questions to ask. Fill in the [brackets] with your own examples.",
-   "questions": [
-    {
-     "id": "nw-noc",
-     "kind": "recall",
-     "area": "nightwatch",
-     "topic": "NOC and NOSC work",
-     "difficulty": "easy",
-     "text": "What does a network operations center (NOC, or NOSC) do, and what does the night watch contribute?",
-     "answer": "A network operations center monitors the health of the network around the clock and is the first line of response when something breaks. Typical work: watching monitoring tools and alerts for links, devices, routing and services; triaging each event (is it real, how big, who is affected); doing first troubleshooting with standard checks; opening and updating tickets; escalating to the right engineers, vendors and carriers; communicating status to stakeholders; carrying out approved changes and maintenance; and keeping records and procedures current.\n\nA \"NOSC\" adds the security side: the center that operates the network and also watches and protects it, so network events and security events are handled together and reported through the proper channels.\n\nThe night watch covers the hours when most staff are away. That means working with less help close at hand, so you need to know the procedures well, make sound decisions inside your authority, escalate early with good information (not at the last minute), and leave a clean handoff for the day shift. Reliability, calm communication and good judgment matter more than heroics.",
-     "keyPoints": [
-      "Monitor, triage, first response, ticket, escalate, communicate",
-      "NOSC also covers security monitoring and reporting",
-      "Night shift: fewer people, so procedures and judgment matter",
-      "Escalate early with good information",
-      "Leave a clean handoff"
-     ],
-     "targetSeconds": [
-      30,
-      60
-     ],
-     "followUps": [
-      {
-       "text": "What is the difference between an incident and a problem in IT service management?",
-       "keyPoints": [
-        "Incident: an interruption or degradation right now; goal is to restore service quickly",
-        "Problem: the underlying cause of one or more incidents; goal is to find and fix the root cause so it does not repeat"
-       ]
-      }
-     ],
-     "nudge": "Describe the job in the order an alert travels, then say what is different about working it at night with fewer people."
-    },
-    {
-     "id": "nw-handoff",
-     "kind": "recall",
-     "area": "nightwatch",
-     "topic": "Shift handoff",
-     "difficulty": "easy",
-     "text": "What makes a good shift handoff?",
-     "answer": "The next shift should be able to pick up exactly where you left off without having to ask you anything. A good handoff covers:\n- Open incidents: what happened, current status, what has been tried, what is next, and the ticket numbers.\n- Waiting items: carrier or vendor tickets with the contact, the time promised and what to do if it is missed.\n- Planned work: changes or maintenance coming up, with times, approvals and the plan.\n- Things to watch: devices or links behaving oddly, even if no ticket exists yet, and why I am concerned.\n- Changes made during the shift, including anything I did not finish and anything temporary that must be undone.\n- Notices received: new instructions, alerts, security notices or orders from leadership.\n- Contacts reached or needed.\n\nHow: a written log or form that is consistent every time, plus a short verbal walk-through at the changeover where the incoming person can ask questions, and a confirmation that they have the information. Facts, times and ticket numbers rather than impressions, and I read the previous shift's notes first when I arrive.",
-     "keyPoints": [
-      "Open incidents with status, steps taken, next step and ticket numbers",
-      "Waiting items: who, when promised, what if missed",
-      "Planned work, things to watch, temporary changes to undo",
-      "Written log plus a verbal walk-through",
-      "Facts and times; read the last shift's notes when you arrive"
-     ],
-     "targetSeconds": [
-      30,
-      60
-     ],
-     "followUps": [
-      {
-       "text": "You arrive and the handoff note is vague about an open outage. What do you do?",
-       "keyPoints": [
-        "Contact the previous shift if possible, read the ticket history and monitoring to rebuild the status",
-        "Confirm it with the people involved, then update the ticket so the record is clear"
-       ]
-      }
-     ],
-     "nudge": "Think about what the next person needs in the first five minutes, and how you would make sure nothing is lost between shifts."
-    },
-    {
-     "id": "nw-escalate",
-     "kind": "recall",
-     "area": "nightwatch",
-     "topic": "Escalation",
-     "difficulty": "medium",
-     "text": "When and how do you escalate a problem?",
-     "answer": "Escalate when the problem is beyond your authority or skill, when the impact is bigger than you can handle, when a deadline in the procedure is about to pass, or when I have tried the standard steps without progress. The mistake to avoid is waiting too long out of pride or hoping it will fix itself: at night especially, a problem that grows unseen costs more than a call that turned out to be unneeded.\n\nHow to do it:\n1. Follow the documented escalation path and severity levels: who to call first, and who next if there is no answer, with the time limits.\n2. Give the information that lets the other person act at once: what is happening and since when, who or what is affected, what I checked and what I found, what I changed (if anything), the ticket number, and what I need from them.\n3. Stay on it: I keep investigating and keep the ticket updated while I wait, and I tell my own supervisor.\n4. Hand over cleanly: when the expert takes over, I stay available and note the outcome.\n5. Afterwards I record what happened and suggest improvements, so the next escalation is faster.\n\nI also know what I may fix myself and which changes need approval, and I do not make unapproved changes to production just because it is quiet.",
-     "keyPoints": [
-      "Escalate when beyond authority or skill, when impact grows, or when a time limit passes",
-      "Follow the documented path and severity levels",
-      "Give a complete summary: what, since when, impact, checks done, ticket, ask",
-      "Keep working and keep the ticket updated while waiting",
-      "Respect authority limits and approvals"
-     ],
-     "targetSeconds": [
-      30,
-      60
-     ],
-     "followUps": [
-      {
-       "text": "You called the on-call engineer twice and got no answer. What now?",
-       "keyPoints": [
-        "Go to the next person on the escalation list, then the supervisor, following the documented time limits",
-        "Note every attempt with times in the ticket"
-       ]
-      }
-     ],
-     "nudge": "Say what tells you it is time, who you go to, and what you hand them so they do not have to start over."
-    },
-    {
-     "id": "nw-comms",
-     "kind": "recall",
-     "area": "nightwatch",
-     "topic": "Outage communication",
-     "difficulty": "medium",
-     "text": "How do you communicate during an outage?",
-     "answer": "Good communication reduces panic and lets people make decisions. A good pattern during an outage:\n- First notice, quickly: what is affected, the impact in plain language, that we are working on it, and when the next update will come. I do not wait until I know the cause.\n- Regular updates on the promised schedule (even \"no change yet\" is an update), each one short: status, what is being done, the next step and the next update time. I stick to what is known and avoid guesses about the cause or the time to fix.\n- The right audience: the users and their leaders get impact and workarounds; technical teams get detail; management gets status, risk and decisions needed.\n- A single channel for the facts (for example the incident ticket or the bridge), so nobody works from rumors.\n- Resolution notice: what was fixed, how services were verified, any follow-up work.\n- Afterwards: a short written summary with the timeline and cause, and actions to prevent a repeat, shared with the right people.\n\nThe tone is calm and factual. If you made a mistake, say so early.",
-     "keyPoints": [
-      "Early first notice with impact and the next update time",
-      "Updates on schedule, even if unchanged; facts, not guesses",
-      "Tailor to the audience; one source of truth",
-      "Resolution notice and a short written summary afterward",
-      "Calm tone; admit mistakes early"
-     ],
-     "targetSeconds": [
-      30,
-      60
-     ],
-     "followUps": [
-      {
-       "text": "A senior leader asks for the cause and the fix time five minutes into the outage. What do you say?",
-       "keyPoints": [
-        "What is known now: the impact and what we are doing",
-        "That the cause is not confirmed yet, and the time of the next update; I do not promise a fix time I cannot support"
-       ]
-      }
-     ],
-     "nudge": "Think about who needs to hear what and when, how often, and what you write once the problem is over."
-    },
-    {
-     "id": "nw-3am",
-     "kind": "walkthrough",
-     "area": "nightwatch",
-     "topic": "Night shift scenario",
-     "difficulty": "medium",
-     "text": "It is 3 a.m. An alert shows the WAN link to a remote site is down. The site has no one on duty. What do you do?",
-     "steps": [
-      "Check that the alert is real: is the monitoring itself working, are other devices at that site down, and is this a known maintenance window (check the log and the change calendar)",
-      "Look at the data you have: when it started, the state of the interface and routing neighbor on your side, any alarm or error counters, and whether the backup path took over",
-      "Check the impact: which services and users depend on the link and whether the backup is carrying the load, and decide the severity from the procedure",
-      "Try the quick approved checks: ping the far side and the carrier next hop, check the interface status, and reach the site router through the out-of-band path if one exists",
-      "Open or update the ticket right away with the evidence and times, and start the carrier ticket with the circuit ID if the circuit looks down",
-      "Escalate according to the severity: notify the on-call engineer or the supervisor with the facts, and the site's point of contact if the procedure says so",
-      "Keep working within your authority (for example confirm the backup works, collect logs) and avoid unapproved changes",
-      "Update stakeholders on the promised schedule and note every contact, with times, in the ticket",
-      "After restoration, verify from both ends, record what happened and put it in the handoff for the day shift"
-     ],
-     "answer": "Verify the alert, gather facts, decide severity, open tickets, escalate on time with good information, stay within authority, and leave a clear record.",
-     "nudge": "Start by checking the alert itself, then what you can learn with approved tools, and what you do about the people affected."
-    },
-    {
-     "id": "nw-exp-network",
-     "kind": "recall",
-     "area": "nightwatch",
-     "topic": "Your network experience",
-     "difficulty": "medium",
-     "text": "Tell me about your hands-on network experience.",
-     "answer": "Use only what is true for you. Based on my résumé, I can say:\n\n\"I spent almost six years supporting the Navy Marine Corps Intranet (NMCI). The last stretch I was a Network Technician supporting the network across a Navy base: troubleshooting layer 1 to 3 problems such as connectivity, ports and VLANs, and configuring switches and routers on Cisco and Brocade equipment, including Ethernet and fiber optic cabling. Before that, for about five and a half years, my role was Tier 3 System Administrator in the Client Services team, supporting the whole network, working with Active Directory, Exchange, proxies and firewall rules (Blue Coat), DNS, load balancing and web traffic flow, so I understand how applications and users depend on the network. I hold a CCNA and Security+. [Add one short example of a problem you found and fixed, and how: what you checked first, what it was, and the result.]\"\n\nThen be ready for the follow-up: \"What did you configure yourself?\" Answer exactly: for example the switch and router configuration you actually did, and say plainly which advanced topics (such as dynamic routing protocols) you have studied but not run in production.",
-     "keyPoints": [
-      "Almost six years on the NMCI network (Navy Marine Corps Intranet)",
-      "Network Technician: layer 1 to 3 troubleshooting, VLANs, ports, switches and routers, Cisco and Brocade, Ethernet and fiber",
-      "Tier 3 System Administrator before that: AD, Exchange, proxies, DNS, load balancing",
-      "CCNA and Security+",
-      "[Your own example: problem, steps, result] and honest limits"
-     ],
-     "targetSeconds": [
-      30,
-      60
-     ],
-     "followUps": [
-      {
-       "text": "What did you configure yourself, as opposed to observed or supported?",
-       "keyPoints": [
-        "[Your real list: for example switch and router configuration tasks you performed]",
-        "Be exact; do not claim protocols or equipment you have not configured"
-       ]
-      }
-     ],
-     "nudge": "Say what is true for you in plain terms: what you worked on, at what layers, then one real example and where your experience ends."
-    },
-    {
-     "id": "nw-exp-secure",
-     "kind": "recall",
-     "area": "nightwatch",
-     "topic": "Secure network experience",
-     "difficulty": "medium",
-     "text": "Tell me about your experience with secure or DoD networks.",
-     "answer": "Use only what is true for you. Based on my résumé, I can say:\n\n\"I worked on a DoD enterprise network for almost six years and held a Secret clearance, which is current. [State your clearance status exactly as it is today.] I meet the DoD 8570 IAT Level II baseline with Security+. My technical skills include working with both unclassified (NIPRNet) and classified (SIPRNet) networks, and with network access control using CPPM and TACACS. As a Network Technician I was an alternate COMSEC Local Element custodian for TACLANE encryption devices: I configured routes on them, upgraded firmware, handled crypto ignition keys and checked logs, following the COMSEC rules. [Add one sentence about what that discipline taught you, for example care with accountability and procedures.]\"\n\nKeep it at that level in an interview: you do not need to describe sites, configurations or operations, and it is better not to.",
-     "keyPoints": [
-      "Almost six years on a DoD enterprise network; Secret clearance (state its status exactly)",
-      "DoD 8570 IAT Level II with Security+",
-      "NIPRNet and SIPRNet; network access control with CPPM and TACACS",
-      "Alternate COMSEC Local Element custodian for TACLANE devices: routes, firmware, CIKs, logs",
-      "No details about sites or operations"
-     ],
-     "targetSeconds": [
-      30,
-      60
-     ],
-     "followUps": [
-      {
-       "text": "What does being an alternate COMSEC custodian involve?",
-       "keyPoints": [
-        "Backing up the primary custodian with accountable handling of key material and devices under the COMSEC rules",
-        "[Say what you actually did, and keep to the rules about what you may discuss]"
-       ]
-      }
-     ],
-     "nudge": "Say only what you can say openly: the kind of network, the controls you followed, the discipline it needed. No site or operation details."
-    },
-    {
-     "id": "nw-gap",
-     "kind": "recall",
-     "area": "nightwatch",
-     "topic": "Honest answers about gaps",
-     "difficulty": "medium",
-     "text": "The job asks for OSPF, EIGRP, BGP and WAN circuit experience. Have you worked with them hands-on?",
-     "answer": "The honest, strong answer separates what you did from what you know, and shows how you learn:\n\n\"Not hands-on in production. My experience is in switching, VLANs, ports, and troubleshooting layers 1 to 3 on a large DoD network, plus a CCNA, which covers routing fundamentals such as OSPF. I have studied how they work in depth: for example how OSPF forms neighbors and what the states mean, why routers get stuck in ExStart, how EIGRP picks successors, how BGP selects paths, and how I would troubleshoot each one with the show commands. [Add anything you have actually seen or done, even small, such as reading routing tables or checking neighbor states.] On a new platform I start with the documentation and the existing configurations, follow the procedures, ask the senior engineers and verify before I change anything. I learn fast. [Add a true example of learning an unfamiliar system quickly.]\"\n\nRules: never claim experience you do not have; do not apologize or ramble; say what you do know with precision; and show a plan to close the gap.",
-     "keyPoints": [
-      "State plainly: not hands-on in production",
-      "Say what you do have: switching, VLANs, layer 1 to 3 troubleshooting, CCNA",
-      "Show real understanding with a specific example of how you would troubleshoot",
-      "[Anything small you have actually done]",
-      "Show how you learn and verify before changing"
-     ],
-     "targetSeconds": [
-      30,
-      60
-     ],
-     "followUps": [
-      {
-       "text": "The interviewer asks: \"So how would you handle a BGP session that is down?\"",
-       "keyPoints": [
-        "Check the circuit and reachability to the neighbor, then the neighbor configuration (IP, AS, source), TCP 179 not blocked, then the last error from \"show ip bgp neighbors\"",
-        "Open a carrier ticket with evidence if the problem looks external; this is where the study pays off"
-       ]
-      }
-     ],
-     "nudge": "Be honest first, then add what you do bring, and show with one example how you would approach it and check before you change anything."
-    },
-    {
-     "id": "nw-grow",
-     "kind": "recall",
-     "area": "nightwatch",
-     "topic": "Learning plan",
-     "difficulty": "medium",
-     "text": "Which skills in this job will you need to grow in, and how will you do it?",
-     "answer": "Be specific and honest. Using the skills listed for a role like this, a good answer is:\n\n\"The areas I will need to build up the most are dynamic routing in production (OSPF, EIGRP and BGP), WAN circuits and working with carriers, VoIP, and writing and maintaining procedures. I already understand the concepts, and I will build experience safely: learn the site's own procedures and diagrams first; read the existing device configurations to see how routing and WAN are set up; shadow experienced engineers during troubleshooting and changes and ask them to explain; handle the lower-risk tasks first and work under review until I am trusted with more; keep my own notes and checklists of commands and what the output means; and keep studying, for example Cisco documentation and the topics I have been preparing. I have done this before: [your example of picking up something unfamiliar quickly].\"\n\nWhy this works: it names the gaps, shows realistic steps that do not depend on risky shortcuts, and makes clear that you will ask before changing production.",
-     "keyPoints": [
-      "Name the gaps: dynamic routing in production, WAN and carriers, VoIP, SOP writing",
-      "Start with procedures and diagrams; read existing configs",
-      "Shadow and ask; take low-risk tasks first; work under review",
-      "Keep your own notes and keep studying",
-      "[An example of learning something unfamiliar quickly]"
-     ],
-     "targetSeconds": [
-      30,
-      60
-     ],
-     "followUps": [
-      {
-       "text": "What would you do in your first 30 days?",
-       "keyPoints": [
-        "Learn the network, tools, procedures and escalation paths; shadow shifts; read the documentation and recent incident tickets",
-        "Take on monitoring, ticket handling and low-risk tasks, and ask questions"
-       ]
-      }
-     ],
-     "nudge": "Name the real gaps, then the way you would close them in a new job: who you would ask, what you would read, what you would start with."
-    },
-    {
-     "id": "nw-shift",
-     "kind": "recall",
-     "area": "nightwatch",
-     "topic": "Nights, weekends and the Panama schedule",
-     "difficulty": "easy",
-     "text": "This role has 12-hour night shifts, including weekends, on a Panama schedule. How do you feel about that, and how will you manage it?",
-     "answer": "First, know the schedule. A Panama (2-2-3) schedule uses 12-hour shifts in a 14-day cycle: two on, two off, three on, two off, two on, three off. That is 7 shifts every 14 days, an average of 3.5 shifts (42 hours) a week. If the cycle starts on the first day of the pay week, a long week (5 shifts, 60 hours) alternates with a short week (2 shifts, 24 hours), and every other weekend is a full weekend off. A different start day changes the split (for example 4 and 3 shifts), so confirm the exact rotation, start times, weekend coverage and the pay week with the employer.\n\nA good answer: \"I am willing and available for nights and weekends. I have thought through how to manage it: [your sleep and daily plan in your own words: for example when you sleep on work days and off days, how you handle the drive, how you keep a consistent pattern]. I understand that fatigue is a safety and quality issue, so I treat sleep as part of the job and I would raise it if something is not working.\"\n\nPoints to check before you accept: how long and what time is the drive home after a night shift (drowsy driving is a real risk), the pay (including any shift differential, whether you are paid hourly or salaried, and how overtime is handled in the long weeks), time off patterns and holiday coverage, and whether the schedule is fixed or rotates.",
-     "keyPoints": [
-      "Panama (2-2-3): 12-hour shifts, 14-day cycle, 7 shifts (42 hours a week on average): long weeks of 5 shifts alternate with short weeks of 2, alternate weekends off (confirm the pay week and start day)",
-      "Confirm the actual rotation and weekend coverage",
-      "[Your own sleep and daily plan]",
-      "Fatigue is a safety issue: say you treat sleep as part of the job",
-      "Check the commute after a night shift, the pay (differential, overtime, salary or hourly) and how the 60-hour weeks are paid"
-     ],
-     "targetSeconds": [
-      30,
-      60
-     ],
-     "followUps": [
-      {
-       "text": "Is there anything about nights that worries you?",
-       "keyPoints": [
-        "Be honest and constructive: name one concern and what you do about it",
-        "For example sleep consistency and the drive home, and how you plan to manage them"
-       ]
-      }
-     ],
-     "nudge": "Answer both parts: how you feel about the schedule, and your practical plan for sleep, travel and your day. Know the rotation."
-    },
-    {
-     "id": "nw-clearance",
-     "kind": "recall",
-     "area": "nightwatch",
-     "topic": "Clearance status",
-     "difficulty": "easy",
-     "text": "Do you hold an active security clearance?",
-     "answer": "Be exact and short. The words matter in this world: \"active\" and \"current\" are different.\n\nA suggested answer: \"I hold a Secret clearance that is current but not active right now, because I am not in a role that requires access at the moment. A sponsoring employer's security office can reactivate it. [State the facts you know about your own case, for example the date of your last access, and confirm the reinstatement window with the employer's security officer.]\"\n\nBackground: a clearance is granted at the end of an investigation and adjudication. It is \"current\" while the investigation and eligibility remain valid. It is \"active\" while an employer sponsors you and you have access to the system. Reinstatement (re-sponsoring) when access has lapsed is generally possible within a defined window after the last access ends (24 months has been the commonly cited window for a break in service, but the rule has been under review, so confirm the current figure with the employer's facility security officer). Reactivation is done by the sponsoring company's facility security officer, not by you.\n\nNever overstate: if the form asks \"active clearance?\", answer according to the exact status.",
-     "keyPoints": [
-      "\"Current\" is not the same as \"active\"",
-      "Say it plainly: Secret, current, not active at the moment",
-      "Reactivation is done by the sponsoring employer's security office",
-      "Reinstatement window: 24 months is commonly cited, but confirm the current figure with the employer's security officer",
-      "Never overstate on forms or in interviews"
-     ],
-     "targetSeconds": [
-      30,
-      60
-     ],
-     "followUps": [
-      {
-       "text": "What do you need for the employer to reactivate it?",
-       "keyPoints": [
-        "A job that requires the clearance and sponsorship by the employer",
-        "Your personal information for their security office; they verify status and reinstate it"
-       ]
-      }
-     ],
-     "nudge": "Answer in one clear sentence with the exact wording for your situation, then what would be needed to change it. Never stretch the truth."
-    },
-    {
-     "id": "nw-motivation",
-     "kind": "recall",
-     "area": "nightwatch",
-     "topic": "Why this role",
-     "difficulty": "medium",
-     "text": "Why are you interested in this role, and where do you want to go from here?",
-     "answer": "Only you can supply the real reasons, so this card gives the structure and a safe frame.\n\nStructure (about 45 to 60 seconds):\n1. The link to your background: \"I have almost six years on a DoD enterprise network, most recently as a Network Technician, and I have a CCNA and Security+. This role builds directly on that.\" (true statements from your résumé)\n2. What attracts you to the role itself: [your honest reasons: for example the operations center environment, working with carriers and routing at a larger scale, the mission, the team].\n3. What you bring: reliability, calm troubleshooting, procedural discipline with sensitive systems, and the habit of learning unfamiliar systems.\n4. Where you want to go: [your honest direction: for example deeper networking and security, and later cloud networking, which builds on routing, addressing and security fundamentals].\n\nRules: say true things; do not criticize past employers or say the role is \"just a stepping stone\"; if you also have cloud certifications, you can frame them as the direction you are growing in, but make clear you want to do this job well.",
-     "keyPoints": [
-      "Link to your real background (years, titles, CCNA, Security+)",
-      "[Your honest reasons for this role]",
-      "What you bring: reliability, troubleshooting, procedure discipline, learning speed",
-      "[Your honest direction]",
-      "Positive and true; no criticism, no \"stepping stone\" language"
-     ],
-     "targetSeconds": [
-      30,
-      60
-     ],
-     "followUps": [
-      {
-       "text": "You also hold AWS and Azure certifications. Will you leave for a cloud job soon?",
-       "keyPoints": [
-        "Be honest about direction without overpromising: you want to do this job well and grow; cloud networking builds on the same fundamentals",
-        "[Your honest answer]"
-       ]
-      }
-     ],
-     "nudge": "The question has two halves: why this role, and where you go next. Plan one honest, positive sentence for each."
-    },
-    {
-     "id": "nw-questions",
-     "kind": "recall",
-     "area": "nightwatch",
-     "topic": "Questions to ask the interviewer",
-     "difficulty": "easy",
-     "text": "What questions should you ask at the end of an interview for a network operations center role?",
-     "answer": "Good questions show you care about doing the job well and about the conditions you will work in. Pick four or five that are not already answered:\n- What does a typical shift look like, and how many people are on shift (and who is the senior person on call for escalations)?\n- What tools do you use for monitoring and ticketing, and what training is provided on them?\n- How are escalation and change procedures documented, and how do new people get trained and reviewed in the first months?\n- Is the shift schedule fixed or rotating, how are weekends and holidays covered, and how is overtime handled?\n- What are the biggest operational challenges the team faces right now?\n- What does success look like in the first 90 days?\n- What happens when the contract period ends or is re-competed, and how are employees affected? (a fair question for contract work)\n- What are the requirements for clearance and certifications, and how does the process of reactivating or verifying them work?\n- What is the next step in the hiring process and the timeline?\n\nAvoid asking about things you could easily find yourself, and avoid leading with pay or time off. Save compensation details for the right moment with the recruiter or HR.",
-     "keyPoints": [
-      "Shift structure, team size and who handles escalations",
-      "Tools and training; how new people are onboarded",
-      "Schedule, weekend and holiday coverage, overtime",
-      "What success looks like in the first 90 days",
-      "Contract period and recompete (for contract work), clearance process, next steps"
-     ],
-     "targetSeconds": [
-      30,
-      60
-     ],
-     "followUps": [
-      {
-       "text": "The interviewer says \"we covered everything\". What do you ask?",
-       "keyPoints": [
-        "Ask what a strong first 90 days looks like, and about the biggest challenge the team has now",
-        "And ask about next steps and the timeline"
-       ]
-      }
-     ],
-     "nudge": "Think about what you need to know before saying yes to the job, and what would show you how the team really works."
     }
    ]
   },
@@ -15529,15 +15214,1576 @@ window.SEED = {
      "nudge": "First decide what kind of failure it is, then check the path beneath the tunnel, each stage of the setup, and finally the routes."
     }
    ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "linux-essentials",
+   "id": "lin-basics",
+   "title": "1. Basics, filesystem and commands",
+   "description": "Kernel, distribution and shell, the directory layout, pipes and one-liners, following logs, and hard and symbolic links.",
+   "questions": [
+    {
+     "id": "lin-what-is-linux",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "Kernel, distribution and shell",
+     "difficulty": "easy",
+     "text": "What is Linux, and how do the kernel, a distribution and the shell fit together?",
+     "answer": "Linux is a kernel: the part of the system that manages hardware, memory, processes and the filesystem. On its own it is not a usable system. A distribution adds everything around it: the GNU command-line tools, the init system (usually systemd), the package manager, default settings and a release and support policy. Debian and Ubuntu form one family (apt and .deb packages) and Red Hat Enterprise Linux, Rocky, AlmaLinux and Fedora form another (dnf and .rpm packages). The shell, usually bash, is the program that reads the commands you type and starts other programs. Most configuration is plain text under /etc, which is why Linux is easy to script and to manage with automation tools. In an interview I name the family I am most familiar with and say that the concepts carry over.",
+     "keyPoints": [
+      "The kernel manages hardware, memory, processes and files",
+      "A distribution adds tools, init system, package manager and defaults",
+      "Debian family uses apt and .deb; Red Hat family uses dnf and .rpm",
+      "The shell reads commands and starts programs (bash is the usual one)",
+      "Configuration is mostly plain text under /etc"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Which package manager does each of the two big families use?",
+       "keyPoints": [
+        "Debian and Ubuntu: apt (and dpkg)",
+        "Red Hat, Rocky, AlmaLinux and Fedora: dnf (and rpm)"
+       ]
+      }
+     ],
+     "nudge": "Separate three layers: what runs the hardware, what makes a usable system, and what you type commands into. Then the two families."
+    },
+    {
+     "id": "lin-fs-layout",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "The directory layout and \"everything is a file\"",
+     "difficulty": "easy",
+     "text": "Walk me through the standard Linux directory layout. What does \"everything is a file\" mean?",
+     "answer": "Linux has one directory tree that starts at the root, /, with no drive letters. Other disks are mounted somewhere inside it. The main places are: /etc for system-wide configuration, /var for data that changes (logs in /var/log, queues, caches and often databases), /home for user files and /root for the administrator's, /usr for installed programs and libraries (on modern distributions /bin, /sbin and /lib are links into /usr), /tmp for temporary files, /dev for devices, /proc and /sys for live views of the kernel and processes, and /mnt or /media for mounted storage. \"Everything is a file\" means disks, terminals, sockets and even running processes are exposed through the filesystem, so the same tools and the same permissions apply to them. An absolute path starts at / and means the same everywhere; a relative path starts from the current directory.",
+     "keyPoints": [
+      "One tree from /; other disks are mounted into it",
+      "/etc configuration, /var changing data and logs, /home users, /usr programs",
+      "/dev, /proc and /sys expose devices and the kernel as files",
+      "Same tools and permissions apply to all of them",
+      "Absolute path starts at /; relative path starts from the current directory"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Where do you look first for the configuration of a service, and for its logs?",
+       "keyPoints": [
+        "Configuration: under /etc, often /etc/<service>/",
+        "Logs: /var/log, or the journal with journalctl"
+       ]
+      }
+     ],
+     "nudge": "Start with how the tree begins and how other disks join it, then the main folders by purpose, then what the phrase says about devices."
+    },
+    {
+     "id": "lin-tail-follow",
+     "kind": "mc",
+     "area": "shell",
+     "topic": "Following a log file",
+     "difficulty": "easy",
+     "text": "You want to watch a log file and see new lines as they are written. Which command do you use?",
+     "options": [
+      {
+       "id": "A",
+       "text": "tail -f /var/log/syslog"
+      },
+      {
+       "id": "B",
+       "text": "head -n 100 /var/log/syslog"
+      },
+      {
+       "id": "C",
+       "text": "wc -l /var/log/syslog"
+      },
+      {
+       "id": "D",
+       "text": "cat /var/log/syslog"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "tail -f prints the last lines of a file and then keeps the file open, printing every new line as it arrives. Press Ctrl+C to stop. tail -n 200 shows more history first, and tail -F also keeps following when the log is rotated and replaced by a new file. For services that log to the systemd journal, journalctl -f (or journalctl -u name -f for one service) does the same job. The file name differs by distribution: /var/log/syslog on the Debian family and /var/log/messages on the Red Hat family.",
+     "optionNotes": {
+      "A": "Correct: tail -f follows the file and prints new lines as they are written.",
+      "B": "head shows the first lines of a file, not the new ones.",
+      "C": "wc counts lines; it prints a number and shows no content.",
+      "D": "cat prints the whole file once and stops, so it does not follow new lines."
+     }
+    },
+    {
+     "id": "lin-pipes-one-liners",
+     "kind": "recall",
+     "area": "shell",
+     "topic": "Pipes, redirection and one-liners",
+     "difficulty": "medium",
+     "text": "Explain pipes and redirection, then show how you would count failed SSH logins per source address from a log file.",
+     "answer": "Every program has standard input, standard output and standard error. A pipe, |, connects the output of one command to the input of the next, so small tools combine into a solution. Redirection sends output to a file: > overwrites, >> appends, 2> redirects errors and 2>&1 sends errors to the same place as normal output. For the question, I would filter the lines and count them: grep \"Failed password\" /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn | head. grep keeps the failed attempts, awk prints the address (the fourth field from the end of that line format), sort and uniq -c count identical addresses, and the last sort puts the biggest first. The log is /var/log/auth.log on the Debian family and /var/log/secure on the Red Hat family, or I read journalctl -u ssh. Other everyday tools are find for files, cut, sed, wc and xargs. I preview with ls or echo before running anything destructive.",
+     "keyPoints": [
+      "stdin, stdout and stderr; | connects commands",
+      "> overwrites, >> appends, 2> and 2>&1 handle errors",
+      "grep to filter, awk or cut to pick a field, sort | uniq -c | sort -rn to count",
+      "Log file differs by family: auth.log or secure, or use journalctl",
+      "Preview before destructive commands"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How would you find files larger than 100 MB that changed in the last day?",
+       "keyPoints": [
+        "find / -type f -size +100M -mtime -1",
+        "Add -xdev to stay on one filesystem and 2>/dev/null to hide permission errors"
+       ]
+      }
+     ],
+     "nudge": "Explain the three streams and how commands connect, then build the one-liner step by step: filter, pick, count, rank."
+    },
+    {
+     "id": "lin-links",
+     "kind": "mc",
+     "area": "fundamentals",
+     "topic": "Hard links and symbolic links",
+     "difficulty": "medium",
+     "text": "What is the main difference between a hard link and a symbolic (soft) link?",
+     "options": [
+      {
+       "id": "A",
+       "text": "A symbolic link stores the path of its target and breaks if the target is moved or removed; a hard link is another name for the same file data and keeps it alive until every name is removed"
+      },
+      {
+       "id": "B",
+       "text": "A hard link stores the path of its target and breaks if the target is removed; a symbolic link is another name for the same file data"
+      },
+      {
+       "id": "C",
+       "text": "A hard link can point to a directory on another filesystem; a symbolic link cannot"
+      },
+      {
+       "id": "D",
+       "text": "There is no difference; both are copies of the file that update each other"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "A hard link is a second directory entry that points to the same inode, so both names are equally the file. The data is only freed when the last name is removed. Hard links cannot cross filesystems and normally cannot point to directories. A symbolic link is a small file that contains a path. It can point to a directory or to another filesystem, and it breaks (a dangling link) if the target is moved or deleted. Create them with ln for hard links and ln -s for symbolic links. ls -l shows a symbolic link with an arrow and a leading l.",
+     "optionNotes": {
+      "A": "Correct: a symbolic link holds a path; a hard link is another name for the same data.",
+      "B": "This reverses the two types.",
+      "C": "Reversed: hard links cannot cross filesystems and cannot point to directories.",
+      "D": "They are not copies; neither type duplicates the data."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "linux-essentials",
+   "id": "lin-permissions",
+   "title": "2. Permissions, users and sudo",
+   "description": "Read, write and execute bits, users and groups, reading a permission string, sudo and root, setuid, setgid, the sticky bit and umask.",
+   "questions": [
+    {
+     "id": "lin-file-permissions",
+     "kind": "recall",
+     "area": "permissions",
+     "topic": "File permissions",
+     "difficulty": "easy",
+     "text": "How do Linux file permissions work, and how do you change them?",
+     "answer": "Every file has an owner, a group and three sets of permission bits: for the owner, for the group and for everyone else. Each set can allow read (r), write (w) and execute (x). The numeric form adds r=4, w=2 and x=1, so 640 means the owner can read and write, the group can read and others have nothing. chmod changes the bits (chmod 640 file, or chmod u+x,g-w file), chown changes the owner and group (chown alice:dev file), and -R applies the change to a whole tree, which I use carefully. On a directory, r lets you list the names, w lets you create and delete entries and x lets you enter it and reach what is inside. I do not fix problems with chmod 777. I give the right group the access it needs, or use an ACL when the standard bits are not enough.",
+     "keyPoints": [
+      "Owner, group and others each get read, write and execute",
+      "Numeric: r=4, w=2, x=1 (640, 755)",
+      "chmod changes bits; chown changes owner and group; -R recurses",
+      "On a directory, x means you can enter it",
+      "Avoid 777: fix groups or use ACLs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What does the execute permission mean on a directory?",
+       "keyPoints": [
+        "You can enter the directory and reach files inside it by name",
+        "Without x you cannot open files inside it, even if you know their names"
+       ]
+      }
+     ],
+     "nudge": "Name who the three sets are for and what each bit allows, then how the numbers add up, the two commands, and the habit to avoid."
+    },
+    {
+     "id": "lin-users-groups",
+     "kind": "recall",
+     "area": "permissions",
+     "topic": "Managing users and groups",
+     "difficulty": "medium",
+     "text": "How do you create and manage users and groups on Linux, and where is that information stored?",
+     "answer": "Accounts are described in /etc/passwd (name, numeric user ID, primary group, home directory and shell) and /etc/group, and the password hashes are in /etc/shadow, which only root can read. I create a user with useradd -m -s /bin/bash name (or adduser on the Debian family), set a password with passwd, and add the user to extra groups with usermod -aG group name. The -a is essential: without it usermod -G replaces all the user's other groups. chage controls password expiry, passwd -l or usermod -L locks an account, and userdel -r removes the user and the home directory. id shows a user's IDs and groups. Service accounts get a nologin shell so nobody can sign in as them. In larger environments the accounts come from a directory such as Active Directory or LDAP through SSSD instead of local files.",
+     "keyPoints": [
+      "/etc/passwd, /etc/group and /etc/shadow (hashes, root only)",
+      "useradd -m, passwd, usermod -aG (the -a appends), userdel -r",
+      "chage for expiry; lock with passwd -l or usermod -L",
+      "Service accounts use a nologin shell",
+      "Central accounts through SSSD, LDAP or Active Directory"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What goes wrong if you run usermod -G docker alice without the -a?",
+       "keyPoints": [
+        "It replaces all of Alice's other supplementary groups with only docker",
+        "She can lose access she had through other groups, such as sudo"
+       ]
+      }
+     ],
+     "nudge": "Say which files describe accounts and which keeps the hashes, then the everyday commands, and the one option people forget."
+    },
+    {
+     "id": "lin-read-permissions",
+     "kind": "mc",
+     "area": "permissions",
+     "topic": "Reading permissions",
+     "difficulty": "medium",
+     "text": "A file is listed as \"-rw-r----- 1 alice dev report.txt\". Who can do what?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Alice and the dev group can read, write and run it, and everyone else has no access"
+      },
+      {
+       "id": "B",
+       "text": "Alice can read and write it, members of the dev group can read it, and everyone else has no access"
+      },
+      {
+       "id": "C",
+       "text": "Alice can only read it, members of the dev group can read and write it, and everyone else can read it"
+      },
+      {
+       "id": "D",
+       "text": "Everyone can read it, and only Alice and the dev group can write to it"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "The first character, a dash, means a regular file. Then three groups of three: rw- for the owner (alice) is read and write, r-- for the group (dev) is read only, and --- for everyone else is nothing. In numeric form this is 640. Nobody has execute permission, so it cannot be run as a program. To let the dev group edit it too, you would use chmod g+w report.txt (660).",
+     "optionNotes": {
+      "A": "There is no x in the string, so nobody can run it, and the group cannot write.",
+      "B": "Correct: owner read and write, group read only, others nothing (640).",
+      "C": "This mixes up the owner and group sets and gives others read access.",
+      "D": "Others have no permission bits at all, so they cannot read it."
+     }
+    },
+    {
+     "id": "lin-sudo",
+     "kind": "recall",
+     "area": "permissions",
+     "topic": "sudo, su and root",
+     "difficulty": "medium",
+     "text": "What is the difference between su, sudo and logging in as root, and how do you set up sudo safely?",
+     "answer": "su switches to another user and asks for that user's password. sudo runs one command as another user, normally root, after asking for your own password, and it records who ran what. Logging in directly as root gives no personal accountability, so I disable direct root login over SSH and use named accounts with sudo. Rules live in /etc/sudoers and in drop-in files in /etc/sudoers.d, and I always edit them with visudo, which checks the syntax so a typo does not lock everyone out. Membership of the sudo group (Debian family) or the wheel group (Red Hat family) gives full rights, but least privilege is better: allow only the commands a person needs and avoid NOPASSWD for everything. sudo activity is logged in the authentication log or the journal and should be reviewed.",
+     "keyPoints": [
+      "su switches user; sudo runs one command as another user and logs it",
+      "Avoid direct root login; use named accounts",
+      "Edit /etc/sudoers and /etc/sudoers.d with visudo (syntax check)",
+      "sudo or wheel group gives full rights; prefer specific commands",
+      "Review the sudo log"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why use visudo instead of a normal editor on /etc/sudoers?",
+       "keyPoints": [
+        "It checks the syntax before saving",
+        "A broken sudoers file can stop sudo from working for everyone"
+       ]
+      }
+     ],
+     "nudge": "Compare the three by whose password they ask for and what is recorded, then say how the rules are stored, edited and kept narrow."
+    },
+    {
+     "id": "lin-special-bits-umask",
+     "kind": "recall",
+     "area": "permissions",
+     "topic": "setuid, setgid, sticky bit and umask",
+     "difficulty": "hard",
+     "text": "What are the setuid, setgid and sticky bits, and what does umask do?",
+     "answer": "setuid on an executable file makes it run with the privileges of the file's owner instead of the user who started it. The passwd command is the classic example, because ordinary users must be able to change their own entry in /etc/shadow. setgid does the same for the group, and on a directory it makes new files inherit the directory's group, which is useful for shared project folders. The sticky bit on a directory means only a file's owner (or the directory's owner or root) can delete or rename files in it, which is why /tmp is drwxrwxrwt. Because setuid programs are a risk, I audit them with find / -perm -4000 -type f. umask removes permission bits from the defaults of new files (666) and directories (777): with umask 022 new files are 644 and new directories 755, and 027 keeps others out completely.",
+     "keyPoints": [
+      "setuid: run with the file owner's privileges (passwd)",
+      "setgid: group privileges; on a directory, new files inherit the group",
+      "Sticky bit on a directory: only the owner can delete files (/tmp)",
+      "Audit setuid files with find / -perm -4000",
+      "umask subtracts from 666 for files and 777 for directories (022 gives 644 and 755)"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A user with umask 027 creates a new file and a new directory. What permissions do they get?",
+       "keyPoints": [
+        "File: 640 (666 minus 027)",
+        "Directory: 750 (777 minus 027)"
+       ]
+      }
+     ],
+     "nudge": "Take the three bits one at a time by what they change on a file and on a directory, then say how default permissions are worked out."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "linux-essentials",
+   "id": "lin-services",
+   "title": "3. Processes, services, logs and packages",
+   "description": "Processes and signals, systemd start and enable, starting at boot, where logs are and how to search them, and installing and updating software.",
+   "questions": [
+    {
+     "id": "lin-processes-signals",
+     "kind": "recall",
+     "area": "services",
+     "topic": "Processes and signals",
+     "difficulty": "medium",
+     "text": "How do you look at and control running processes? What is the difference between kill -15 and kill -9?",
+     "answer": "ps aux (or ps -ef) lists processes, top and htop show them live sorted by CPU or memory, and pgrep finds a process by name. The state column is useful: R is running, S is sleeping, D is waiting on input or output (often a slow disk or network mount) and Z is a zombie. kill sends a signal to a process by its ID, and pkill sends it by name. Signal 15 (SIGTERM, the default) asks the program to shut down, so it can close files and clean up. Signal 9 (SIGKILL) cannot be caught: the kernel ends the process at once with no cleanup, so it is the last resort. Signal 1 (SIGHUP) makes many daemons reload their configuration. For long jobs I use a service, tmux or nohup instead of leaving a terminal open, and nice or renice lower the priority of a heavy job.",
+     "keyPoints": [
+      "ps and pgrep list, top or htop watch live",
+      "States: R running, S sleeping, D waiting on I/O, Z zombie",
+      "15 (SIGTERM) asks to exit and allows cleanup; 9 (SIGKILL) cannot be caught",
+      "1 (SIGHUP) often reloads configuration",
+      "Run long jobs as services or in tmux; nice lowers priority"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is a zombie process, and how do you get rid of it?",
+       "keyPoints": [
+        "A process that has finished but whose parent has not collected its exit status",
+        "You cannot kill it; fix or restart the parent, and the zombie disappears"
+       ]
+      }
+     ],
+     "nudge": "Say how you list and watch processes, what the state letters tell you, then compare the two signals by what the program gets to do."
+    },
+    {
+     "id": "lin-systemd",
+     "kind": "recall",
+     "area": "services",
+     "topic": "Managing services with systemd",
+     "difficulty": "medium",
+     "text": "How do you manage services with systemd? What is the difference between starting and enabling a service?",
+     "answer": "systemctl is the tool. systemctl status name shows the state, the main process and the last log lines, and start, stop, restart and reload act on the service right now. Enabling is different: systemctl enable name makes the service start at boot by creating the links for its target, but it does not start it now. systemctl enable --now does both. Unit files that a package installs live in /usr/lib/systemd/system, and local changes belong in /etc/systemd/system, ideally as a drop-in created with systemctl edit so a package update does not overwrite them. After changing a unit file I run systemctl daemon-reload and then restart the service. systemctl is-enabled and is-active answer the two questions in scripts, mask blocks a service from starting at all, and journalctl -u name -f follows its log.",
+     "keyPoints": [
+      "start and stop act now; enable and disable control start at boot",
+      "enable --now does both",
+      "Packages install units in /usr/lib/systemd/system; local overrides go in /etc/systemd/system (systemctl edit)",
+      "daemon-reload after editing a unit file, then restart",
+      "status for state, journalctl -u for logs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "You edited a unit file but the service still behaves the old way. What did you forget?",
+       "keyPoints": [
+        "systemctl daemon-reload so systemd reads the changed file",
+        "Then restart the service so it runs with the new settings"
+       ]
+      }
+     ],
+     "nudge": "Say what the main tool shows, separate acting now from acting at boot, then where unit files live and what you run after editing one."
+    },
+    {
+     "id": "lin-enable-now",
+     "kind": "mc",
+     "area": "services",
+     "topic": "Start now and at boot",
+     "difficulty": "easy",
+     "text": "A new service must start immediately and also on every boot. Which single command does both?",
+     "options": [
+      {
+       "id": "A",
+       "text": "systemctl reload name"
+      },
+      {
+       "id": "B",
+       "text": "systemctl daemon-reload name"
+      },
+      {
+       "id": "C",
+       "text": "systemctl start name"
+      },
+      {
+       "id": "D",
+       "text": "systemctl enable --now name"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "systemctl enable creates the links that start the service at boot, and the --now option also starts it straight away. systemctl start alone starts it only until the next reboot. reload asks a running service to re-read its configuration, and daemon-reload (which takes no service name) makes systemd re-read unit files. Check the result with systemctl status name and systemctl is-enabled name.",
+     "optionNotes": {
+      "A": "reload asks a running service to re-read its configuration; it does not start or enable it.",
+      "B": "daemon-reload re-reads unit files and does not start or enable a service.",
+      "C": "start runs it now but does not enable it for the next boot.",
+      "D": "Correct: enable creates the boot links and --now also starts it."
+     }
+    },
+    {
+     "id": "lin-logs",
+     "kind": "recall",
+     "area": "services",
+     "topic": "Where to find logs",
+     "difficulty": "medium",
+     "text": "Where do you look for logs on a modern Linux server, and how do you search them?",
+     "answer": "Most modern distributions run the systemd journal. journalctl reads it: -u name for one service, -f to follow, -b for the current boot (-b -1 for the previous one), --since \"1 hour ago\" for a time window and -p err for errors and worse. Classic text logs are still under /var/log: syslog or messages for general events, auth.log or secure for logins and sudo, the kernel messages with dmesg or journalctl -k, and one folder per application such as /var/log/nginx. grep, less and tail are the everyday tools for them. logrotate rotates, compresses and deletes old files (configured in /etc/logrotate.conf and /etc/logrotate.d) so logs do not fill the disk. If the journal is lost after a reboot, it is stored in memory only: creating /var/log/journal or setting Storage=persistent makes it persistent. On many servers the logs are also sent to a central system.",
+     "keyPoints": [
+      "journalctl: -u service, -f follow, -b boot, --since, -p priority",
+      "/var/log: syslog or messages, auth.log or secure, one folder per application",
+      "dmesg or journalctl -k for kernel messages",
+      "logrotate prevents logs filling the disk",
+      "Journal is persistent only if /var/log/journal exists or Storage=persistent"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The journal is empty after every reboot. Why?",
+       "keyPoints": [
+        "The journal is stored in memory only (volatile storage)",
+        "Create /var/log/journal or set Storage=persistent in journald.conf"
+       ]
+      }
+     ],
+     "nudge": "Name the two places logs live, the options you use to narrow the journal, what keeps their size in check, and why they may vanish."
+    },
+    {
+     "id": "lin-packages",
+     "kind": "recall",
+     "area": "packages",
+     "topic": "Installing and updating software",
+     "difficulty": "medium",
+     "text": "How do you install, update and verify software on the Debian family and the Red Hat family?",
+     "answer": "On the Debian family, apt update refreshes the list of available packages and apt install name installs one; apt upgrade installs newer versions of what is already there, and dpkg -l and dpkg -L inspect what is installed. On the Red Hat family, dnf install, dnf update and dnf remove do the same, dnf history shows and can undo transactions, and rpm -qa and rpm -ql query the database. Repositories are defined in /etc/apt/sources.list.d or /etc/yum.repos.d, and packages and repositories are checked against GPG signatures, so I only add repositories I trust and I never pipe a downloaded script into a shell as root. For servers I test updates first, schedule them, apply security updates automatically where policy allows (unattended-upgrades or dnf-automatic), pin or hold packages that need a fixed version (apt-mark hold or dnf versionlock) and check whether a reboot or service restart is needed afterwards.",
+     "keyPoints": [
+      "apt update then apt install or upgrade; dnf install, update, remove",
+      "Repositories in /etc/apt/sources.list.d or /etc/yum.repos.d",
+      "Signatures are checked; only trusted repositories; no curl-to-shell as root",
+      "Test, schedule and automate security updates",
+      "Hold or lock versions when needed; check if a reboot is required"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is the difference between apt update and apt upgrade?",
+       "keyPoints": [
+        "apt update only refreshes the package lists",
+        "apt upgrade installs the newer versions of installed packages"
+       ]
+      }
+     ],
+     "nudge": "Do the two families side by side, then say how you trust a source, how you roll out updates, and how you keep a version fixed."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "linux-essentials",
+   "id": "lin-networking-storage",
+   "title": "4. Networking, storage, scheduling and scripting",
+   "description": "Checking the network, disks and fstab, running out of inodes, cron and systemd timers, and writing a reliable shell script.",
+   "questions": [
+    {
+     "id": "lin-networking-tools",
+     "kind": "recall",
+     "area": "networking",
+     "topic": "Checking and troubleshooting the network",
+     "difficulty": "medium",
+     "text": "How do you check and troubleshoot networking on a Linux server?",
+     "answer": "I work from the bottom up. ip addr and ip link show interfaces and addresses, ip route shows the routes and the default gateway (these replace the old ifconfig and route). ss -tulpn lists the listening ports and the program behind each, replacing netstat. ping tests reachability, traceroute or mtr shows where a path breaks, and nc -zv host port tests whether one TCP port answers. For names I use dig or getent hosts, and I look at /etc/resolv.conf (often managed by systemd-resolved, so resolvectl status) and the order set in /etc/nsswitch.conf. The local firewall is ufw on Ubuntu, firewalld on the Red Hat family, with nftables underneath. Settings that survive a reboot belong to NetworkManager (nmcli), netplan or systemd-networkd, not to commands typed by hand.",
+     "keyPoints": [
+      "ip addr, ip link and ip route; ss -tulpn for listening ports",
+      "ping, traceroute or mtr, nc -zv for one port",
+      "dig or getent for names; resolv.conf and systemd-resolved",
+      "Firewall: ufw or firewalld on top of nftables",
+      "Persistent configuration: NetworkManager, netplan or systemd-networkd"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A service is running but another host cannot reach it. What do you check?",
+       "keyPoints": [
+        "ss -tulpn: is it listening on the right address, not only 127.0.0.1",
+        "The local firewall, then the network firewall or security group, then the route"
+       ]
+      }
+     ],
+     "nudge": "Go bottom-up: interface and address, route, listening ports, reachability, names, firewall, and where permanent settings belong."
+    },
+    {
+     "id": "lin-storage",
+     "kind": "recall",
+     "area": "storage",
+     "topic": "Disks, filesystems and mounts",
+     "difficulty": "medium",
+     "text": "How do you look at disks, filesystems and mounts, and how do you make a mount permanent?",
+     "answer": "lsblk shows disks, partitions and where they are mounted, blkid shows file system types and UUIDs, df -hT shows used and free space per filesystem and du -sh shows how large a directory is. mount attaches a filesystem and umount detaches it. To make a mount survive a reboot I add a line to /etc/fstab: the device (by UUID, because names like /dev/sdb can change between boots), the mount point, the type, the options, and the dump and fsck order. I test the line with mount -a before rebooting, because a bad entry can drop the server into emergency mode, and I add the nofail option for non-essential disks. Common filesystems are ext4 and xfs (xfs can grow but not shrink). With LVM, physical volumes form a volume group and logical volumes are carved from it, so I can grow a volume online with lvextend -r and then resize the filesystem.",
+     "keyPoints": [
+      "lsblk and blkid to see devices; df -hT and du -sh for space",
+      "/etc/fstab: device by UUID, mount point, type, options",
+      "Test with mount -a; nofail for non-essential disks",
+      "ext4 and xfs (xfs grows, does not shrink)",
+      "LVM: PV, VG, LV; lvextend -r to grow online"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why use the UUID rather than /dev/sdb1 in fstab?",
+       "keyPoints": [
+        "Device names can change between boots, for example when a disk is added",
+        "The UUID identifies the filesystem itself, so the right disk is always mounted"
+       ]
+      }
+     ],
+     "nudge": "Say how you see devices and space, how a mount becomes permanent and safe to test, which filesystems you name, and what LVM adds."
+    },
+    {
+     "id": "lin-inodes",
+     "kind": "mc",
+     "area": "storage",
+     "topic": "No space left, but df shows free space",
+     "difficulty": "hard",
+     "text": "df -h shows 60 percent of a filesystem free, yet creating a new file fails with \"No space left on device\". What is the most likely cause?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The filesystem is mounted read-only, which gives the error \"No space left on device\""
+      },
+      {
+       "id": "B",
+       "text": "The new file lacks execute permission, which blocks creating it"
+      },
+      {
+       "id": "C",
+       "text": "The swap space is full, so no new files can be written"
+      },
+      {
+       "id": "D",
+       "text": "The filesystem has run out of inodes, often because of millions of tiny files, which df -i shows"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "Each file needs an inode, and a filesystem has a fixed number of them. A directory with millions of tiny files (session files, mail queues, cache entries) can use them all while most of the space is still free. df -i shows the inode usage, and find with a count per directory shows where the files are. The fix is to remove or archive the files, and for a long-term fix to change the application or recreate the filesystem with more inodes (or use a filesystem that allocates them dynamically). Quota limits give a different message (\"Disk quota exceeded\") and read-only mounts say \"Read-only file system\".",
+     "optionNotes": {
+      "A": "A read-only mount gives \"Read-only file system\", not this message.",
+      "B": "Execute permission is not needed to create a file.",
+      "C": "Swap is separate from the filesystem and does not block file creation.",
+      "D": "Correct: inode exhaustion fits the symptom, and df -i confirms it."
+     }
+    },
+    {
+     "id": "lin-cron-timers",
+     "kind": "recall",
+     "area": "shell",
+     "topic": "Scheduling with cron and systemd timers",
+     "difficulty": "medium",
+     "text": "How do you schedule recurring jobs on Linux? Explain the cron time fields and when you would use a systemd timer instead.",
+     "answer": "crontab -e edits a user's schedule, and system jobs go in /etc/crontab or /etc/cron.d, where there is an extra field for the user. A line has five time fields, minute, hour, day of month, month and day of week, then the command: */15 * * * * runs every 15 minutes and 30 2 * * 1 runs at 02:30 every Monday. Cron starts jobs with a minimal environment, so I use full paths, set PATH if needed and redirect output to a log (>> /var/log/job.log 2>&1); a job that works in my terminal but not from cron almost always fails for this reason. A systemd timer is a pair of units, a .timer and a .service. It adds Persistent=true to run a job that was missed while the machine was off, dependencies and ordering, resource limits, and logs in the journal, and systemctl list-timers shows when each one runs. at runs a command once.",
+     "keyPoints": [
+      "Five fields: minute, hour, day of month, month, day of week",
+      "crontab -e per user; /etc/cron.d needs a user field",
+      "Minimal environment: full paths and logged output",
+      "systemd timers: Persistent=true, dependencies, journal logs, list-timers",
+      "at for one-off jobs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A script runs fine in your shell but does nothing from cron. What do you check?",
+       "keyPoints": [
+        "The environment: PATH, working directory and relative paths",
+        "Permissions of the job's user, and the log of its output for the real error"
+       ]
+      }
+     ],
+     "nudge": "Give the five fields with an example, say why the environment matters, then what a timer adds that cron lacks."
+    },
+    {
+     "id": "lin-bash-scripting",
+     "kind": "recall",
+     "area": "shell",
+     "topic": "Writing a reliable shell script",
+     "difficulty": "medium",
+     "text": "What are the essentials of writing a safe, reliable Bash script?",
+     "answer": "Start with a shebang line such as #!/usr/bin/env bash and make the file executable with chmod +x. Quote variables (\"$name\") so spaces and wildcards in values do not split or expand them, use \"$@\" to pass all arguments on, and check exit codes: every command returns 0 for success and anything else for failure, and $? holds the last one. set -euo pipefail makes the script stop on an error, on an unset variable and on a failure inside a pipe, which I treat as a good default with an understanding of its edge cases. trap lets me clean up temporary files (made with mktemp) when the script ends. I write functions for repeated steps, print clear messages, avoid parsing the output of ls, make the script safe to run twice (idempotent), and run shellcheck to catch common mistakes. Anything beyond simple glue work moves to Python or to a configuration tool.",
+     "keyPoints": [
+      "Shebang and chmod +x",
+      "Quote variables; \"$@\" for arguments; check exit codes",
+      "set -euo pipefail, understood",
+      "trap and mktemp for cleanup; functions; idempotent",
+      "shellcheck; larger tasks move to Python or configuration tools"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why should variables be quoted?",
+       "keyPoints": [
+        "Unquoted values are split on spaces and expanded as wildcards",
+        "A file name with a space or an asterisk can make the command act on the wrong files"
+       ]
+      }
+     ],
+     "nudge": "Start from the first line and the executable bit, then how you handle values, errors and cleanup, and what you use to check the script."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "linux-essentials",
+   "id": "lin-troubleshooting",
+   "title": "5. Troubleshooting walkthroughs",
+   "description": "Say your steps, reveal the checklist, tick what you named.",
+   "questions": [
+    {
+     "id": "lin-wk-slow-server",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "A server is slow",
+     "difficulty": "medium",
+     "text": "A Linux server is slow and users are complaining. How do you find the cause?",
+     "steps": [
+      "Ask what is slow, since when and what changed (a deployment, an update, new load), and whether it is the whole server or one service",
+      "Check uptime for the load average and compare it with the number of CPUs (nproc): a load well above the core count means work is queueing",
+      "Open top or htop: read the CPU split (user, system, iowait, steal) and sort by CPU and by memory to find the heaviest processes",
+      "Check memory with free -h (look at available, not free), swap use, and the kernel log for out-of-memory kills (dmesg or journalctl -k)",
+      "If iowait is high, check the disks with iostat -x 1 and df -h and df -i, and find the process doing the I/O (iotop)",
+      "If the symptom is remote, check the network: ss -s, interface errors (ip -s link) and retransmits",
+      "Read the logs around the time it started and look for scheduled jobs such as backups or a runaway cron job",
+      "Fix the cause (restart, tune, limit or add capacity), confirm users see the improvement, and add monitoring and an alert"
+     ],
+     "answer": "Describe the symptom, then work through CPU, memory, disk and network with load average, top, free, iostat and ss, confirm the cause in the logs, fix it and add monitoring so you hear about it first next time.",
+     "nudge": "Narrow the problem first, then go through CPU, memory, disk and network in turn, then prove the cause and prevent a repeat."
+    },
+    {
+     "id": "lin-wk-disk-full",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "The disk is full",
+     "difficulty": "medium",
+     "text": "A server's disk is 100 percent full and applications are failing. What do you do?",
+     "steps": [
+      "Confirm which filesystem is full with df -h, and check df -i as well, because running out of inodes gives the same symptom",
+      "Find what is using the space without crossing filesystems: du -xh --max-depth=1 on the full mount, then go down into the largest directory",
+      "Check the usual suspects: /var/log, the journal (journalctl --disk-usage), package caches, old kernels, core dumps, container images and temporary files",
+      "Look for deleted files that a running process still holds open (lsof +L1): the space is not freed until the process is restarted",
+      "Free space safely: rotate or compress logs, vacuum the journal, clean caches; truncate an active log (for example truncate -s 0) instead of deleting it while it is open",
+      "Restart the services that held deleted files, and confirm with df -h that the space is back and the applications recover",
+      "Fix the cause: log rotation and retention, an alert at 80 percent, and, if the data is legitimate, grow the volume (LVM or the cloud disk) and the filesystem"
+     ],
+     "answer": "Check space and inodes, find the biggest directories on that filesystem, free space safely (including deleted-but-open files), then prevent a repeat with log rotation, alerts and capacity planning.",
+     "nudge": "Confirm what is full, find what fills it without leaving that filesystem, think about hidden space, free it safely, then prevent a repeat."
+    },
+    {
+     "id": "lin-wk-service-wont-start",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "A service will not start",
+     "difficulty": "medium",
+     "text": "A service fails to start after a change. How do you troubleshoot it?",
+     "steps": [
+      "Run systemctl status name to see the state, the exit code and the last log lines",
+      "Read the full log of that start attempt with journalctl -u name -b (or -xe) and note the first error, not the last",
+      "Test the configuration with the program's own check (for example nginx -t, apachectl configtest or sshd -t)",
+      "Ask what changed: a recent edit, a package update, a new certificate or a changed file; compare with the previous version if you have it",
+      "Check the common causes: the port is already in use (ss -tulpn), a file or directory is missing or has the wrong owner or permissions, SELinux or AppArmor is denying access, or a dependency such as a mount or the network is not ready",
+      "Check the unit file itself with systemd-analyze verify, and run daemon-reload if you edited it",
+      "Run the command by hand as the service's user to see the real error message",
+      "Fix the cause, start the service, confirm with systemctl status and a real test, and revert the change if you cannot find the cause"
+     ],
+     "answer": "Read status and the journal for the first error, test the configuration, compare with what changed, check ports, permissions, SELinux or AppArmor and dependencies, reproduce by hand as the service user, then fix and verify.",
+     "nudge": "Read what the system says, test the configuration, ask what changed, check ports, permissions and dependencies, then reproduce by hand."
+    },
+    {
+     "id": "lin-wk-ssh-fails",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "You cannot SSH in",
+     "difficulty": "medium",
+     "text": "You cannot SSH to a Linux server that worked yesterday. What do you check?",
+     "steps": [
+      "Read the exact error: a timeout, \"connection refused\", \"permission denied (publickey)\" and a changed host key warning each point to a different layer",
+      "For a timeout, check reachability and the path: the address and DNS name, routes, and the firewall or cloud security group (nc -zv host 22)",
+      "For \"connection refused\", the host is reachable but nothing answers on the port: use the console to check that sshd is running (systemctl status sshd or ssh), the port in sshd_config (ss -tlnp) and the host firewall",
+      "For \"permission denied\", run ssh -v to see which keys are offered and check that you use the right user and key",
+      "On the server, check ~/.ssh is 700 and authorized_keys is 600, the home directory is not writable by others, and the SELinux context is right",
+      "Check that the account is not locked or expired and that sshd_config (AllowUsers, PasswordAuthentication, PermitRootLogin) allows the login",
+      "Read the server log (auth.log, secure or journalctl -u ssh) for the reason it gives",
+      "For a changed host key, confirm it is expected (a rebuilt server) before removing the old line from known_hosts; if you are locked out, use the provider console or recovery mode"
+     ],
+     "answer": "Let the error message pick the layer: network and firewall for a timeout, the service and port for a refusal, keys, permissions and sshd_config for a denial, and use the server log or console when you are locked out.",
+     "nudge": "Let the exact error pick the layer: network, service and port, or authentication. Say what you check at each, and the way in if locked out."
+    },
+    {
+     "id": "lin-wk-permission-denied",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "\"Permission denied\"",
+     "difficulty": "medium",
+     "text": "A script or an application fails with \"Permission denied\". How do you find out why?",
+     "steps": [
+      "Read the exact message and note which file or directory it names, and which user is running the program (id, and the service's user for a daemon)",
+      "Check every directory on the path, not just the file: namei -l /full/path shows the permissions of each part, and each directory needs x for that user",
+      "Check the file itself with ls -l: for a script the execute bit must be set, and the owner and group must fit the user",
+      "Check whether the filesystem is mounted noexec or read-only (mount or findmnt), which blocks running or writing even with correct permissions",
+      "Look for ACLs (getfacl) that add or remove access beyond the standard bits",
+      "Check SELinux or AppArmor: ausearch -m avc, the audit log or the journal show denials that the standard permissions do not explain",
+      "Fix it with the narrowest change that works, such as a group, chmod g+rx, an ACL or a correct SELinux context, never chmod 777",
+      "Test as the real user (sudo -u name command) and confirm that the application works"
+     ],
+     "answer": "Identify the user and the exact path, check each directory and the file, then mounts, ACLs and SELinux or AppArmor; make the smallest fix, test it as the real user and never open everything with 777.",
+     "nudge": "Find who runs it and which path, then each folder on the way, the file itself, the mount, extra rules, and fix narrowly."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "powershell-essentials",
+   "id": "pws-basics",
+   "title": "1. Basics, cmdlets and the pipeline",
+   "description": "Finding and learning commands, objects instead of text, Windows PowerShell 5.1 and PowerShell 7, Get-Member, and providers such as the registry.",
+   "questions": [
+    {
+     "id": "pws-discover",
+     "kind": "recall",
+     "area": "basics",
+     "topic": "Finding and learning commands",
+     "difficulty": "easy",
+     "text": "You have to do a task in PowerShell that you have never done before. How do you find the right command and learn how to use it?",
+     "answer": "I search with Get-Command, using wildcards or filters such as Get-Command *service* or Get-Command -Verb Restart -Noun *Service*. Then I read Get-Help name -Examples for working samples, -Full for every parameter and -Online for the current page, after running Update-Help once so the local help is complete. Get-Member shows which properties and methods the output objects have, Get-Verb lists the approved verbs, and the about_ topics (Get-Help about_Operators) explain the language itself. Names follow Verb-Noun, so they are easy to guess, and tab completion fills in cmdlets, parameters and values. Aliases such as gci, ls and ? are fine for typing interactively, but scripts use the full names so they are readable and do not depend on someone's alias settings. Before a command changes anything, I try it with -WhatIf.",
+     "keyPoints": [
+      "Get-Command to search, with wildcards, -Verb and -Noun",
+      "Get-Help -Examples, -Full or -Online; Update-Help first",
+      "Get-Member to see the properties and methods of output",
+      "Verb-Noun naming and tab completion",
+      "Aliases for typing, full names in scripts"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Get-Help shows almost nothing for a cmdlet. What is the likely cause?",
+       "keyPoints": [
+        "The help files are not on the computer",
+        "Run Update-Help (as an administrator) to download them"
+       ]
+      }
+     ],
+     "nudge": "Say how you search for a command, how you read its help and examples, what keeps the help current, and how you write names in scripts."
+    },
+    {
+     "id": "pws-objects",
+     "kind": "recall",
+     "area": "objects",
+     "topic": "Objects, not text",
+     "difficulty": "easy",
+     "text": "Why does PowerShell pass objects through the pipeline instead of text, and why does that matter?",
+     "answer": "In a traditional shell each command prints text, and the next command has to cut that text apart. In PowerShell a command returns objects: each has typed properties, such as Name, Id and Status, and methods that do things. The pipeline hands those objects to the next command, so I can filter and sort on the real properties (Get-Process | Where-Object CPU -gt 100 | Sort-Object CPU -Descending) without parsing columns, and the output does not break when the display format changes. The receiving command binds the piped object to a parameter either by value (it accepts that type of object) or by property name (a property with the same name as the parameter). Objects keep their properties until something converts them: formatting cmdlets and text conversion remove them, and objects that come back through remoting are copies that have properties but usually no methods.",
+     "keyPoints": [
+      "Commands return objects with typed properties and methods",
+      "Filter and sort on properties; no text parsing",
+      "Binding: by value or by property name",
+      "Formatting or text conversion discards the objects",
+      "Objects from remoting are copies without most methods"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How does the next command know which parameter receives the piped object?",
+       "keyPoints": [
+        "ByValue: the parameter accepts that object type",
+        "ByPropertyName: the object has a property with the same name as the parameter"
+       ]
+      }
+     ],
+     "nudge": "Contrast what a command returns here with a text shell, show a filter on a property, then say how a piped object finds its parameter."
+    },
+    {
+     "id": "pws-versions",
+     "kind": "recall",
+     "area": "basics",
+     "topic": "Windows PowerShell 5.1 and PowerShell 7",
+     "difficulty": "medium",
+     "text": "What is the difference between Windows PowerShell 5.1 and PowerShell 7, and how do you choose?",
+     "answer": "Windows PowerShell 5.1 is built into Windows (powershell.exe), runs on the .NET Framework, works only on Windows and receives no new features, only fixes. PowerShell 7 (pwsh.exe) is the current version: it is open source, runs on Windows, Linux and macOS, is built on modern .NET and installs side by side with 5.1, so nothing existing breaks. It adds language and speed improvements, such as the ternary and null-coalescing operators, the && and || pipeline chain operators and ForEach-Object -Parallel. Most modules work in both, but some older Windows modules only support 5.1. PowerShell 7 can load many of them through its Windows PowerShell compatibility layer. $PSVersionTable shows which version is running. I write new scripts for PowerShell 7 where I can, state the required version with #requires, and use 5.1 when a needed module or a locked-down server demands it.",
+     "keyPoints": [
+      "5.1: built in, Windows only, .NET Framework, no new features",
+      "7: cross-platform, modern .NET, side by side, pwsh.exe",
+      "New in 7: ternary, null-coalescing, && and ||, ForEach-Object -Parallel",
+      "Some older modules need 5.1 or the compatibility layer",
+      "$PSVersionTable and #requires"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you check which version a script is running on?",
+       "keyPoints": [
+        "$PSVersionTable.PSVersion",
+        "#requires -Version stops a script that is run on a version that is too old"
+       ]
+      }
+     ],
+     "nudge": "Compare the two by where they run, what they are built on and how they are installed. Add what is new, and how you choose per script."
+    },
+    {
+     "id": "pws-get-member",
+     "kind": "mc",
+     "area": "objects",
+     "topic": "Seeing what an object contains",
+     "difficulty": "easy",
+     "text": "You have the output of a command and want to see which properties and methods its objects have. Which cmdlet do you pipe it to?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Get-Command"
+      },
+      {
+       "id": "B",
+       "text": "Get-Member"
+      },
+      {
+       "id": "C",
+       "text": "Out-String"
+      },
+      {
+       "id": "D",
+       "text": "Get-Help"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "Get-Member lists the type of the objects it receives and their properties, methods and events, for example Get-Service | Get-Member. Select-Object * or Format-List * show the property values of a particular object. Get-Help explains how a command is used, Get-Command finds commands, and Out-String turns the output into text, which hides the objects.",
+     "optionNotes": {
+      "A": "Get-Command finds commands by name; it does not inspect output.",
+      "B": "Correct: Get-Member lists the properties and methods of piped objects.",
+      "C": "Out-String converts to text, which throws the object structure away.",
+      "D": "Get-Help shows the help of a command; it does not describe its output objects."
+     }
+    },
+    {
+     "id": "pws-providers",
+     "kind": "mc",
+     "area": "basics",
+     "topic": "Providers and PSDrives",
+     "difficulty": "medium",
+     "text": "Which command lists the subkeys under the registry path HKLM:\\SOFTWARE\\Microsoft?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Get-Content -Path HKLM:\\SOFTWARE\\Microsoft"
+      },
+      {
+       "id": "B",
+       "text": "Get-ChildItem -Path HKLM:\\SOFTWARE\\Microsoft"
+      },
+      {
+       "id": "C",
+       "text": "Get-Service -Path HKLM:\\SOFTWARE\\Microsoft"
+      },
+      {
+       "id": "D",
+       "text": "Get-Location -Path HKLM:\\SOFTWARE\\Microsoft"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "PowerShell providers expose data stores as drives that behave like a filesystem: the registry (HKLM: and HKCU:), the certificate store (Cert:), environment variables (Env:), variables (Variable:) and functions (Function:). So the same cmdlets work everywhere: Get-ChildItem lists the subkeys, Get-ItemProperty reads values, Set-ItemProperty changes them and Test-Path checks that a path exists. Get-PSDrive shows the drives that exist.",
+     "optionNotes": {
+      "A": "Get-Content reads the content of a file; a registry key has no file content to read.",
+      "B": "Correct: Get-ChildItem lists the children of a provider path, here the subkeys.",
+      "C": "Get-Service lists Windows services and has no -Path parameter for registry keys.",
+      "D": "Get-Location shows the current location and does not list anything."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "powershell-essentials",
+   "id": "pws-objects-scripting",
+   "title": "2. Working with objects and scripting",
+   "description": "Filtering, sorting and grouping, Format, Out and Export cmdlets, variables, arrays and hashtables, and functions with parameters.",
+   "questions": [
+    {
+     "id": "pws-filter-sort-group",
+     "kind": "recall",
+     "area": "objects",
+     "topic": "Filtering, sorting and grouping",
+     "difficulty": "medium",
+     "text": "How do you filter, select, sort, group and count objects in the pipeline? Show how you would list the five processes using the most memory.",
+     "answer": "For the example: Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5 Name, Id, WorkingSet. Where-Object filters objects on a condition (Where-Object Status -eq 'Running', or the script block form { $_.CPU -gt 100 }), Select-Object chooses properties or the first and last items (-ExpandProperty returns just one property's values), Sort-Object orders them, Group-Object groups them by a property and Measure-Object counts and totals (-Sum, -Average). I filter as early as I can: a command's own -Filter or -Name parameter makes the source do the work, so fewer objects travel down the pipeline and the command runs faster than getting everything and filtering afterwards. Calculated properties (@{Name='MemMB'; Expression={[math]::Round($_.WorkingSet / 1MB)}}) add readable values.",
+     "keyPoints": [
+      "Where-Object filters; Select-Object picks properties or the first items",
+      "Sort-Object, Group-Object and Measure-Object (-Sum, -Average)",
+      "Filter left: use the command's own -Filter parameter where it has one",
+      "Select-Object -ExpandProperty returns plain values",
+      "Calculated properties add readable columns"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why is it better to filter at the source than with Where-Object later?",
+       "keyPoints": [
+        "The source returns fewer objects, so less work and less memory",
+        "It matters most for remote commands and large directories such as Active Directory"
+       ]
+      }
+     ],
+     "nudge": "Walk through the five verbs for shaping a list, give the example in order, and say where in the line the filtering should happen."
+    },
+    {
+     "id": "pws-format-out-export",
+     "kind": "recall",
+     "area": "objects",
+     "topic": "Format, Out and Export cmdlets",
+     "difficulty": "medium",
+     "text": "What is the difference between the Format, Out and Export cmdlets, and why should formatting come last in a pipeline?",
+     "answer": "The Format cmdlets (Format-Table, Format-List, Format-Wide) turn objects into formatting instructions meant only for the screen. The result is no longer your data, so a cmdlet after Format-Table receives formatting objects instead of the original ones. That is why formatting always goes last. The Out cmdlets send output to a destination: Out-Host (the default), Out-File, Out-String and Out-Null, and Out-GridView where a graphical session exists. The Export and ConvertTo cmdlets write data: Export-Csv and Export-Clixml save the objects' properties to a file, and ConvertTo-Json and ConvertTo-Html produce text in a format. For a CSV I pick the properties with Select-Object, not Format-Table. The default table view shows only some of an object's properties, so Format-List * or Select-Object * shows them all.",
+     "keyPoints": [
+      "Format-* is for the screen only and replaces your objects",
+      "Formatting goes last, after filtering, sorting and selecting",
+      "Out-* sends output to a destination (host, file, string, null)",
+      "Export-Csv, Export-Clixml and ConvertTo-Json write data",
+      "Select-Object chooses CSV columns; Format-List * shows every property"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you see all the properties of an object, not just the default ones?",
+       "keyPoints": [
+        "Select-Object * or Format-List *",
+        "Get-Member lists them with their types"
+       ]
+      }
+     ],
+     "nudge": "Sort the three families by purpose, say what the first one does to your data and so where it belongs, then how you pick CSV columns."
+    },
+    {
+     "id": "pws-format-csv-bug",
+     "kind": "mc",
+     "area": "objects",
+     "topic": "A CSV with strange columns",
+     "difficulty": "medium",
+     "text": "A colleague runs Get-Service | Format-Table Name, Status | Export-Csv services.csv, and the file contains odd columns instead of service names. What is the cause?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The file needs -Encoding UTF8 before the service names are written"
+      },
+      {
+       "id": "B",
+       "text": "Format-Table turned the services into formatting objects, and Export-Csv exported those instead"
+      },
+      {
+       "id": "C",
+       "text": "Export-Csv cannot write the output of Get-Service to a file"
+      },
+      {
+       "id": "D",
+       "text": "Get-Service needs the -IncludeStatus parameter before its output can be exported"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "Format-Table produces formatting objects for display, and they are what Export-Csv receives, so the file describes the formatting instead of the services. Replace Format-Table with Select-Object: Get-Service | Select-Object Name, Status | Export-Csv services.csv. In general, the Format cmdlets belong only at the end of a pipeline that is meant for a person to read.",
+     "optionNotes": {
+      "A": "Encoding affects how characters are saved, not which objects arrive.",
+      "B": "Correct: formatting objects replaced the services, so the CSV holds formatting data.",
+      "C": "Export-Csv can export the objects of almost any command.",
+      "D": "There is no -IncludeStatus parameter; the status is a normal property."
+     }
+    },
+    {
+     "id": "pws-variables-hashtables",
+     "kind": "recall",
+     "area": "scripting",
+     "topic": "Variables, arrays and hashtables",
+     "difficulty": "medium",
+     "text": "Explain variables, arrays, hashtables and string quoting in PowerShell, and what splatting is.",
+     "answer": "A variable starts with $ and can hold anything: $name = 'Server01', and a type can be forced with [int]$count. An array is a list: @(1, 2, 3). It has a fixed size, so $list += $x creates a whole new array each time, which is slow in a large loop. For many items I let the loop output collect into a variable or use a generic List. A hashtable stores key and value pairs, @{ Name = 'web01'; Port = 443 }, and [pscustomobject]@{ Name = 'web01'; Port = 443 } turns one into an object that I can pipe, sort and export. Single quotes give a literal string, while double quotes expand variables and expressions, \"Server $name has $($list.Count) items\". Splatting puts a command's parameters in a hashtable, $params = @{ Path = 'C:\\Logs'; Recurse = $true }, and passes it with @params, which keeps long commands readable and lets me build the parameters conditionally.",
+     "keyPoints": [
+      "$variable, optional type constraint",
+      "Arrays are fixed size: += copies the array, so avoid it in big loops",
+      "Hashtables are key and value pairs; [pscustomobject] makes an object",
+      "Single quotes are literal; double quotes expand $var and $()",
+      "Splatting: @params from a hashtable"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why is += in a loop over 50,000 items slow?",
+       "keyPoints": [
+        "Each += builds a new array and copies every existing item",
+        "Collect the loop output into a variable, or use a List and Add"
+       ]
+      }
+     ],
+     "nudge": "Cover the four containers and quotes in turn, say what is costly about one operator, and finish with the way to pass many parameters."
+    },
+    {
+     "id": "pws-functions-parameters",
+     "kind": "recall",
+     "area": "scripting",
+     "topic": "Functions and parameters",
+     "difficulty": "medium",
+     "text": "How do you write a reusable function with proper parameters in PowerShell?",
+     "answer": "I use an advanced function: a name in Verb-Noun form with an approved verb, [CmdletBinding()] and a param() block. Attributes make parameters safe: [Parameter(Mandatory)] makes one required, ValueFromPipeline lets it accept piped objects, and [ValidateSet()], [ValidateRange()] and [ValidateNotNullOrEmpty()] reject bad values before the code runs. With begin, process and end blocks the function handles a pipeline one object at a time. Adding SupportsShouldProcess gives it -WhatIf and -Confirm, and the function checks $PSCmdlet.ShouldProcess before it changes anything. It returns objects to the pipeline, not text, so Write-Host is for messages only. Comment-based help documents it, Write-Verbose explains what it does, and finished functions go into a module. PSScriptAnalyzer and Pester check style and behavior.",
+     "keyPoints": [
+      "Verb-Noun name, [CmdletBinding()] and param()",
+      "[Parameter(Mandatory)], ValueFromPipeline and Validate attributes",
+      "begin, process and end blocks for pipeline input",
+      "SupportsShouldProcess gives -WhatIf and -Confirm",
+      "Return objects; help, verbose messages, modules, Pester tests"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why avoid Write-Host for the result of a function?",
+       "keyPoints": [
+        "Write-Host writes to the screen, not to the pipeline",
+        "The caller cannot capture, filter or export that output"
+       ]
+      }
+     ],
+     "nudge": "Describe the skeleton of a function, how its parameters are made safe, how it handles a pipeline and previews, and what it returns."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "powershell-essentials",
+   "id": "pws-admin-automation",
+   "title": "3. Admin tasks and automation",
+   "description": "Everyday administration cmdlets, Active Directory, reports and bulk changes from a CSV file, previewing changes with -WhatIf, and modules and scheduled scripts.",
+   "questions": [
+    {
+     "id": "pws-admin-tasks",
+     "kind": "recall",
+     "area": "admin",
+     "topic": "Everyday administration cmdlets",
+     "difficulty": "medium",
+     "text": "Which cmdlets do you use for everyday Windows administration: services, processes, files, event logs and system information?",
+     "answer": "Services: Get-Service, Start-Service, Stop-Service, Restart-Service and Set-Service -StartupType. Processes: Get-Process and Stop-Process. Files and folders: Get-ChildItem -Recurse, Copy-Item, Move-Item, Remove-Item, Test-Path, and Get-FileHash to check a file. Event logs: Get-WinEvent is the modern cmdlet and Get-EventLog is older and only on Windows PowerShell 5.1. I filter at the source with -FilterHashtable (for example @{ LogName = 'System'; Level = 2; StartTime = (Get-Date).AddHours(-24) }), which is much faster than getting every event and using Where-Object. For system information I use Get-CimInstance (Win32_OperatingSystem, Win32_LogicalDisk), which replaced the older Get-WmiObject and works in PowerShell 7. Get-NetIPAddress, Test-NetConnection -ComputerName name -Port 443 and Resolve-DnsName cover networking, and Get-HotFix and Get-ComputerInfo describe the machine.",
+     "keyPoints": [
+      "Service and process cmdlets: Get-, Start-, Stop-, Restart-, Set-Service -StartupType",
+      "Get-WinEvent with -FilterHashtable (Get-EventLog is 5.1 only)",
+      "Get-CimInstance replaces Get-WmiObject",
+      "Test-NetConnection -Port, Resolve-DnsName, Get-NetIPAddress",
+      "Test-Path, Get-FileHash, Copy-Item and the other file cmdlets"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you find the errors in the System log from the last 24 hours quickly?",
+       "keyPoints": [
+        "Get-WinEvent -FilterHashtable with LogName, Level 2 and StartTime",
+        "Filtering at the source is faster than Where-Object on every event"
+       ]
+      }
+     ],
+     "nudge": "Go area by area: services, processes, files, event logs, system information, network checks. Say which cmdlet is old and which is current."
+    },
+    {
+     "id": "pws-active-directory",
+     "kind": "recall",
+     "area": "admin",
+     "topic": "Active Directory with PowerShell",
+     "difficulty": "medium",
+     "text": "How do you manage Active Directory users and groups with PowerShell, and how do you avoid mistakes when you change many accounts?",
+     "answer": "The ActiveDirectory module (part of the Remote Server Administration Tools or the AD DS tools) provides Get-ADUser, New-ADUser, Set-ADUser, Get-ADGroup, Add-ADGroupMember, Get-ADComputer, Unlock-ADAccount and Set-ADAccountPassword. Get-ADUser only returns a default set of properties, so I ask for more with -Properties, for example LastLogonDate and Enabled. I filter on the domain controller with -Filter or -LDAPFilter instead of retrieving everyone and using Where-Object, and I limit the search with -SearchBase to one organizational unit. Before a bulk change I run the query alone and read the results, or add -WhatIf, then change a few test accounts, and keep the list of changes in a CSV so I can undo them. For a bulk update I import a CSV and loop over it with ForEach-Object. I run it with an account that has only the delegated rights the task needs.",
+     "keyPoints": [
+      "ActiveDirectory module: Get-, New-, Set-ADUser and ADGroup cmdlets",
+      "-Properties for more than the default properties",
+      "-Filter, -LDAPFilter and -SearchBase run on the server",
+      "Read the query results first; -WhatIf; test on a few accounts",
+      "Least privilege; keep a log or CSV of the changes"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Get-ADUser does not return the last logon date. Why?",
+       "keyPoints": [
+        "It only returns a default set of properties",
+        "Request it with -Properties LastLogonDate"
+       ]
+      }
+     ],
+     "nudge": "Say where the cmdlets come from, what they return by default, where filtering belongs, and how you make bulk changes safe."
+    },
+    {
+     "id": "pws-reports-csv",
+     "kind": "recall",
+     "area": "scripting",
+     "topic": "Reports, CSV and bulk changes from a file",
+     "difficulty": "medium",
+     "text": "How do you build a report and make a bulk change from a CSV file in PowerShell?",
+     "answer": "For a report I collect the data as objects, pick the columns with Select-Object (calculated properties for readable values), sort, and export with Export-Csv -Path report.csv -NoTypeInformation (in PowerShell 7 that switch is already the default), or ConvertTo-Html for a page or ConvertTo-Json for another program. For a bulk change, Import-Csv turns each row into an object whose properties are the column names, so I can loop with ForEach-Object. Before I act I validate the input: check that required columns exist, trim spaces, and use Test-Path or a lookup to be sure the item exists. I wrap each change in try/catch so one bad row does not stop the others, write a result for each row to a log or a results CSV, and run the whole thing with -WhatIf first. Dates and numbers are converted to real types so sorting is correct. Reports that are sent to others contain no more data than needed.",
+     "keyPoints": [
+      "Select-Object columns, Sort-Object, Export-Csv, ConvertTo-Html or ConvertTo-Json",
+      "Import-Csv gives one object per row; loop with ForEach-Object",
+      "Validate columns and values before changing anything",
+      "try/catch per row, and a result log for each row",
+      "-WhatIf first; correct types; share only needed data"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A CSV import makes every number a string. What do you do?",
+       "keyPoints": [
+        "Import-Csv returns text, so convert the values: [int] or [datetime]",
+        "Otherwise sorting and comparisons give wrong results"
+       ]
+      }
+     ],
+     "nudge": "Split it in two: building a report from objects and its output formats, then a bulk change from a file with checks, errors and a log."
+    },
+    {
+     "id": "pws-whatif",
+     "kind": "mc",
+     "area": "admin",
+     "topic": "Previewing a change safely",
+     "difficulty": "easy",
+     "text": "You are about to run Remove-Item against a large folder tree in a script. Which parameter shows what would be deleted without deleting it?",
+     "options": [
+      {
+       "id": "A",
+       "text": "-Force"
+      },
+      {
+       "id": "B",
+       "text": "-PassThru"
+      },
+      {
+       "id": "C",
+       "text": "-Verbose"
+      },
+      {
+       "id": "D",
+       "text": "-WhatIf"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "-WhatIf (supported by commands that change things) prints what would happen and changes nothing. -Confirm asks for a yes or no before each change. The commands only have these if they support ShouldProcess, and your own advanced functions can too. A good habit is: run with -WhatIf, read the result, then run for real, and write a log of what was changed.",
+     "optionNotes": {
+      "A": "-Force removes more items and skips protection; it does not preview.",
+      "B": "-PassThru returns the objects afterward and still performs the action.",
+      "C": "-Verbose shows more messages while the command really runs.",
+      "D": "Correct: -WhatIf shows what would happen and makes no change."
+     }
+    },
+    {
+     "id": "pws-modules-scheduling",
+     "kind": "recall",
+     "area": "scripting",
+     "topic": "Modules and running scripts on a schedule",
+     "difficulty": "medium",
+     "text": "How do you share scripts as a module, and how do you run a PowerShell script on a schedule?",
+     "answer": "A module is a folder with a .psm1 file that holds functions, and a .psd1 manifest that gives the version, the author, the required modules and the list of exported functions. It sits in a folder on $env:PSModulePath so Import-Module finds it, or comes from a repository, using Install-Module or Install-PSResource. I keep the code in source control and write Pester tests and use PSScriptAnalyzer. To run a script on a schedule on Windows I use Task Scheduler, created with New-ScheduledTaskAction (powershell.exe or pwsh.exe with -NoProfile -File and the script path), New-ScheduledTaskTrigger and Register-ScheduledTask. The task runs under a dedicated account with the least rights it needs, ideally a group managed service account, and not an administrator's own login. The script writes a log, uses full paths and exits with a clear code, and I check the task result, because a task that quietly fails is worse than none. Larger automation might move to a pipeline or an automation service.",
+     "keyPoints": [
+      "Module: .psm1 code plus a .psd1 manifest, found through $env:PSModulePath",
+      "Install-Module or Install-PSResource from a repository",
+      "Task Scheduler: New-ScheduledTaskAction, -Trigger, Register-ScheduledTask",
+      "Dedicated least-privilege account, such as a managed service account",
+      "Logging, full paths, exit codes; check that the task actually succeeded"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A scheduled script works when you run it but fails in Task Scheduler. What do you check?",
+       "keyPoints": [
+        "The account it runs as: permissions, access to network paths, and the profile and environment",
+        "Use full paths and -NoProfile -File; read the script log and the task's last result"
+       ]
+      }
+     ],
+     "nudge": "Say what a module consists of and how it is found, then how you set up a scheduled run, its account, and how you know it worked."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "powershell-essentials",
+   "id": "pws-remoting-security",
+   "title": "4. Remoting, errors and security",
+   "description": "Remoting and the second hop, terminating and non-terminating errors, execution policy and script control, and credentials, secrets and logging.",
+   "questions": [
+    {
+     "id": "pws-remoting",
+     "kind": "recall",
+     "area": "remoting",
+     "topic": "PowerShell remoting",
+     "difficulty": "medium",
+     "text": "How does PowerShell remoting work, and what is the \"second hop\" problem?",
+     "answer": "Remoting uses WS-Management (WinRM) on ports 5985 for HTTP and 5986 for HTTPS, and PowerShell 7 can also remote over SSH. It is enabled with Enable-PSRemoting, which is on by default on recent server versions. Invoke-Command -ComputerName a, b -ScriptBlock { ... } runs the same code on many machines at once, Enter-PSSession gives an interactive prompt on one machine, and New-PSSession keeps a session open so I can reuse it and keep state. Results come back as deserialized copies: they have the properties but usually not the methods. Local variables are not available on the other side, so I pass them with $using:name or -ArgumentList. On domain machines Kerberos authenticates the user, and with a workgroup or an IP address the target must be trusted or use HTTPS. The second hop problem occurs when the remote session must authenticate to a third machine, because the credentials are not passed on by default. The fix is to avoid the hop, use a resource-based Kerberos constrained delegation or pass credentials explicitly, and not to enable CredSSP carelessly.",
+     "keyPoints": [
+      "WinRM on 5985 (HTTP) and 5986 (HTTPS); SSH remoting in PowerShell 7",
+      "Enable-PSRemoting; Invoke-Command, Enter-PSSession, New-PSSession",
+      "Results are deserialized copies without most methods",
+      "$using: or -ArgumentList to pass local values",
+      "Second hop: credentials are not forwarded; avoid it or use delegation"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you use a local variable inside Invoke-Command?",
+       "keyPoints": [
+        "$using:variableName inside the script block, or -ArgumentList with a param block",
+        "The remote session does not see your local variables"
+       ]
+      }
+     ],
+     "nudge": "Say what carries remoting and how it starts, the ways to use it, what comes back, how local values get across, and the second hop."
+    },
+    {
+     "id": "pws-errors",
+     "kind": "recall",
+     "area": "scripting",
+     "topic": "Error handling",
+     "difficulty": "medium",
+     "text": "Explain terminating and non-terminating errors in PowerShell and how you handle errors reliably.",
+     "answer": "A terminating error stops the running statement and can be caught. A non-terminating error is written to the error stream and the command goes on with the next item. This is why a try/catch around Get-Item -Path missing.txt can seem to do nothing: the error is non-terminating, so catch does not run. To make it terminating I add -ErrorAction Stop to the command, or set $ErrorActionPreference = 'Stop' for a script. Then try { ... } catch { ... } finally { ... } works as expected: inside catch, $_ is the error record, with $_.Exception.Message and $_.InvocationInfo, and finally always runs for cleanup. $Error holds the recent errors, -ErrorVariable collects them from one command, and $LASTEXITCODE and $? report the result of external programs and the last command. I catch specific exception types where I can, log the details, and decide whether to stop, retry or skip. SilentlyContinue is used only on purpose, because it hides real problems.",
+     "keyPoints": [
+      "Terminating errors stop the statement; non-terminating ones continue",
+      "-ErrorAction Stop or $ErrorActionPreference = Stop makes errors catchable",
+      "try, catch ($_ is the error record) and finally",
+      "$Error, -ErrorVariable, $LASTEXITCODE and $?",
+      "Log details and decide: stop, retry or skip; avoid SilentlyContinue by habit"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why does your catch block not run when a file is missing?",
+       "keyPoints": [
+        "Get-Item and similar errors are non-terminating by default",
+        "Add -ErrorAction Stop so the error becomes terminating and catch runs"
+       ]
+      }
+     ],
+     "nudge": "Separate the two kinds of error, say why a catch can seem to be ignored and how you fix it, then the variables and the habits you use."
+    },
+    {
+     "id": "pws-erroraction",
+     "kind": "mc",
+     "area": "scripting",
+     "topic": "Making an error catchable",
+     "difficulty": "medium",
+     "text": "A script uses try/catch around Get-Content -Path .\\missing.log, but the catch block never runs and the script carries on. What fixes it?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Add -ErrorAction Stop to the command"
+      },
+      {
+       "id": "B",
+       "text": "Add -WhatIf to the command"
+      },
+      {
+       "id": "C",
+       "text": "Move the command inside a Format-List"
+      },
+      {
+       "id": "D",
+       "text": "Add -ErrorAction SilentlyContinue to the command"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "Get-Content writes a non-terminating error by default, and try/catch only catches terminating errors. -ErrorAction Stop converts the error to a terminating one, so catch runs. SilentlyContinue would hide the error and never reach catch, and -WhatIf only previews changes. For a whole script, set $ErrorActionPreference = 'Stop' at the top.",
+     "optionNotes": {
+      "A": "Correct: Stop turns the error into a terminating one that catch can handle.",
+      "B": "-WhatIf previews changes and has nothing to do with error handling.",
+      "C": "Formatting cannot change how an error is raised.",
+      "D": "SilentlyContinue hides the error, so catch still would not run."
+     }
+    },
+    {
+     "id": "pws-execution-policy",
+     "kind": "recall",
+     "area": "security",
+     "topic": "Execution policy and script control",
+     "difficulty": "medium",
+     "text": "What is the PowerShell execution policy, and is it a security boundary? How do you actually control which scripts run?",
+     "answer": "The execution policy (Get-ExecutionPolicy -List, Set-ExecutionPolicy) decides whether script files may run: Restricted blocks all scripts, AllSigned requires a trusted signature on every script, RemoteSigned requires one only for scripts from the internet, and Unrestricted and Bypass allow everything. It is a safety feature to stop accidental runs, not a security boundary: anyone can run commands by pasting them, using -ExecutionPolicy Bypass or reading the script into a command. Real control comes from other layers: application control (App Control for Business or AppLocker) to decide which scripts and programs may run, Constrained Language Mode which limits the language to safe operations, script signing with a code-signing certificate, and Just Enough Administration for limited remote roles. Policy can be set centrally with Group Policy. I also log what runs (script block logging) and limit who is an administrator, because the best control is not handing out powerful rights.",
+     "keyPoints": [
+      "Policies: Restricted, AllSigned, RemoteSigned, Unrestricted, Bypass",
+      "Execution policy is not a security boundary",
+      "Application control (App Control for Business, AppLocker) decides what runs",
+      "Constrained Language Mode, signing and JEA",
+      "Set by Group Policy; combine with logging and least privilege"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why is changing the execution policy not enough to stop an attacker?",
+       "keyPoints": [
+        "It only checks script files; commands can be run another way or the policy bypassed with a switch",
+        "Application control, constrained language and logging are the real controls"
+       ]
+      }
+     ],
+     "nudge": "List the levels in a sentence, say what the setting is meant for and what it is not, then name the layers that really control scripts."
+    },
+    {
+     "id": "pws-secrets-logging",
+     "kind": "recall",
+     "area": "security",
+     "topic": "Credentials, secrets and logging",
+     "difficulty": "hard",
+     "text": "How do you handle credentials and secrets in PowerShell scripts, and what logging helps defenders see what PowerShell did?",
+     "answer": "I never write a password or a token in a script, and never store one in plain text in a file. Get-Credential asks interactively, the SecretManagement and SecretStore modules keep secrets in a vault, and in automation I use an identity that needs no password, such as a managed identity or a group managed service account, or a stored credential read from a key vault. ConvertFrom-SecureString without a key encrypts with the Windows data protection API, so only the same user on the same machine can read it, and a SecureString is not a strong protection on its own. For logging, script block logging records the code that ran (event 4104) even if it was obfuscated, module logging records pipeline details, and transcription writes a text record of the whole session. These go to a central log, protected from the users whose actions they record, and logs must not contain secrets. Just Enough Administration limits what a remote admin can do and records the session.",
+     "keyPoints": [
+      "No secrets in scripts or plain files",
+      "Get-Credential; SecretManagement and SecretStore; key vault or managed identity",
+      "ConvertFrom-SecureString is tied to the user and the machine (DPAPI)",
+      "Script block logging (event 4104), module logging, transcription",
+      "Central, protected logs without secrets; JEA limits and records admin sessions"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why is a SecureString saved to a file not a full solution?",
+       "keyPoints": [
+        "It is only decrypted by the same user on the same machine, which makes it awkward to share",
+        "Anything that runs as that user can still read it, so use a vault or a managed identity"
+       ]
+      }
+     ],
+     "nudge": "Cover the two halves: how a script gets a credential without storing one, and what is recorded so that defenders can see what ran."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "powershell-essentials",
+   "id": "pws-troubleshooting",
+   "title": "5. Troubleshooting walkthroughs",
+   "description": "Say your steps, reveal the checklist, tick what you named.",
+   "questions": [
+    {
+     "id": "pws-wk-task-fails",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "A scheduled script fails",
+     "difficulty": "medium",
+     "text": "A PowerShell script works when you run it by hand, but fails when it runs from Task Scheduler. How do you find out why?",
+     "steps": [
+      "Check the task history and the last run result code in Task Scheduler, and confirm that the task really started",
+      "Check which account runs the task, and whether that account has the right to log on, to read the script and to reach the resources it uses",
+      "Compare the environment: the task has no profile, a different working directory, no mapped drives and a different PATH, so use full paths and UNC paths",
+      "Check the action: the right executable (powershell.exe or pwsh.exe), the arguments (-NoProfile -File \"full path\") and the quoting of paths with spaces",
+      "Add logging or Start-Transcript to the script, and write errors to a file, because a scheduled run has no console to read",
+      "Reproduce it by running the task's own account and command in a test session, for example with the same account in a new console",
+      "Check the execution policy for that account, and whether the script needs a module that the account cannot load",
+      "Fix the cause, run the task manually from Task Scheduler, check the log and the result code, and set an alert for failures"
+     ],
+     "answer": "Read the task result, check the run-as account and its rights, remember that the environment differs (profile, paths, drives), log from inside the script, reproduce as that account, then fix and monitor the result.",
+     "nudge": "Start with what the scheduler reports, then who it runs as, how the environment differs, how you see what it did, and how you reproduce it."
+    },
+    {
+     "id": "pws-wk-remoting-fails",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "Remoting does not connect",
+     "difficulty": "medium",
+     "text": "Invoke-Command or Enter-PSSession to a server fails. How do you troubleshoot it?",
+     "steps": [
+      "Read the exact error message: a WinRM or access error, an authentication error and a name or network error point to different causes",
+      "Check the basics: the name resolves (Resolve-DnsName), the host answers, and Test-NetConnection -ComputerName name -Port 5985 (or 5986) succeeds",
+      "Run Test-WSMan name to see whether the WinRM service answers, and check on the target that the WinRM service is running and Enable-PSRemoting was run",
+      "Check the firewalls on the target and between the machines for the WinRM ports, and check the network profile of the target",
+      "Check authentication: is the account allowed to connect (membership of the remote management or administrators group), and does Kerberos work, or does the target need to be trusted or use HTTPS when you use an IP address or a workgroup?",
+      "Check the session configuration and the endpoint name, especially if a restricted JEA endpoint is used",
+      "If it connects but then fails to reach a third resource, suspect the second hop and look at delegation",
+      "Fix the cause, retest with a simple Invoke-Command { hostname }, and document the requirement"
+     ],
+     "answer": "Read the error, then test the name, the port, WinRM itself, firewalls, authentication and permissions in that order; remember the second hop for access to a third machine; retest with a simple command.",
+     "nudge": "Let the error pick the layer, then test from the name to the port to the service to the firewall to authentication, and the third hop."
+    },
+    {
+     "id": "pws-wk-script-blocked",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "\"Running scripts is disabled\"",
+     "difficulty": "easy",
+     "text": "A user gets the message that running scripts is disabled on this system, or that a script is not digitally signed. What do you do?",
+     "steps": [
+      "Read the message: it comes from the execution policy, and it names the policy that applies",
+      "Check Get-ExecutionPolicy -List to see which scope sets the policy: policy settings from Group Policy override the others",
+      "Ask why the script is blocked: is it from the internet (marked as downloaded), unsigned, or from a share",
+      "If the organization requires signing, sign the script with an approved code-signing certificate, or ask the owner of the script to do so",
+      "For a trusted internal script, a narrower fix is a less strict policy for the current user (RemoteSigned), not a machine-wide change, and only if policy allows it",
+      "Do not tell users to bypass the policy as a habit, and do not disable it for the whole organization",
+      "Remember that application control may also block the script, and that the right fix follows the security policy of the organization",
+      "Confirm that the script runs, and document the decision"
+     ],
+     "answer": "Read which policy blocks it and from which scope, find out why the script is not trusted, fix it in an approved way (signing or a narrow scoped policy), and never disable the controls for everyone.",
+     "nudge": "Read what blocked it and at which scope, find out what makes the script untrusted, choose an approved fix, and say what you never do."
+    },
+    {
+     "id": "pws-wk-slow-script",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "A script is very slow",
+     "difficulty": "medium",
+     "text": "A PowerShell script that processes thousands of items takes far too long. How do you speed it up?",
+     "steps": [
+      "Measure first: Measure-Command on parts of the script, or Stopwatch timings and Write-Progress, so you optimise the slow part, not a guess",
+      "Look for repeated calls inside a loop, such as a query to Active Directory, a remote call or a file read for each item, and move them out to run once",
+      "Filter at the source with -Filter, -Name or -FilterHashtable instead of getting everything and using Where-Object",
+      "Avoid += on arrays and strings in large loops: collect the loop output into a variable or use a List, and use a StringBuilder for big text",
+      "Prefer the foreach statement to ForEach-Object for loops over items already in memory, and remember that Write-Host and screen output inside a big loop is slow",
+      "Run work in parallel where it is safe, such as ForEach-Object -Parallel in PowerShell 7 or Invoke-Command to many computers",
+      "Retrieve only the properties you need, and use hashtable lookups instead of searching a list for every item",
+      "Re-measure, check that the results are identical to the original script, and keep the faster version with a comment on why"
+     ],
+     "answer": "Measure to find the slow part, remove repeated work from loops, filter at the source, avoid array growth with +=, consider parallel processing, then re-measure and confirm the results are unchanged.",
+     "nudge": "Begin with measuring, then look for repeated work in loops, filtering at the source, growing arrays, parallel work, and a final comparison."
+    },
+    {
+     "id": "pws-wk-not-recognized",
+     "kind": "walkthrough",
+     "area": "troubleshooting",
+     "topic": "\"The term is not recognized\"",
+     "difficulty": "easy",
+     "text": "A command fails with \"The term is not recognized as the name of a cmdlet, function, script file, or operable program\". How do you troubleshoot it?",
+     "steps": [
+      "Check the spelling of the command, and use Get-Command name to see whether PowerShell can find it at all",
+      "If it is a cmdlet from a module, check whether the module is installed (Get-Module -ListAvailable) and import it with Import-Module",
+      "Check that you use the right version: some modules only work in Windows PowerShell 5.1, not in PowerShell 7, and some need the compatibility layer",
+      "For the AD cmdlets and similar, check that the management tools (RSAT or the server role feature) are installed",
+      "For a script or program in the current folder, PowerShell does not search it by default: use .\\script.ps1 or the full path",
+      "For an external program, check that it is installed and that its folder is on the PATH ($env:Path), and open a new session after changing the PATH",
+      "Check that a function or alias that you expect is defined in the current session (profile or dot-sourced file not loaded)",
+      "Run the command again and add the fix to the script, such as #requires -Modules or an explicit Import-Module"
+     ],
+     "answer": "Check spelling with Get-Command, then whether the module or tool is installed and imported, the PowerShell version, the current-folder rule (.\\), the PATH and the session; make the script state its requirements.",
+     "nudge": "Go from spelling to module, version, tools, the current-folder rule, the PATH and the session, and make the script state its needs."
+    }
+   ]
   }
  ],
  "videos": {
   "playlist": "PLVPdqFCAnL4s",
   "groups": [
-   "Networking",
-   "System Admin",
+   "AWS",
    "Azure",
-   "AWS"
+   "System Admin",
+   "Networking",
+   "Linux",
+   "PowerShell"
   ],
   "items": [
    {
@@ -15553,6 +16799,12 @@ window.SEED = {
     "title": "give me 22 minutes, you'll never struggle with networking again"
    },
    {
+    "id": "TR0RU2pmMeA",
+    "group": "Networking",
+    "since": 24,
+    "title": "I Bet Nobody Has Ever Explained the Networking Topics Like This Before"
+   },
+   {
     "id": "QxsqVuwWrZs",
     "group": "System Admin",
     "since": 21,
@@ -15563,6 +16815,18 @@ window.SEED = {
     "group": "System Admin",
     "since": 21,
     "title": "Learn Microsoft Active Directory (ADDS) in 30mins"
+   },
+   {
+    "id": "PXzRDCK5tiM",
+    "group": "System Admin",
+    "since": 24,
+    "title": "Top 20 Active Directory Interview Questions and Answers"
+   },
+   {
+    "id": "_aoaeXvlX2Q",
+    "group": "System Admin",
+    "since": 24,
+    "title": "Microsoft 365 for Beginners   The Complete Admin Guide (2026)"
    },
    {
     "id": "w_G1Rufop-s",
@@ -15587,6 +16851,60 @@ window.SEED = {
     "group": "AWS",
     "since": 21,
     "title": "Learn 97% of AWS in Under 30 Minutes (Beginner to Pro)"
+   },
+   {
+    "id": "qvjRcZcW8CY",
+    "group": "Linux",
+    "since": 23,
+    "title": "LINUX isn't Hard Once You Understand This (File Directories)"
+   },
+   {
+    "id": "CLh2ACdXNbc",
+    "group": "Linux",
+    "since": 23,
+    "title": "20% of Linux Commands You'll Use 80% of the Time (Real-World Example)"
+   },
+   {
+    "id": "O7XTxRSxSng",
+    "group": "Linux",
+    "since": 23,
+    "title": "50 Linux Commands You NEED To Know (in 18 Minutes)"
+   },
+   {
+    "id": "X6EnRYJwt_A",
+    "group": "Linux",
+    "since": 23,
+    "title": "Linux Fundamentals in 9 Minutes Beginner Friendly (Animated)"
+   },
+   {
+    "id": "Sl7tx6qqAO0",
+    "group": "Linux",
+    "since": 23,
+    "title": "Linux for Absolute Beginners Full Masterclass (Hands-On, No Experience Needed)"
+   },
+   {
+    "id": "ToS3YSLyjWI",
+    "group": "Linux",
+    "since": 23,
+    "title": "Every Core LINUX Concepts Explained in 5 Minutes"
+   },
+   {
+    "id": "IHrGresKu2w",
+    "group": "PowerShell",
+    "since": 23,
+    "title": "Microsoft PowerShell for Beginners - Video 1 Learn PowerShell"
+   },
+   {
+    "id": "f9xPJXslVWE",
+    "group": "PowerShell",
+    "since": 23,
+    "title": "Manipulating Objects in Microsoft PowerShell - Video 2"
+   },
+   {
+    "id": "hXwVm3vC-10",
+    "group": "PowerShell",
+    "since": 23,
+    "title": "Learn PowerShell Episode 1, The Basics"
    }
   ]
  }

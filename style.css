@@ -290,7 +290,7 @@ a.btn:hover{border-color:var(--accent)}
 a.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .vidrow .pill{font-size:12px}
 #vidNote{width:100%;box-sizing:border-box}
-#vidPlay,#vidFrom,#vidYT,#vidAddBtn,#vidAddSubmit,#vidAddCancel,#vidPlaylistLink,#vidRemove,#vidBack{min-height:44px}
+#vidPlay,#vidFrom,#vidYT,#vidAddBtn,#vidAddSubmit,#vidAddCancel,#vidPlaylistLink,#vidRemove,#vidBack,#videosBtn{min-height:44px}
 #vidPlaylistLink,#vidYT{display:inline-flex;align-items:center}
 #vidStopped{min-height:40px;font-size:16px}
 #vidNote,#vidLink,#vidTitle,#vidNewGroup{font-size:16px}

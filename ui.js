@@ -8,7 +8,7 @@
   let db = C.createEmptyDb();
   const QL = window.QuickLogic;
   const ML = window.MobileLogic;
-  const APP_BUILD = '1.7.0';
+  const APP_BUILD = '1.8.1';
   const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
   let view = { name: 'home' };
   let attempt = null; // the attempt being taken (also lives in db.attempts)
@@ -339,7 +339,8 @@
   VIEWS.home = function renderHome() {
     const root = h('div');
     root.appendChild(h('h1', null, 'Your tracks'));
-    const ids = Object.keys(db.tracks).sort((x, y) => (db.tracks[y].shared ? 1 : 0) - (db.tracks[x].shared ? 1 : 0));
+    const ids = C.homeTrackOrder(db); // General first, then your tracks in your own order, then the two longer starter tracks (1.7.1)
+    const ownOrder = Object.keys(db.tracks); // the Night-before review button keeps using your own order
     if (seedNotice) {
       root.appendChild(h('div', { class: 'card', id: 'updateNotice' }, h('h3', { style: 'margin-top:0' }, 'Your library was updated'),
         h('ul', { class: 'small' }, seedNotice.map((t) => h('li', null, t))),
@@ -377,8 +378,10 @@
     }
     if (!ids.length) root.appendChild(h('p', { class: 'muted' }, 'No tracks yet. Use Import to add a track file.'));
     const grid = h('div', { class: 'grid' });
+    let videosShown = false;
     ids.forEach((id) => {
       const p = db.tracks[id];
+      if (!videosShown && !p.shared) { grid.appendChild(vidHomeCard()); videosShown = true; }
       const sum = C.topicSummary(db, id);
       grid.appendChild(h('div', { class: 'card' },
         h('h3', { style: 'margin-top:0' }, p.name, p.shared ? h('span', { class: 'pill', style: 'margin-left:8px' }, 'All roles') : null),
@@ -387,6 +390,7 @@
         h('div', { class: 'small muted', style: 'margin-bottom:10px' }, C.setsForTrack(db, id).length + ' set(s), ' + sum.total + ' cards' + (sum.total ? ' (' + kindsText(sum.kinds) + ')' : '')),
         h('button', { class: 'primary', onclick: () => go({ name: 'track', trackId: id }) }, 'Open')));
     });
+    if (!videosShown) grid.appendChild(vidHomeCard());
     root.appendChild(grid);
     const nStories = Object.keys(db.stories).length;
     const picksList = C.themedQuestions(db);
@@ -403,9 +407,8 @@
         h('button', { id: 'interviewBtn', onclick: () => go({ name: 'interview' }) }, 'This interview' + (itv.company ? ' (' + (itv.company.length > 22 ? itv.company.slice(0, 21) + '…' : itv.company) + ')' : '')),
         h('button', { id: 'storiesBtn', onclick: () => go({ name: 'stories' }) }, 'My story bank (' + nStories + ')'),
         h('button', { id: 'picksBtn', onclick: () => go({ name: 'picks' }) }, 'Story picks (' + picksSet + ' of ' + picksTotal + ')'),
-        h('button', { id: 'videosBtn', onclick: vidEnter }, 'Overview videos (' + C.videoCounts(db).total + ')'),
         h('button', { id: 'answersBtn', onclick: () => go({ name: 'answers' }) }, 'My answers (' + nAnswers + ' written)'),
-        h('button', { id: 'reviewBtn', disabled: !ids.length, onclick: () => go({ name: 'review', trackId: ids.find((x) => !db.tracks[x].shared) || ids[0] }) }, 'Night-before review'))));
+        h('button', { id: 'reviewBtn', disabled: !ids.length, onclick: () => go({ name: 'review', trackId: ownOrder.find((x) => !db.tracks[x].shared) || ownOrder[0] }) }, 'Night-before review'))));
     return root;
   };
 
@@ -3063,6 +3066,16 @@
       h('div', { class: 'row' }, h('button', { id: 'vidAddSubmit', class: 'primary', onclick: add }, 'Add'), h('button', { id: 'vidAddCancel', onclick: () => { vidUi.adding = false; render(true); } }, 'Cancel')));
   }
 
+  // ----- the Home card (1.7.1): the Overview videos entry sits among the track cards -----
+  const vidHomeCard = () => {
+    const c = C.videoCounts(db);
+    return h('div', { class: 'card', id: 'videosCard' },
+      h('h3', { style: 'margin-top:0' }, 'Overview videos'),
+      h('div', { class: 'muted small' }, 'Overview videos made by other people, kept as links. Watch them, tick them off and keep your own notes.'),
+      h('div', { class: 'small', style: 'margin:8px 0 10px' }, c.total + ' ' + (c.total === 1 ? 'video' : 'videos') + ', ' + c.watched + ' watched'),
+      h('button', { class: 'primary', id: 'videosBtn', onclick: vidEnter }, 'Open'));
+  };
+
   // ----- the list -----
   VIEWS.videos = function renderVideos() {
     $('crumb').textContent = '/ overview videos';
@@ -3209,7 +3222,7 @@
     if (!p) return h('p', null, 'This track no longer exists.');
     $('crumb').textContent = '/ night-before review';
     const root = h('div');
-    const ids = Object.keys(db.tracks);
+    const ids = C.homeTrackOrder(db);
     const trackSel = ids.length > 1 ? h('select', { id: 'reviewTrack', 'aria-label': 'Track', onchange: (e) => { view.trackId = e.target.value; render(); } }, ids.map((id) => h('option', { value: id }, db.tracks[id].name))) : null;
     if (trackSel) trackSel.value = p.id;
     root.appendChild(h('div', { class: 'row between' }, h('h1', null, 'Night-before review'), trackSel));
@@ -3770,7 +3783,7 @@
         h('button', { class: 'primary', id: 'saveBackupBtn', onclick: () => { download('interview-prep-backup-' + stamp() + '.json', JSON.stringify(C.makeBackup(db, Date.now()), null, 1), 'application/json', () => { setMeta({ lastBackupAt: Date.now() }); const l = $('lastBackupLine'); if (l) l.textContent = 'Last backup: ' + dateText(Date.now()) + '.'; renderKeepModal(); }); } }, 'Save backup file'),
         h('button', { onclick: () => { document.querySelectorAll('.modal-back').forEach((m) => m.remove()); openImport(); } }, 'Restore from file...')),
       h('p', { class: 'small', id: 'lastBackupLine' }, getMeta().lastBackupAt ? 'Last backup: ' + dateText(getMeta().lastBackupAt) + '.' : 'No backup saved yet.'),
-      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.7 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
+      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.8 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
       Nat.available() ? h('p', { class: 'small muted', id: 'voiceCredit' }, 'Natural voices (Voice practice): spoken once, before this app was built, with the Kokoro 82M model (Apache 2.0 licence). Nothing is made or sent from this device.') : null,
       syncBox(),
       textSizeBox(),
