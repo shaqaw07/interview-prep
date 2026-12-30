@@ -8,7 +8,7 @@
   let db = C.createEmptyDb();
   const QL = window.QuickLogic;
   const ML = window.MobileLogic;
-  const APP_BUILD = '1.8.1';
+  const APP_BUILD = '1.10.0';
   const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
   let view = { name: 'home' };
   let attempt = null; // the attempt being taken (also lives in db.attempts)
@@ -379,12 +379,15 @@
     if (!ids.length) root.appendChild(h('p', { class: 'muted' }, 'No tracks yet. Use Import to add a track file.'));
     const grid = h('div', { class: 'grid' });
     let videosShown = false;
+    let jobHeadShown = false;
     ids.forEach((id) => {
       const p = db.tracks[id];
       if (!videosShown && !p.shared) { grid.appendChild(vidHomeCard()); videosShown = true; }
+      // 1.9.0: tracks made for one real job posting (job: true) come last, under their own heading.
+      if (!jobHeadShown && p.job === true) { grid.appendChild(h('h2', { id: 'jobPositionsHeading', style: 'grid-column:1 / -1;margin:10px 0 0' }, 'Job positions')); jobHeadShown = true; }
       const sum = C.topicSummary(db, id);
       grid.appendChild(h('div', { class: 'card' },
-        h('h3', { style: 'margin-top:0' }, p.name, p.shared ? h('span', { class: 'pill', style: 'margin-left:8px' }, 'All roles') : null),
+        h('h3', { style: 'margin-top:0' }, p.name, p.shared ? h('span', { class: 'pill', style: 'margin-left:8px' }, 'All roles') : null, p.job === true ? h('span', { class: 'pill', style: 'margin-left:8px' }, 'Job position') : null),
         h('div', { class: 'muted small' }, p.description || ''),
         h('div', { class: 'small', style: 'margin:8px 0' }, p.areas.length + ' areas'),
         h('div', { class: 'small muted', style: 'margin-bottom:10px' }, C.setsForTrack(db, id).length + ' set(s), ' + sum.total + ' cards' + (sum.total ? ' (' + kindsText(sum.kinds) + ')' : '')),
@@ -953,7 +956,7 @@
         const g = C.gradeQuestion(q, sel);
         left.appendChild(h('div', { class: 'note', style: g.correct ? 'background:var(--good-bg);color:var(--good)' : 'background:var(--bad-bg);color:var(--bad)' },
           g.correct ? 'Correct.' : 'Incorrect. Correct answer: ' + C.correctLabels(q).join(', ') + '.'));
-        left.appendChild(explainBlock(q));
+        left.appendChild(explainBlock(q, ansKey(a, q)));
       }
     } else if (!checked && voiceOn) {
       left.appendChild(voicePanel(q));
@@ -1011,7 +1014,9 @@
   // Used by the normal practice screen and by the friend's screen (Practice with a person), so both show exactly the same.
   // `part` is empty for everything, 'checklist' for the tick list only, 'reference' for the rest (the friend's screen puts the rating between the two).
   function revealedBody(a, q, kind, left, part) {
-    const list = C.checklistOf(q);
+    const key = ansKey(a, q);
+    const av = C.answerView(q, ansIsFull(key));
+    const list = av.list;
     const ticks = (a.ticks && a.ticks[q.id]) || [];
     const listEl = list.length ? h('div', { class: 'checkbox-list', id: 'checklist' },
       h('h4', { style: 'margin:10px 0 4px' }, kind === 'walkthrough' ? 'Steps, in order. Tick the ones you named.' : 'Key points. Tick the ones you covered.'),
@@ -1019,20 +1024,39 @@
         h('input', { type: 'checkbox', 'data-i': String(i), checked: ticks.indexOf(i) >= 0, onchange: () => { C.toggleTick(a, q, i); persist(); updateSuggestion(q); } }), ' ' + t)))),
       h('div', { class: 'small muted', id: 'suggest' }, suggestText(a, q))) : null;
     const showList = part !== 'reference', showRef = part !== 'checklist';
-    if (kind === 'walkthrough') { if (showList && listEl) left.appendChild(listEl); if (showRef && q.answer) left.appendChild(h('div', { class: 'explain', id: 'answerText' }, q.answer)); }
-    else { if (showRef) left.appendChild(h('div', { class: 'explain', id: 'answerText' }, q.answer)); if (showList && listEl) left.appendChild(listEl); }
+    const ansEl = av.answer ? h('div', { class: 'explain', id: 'answerText' }, av.answer) : null;
+    const tog = showRef && av.hasBrief ? fullAnswerButton(key, av.full) : null;
+    const fullEl = showRef && av.fullList.length ? fullListBlock(kind, av.fullList) : null;
+    if (kind === 'walkthrough') { if (showList && listEl) left.appendChild(listEl); if (showRef && ansEl) left.appendChild(ansEl); if (tog) left.appendChild(tog); if (fullEl) left.appendChild(fullEl); }
+    else { if (showRef && ansEl) left.appendChild(ansEl); if (tog) left.appendChild(tog); if (showList && listEl) left.appendChild(listEl); if (fullEl) left.appendChild(fullEl); }
     if (!showRef) return;
     const pb = prepBlock(q); if (pb) left.appendChild(pb);
     const fu = followUpBlock(q); if (fu) left.appendChild(fu);
     const sb = storyBlock(q); if (sb) left.appendChild(sb);
   }
 
+  // 1.10.0: short and full answers. A starter card with a short version shows it, and a button shows the full answer (and back); Settings, "Show the full answer first",
+  // sets which one a card starts with on this computer. The ticked checklist is always the short one, so ticks and ratings mean the same in both views.
+  const ansFull = {};
+  const ansKey = (a, q) => 'a:' + ((a && a.id) || '') + ':' + q.id;
+  const ansIsFull = (key) => (ansFull[key] === undefined ? getSettings().fullAnswers === true : ansFull[key]);
+  function fullAnswerButton(key, isFull, label) {
+    return h('button', { class: 'small fullToggle', id: 'fullToggle', 'aria-pressed': isFull ? 'true' : 'false', style: 'margin:8px 0', onclick: () => { ansFull[key] = !isFull; render(true); } },
+      isFull ? (label ? 'Show short answers' : 'Show short answer') : (label ? 'Show full answers' : 'Show full answer'));
+  }
+  function fullListBlock(kind, items) {
+    return h('div', { class: 'small', id: 'fullList' }, h('h4', { style: 'margin:10px 0 4px' }, kind === 'walkthrough' ? 'Full steps (to read, not ticked)' : 'Full key points (to read, not ticked)'),
+      h(kind === 'walkthrough' ? 'ol' : 'ul', null, items.map((t) => h('li', null, t))));
+  }
+
   // keep the interval running after a re-render (render does not stop it, so this is a no-op guard)
   function startTimerKeep() { if (!timerHandle && attempt && attempt.status === 'in-progress') startTimer(); }
 
-  function explainBlock(q) {
+  function explainBlock(q, key, noButton) {
     const box = h('div');
-    if (q.explanation) box.appendChild(h('div', { class: 'explain' }, q.explanation));
+    const av = C.answerView(q, key ? ansIsFull(key) : false);
+    if (av.explanation) box.appendChild(h('div', { class: 'explain' }, av.explanation));
+    if (av.hasBrief && key && !noButton) box.appendChild(fullAnswerButton(key, av.full));
     if (q.optionNotes) {
       const items = [];
       q.options.forEach((o, oi) => {
@@ -2001,7 +2025,7 @@
     const tok = ++ls.tok;
     lsClearTimer();
     ls.state = 'a';
-    ls.said = C.listenAnswerText(q, ls.read, lsPrepared(q));
+    ls.said = C.listenAnswerText(q, ls.read, lsPrepared(q), getSettings().fullAnswers === true);
     lsSpeak(ls.said, tok, () => { ls.state = 'end'; render(true); }, 'answer');
     render(true);
   }
@@ -2523,8 +2547,9 @@
       [['all', 'All cards'], ['missed', 'Missed, partly or unanswered'], ['incorrect', 'Missed or wrong only'], ['partly', 'Partly only'], ['unanswered', 'Unanswered'], ['flagged', 'Flagged']].map(([v, t]) => h('option', { value: v, selected: v === filter }, t)));
     sel.value = filter;
     root.appendChild(h('h2', null, 'Review'));
-    root.appendChild(h('div', { class: 'row', style: 'margin-bottom:10px' }, sel));
     const items = C.filterItems(s.items, filter);
+    const resKey = 'r:' + a.id;
+    root.appendChild(h('div', { class: 'row', style: 'margin-bottom:10px' }, sel, items.some((x) => C.briefOf(a.questions[x.index])) ? fullAnswerButton(resKey, ansIsFull(resKey), true) : null));
     if (!items.length) root.appendChild(h('p', { class: 'muted' }, 'Nothing in this filter.'));
     items.forEach((it) => {
       const q = a.questions[it.index];
@@ -2545,13 +2570,15 @@
           card.appendChild(h('div', { class: 'opt ' + (isC ? 'good' : isS ? 'bad' : '') },
             h('span', { class: 'key' }, C.optionLabel(oi) + '.'), h('span', null, o.text + (isS ? '   (your answer)' : '') + (isC ? '   (correct)' : ''))));
         });
-        card.appendChild(explainBlock(q));
+        card.appendChild(explainBlock(q, resKey, true));
       } else {
-        const list = C.checklistOf(q);
+        const av = C.answerView(q, ansIsFull(resKey));
+        const list = av.list;
         const walk = it.kind === 'walkthrough';
-        if (!walk && q.answer) card.appendChild(h('div', { class: 'explain' }, q.answer));
+        if (!walk && av.answer) card.appendChild(h('div', { class: 'explain' }, av.answer));
         if (list.length) card.appendChild(h(walk ? 'ol' : 'ul', { class: 'checklist small' }, list.map((t, i) => h('li', { class: it.ticks.indexOf(i) >= 0 ? 'ticked' : '' }, (it.ticks.indexOf(i) >= 0 ? '[x] ' : '[ ] ') + t))));
-        if (walk && q.answer) card.appendChild(h('div', { class: 'explain' }, q.answer));
+        if (walk && av.answer) card.appendChild(h('div', { class: 'explain' }, av.answer));
+        if (av.fullList.length) card.appendChild(fullListBlock(it.kind, av.fullList));
       }
       root.appendChild(card);
     });
@@ -3205,14 +3232,16 @@
   function cardAnswerBlock(q) {
     const kind = C.kindOf(q);
     const box = h('div');
+    const av = C.answerView(q, ansIsFull('review'));
     if (kind === 'mc') {
       box.appendChild(h('p', null, h('strong', null, 'Correct: '), q.options.filter((o) => q.correct.includes(o.id)).map((o) => o.text).join('; ')));
-      if (q.explanation) box.appendChild(h('div', { class: 'explain' }, q.explanation));
+      if (av.explanation) box.appendChild(h('div', { class: 'explain' }, av.explanation));
     } else {
-      const list = C.checklistOf(q);
-      if (kind === 'recall') box.appendChild(h('div', { class: 'explain' }, q.answer));
+      const list = av.list;
+      if (kind === 'recall') box.appendChild(h('div', { class: 'explain' }, av.answer));
       if (list.length) box.appendChild(h(kind === 'walkthrough' ? 'ol' : 'ul', { class: 'small' }, list.map((t) => h('li', null, t))));
-      if (kind === 'walkthrough' && q.answer) box.appendChild(h('div', { class: 'explain' }, q.answer));
+      if (kind === 'walkthrough' && av.answer) box.appendChild(h('div', { class: 'explain' }, av.answer));
+      if (av.fullList.length) box.appendChild(fullListBlock(kind, av.fullList));
     }
     return box;
   }
@@ -3242,6 +3271,7 @@
 
     root.appendChild(h('h2', null, 'Cards you miss most'));
     const weak = C.keepMissing(db, p.id, { window: 3, minMisses: 1 }).slice(0, 10);
+    if (weak.some((w) => C.briefOf(w.question))) root.appendChild(fullAnswerButton('review', ansIsFull('review'), true));
     if (!weak.length) root.appendChild(h('p', { class: 'muted' }, 'Nothing yet. Cards you miss, or get only partly, will show up here.'));
     else {
       weak.forEach((w) => root.appendChild(h('details', { class: 'card', 'data-weak': '1' }, h('summary', null, w.question.text.replace(/\s+/g, ' ').slice(0, 140) + '  (' + w.misses + ' of ' + w.seen + ' missed)'), cardAnswerBlock(w.question))));
@@ -3714,6 +3744,16 @@
   }
 
   // ---------- backup / restore ----------
+  // 1.10.0: which answer a card shows first. Saved on this phone only, like Text size.
+  function answerSizeBox() {
+    const cb = h('input', { type: 'checkbox', id: 'fullAnswersCheck', checked: getSettings().fullAnswers === true, onchange: (e) => {
+      setSettings({ fullAnswers: !!e.target.checked });
+      Object.keys(ansFull).forEach((k) => { delete ansFull[k]; });
+    } });
+    return h('div', null, h('h3', null, 'Answers'), h('label', null, cb, ' Show the full answer first'),
+      h('p', { class: 'small muted' }, 'A card that has a short answer shows it first, with a button for the full one. Turn this on to see the full answer first. Saved on this phone only, not in backups.'));
+  }
+
   function textSizeBox() {
     const current = QL.cleanTextSize(getSettings().textSize);
     const row = h('div', { class: 'row', id: 'textSizeRow' });
@@ -3783,10 +3823,11 @@
         h('button', { class: 'primary', id: 'saveBackupBtn', onclick: () => { download('interview-prep-backup-' + stamp() + '.json', JSON.stringify(C.makeBackup(db, Date.now()), null, 1), 'application/json', () => { setMeta({ lastBackupAt: Date.now() }); const l = $('lastBackupLine'); if (l) l.textContent = 'Last backup: ' + dateText(Date.now()) + '.'; renderKeepModal(); }); } }, 'Save backup file'),
         h('button', { onclick: () => { document.querySelectorAll('.modal-back').forEach((m) => m.remove()); openImport(); } }, 'Restore from file...')),
       h('p', { class: 'small', id: 'lastBackupLine' }, getMeta().lastBackupAt ? 'Last backup: ' + dateText(getMeta().lastBackupAt) + '.' : 'No backup saved yet.'),
-      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.8 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
+      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.10 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
       Nat.available() ? h('p', { class: 'small muted', id: 'voiceCredit' }, 'Natural voices (Voice practice): spoken once, before this app was built, with the Kokoro 82M model (Apache 2.0 licence). Nothing is made or sent from this device.') : null,
       syncBox(),
       textSizeBox(),
+      answerSizeBox(),
       h('p', { class: 'small ' + (storageOk && !readOnly ? 'muted' : ''), style: storageOk && !readOnly ? '' : 'color:var(--bad)' }, readOnly ? 'Saving is OFF because your saved data could not be used. Choose Start fresh or restore a backup.' : storageOk ? 'Storage: working.' : 'Storage: NOT working. Progress may be lost when the app closes. Save a backup.'));
     modal('Backup / Restore', body, [{ label: 'Close', value: true }]);
   }

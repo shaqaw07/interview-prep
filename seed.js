@@ -403,6 +403,75 @@ window.SEED = {
      "name": "Troubleshooting"
     }
    ]
+  },
+  {
+   "format": "track",
+   "formatVersion": 1,
+   "id": "compliance-essentials",
+   "name": "Compliance Interview Essentials",
+   "shortName": "Compliance",
+   "description": "A short list of 24 questions about the security paperwork and routines that a systems administrator meets in a regulated environment: the Risk Management Framework and the Authorization to Operate, STIGs and baselines, vulnerability scanning and patching, accounts and access, logs and evidence, and change control and incident reporting. Answers are short on purpose, for interview practice. Written as study guidance, not as a claim of experience.",
+   "areas": [
+    {
+     "id": "frameworks",
+     "name": "Frameworks and authorization"
+    },
+    {
+     "id": "hardening",
+     "name": "Hardening and baselines"
+    },
+    {
+     "id": "vulns",
+     "name": "Vulnerabilities and patching"
+    },
+    {
+     "id": "access",
+     "name": "Access control and accounts"
+    },
+    {
+     "id": "logging",
+     "name": "Logging, audit and evidence"
+    },
+    {
+     "id": "change",
+     "name": "Change control and incidents"
+    }
+   ]
+  },
+  {
+   "format": "track",
+   "formatVersion": 1,
+   "id": "job-sysadmin2-atg",
+   "name": "(Job Position) Systems Administrator II ATG Interview",
+   "shortName": "Sys Admin II (Job)",
+   "job": true,
+   "description": "A short list of 30 technical questions built from the qualifications of one real Systems Administrator II job posting: IT service management (ITIL), Tier II application support, monitoring and logging, AWS application operations, onboarding and release, and secure operations and compliance. It sits beside the System Administrator, AWS, Network, Linux and PowerShell Interview Essentials tracks, which cover the operating-system, cloud, network and scripting items of the same kind of posting. Written as study guidance, not as a claim of experience.",
+   "areas": [
+    {
+     "id": "itsm",
+     "name": "IT service management (ITIL)"
+    },
+    {
+     "id": "appsupport",
+     "name": "Tier II application support"
+    },
+    {
+     "id": "monitoring",
+     "name": "Monitoring, logging and performance"
+    },
+    {
+     "id": "awsops",
+     "name": "AWS application operations"
+    },
+    {
+     "id": "release",
+     "name": "Onboarding, release and service validation"
+    },
+    {
+     "id": "secureops",
+     "name": "Secure operations and compliance"
+    }
+   ]
   }
  ],
  "sets": [
@@ -7615,7 +7684,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what it stores, what it does for people logging in, how it is managed centrally, and what it depends on to work."
+     "nudge": "Say what it stores, what it does for people logging in, how it is managed centrally, and what it depends on to work.",
+     "brief": {
+      "for": "15dcfeb9",
+      "answer": "Active Directory is Microsoft's directory service for a Windows network. It keeps users, computers and groups on domain controllers and does three jobs: authentication, authorization and central management with Group Policy. Clients find domain controllers through DNS, and several controllers replicate so one failing does not stop logons."
+     }
     },
     {
      "id": "sa-ad-structure",
@@ -7653,7 +7726,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Go from the biggest boundary to the smallest, then say what each one is for and which is about physical layout instead of logical."
+     "nudge": "Go from the biggest boundary to the smallest, then say what each one is for and which is about physical layout instead of logical.",
+     "brief": {
+      "for": "ca6a16f6",
+      "answer": "A forest is the top level and the real security boundary. A domain is an administrative and replication partition inside it. An OU is a container to organize objects, delegate and link Group Policy. A site is the physical network, defined by subnets, and controls replication and which controller clients use. Most companies use one domain with many OUs."
+     }
     },
     {
      "id": "sa-ad-fsmo",
@@ -7691,7 +7768,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say how many roles there are and at which two levels they exist, then which one you notice most in daily work and how you move a role."
+     "nudge": "Say how many roles there are and at which two levels they exist, then which one you notice most in daily work and how you move a role.",
+     "brief": {
+      "for": "ded3c322",
+      "answer": "There are five FSMO roles, because a few jobs need exactly one domain controller. Forest-wide: the Schema Master and the Domain Naming Master. Per domain: the RID Master, the PDC Emulator (time, lockouts, password changes) and the Infrastructure Master. If the holder is healthy I transfer a role; I seize it only if the old holder is gone for good."
+     }
     },
     {
      "id": "sa-ad-gc",
@@ -7727,6 +7808,10 @@ window.SEED = {
       "B": "DNS zones are separate (they can be stored in AD, but that is not the GC).",
       "C": "The schema and configuration are replicated to every DC; the GC adds the partial domain data.",
       "D": "No: it holds a partial copy of other domains, not everything."
+     },
+     "brief": {
+      "for": "3277334d",
+      "explanation": "A global catalog server holds a full copy of its own domain and a partial, read-only copy of every other domain in the forest. That allows forest-wide searches and universal group lookups at logon."
      }
     },
     {
@@ -7765,7 +7850,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Tell the logon as a ticket story: what you get first, what you swap it for, and what that means for the password. Then list what breaks it."
+     "nudge": "Tell the logon as a ticket story: what you get first, what you swap it for, and what that means for the password. Then list what breaks it.",
+     "brief": {
+      "for": "aea2b27d",
+      "answer": "At logon the domain controller gives you a ticket-granting ticket, and the password never crosses the network. You trade that for a service ticket for each service you open. The common breaks are clock skew over five minutes, broken DNS, bad SPNs, and connecting by IP address, which falls back to NTLM."
+     }
     },
     {
      "id": "sa-ad-groups",
@@ -7795,7 +7884,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Compare the three scopes by who can be a member and where they can be used, then explain the habit of nesting them."
+     "nudge": "Compare the three scopes by who can be a member and where they can be used, then explain the habit of nesting them.",
+     "brief": {
+      "for": "2f39a64d",
+      "answer": "Security groups carry permissions. Global groups can be used anywhere in the forest, domain local groups give permissions only in their own domain, and universal groups reach everywhere but sit in the global catalog. AGDLP: Accounts go into Global groups, those go into Domain Local groups, and Permissions go to the domain local group. Never give permissions to individual users."
+     }
     },
     {
      "id": "sa-ad-replication",
@@ -7826,7 +7919,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say how a change spreads when any server can take it, what a site is for, and which tools you use to check health."
+     "nudge": "Say how a change spreads when any server can take it, what a site is for, and which tools you use to check health.",
+     "brief": {
+      "for": "fdecedcc",
+      "answer": "AD replication is multi-master: any domain controller accepts changes and passes them on, and the KCC builds the topology. Inside a site it is fast; between sites it runs on a schedule and is compressed. Subnets tell clients which site they are in, so an unmapped subnet can send logons across the WAN. I check health with repadmin and dcdiag."
+     }
     },
     {
      "id": "sa-ad-files",
@@ -7862,6 +7959,10 @@ window.SEED = {
       "B": "Correct: NTDS.dit for the directory, SYSVOL for policies and scripts.",
       "C": "That SAM file is the local account database of a workstation or member server.",
       "D": "No such location exists for AD."
+     },
+     "brief": {
+      "for": "eed0b357",
+      "explanation": "The database is NTDS.dit, by default in C:\\Windows\\NTDS. SYSVOL, in C:\\Windows\\SYSVOL, holds Group Policy templates and logon scripts and replicates between domain controllers. A system state backup includes both."
      }
     }
    ]
@@ -7910,7 +8011,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what the policies do and when they refresh, then put the levels in the order they are applied and say who wins a conflict."
+     "nudge": "Say what the policies do and when they refresh, then put the levels in the order they are applied and say who wins a conflict.",
+     "brief": {
+      "for": "93ae89d6",
+      "answer": "Group Policy pushes settings to many users and computers at once. A GPO is linked to a site, domain or OU, with a computer part applied at startup and a user part at logon. The order is Local, Site, Domain, OU (LSDOU), and the last one applied wins, except Enforced links. gpupdate /force refreshes now, and gpresult shows what applied."
+     }
     },
     {
      "id": "sa-gpo-filter",
@@ -7940,7 +8045,18 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think about three different ways to narrow who gets a policy, and what each one costs. Then what the odd one out does."
+     "nudge": "Think about three different ways to narrow who gets a policy, and what each one costs. Then what the odd one out does.",
+     "brief": {
+      "for": "62963329",
+      "answer": "By default a GPO applies to Authenticated Users in the scope of its link. Security filtering limits it to a chosen group. A WMI filter applies it only if a query is true, and loopback makes user settings follow the computer's OU, whoever signs in. I keep Read permission so the GPO can still be read.",
+      "keyPoints": [
+       "Security filtering: Apply permission for a chosen group only",
+       "Keep Read for Authenticated Users or Domain Computers",
+       "WMI filter: applies only if a query is true; slower",
+       "Loopback: user settings come from the computer's OU (Merge or Replace)",
+       "Item-level targeting is the finer tool for Preferences"
+      ]
+     }
     },
     {
      "id": "sa-dns-ad",
@@ -7971,7 +8087,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Ask how a computer finds a domain controller, who creates the records it uses, and what DNS settings a member must have."
+     "nudge": "Ask how a computer finds a domain controller, who creates the records it uses, and what DNS settings a member must have.",
+     "brief": {
+      "for": "82c59a73",
+      "answer": "Clients ask DNS where the domain controllers are. Domain controllers register SRV records, and clients query those to find a controller for LDAP and Kerberos. So domain members must use internal DNS, not a public resolver, or joining the domain and logons fail or are slow. Zones are usually AD-integrated, and forwarders handle outside names."
+     }
     },
     {
      "id": "sa-dns-records",
@@ -8007,6 +8127,10 @@ window.SEED = {
       "B": "A is the forward record: name to IPv4 address.",
       "C": "CNAME is an alias from one name to another name.",
       "D": "Correct: PTR maps an address back to a name."
+     },
+     "brief": {
+      "for": "2d85b2b3",
+      "explanation": "A PTR record, in a reverse lookup zone, maps an IP address to a name. A maps a name to an IPv4 address, CNAME makes an alias, MX names the mail servers, SRV locates services and NS lists a zone's name servers."
      }
     },
     {
@@ -8038,7 +8162,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Define the two directions of lookup, then follow one name from the client until it gets an answer, including where the answer may come from."
+     "nudge": "Define the two directions of lookup, then follow one name from the client until it gets an answer, including where the answer may come from.",
+     "brief": {
+      "for": "1d1b6b74",
+      "answer": "A forward zone maps names to addresses and a reverse zone maps addresses to names. A client checks its cache, then its DNS server, which answers from a zone or cache, or asks a forwarder or root hints and caches the answer for its TTL. A conditional forwarder sends one domain to a chosen server. I troubleshoot with nslookup and ipconfig /flushdns."
+     }
     },
     {
      "id": "sa-dhcp-dora",
@@ -8074,6 +8202,10 @@ window.SEED = {
       "B": "The Offer comes before the Request.",
       "C": "Correct: Discover, Offer, Request, Acknowledge.",
       "D": "The client always speaks first, so Request cannot come before Discover."
+     },
+     "brief": {
+      "for": "2a8235e7",
+      "explanation": "The order is Discover, Offer, Request, Acknowledge (DORA). It uses UDP ports 67 and 68, and because Discover is a broadcast, a router must relay it when the server is on another subnet."
      }
     },
     {
@@ -8104,7 +8236,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Walk through what a scope hands out, how you protect fixed addresses, how requests cross subnets, and how the service stays available."
+     "nudge": "Walk through what a scope hands out, how you protect fixed addresses, how requests cross subnets, and how the service stays available.",
+     "brief": {
+      "for": "467e2c36",
+      "answer": "A scope is a range of addresses for one subnet, with options such as gateway, DNS and domain name. I exclude static addresses and use reservations to give a device the same address. The lease time fits the clients. The server must be authorized in AD, a relay handles other subnets, and failover keeps it available."
+     }
     },
     {
      "id": "sa-dhcp-apipa",
@@ -8125,7 +8261,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Say what the address tells you about what happened, then check from the device outward, and use how many devices are affected to narrow it."
+     "nudge": "Say what the address tells you about what happened, then check from the device outward, and use how many devices are affected to narrow it.",
+     "brief": {
+      "for": "dba5fdcf",
+      "answer": "A 169.254 address is APIPA: the computer got no answer from DHCP. I check the cable, port, VLAN or Wi-Fi, then the DHCP server, the scope and any relay, and I try ipconfig /release and /renew. If other devices on the same switch work, it is that port or device; if nobody does, it is the server or relay."
+     }
     }
    ]
   },
@@ -8171,6 +8311,10 @@ window.SEED = {
       "B": "They do not cancel; the lower one applies.",
       "C": "Layers are not added together; within a layer they are.",
       "D": "NTFS does not override the share when connecting remotely."
+     },
+     "brief": {
+      "for": "227afb70",
+      "explanation": "Over the network both layers apply and the more restrictive one wins, so the user can only read. Locally on the server only NTFS applies. Within one layer permissions add up, but an explicit Deny beats an Allow."
      }
     },
     {
@@ -8202,7 +8346,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Cover the two ends of the employee's time with you: what must happen before they start, and what must happen, in order, when they leave."
+     "nudge": "Cover the two ends of the employee's time with you: what must happen before they start, and what must happen, in order, when they leave.",
+     "brief": {
+      "for": "2ae9b5ad",
+      "answer": "For a new hire: an approved request, an account from a template in the right OU, access by role through groups, license, mailbox and MFA. For a departure: disable (not delete), reset the password, revoke sessions, remove groups and hand over data. Delete only after the retention period, and keep the ticket as the record."
+     }
     },
     {
      "id": "sa-acct-lockout",
@@ -8232,7 +8380,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Start by getting the user working again, then find out which computer keeps sending the wrong password, and why."
+     "nudge": "Start by getting the user working again, then find out which computer keeps sending the wrong password, and why.",
+     "brief": {
+      "for": "f9997efa",
+      "answer": "A lockout means too many bad passwords inside the window. I confirm and unlock the account, then find the source: event 4740 on the PDC Emulator names the computer. There I look for stale credentials in mapped drives, tasks, services, saved credentials or a phone. I fix it and watch that it does not return; if it looks like an attack, I involve security."
+     }
     },
     {
      "id": "sa-acct-password-policy",
@@ -8253,7 +8405,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Say where the rules are set, how some people get different rules, what the settings are, and what current advice says about them."
+     "nudge": "Say where the rules are set, how some people get different rules, what the settings are, and what current advice says about them.",
+     "brief": {
+      "for": "cfa1170d",
+      "answer": "The Default Domain Policy sets the password and lockout rules for the whole domain. For groups that need different rules, such as administrators, a fine-grained policy (PSO) applies. Today's guidance, such as NIST 800-63B, favors length over forced complexity, no routine resets without a reason, banned breached passwords and MFA."
+     }
     },
     {
      "id": "sa-acct-service-accounts",
@@ -8284,7 +8440,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Start with why such accounts are risky, how you keep them under control, and what the managed kind does for you."
+     "nudge": "Start with why such accounts are risky, how you keep them under control, and what the managed kind does for you.",
+     "brief": {
+      "for": "9c83571e",
+      "answer": "Service accounts are risky because of static passwords and too many rights. I use least privilege, a named owner and log on as a service only. A group managed service account (gMSA) lets Active Directory create and rotate a long random password automatically, and several servers can share it. It needs a KDS root key."
+     }
     },
     {
      "id": "sa-acct-laps",
@@ -8305,7 +8465,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Say what problem a shared local password creates, then how each machine gets its own, where it is kept and who may read it."
+     "nudge": "Say what problem a shared local password creates, then how each machine gets its own, where it is kept and who may read it.",
+     "brief": {
+      "for": "5400a785",
+      "answer": "Windows LAPS gives every computer its own random local administrator password, rotates it automatically and stores it in Active Directory or Entra ID, where only authorized people can read it. That stops one stolen password from working on every machine. It is built into current Windows."
+     }
     }
    ]
   },
@@ -8345,7 +8509,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Follow one message from the sender's server to the inbox: how it finds you, what checks it passes, and what happens if it fails."
+     "nudge": "Follow one message from the sender's server to the inbox: how it finds you, what checks it passes, and what happens if it fails.",
+     "brief": {
+      "for": "59716f2a",
+      "answer": "The sender's server looks up the recipient domain's MX record in DNS and connects over SMTP. The receiving side checks the sender (SPF, DKIM, DMARC), runs spam and malware filters and mail flow rules, then checks the domain and recipient and delivers to the mailbox. If a step rejects it, the sender gets an NDR with a code."
+     }
     },
     {
      "id": "sa-mail-connectors",
@@ -8366,7 +8534,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Say what an accepted domain means, what a connector is a path for, and the situations where you need one."
+     "nudge": "Say what an accepted domain means, what a connector is a path for, and the situations where you need one.",
+     "brief": {
+      "for": "117b1252",
+      "answer": "An accepted domain is a domain the organization receives mail for. A connector defines a specific mail path to or from somewhere, such as a hybrid on-premises server, a partner that requires TLS, a filtering service or an application that relays mail. Watch for mail loops, certificate name mismatches and connectors that are too open."
+     }
     },
     {
      "id": "sa-mail-trace",
@@ -8386,7 +8558,18 @@ window.SEED = {
       "Fix the cause, release from quarantine if safe, tell the user and document it"
      ],
      "answer": "Scope it, trace it, then follow the status: delivered means look in the mailbox, filtered means read the policy, absent means it never arrived.",
-     "nudge": "Get the facts first, then think about who can look where, and use the tools that show where the message went."
+     "nudge": "Get the facts first, then think about who can look where, and use the tools that show where the message went.",
+     "brief": {
+      "for": "8792e7b2",
+      "steps": [
+       "Get the details: sender, recipient, time, subject and any bounce message.",
+       "Have the user check Junk, Quarantine, deleted items and mailbox rules.",
+       "Run a message trace in the Exchange admin center and read the status.",
+       "Delivered: look in the mailbox. Failed or filtered: read the reason and the policy.",
+       "Not in the trace: it never arrived, so check the sender's side, the MX record and connectors.",
+       "Fix the cause, release from quarantine if safe, tell the user and document it."
+      ]
+     }
     },
     {
      "id": "sa-mail-spf-dkim-dmarc",
@@ -8416,7 +8599,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what each one proves, then how the third ties the first two together and how you roll it out without losing mail."
+     "nudge": "Say what each one proves, then how the third ties the first two together and how you roll it out without losing mail.",
+     "brief": {
+      "for": "eb905839",
+      "answer": "All three are DNS ways to fight forged email. SPF lists the servers allowed to send for a domain. DKIM signs each message, and the receiver checks the signature with a public key in DNS. DMARC requires SPF or DKIM to pass and align with the From address, and sets the policy and reporting. Roll out DMARC gradually: none, quarantine, reject."
+     }
     },
     {
      "id": "sa-mail-mx",
@@ -8452,6 +8639,10 @@ window.SEED = {
       "B": "Correct: MX names the receiving mail servers, lowest priority number first.",
       "C": "That is the job of the SPF record.",
       "D": "That is a DKIM public key record."
+     },
+     "brief": {
+      "for": "e544ccd4",
+      "explanation": "An MX record names the mail servers that accept mail for a domain, each with a priority; the sender tries the lowest number first. With Microsoft 365 it points to Exchange Online Protection."
      }
     },
     {
@@ -8482,7 +8673,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what two things it connects and what it lets users share, then the reasons a company would keep both."
+     "nudge": "Say what two things it connects and what it lets users share, then the reasons a company would keep both.",
+     "brief": {
+      "for": "afefbab4",
+      "answer": "A hybrid deployment connects on-premises Exchange with Exchange Online so they work as one. The Hybrid Configuration Wizard sets it up; they share an address list and free/busy, mail flows securely between them, and mailboxes can move to the cloud and back. Companies use it to migrate gradually or to keep some mailboxes on premises."
+     }
     },
     {
      "id": "sa-mail-mailbox-types",
@@ -8518,6 +8713,10 @@ window.SEED = {
       "B": "A user mailbox belongs to one person who signs in.",
       "C": "Correct: a shared mailbox is used by a team through permissions.",
       "D": "A room mailbox is for booking a meeting room."
+     },
+     "brief": {
+      "for": "63ee8d02",
+      "explanation": "A shared mailbox is built for this: team members get Full Access and Send As or Send on Behalf permissions, and nobody signs in as the mailbox. It needs no license of its own under the size limit."
      }
     },
     {
@@ -8548,7 +8747,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what a rule is made of, where order matters, what people use them for, and what can make one dangerous."
+     "nudge": "Say what a rule is made of, where order matters, what people use them for, and what can make one dangerous.",
+     "brief": {
+      "for": "045aec33",
+      "answer": "A mail flow rule is an if-then policy for messages in transit, with conditions, exceptions and actions such as a disclaimer, a warning banner, redirect, reject or encryption. Rules run in priority order and one can stop the rest, so order matters. I test first, keep the scope narrow and name rules clearly. A rule that bypasses spam filtering for a domain is risky."
+     }
     },
     {
      "id": "sa-mail-permissions",
@@ -8584,6 +8787,10 @@ window.SEED = {
       "B": "No: Reviewer is read access to a folder only.",
       "C": "No: Full Access does not include sending.",
       "D": "No: Send on Behalf shows the assistant's name too and does not open the mailbox."
+     },
+     "brief": {
+      "for": "628f53d4",
+      "explanation": "Full Access lets the assistant open and manage the mailbox, and Send As lets them send so the message appears to come from the manager. Send on Behalf would show both names."
      }
     },
     {
@@ -8620,6 +8827,10 @@ window.SEED = {
       "B": "Correct: SE is the only supported on-premises version.",
       "C": "2013 has been out of support since April 2023.",
       "D": "2016 left support in October 2025 and its paid extended updates ended in October 2026."
+     },
+     "brief": {
+      "for": "f287449f",
+      "explanation": "Exchange Server Subscription Edition (SE) is the only supported on-premises Exchange as of December 2026. Exchange 2016 and 2019 reached end of support in October 2025, and the extended updates ended in October 2026. SE follows a continuous lifecycle and needs a subscription license."
      }
     }
    ]
@@ -8660,7 +8871,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Compare the two by where they live, how they sign people in and what they manage, then say how companies use both together."
+     "nudge": "Compare the two by where they live, how they sign people in and what they manage, then say how companies use both together.",
+     "brief": {
+      "for": "3fd3587d",
+      "answer": "Entra ID is Microsoft's cloud identity service, formerly Azure AD. It signs people in to Microsoft 365 and other cloud apps using modern protocols, with MFA, Conditional Access and Intune. On-premises AD uses Kerberos, LDAP, OUs and Group Policy for a company network. It is not simply AD in the cloud; most companies run both and keep them in sync."
+     }
     },
     {
      "id": "sa-entra-connect",
@@ -8691,7 +8906,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what has to be copied and which side stays in charge, then compare the ways a user can sign in by how simple and how resilient each is."
+     "nudge": "Say what has to be copied and which side stays in charge, then compare the ways a user can sign in by how simple and how resilient each is.",
+     "brief": {
+      "for": "e30d1b24",
+      "answer": "Entra Connect Sync copies users, groups and devices from on-premises AD to Entra ID on a schedule, and on-premises stays the source of authority. Cloud Sync is a lighter agent-based option. The sign-in choices are password hash sync, pass-through authentication or federation; password hash sync is simplest and most resilient."
+     }
     },
     {
      "id": "sa-entra-ca",
@@ -8712,7 +8931,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Describe it as a rule: what it looks at, what it decides, and which rules most companies start with and how they stay safe while testing."
+     "nudge": "Describe it as a rule: what it looks at, what it decides, and which rules most companies start with and how they stay safe while testing.",
+     "brief": {
+      "for": "6d010dfc",
+      "answer": "Conditional Access is the policy engine that decides at sign-in whether to allow access, based on user, app, location, device and risk. It can block, require MFA or require a compliant device. Typical policies: MFA for admins, block legacy authentication, compliant devices for company email. I start in report-only mode and always exclude a break-glass account."
+     }
     },
     {
      "id": "sa-entra-mfa",
@@ -8733,7 +8956,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Name the kinds of proof, rank the methods from weak to strong, and say why it matters even when the password is already stolen."
+     "nudge": "Name the kinds of proof, rank the methods from weak to strong, and say why it matters even when the password is already stolen.",
+     "brief": {
+      "for": "ebf4a207",
+      "answer": "MFA needs two kinds of proof: something you know, have or are. It stops most account takeovers even when the password is stolen. From weakest to strongest: SMS codes, authenticator app codes, push with number matching, then phishing-resistant FIDO2 keys, passkeys and Windows Hello. For administrators I want the strongest, and the help desk verifies identity before resetting MFA."
+     }
     },
     {
      "id": "sa-entra-roles",
@@ -8754,7 +8981,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Separate the two kinds of roles by what they control, then say how you keep admin rights small, short and well watched."
+     "nudge": "Separate the two kinds of roles by what they control, then say how you keep admin rights small, short and well watched.",
+     "brief": {
+      "for": "79377fa7",
+      "answer": "Entra roles control the directory and Microsoft 365 services, such as Global Administrator or Helpdesk Administrator. Azure RBAC separately controls Azure resources at a scope. Least privilege means the smallest role for the shortest time. I keep few Global Administrators, use separate admin accounts, use PIM for just-in-time roles with approval, and review who holds which role."
+     }
     },
     {
      "id": "sa-entra-join",
@@ -8790,6 +9021,10 @@ window.SEED = {
       "B": "Correct: joined to both on-premises AD and Entra ID.",
       "C": "Entra registered is for personal devices that add a work account.",
       "D": "A workgroup computer has no directory join at all."
+     },
+     "brief": {
+      "for": "8eac4567",
+      "explanation": "Hybrid joined means the device is joined to on-premises AD and also known to Entra ID, so it gets Group Policy and works with Conditional Access. Entra joined is cloud-only, and Entra registered is for personal devices."
      }
     },
     {
@@ -8811,7 +9046,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Say what you can do to a device from the cloud, what compliance means, and how it can decide whether a user gets in."
+     "nudge": "Say what you can do to a device from the cloud, what compliance means, and how it can decide whether a user gets in.",
+     "brief": {
+      "for": "376e159c",
+      "answer": "Intune manages devices and apps from the cloud: it enrolls devices, pushes configuration profiles and apps, sets update rings and can lock or wipe a device. Compliance policies define a healthy device, such as encryption on and a minimum OS version, and Conditional Access can require a compliant device before opening company email or files."
+     }
     }
    ]
   },
@@ -8852,7 +9091,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Walk through it as a cycle: what you know, what you test, who gets it first, and how you prove it worked and report it."
+     "nudge": "Walk through it as a cycle: what you know, what you test, who gets it first, and how you prove it worked and report it.",
+     "brief": {
+      "for": "1da3c365",
+      "answer": "I start with an inventory, read the monthly updates, rank them by severity and active exploitation, and test on a pilot group. I deploy in rings, with the most critical servers last, in an announced window with a backup and a rollback plan. After the reboot I verify services, report compliance and chase failures. Emergency patches take a faster path."
+     }
     },
     {
      "id": "sa-patch-tools",
@@ -8888,6 +9131,10 @@ window.SEED = {
       "B": "Not removed: it still works and is supported on current releases.",
       "C": "Correct: deprecated, still supported, removal from Server 2028 announced.",
       "D": "No new features are planned and it is not recommended for new cloud-managed deployments."
+     },
+     "brief": {
+      "for": "cc0bf9a2",
+      "explanation": "WSUS has been deprecated since September 2024: it is still supported but gets no new features, and Microsoft announced its removal from Windows Server 2028. Microsoft points to Autopatch and Intune for clients and Azure Update Manager for servers."
      }
     },
     {
@@ -8924,6 +9171,10 @@ window.SEED = {
       "B": "Infrastructure counts are not what the rule describes.",
       "C": "Those are backup types, not the 3-2-1 rule.",
       "D": "Correct: three copies, two kinds of storage, one offsite."
+     },
+     "brief": {
+      "for": "38b6eab8",
+      "explanation": "3-2-1 means three copies of the data, on two kinds of storage, with one copy offsite. Modern advice adds an immutable or offline copy and regular restore tests, because an untested backup is only a hope."
      }
     },
     {
@@ -8954,7 +9205,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say how you boot into restore mode, compare the two restore types by what wins afterward, and why a very old backup is unusable."
+     "nudge": "Say how you boot into restore mode, compare the two restore types by what wins afterward, and why a very old backup is unusable.",
+     "brief": {
+      "for": "f5579097",
+      "answer": "I boot the domain controller into Directory Services Restore Mode and restore its system state. A non-authoritative restore, the default, comes back with old data and then catches up by replication. An authoritative restore marks deleted objects with ntdsutil so they win and replicate out. A backup older than the tombstone lifetime, 180 days by default, cannot be used. The Recycle Bin is the easier route."
+     }
     },
     {
      "id": "sa-ad-recycle-bin",
@@ -8975,7 +9230,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Start with the easiest recovery tool and what it needs, then the order things must come back in, and what to do if it was never turned on."
+     "nudge": "Start with the easiest recovery tool and what it needs, then the order things must come back in, and what to do if it was never turned on.",
+     "brief": {
+      "for": "85f0ea83",
+      "answer": "With the Active Directory Recycle Bin enabled, deleted objects keep all their attributes and I restore them with Restore-ADObject, without a backup. For an OU I restore the OU first, then the objects inside it. If it is not enabled, the options are reanimation, which loses attributes, or an authoritative restore. I would enable the Recycle Bin ahead of time and protect OUs from deletion."
+     }
     },
     {
      "id": "sa-rpo-rto",
@@ -9011,6 +9270,10 @@ window.SEED = {
       "B": "Retention and backup window are different settings.",
       "C": "Neither is about restore speed alone.",
       "D": "The meanings are reversed."
+     },
+     "brief": {
+      "for": "9574f25a",
+      "explanation": "RPO is how much data loss, measured in time, is acceptable, and RTO is how long the service may be down. A short RPO needs frequent backups or replication; a short RTO needs standby systems, automation and tested runbooks."
      }
     }
    ]
@@ -9052,7 +9315,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what is different about how commands pass data, how they are named, and what you can do with it that a command prompt cannot."
+     "nudge": "Say what is different about how commands pass data, how they are named, and what you can do with it that a command prompt cannot.",
+     "brief": {
+      "for": "d23c6dbb",
+      "answer": "PowerShell is Microsoft's shell and scripting language, built on .NET. Unlike cmd, commands pass objects, not plain text, and cmdlets are named Verb-Noun, like Get-Service. It supports scripts, modules and remoting. Windows PowerShell 5.1 is built in; PowerShell 7 is the newer cross-platform version. I use Get-Command, Get-Help and Get-Member to learn a command."
+     }
     },
     {
      "id": "sa-ps-pipeline",
@@ -9073,7 +9340,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Explain what moves through the pipe, then build the answer in stages: get, order, trim, and show."
+     "nudge": "Explain what moves through the pipe, then build the answer in stages: get, order, trim, and show.",
+     "brief": {
+      "for": "2d3c2d76",
+      "answer": "The pipeline connects commands with |, and each command passes full objects to the next. For the five busiest processes: Get-Process | Sort-Object CPU -Descending | Select-Object -First 5. I filter as early as possible, using a command's own -Filter when it has one, and keep Format commands for the very end."
+     }
     },
     {
      "id": "sa-ps-get-aduser",
@@ -9109,6 +9380,10 @@ window.SEED = {
       "B": "Correct: -Filter with PowerShell syntax, evaluated on the DC.",
       "C": "== is not a PowerShell operator; it uses -eq.",
       "D": "That is not the Active Directory cmdlet; it is not a valid command."
+     },
+     "brief": {
+      "for": "e1010e99",
+      "explanation": "Get-ADUser -Filter 'Enabled -eq $false' lists disabled users, and Search-ADAccount -AccountDisabled -UsersOnly also works. The filter runs on the domain controller, so it is faster than fetching every user and using Where-Object. Add -Properties to see more attributes."
      }
     },
     {
@@ -9139,7 +9414,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think about what you do before, during and after a risky script: how you test it, how you preview it, and how you can undo it."
+     "nudge": "Think about what you do before, during and after a risky script: how you test it, how you preview it, and how you can undo it.",
+     "brief": {
+      "for": "659b6e40",
+      "answer": "I test on one object or a lab first, use -WhatIf and -Confirm, and export the current state so I can reverse it. I catch and log every error with try/catch and -ErrorAction Stop. I run with least privilege and keep scripts in version control, with a ticket, a window and a rollback plan."
+     }
     },
     {
      "id": "sa-ps-bulk-users",
@@ -9159,7 +9438,18 @@ window.SEED = {
       "Deliver the temporary passwords securely to the manager or by the agreed process, and keep the result file with the ticket"
      ],
      "answer": "Validate the data, make it safe to rerun, test with -WhatIf and one user, create with New-ADUser into the right OU and groups, log everything, hand over credentials securely.",
-     "nudge": "Think about the data first, then a safe loop: read it, check each row, avoid duplicates, create, then finish the setup and prove it worked."
+     "nudge": "Think about the data first, then a safe loop: read it, check each row, avoid duplicates, create, then finish the setup and prove it worked.",
+     "brief": {
+      "for": "0bd695b5",
+      "steps": [
+       "Inspect the CSV: required columns, spelling, duplicates and blank rows.",
+       "Import it with Import-Csv and check that the column names match the script.",
+       "Check whether each account already exists, so the script is safe to run twice.",
+       "Create each user with New-ADUser in the right OU, with a temporary password and change at next logon.",
+       "Add them to the role groups, and log every success and failure with try/catch.",
+       "Test with -WhatIf, then on one user, then on all; deliver the passwords securely."
+      ]
+     }
     },
     {
      "id": "sa-ps-remoting",
@@ -9180,7 +9470,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Say what carries the commands, then compare working on one machine with working on many, and what rights you need."
+     "nudge": "Say what carries the commands, then compare working on one machine with working on many, and what rights you need.",
+     "brief": {
+      "for": "ecd580c6",
+      "answer": "Remoting uses WinRM: HTTP on port 5985, HTTPS on 5986, and Kerberos in a domain. Enter-PSSession gives an interactive session on one machine. Invoke-Command runs a script block on many computers in parallel and returns objects tagged with the computer name. The account needs administrative rights or membership of Remote Management Users."
+     }
     },
     {
      "id": "sa-ps-errors-graph",
@@ -9210,7 +9504,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Cover two parts: how a script notices and records a failure, and which modern tools replace the old ones for bulk work in Microsoft 365."
+     "nudge": "Cover two parts: how a script notices and records a failure, and which modern tools replace the old ones for bulk work in Microsoft 365.",
+     "brief": {
+      "for": "56c5266e",
+      "answer": "I use try, catch and finally, with -ErrorAction Stop inside try so catch runs, and I log the item and the error. For Microsoft 365 I use ExchangeOnlineManagement and the Microsoft Graph PowerShell SDK, not the retiring MSOnline and AzureAD modules. A bulk license job reads a CSV, checks each user, assigns, logs failures, and runs unattended with an app registration and a certificate."
+     }
     }
    ]
   },
@@ -9256,6 +9554,10 @@ window.SEED = {
       "B": "4624 is the successful logon.",
       "C": "Correct: 4625 is the failed logon.",
       "D": "4740 is the account lockout event."
+     },
+     "brief": {
+      "for": "466c1d0d",
+      "explanation": "4625 is a failed logon, the first place to look for bad passwords and brute-force attempts. 4624 is a successful logon, 4740 is an account lockout, 4768 is a Kerberos ticket request, and 4720 is a user created."
      }
     },
     {
@@ -9287,7 +9589,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Group what you watch, then say how you set thresholds, and how you stop alerts from becoming background noise."
+     "nudge": "Group what you watch, then say how you set thresholds, and how you stop alerts from becoming background noise.",
+     "brief": {
+      "for": "da8efa7a",
+      "answer": "I watch availability first, then CPU, memory, disk and network, then the health of specific roles such as domain controllers, mail queues, backups and certificate expiry. To keep alerts useful I set thresholds from a baseline, alert only on conditions that need action, route them by severity and tune the noisy ones."
+     }
     },
     {
      "id": "sa-ops-hardening",
@@ -9308,7 +9614,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Think from a clean install outward: the baseline, what to remove or turn on, how admins work, and what watches the server afterward."
+     "nudge": "Think from a clean install outward: the baseline, what to remove or turn on, how admins work, and what watches the server afterward.",
+     "brief": {
+      "for": "7319e4be",
+      "answer": "I start from a baseline such as a CIS benchmark or a DISA STIG, applied through Group Policy or a build template. I install only the roles needed, turn off old protocols such as SMBv1, keep the firewall on and patch before go-live. For accounts I use LAPS, separate admin accounts and MFA. Then logging, backup, monitoring and documentation."
+     }
     },
     {
      "id": "sa-ops-pki",
@@ -9329,7 +9639,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Say what a certificate proves and what it is made of, then why a date can take a service down and what else commonly goes wrong."
+     "nudge": "Say what a certificate proves and what it is made of, then why a date can take a service down and what else commonly goes wrong.",
+     "brief": {
+      "for": "4a37bafb",
+      "answer": "A certificate binds a name to a public key and is signed by a CA; the private key stays on the server. Trust is a chain from the root CA through an intermediate CA to the server certificate. Certificates expire on purpose, and services fail or warn the moment one lapses, so I track expiry and renew early. Common errors are a name mismatch, an untrusted issuer and a missing intermediate."
+     }
     },
     {
      "id": "sa-ops-process",
@@ -9350,7 +9664,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Say how you decide what comes first, when you hand something up and with what notes, and how a change to a live system is controlled."
+     "nudge": "Say how you decide what comes first, when you hand something up and with what notes, and how a change to a live system is controlled.",
+     "brief": {
+      "for": "fe65b27a",
+      "answer": "I prioritize by impact and urgency, which map to SLA response targets. I work the ticket at my tier, record what I tried, and escalate with full notes when it is beyond my access or skill, the target is at risk or the impact grows. Planned changes need a request, risk assessment, test, approval, window and rollback plan. Emergency changes are fast but still documented."
+     }
     },
     {
      "id": "sa-ops-snapshot",
@@ -9386,6 +9704,10 @@ window.SEED = {
       "B": "Snapshots are not necessarily encrypted, and they can be restored.",
       "C": "Snapshots can be taken while the VM is running.",
       "D": "Correct: same storage dependency, plus growth and slowdown."
+     },
+     "brief": {
+      "for": "9a0b4ee7",
+      "explanation": "A snapshot is stored with and depends on the original disk, so losing that storage loses both, and long-lived snapshots slow the VM and grow. It is a short safety net before a risky change. A real backup is a separate copy on different storage."
      }
     }
    ]
@@ -9432,6 +9754,10 @@ window.SEED = {
       "B": "/usr/bin holds programs.",
       "C": "/tmp is for temporary files and is often cleared.",
       "D": "/var is for variable data such as logs, not configuration."
+     },
+     "brief": {
+      "for": "afc9de4e",
+      "explanation": "/etc holds system-wide configuration files. /var holds variable data such as logs, /usr holds installed programs, /home holds users' files and /tmp holds temporary files."
      }
     },
     {
@@ -9468,6 +9794,10 @@ window.SEED = {
       "B": "That reverses the digits; the first digit is the owner.",
       "C": "That would be 777.",
       "D": "That would be 644, the usual setting for a plain file."
+     },
+     "brief": {
+      "for": "8ca40259",
+      "explanation": "Permissions are three digits for owner, group and others, where read is 4, write is 2 and execute is 1. So 755 is rwxr-xr-x: the owner can read, write and run it, and everyone else can read and run it. chmod 777 is rarely right."
      }
     },
     {
@@ -9499,7 +9829,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Take the three resources in turn, name the tool you would reach for on each, and say what a bad reading looks like."
+     "nudge": "Take the three resources in turn, name the tool you would reach for on each, and say what a bad reading looks like.",
+     "brief": {
+      "for": "acc9352b",
+      "answer": "I start with top for load average, CPU, memory and the busiest processes, and free -h for memory and swap. For disks, df -h shows free space, df -i shows inodes, and du finds what grew; iostat shows disk activity. ss -tulpn shows listening ports, and dmesg shows whether the out-of-memory killer acted. Then I tune, restart, fix the cause or add resources."
+     }
     },
     {
      "id": "sa-linux-systemd",
@@ -9520,7 +9854,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Say how you control a service and see what failed, then where the logs live and how you read them."
+     "nudge": "Say how you control a service and see what failed, then where the logs live and how you read them.",
+     "brief": {
+      "for": "6d4590c5",
+      "answer": "Most distributions use systemd. systemctl status shows whether a service runs, and start, stop, restart, enable and disable control it. journalctl -u name -f follows a service's log, and traditional logs are in /var/log. I check the status and the logs before restarting, so I find the cause as well as the symptom."
+     }
     },
     {
      "id": "sa-linux-users",
@@ -9541,7 +9879,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Say where accounts are kept, the commands that change them, and how you give admin rights without handing out the root login."
+     "nudge": "Say where accounts are kept, the commands that change them, and how you give admin rights without handing out the root login.",
+     "brief": {
+      "for": "06588a22",
+      "answer": "Accounts are in /etc/passwd, password hashes in /etc/shadow and groups in /etc/group. useradd creates a user, usermod -aG adds a group without removing others, and usermod -L locks an account. For admin rights I avoid logging in as root and give people sudo through the sudo or wheel group, with visudo. For SSH I disable direct root login and use keys."
+     }
     },
     {
      "id": "sa-linux-packages",
@@ -9562,7 +9904,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Name the two families of tools, explain the difference between refreshing a list and installing, and how you trust what you install."
+     "nudge": "Name the two families of tools, explain the difference between refreshing a list and installing, and how you trust what you install.",
+     "brief": {
+      "for": "6cfac4d6",
+      "answer": "I use the package manager: apt on Debian and Ubuntu, dnf on the Red Hat family. Update refreshes the package lists and upgrade installs newer versions, from signed repositories. I install security updates on a schedule after testing, reboot after a kernel update and avoid unvetted downloads."
+     }
     },
     {
      "id": "sa-linux-ssh",
@@ -9583,7 +9929,11 @@ window.SEED = {
       30,
       60
      ],
-     "nudge": "Say how key login works, how to set it up, and how to lock the server down without cutting yourself off."
+     "nudge": "Say how key login works, how to set it up, and how to lock the server down without cutting yourself off.",
+     "brief": {
+      "for": "32f53fb2",
+      "answer": "SSH gives an encrypted remote shell on port 22. For key login I run ssh-keygen and copy the public key with ssh-copy-id. To harden it I set PasswordAuthentication no and PermitRootLogin no in sshd_config, and keep a second session open while testing. If login fails, ssh -v shows why; usual causes are wrong permissions on ~/.ssh, a closed port or the service not running."
+     }
     }
    ]
   },
@@ -9613,7 +9963,18 @@ window.SEED = {
       "Confirm the user can log in, explain what happened, and record it in the ticket"
      ],
      "answer": "Scope first, then separate account, machine and network causes: locked or expired account, wrong password, DNS or time, broken secure channel, or a Conditional Access block.",
-     "nudge": "Start with what the user sees and who else is affected, then go from the simplest cause to the account, then the link to the domain."
+     "nudge": "Start with what the user sees and who else is affected, then go from the simplest cause to the account, then the link to the domain.",
+     "brief": {
+      "for": "4be19704",
+      "steps": [
+       "Get the exact message and scope: one user or many, one computer or all, what changed.",
+       "Check the basics: caps lock, keyboard language and username format.",
+       "Check the account in AD for locked, disabled or expired; unlock or reset it for the right person.",
+       "Try the user on another computer, and another user on this one.",
+       "Domain not found: check the network, DNS, time and the domain controller. Trust failed: reset the channel or rejoin.",
+       "Read events 4625 and 4740, confirm the login works and record it."
+      ]
+     }
     },
     {
      "id": "sa-tr-gpo",
@@ -9633,7 +9994,18 @@ window.SEED = {
       "Read the Group Policy operational event log for errors, fix the cause and recheck with gpresult"
      ],
      "answer": "gpresult tells you what applied and what was denied; then check scope, filtering, precedence and the infrastructure underneath.",
-     "nudge": "Narrow the problem to one setting and some computers, see what an affected computer thinks it received, then check where the policy applies."
+     "nudge": "Narrow the problem to one setting and some computers, see what an affected computer thinks it received, then check where the policy applies.",
+     "brief": {
+      "for": "c1d11fb6",
+      "steps": [
+       "Identify the setting, the GPO and the affected computers, and whether it ever worked.",
+       "Run gpresult on an affected computer to see if the GPO applied or was denied, and why.",
+       "Run gpupdate /force and restart or log off, since some settings apply only at startup or logon.",
+       "Check scope: the link, the OU the object is actually in, security filtering and WMI filters.",
+       "Look for conflicts: precedence, Enforced links, Block Inheritance, loopback.",
+       "Check DNS, a reachable domain controller and SYSVOL replication; read the event log, fix and recheck."
+      ]
+     }
     },
     {
      "id": "sa-tr-slow",
@@ -9653,7 +10025,18 @@ window.SEED = {
       "Add monitoring or an alert so you see it earlier next time"
      ],
      "answer": "Measure before changing anything: split the problem into logon path (DC, DNS, GPO, scripts) and server resources (CPU, memory, disk, network), find the first bottleneck and fix that.",
-     "nudge": "Define slow first, then split the problem into logging in and a sluggish server, and look for the thing that is consuming time."
+     "nudge": "Define slow first, then split the problem into logging in and a sluggish server, and look for the thing that is consuming time.",
+     "brief": {
+      "for": "4f354119",
+      "steps": [
+       "Define slow: who, which servers or apps, since when, and what changed.",
+       "Slow logon: check which domain controller the client uses, DNS responses, Group Policy time, logon scripts and drive mappings.",
+       "Slow server: look at CPU, memory, disk queue and latency, and network.",
+       "Find the process or job causing it: backup, antivirus scan, runaway service or query.",
+       "On a virtual machine, also check the host for contention and storage latency.",
+       "Compare with the baseline, fix the cause, verify and add an alert."
+      ]
+     }
     },
     {
      "id": "sa-tr-bounce",
@@ -9672,7 +10055,18 @@ window.SEED = {
       "Resend, confirm delivery with the user and document the cause"
      ],
      "answer": "The status code tells you whose problem it is: 5.1.1 bad address, 5.2.2 full mailbox, 5.7.1 policy or authentication; check our DNS records and trace the message.",
-     "nudge": "The returned message holds the answer. Read its code, decide whether the fault is the address or a policy, and trace the hop."
+     "nudge": "The returned message holds the answer. Read its code, decide whether the fault is the address or a policy, and trace the hop.",
+     "brief": {
+      "for": "5e0da894",
+      "steps": [
+       "Get the full NDR text: the status code, the reporting server and the recipient address.",
+       "Read the code: 5.1.1 bad address, 5.2.2 full mailbox, 5.7.1 policy or authentication; a 4.x.x code is temporary.",
+       "Check the address for typos and clear the old autocomplete entry.",
+       "For a policy block, check SPF, DKIM and DMARC, and whether our sending IP is on a block list.",
+       "Run a message trace to find the failing hop; if the recipient blocks us, give their administrator the details.",
+       "Resend, confirm delivery and document the cause."
+      ]
+     }
     },
     {
      "id": "sa-tr-replication",
@@ -9692,7 +10086,18 @@ window.SEED = {
       "Fix the cause, run repadmin /syncall, confirm repadmin /replsummary is clean and document the cause"
      ],
      "answer": "Use repadmin and dcdiag to find which link fails and the error code, then check DNS, network ports, time and how long the DC has been disconnected.",
-     "nudge": "Prove it with one small change, ask which tools give a view of all the servers, and what each pair of servers needs from the network."
+     "nudge": "Prove it with one small change, ask which tools give a view of all the servers, and what each pair of servers needs from the network.",
+     "brief": {
+      "for": "e86f3c1f",
+      "steps": [
+       "Confirm the symptom: a change on one DC does not show on another, or replication events in the log.",
+       "Run repadmin /replsummary and /showrepl to find the failing partner, error code and last success.",
+       "Run dcdiag, including the DNS test, on the affected DC.",
+       "Check the network and ports between the DCs, DNS records and time sync.",
+       "Check whether the DC was offline longer than the tombstone lifetime (event 2042); do not just force it.",
+       "Fix the cause, run repadmin /syncall, confirm the summary is clean and document it."
+      ]
+     }
     },
     {
      "id": "sa-tr-dns",
@@ -9712,7 +10117,18 @@ window.SEED = {
       "Verify with nslookup and the application, and document the cause"
      ],
      "answer": "Prove it is DNS, find which server the client asks and what it answers, then fix the record, forwarder, DHCP option or cache.",
-     "nudge": "The address works and the name does not, so start with how the client is told to look names up and test the name directly."
+     "nudge": "The address works and the name does not, so start with how the client is told to look names up and test the name directly.",
+     "brief": {
+      "for": "e01974bb",
+      "steps": [
+       "Confirm: ping the IP works, ping the name fails; check whether others have the same problem.",
+       "Check with ipconfig /all which DNS servers the client uses, and whether they are the right internal ones.",
+       "Use nslookup or Resolve-DnsName, also against a specific server, to see who does not answer or answers wrongly.",
+       "Check that the DNS server is running and the record exists in the right zone, not stale.",
+       "Clear caches with ipconfig /flushdns and check the hosts file; check what DHCP hands out as DNS servers.",
+       "Verify with nslookup and the application, and document the cause."
+      ]
+     }
     },
     {
      "id": "sa-tr-disk",
@@ -9732,7 +10148,18 @@ window.SEED = {
       "Add monitoring and alerts (for example at 80 and 90 percent) and plan capacity"
      ],
      "answer": "Get access, find what grew, free space safely, then fix the root cause and add an alert so it does not surprise you again.",
-     "nudge": "First get in and stay in, then find what filled the disk, make room without making things worse, and fix the cause so it does not return."
+     "nudge": "First get in and stay in, then find what filled the disk, make room without making things worse, and fix the cause so it does not return.",
+     "brief": {
+      "for": "14c20a29",
+      "steps": [
+       "Get in through the console or hypervisor if remote access fails, and do not reboot yet.",
+       "Find which drive is full and what grew: logs, transaction logs, temporary files, shadow copies or old backups.",
+       "Free space safely with supported tools; do not delete system folders by hand.",
+       "If more space is needed, extend the disk or move data, with a change record.",
+       "Find the root cause, such as a log that never rotates or a failing backup job.",
+       "Add monitoring and alerts, and plan capacity."
+      ]
+     }
     },
     {
      "id": "sa-tr-share",
@@ -9751,7 +10178,18 @@ window.SEED = {
       "Fix the permission through the right group (not by adding the user directly), have the user test it and record the change and who approved it"
      ],
      "answer": "Verify the path, then the user's token and groups, then both permission layers using Effective Access; fix it through groups and get approval for access changes.",
-     "nudge": "Start with what the message and the path tell you, then check each layer that can say no and let the tools show the effective result."
+     "nudge": "Start with what the message and the path tell you, then check each layer that can say no and let the tools show the effective result.",
+     "brief": {
+      "for": "9f985e6e",
+      "steps": [
+       "Get the exact message and path, what the user is trying to do, and whether it ever worked.",
+       "Check the path is correct and reachable: the server on port 445, the DFS path and name resolution.",
+       "Check the user's group membership; after being added, they must log off and on for a new token.",
+       "Check both layers, share and NTFS permissions; the most restrictive wins; look for an explicit Deny.",
+       "Use the Effective Access tab, and check for broken inheritance, stale credentials or a locked account.",
+       "Fix it through the right group, not the user directly, and record who approved it."
+      ]
+     }
     }
    ]
   },
@@ -9792,7 +10230,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Go from the top boundary to the single resource, and say what each level is for and which settings flow down through them."
+     "nudge": "Go from the top boundary to the single resource, and say what each level is for and which settings flow down through them.",
+     "brief": {
+      "for": "1873eae9",
+      "answer": "From the top: the Entra tenant holds identities, management groups organize subscriptions, a subscription is the billing and access boundary, and a resource group is a container for resources that share a lifecycle. Policy, RBAC, tags and locks are inherited downward. A common layout is separate subscriptions for production and non-production."
+     }
     },
     {
      "id": "az-fund-regions",
@@ -9822,7 +10264,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Contrast a single location with several, say what each choice protects against, and how the service promises change with the design."
+     "nudge": "Contrast a single location with several, say what each choice protects against, and how the service promises change with the design.",
+     "brief": {
+      "for": "a8a7a753",
+      "answer": "A region is a set of datacenters in one area. Availability zones are separate locations inside a region, so spreading VMs across zones protects against losing a datacenter. An availability set only spreads VMs across racks in one datacenter. For a region-wide failure you need a second region. SLAs rise with the design: 99.9, 99.95 and 99.99 percent."
+     }
     },
     {
      "id": "az-fund-shared",
@@ -9858,6 +10304,10 @@ window.SEED = {
       "B": "Microsoft does not patch your guest operating system, security updates included.",
       "C": "There is no such option; guest patching stays with the customer.",
       "D": "Microsoft owns the physical layer, not the guest operating system."
+     },
+     "brief": {
+      "for": "d4dc4855",
+      "explanation": "In IaaS you are responsible for the guest operating system, so patching is yours. Microsoft covers the physical datacenter and hardware, and for PaaS it also patches the platform. Identity, access and your data are always the customer's. Azure Update Manager can automate patching."
      }
     },
     {
@@ -9888,7 +10338,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what sits between you and the resources whichever tool you use, and what that gives you in consistency and in repeatable deployment."
+     "nudge": "Say what sits between you and the resources whichever tool you use, and what that gives you in consistency and in repeatable deployment.",
+     "brief": {
+      "for": "de206667",
+      "answer": "Azure Resource Manager (ARM) is the management layer every request goes through, from the portal, CLI, PowerShell or a template, so RBAC, policy, tags and locks apply the same way everywhere. It also enables declarative deployment with ARM templates or Bicep. A resource provider must be registered before you can create its resources, a common cause of a first-time failure."
+     }
     },
     {
      "id": "az-fund-tools",
@@ -9918,7 +10372,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Pair each tool with the kind of job it suits, and say what they all share and what you want to avoid in production."
+     "nudge": "Pair each tool with the kind of job it suits, and say what they all share and what you want to avoid in production.",
+     "brief": {
+      "for": "1e59bddd",
+      "answer": "They all call the same ARM API, so the choice is about repeatability. The portal suits exploring and one-off checks. The Azure CLI and Azure PowerShell suit scripts, and Cloud Shell has them ready. For anything built more than once, use infrastructure as code such as Bicep, ARM or Terraform in source control. Undocumented portal changes in production cannot be repeated."
+     }
     },
     {
      "id": "az-fund-locks",
@@ -9954,6 +10412,10 @@ window.SEED = {
       "B": "Correct: the lock is inherited and blocks deletion until it is removed.",
       "C": "The lock blocks the deletion of the VM as a whole; nothing is partly deleted.",
       "D": "Azure has no general recycle bin for deleted VMs."
+     },
+     "brief": {
+      "for": "65770cc8",
+      "explanation": "The deletion is blocked. A lock overrides permissions, even Owner, and a lock on a resource group is inherited by its resources. To delete the VM you must first remove the lock, which leaves an audit entry. Locks guard against accidents, not a determined administrator."
      }
     },
     {
@@ -9984,7 +10446,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think about the order: how you see where the money goes, who owns what, then which kinds of waste or pricing options can shrink the bill."
+     "nudge": "Think about the order: how you see where the money goes, who owns what, then which kinds of waste or pricing options can shrink the bill.",
+     "brief": {
+      "for": "cafa8ab5",
+      "answer": "I start with visibility: Cost Management by subscription, group and tag, with budgets and alerts. Then I cut waste: Advisor flags underused VMs, orphaned disks and IPs go, and dev and test machines shut down after hours; a deallocated VM still pays for its disks. For steady workloads I use reservations, a savings plan or Hybrid Benefit, and I review monthly."
+     }
     }
    ]
   },
@@ -10023,7 +10489,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say which one holds the people and which holds the things you pay for, how many of each can relate, and what happens when one is moved."
+     "nudge": "Say which one holds the people and which holds the things you pay for, how many of each can relate, and what happens when one is moved.",
+     "brief": {
+      "for": "d806533c",
+      "answer": "A tenant is an Entra ID instance that holds the organization's identities. A subscription holds Azure resources and billing, and trusts exactly one tenant. One tenant can have many subscriptions. Moving a subscription to another tenant drops its role assignments. Microsoft 365 uses the same tenant."
+     }
     },
     {
      "id": "az-id-rbac-vs-entra",
@@ -10059,6 +10529,10 @@ window.SEED = {
       "B": "A Global Administrator has no Azure resource role by default (it can be elevated).",
       "C": "Correct: Azure RBAC for resources at a scope, Entra roles for the directory.",
       "D": "It is the other way round: Entra roles manage the directory, and RBAC manages Azure resources."
+     },
+     "brief": {
+      "for": "beaaaa9c",
+      "explanation": "Azure RBAC controls Azure resources at a scope and is inherited downward. Entra roles control the directory and Microsoft 365 administration. They are managed separately. Assign roles at the smallest scope that works, to groups rather than individuals."
      }
     },
     {
@@ -10089,7 +10563,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Break an assignment into its three parts, say how it travels down the hierarchy, and name the few roles worth knowing."
+     "nudge": "Break an assignment into its three parts, say how it travels down the hierarchy, and name the few roles worth knowing.",
+     "brief": {
+      "for": "89e93228",
+      "answer": "A role assignment is who, plus a role, plus a scope, and it is inherited downward. The basic roles are Owner, Contributor (cannot grant access), Reader and User Access Administrator, with many more specific ones. I use least privilege: groups, the narrowest scope and the most specific role. Management roles and data roles differ: Storage Blob Data Reader reads blobs, Contributor does not."
+     }
     },
     {
      "id": "az-id-managed",
@@ -10120,7 +10598,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Ask who holds the credential if no password is in the code, then compare the two kinds and what the identity still needs to be given."
+     "nudge": "Ask who holds the credential if no password is in the code, then compare the two kinds and what the identity still needs to be given.",
+     "brief": {
+      "for": "64c837e2",
+      "answer": "I use a managed identity: Azure creates it for a resource and rotates the credentials, so the code never holds a password. I grant it a role on the target service, such as Key Vault. System-assigned is tied to one resource; user-assigned can be shared. For things outside Azure I use a service principal, and prefer federated credentials (OIDC) for pipelines."
+     }
     },
     {
      "id": "az-id-ca",
@@ -10150,7 +10632,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Start with the basic protections every tenant should have, then how you roll out rules safely and how you avoid locking yourselves out."
+     "nudge": "Start with the basic protections every tenant should have, then how you roll out rules safely and how you avoid locking yourselves out.",
+     "brief": {
+      "for": "910a9d5a",
+      "answer": "Conditional Access is if-signals-then-controls: for these users, apps and conditions, grant access only if controls such as MFA or a compliant device are met. Baseline policies: MFA for admins and everyone, and block legacy authentication. It needs Entra ID P1; security defaults cover tenants without it. I use report-only mode first and always exclude emergency access accounts."
+     }
     },
     {
      "id": "az-id-pim",
@@ -10180,7 +10666,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Start with when an admin gets their rights: always, or only when needed? Then what is recorded and reviewed."
+     "nudge": "Start with when an admin gets their rights: always, or only when needed? Then what is recorded and reviewed.",
+     "brief": {
+      "for": "8d15eb61",
+      "answer": "PIM gives just-in-time, time-limited, approved access to powerful roles. People are eligible for a role and activate it for a few hours with MFA and a reason, with approval for the most sensitive. Access is removed when the time ends, and there is an audit history and access reviews. It reduces standing privilege and needs Entra ID P2 licensing."
+     }
     },
     {
      "id": "az-id-least-priv",
@@ -10216,6 +10706,10 @@ window.SEED = {
       "B": "Global Administrator is a powerful directory role, the opposite of least privilege.",
       "C": "Contributor can change things, and subscription scope is too broad.",
       "D": "Correct: Reader, smallest scope, via a group, with an end date."
+     },
+     "brief": {
+      "for": "63b35ab5",
+      "explanation": "Assign Reader at the resource group scope to a group, with an end date. Least privilege means the smallest role, at the smallest scope, for the shortest time; a group is easy to review, and the end date makes sure access does not stay forever."
      }
     }
    ]
@@ -10256,7 +10750,18 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Start from what the workload needs, pick a family by its profile, then check it against real use and what limits the choice."
+     "nudge": "Start from what the workload needs, pick a family by its profile, then check it against real use and what limits the choice.",
+     "brief": {
+      "for": "538c3662",
+      "answer": "Sizes come in families: B is burstable, D is general purpose, E and M are memory optimized, F is compute optimized, L is storage optimized and N is GPU. I start from what the workload needs, pick a family, then measure and adjust; Advisor shows underused VMs. Resizing restarts the VM. Before deploying I check quota and regional availability.",
+      "keyPoints": [
+       "Families: B burstable, D general, E memory, F compute, L storage, N GPU",
+       "Start from CPU, memory, disk and network needs; then measure and adjust",
+       "Advisor finds underused VMs to downsize",
+       "Resize restarts the VM; may need deallocate",
+       "Check quota and regional availability"
+      ]
+     }
     },
     {
      "id": "az-vm-ha",
@@ -10292,6 +10797,10 @@ window.SEED = {
       "B": "One VM is a single point of failure, however large.",
       "C": "Snapshots help recovery but do nothing to keep the app running.",
       "D": "An availability set stays inside one datacenter."
+     },
+     "brief": {
+      "for": "92f1283a",
+      "explanation": "Spread the VMs across availability zones behind a load balancer. Zones are separate datacenters in a region, so they survive losing one, with a 99.99 percent SLA. An availability set stays inside one datacenter, and a single VM is still a single point of failure."
      }
     },
     {
@@ -10328,6 +10837,10 @@ window.SEED = {
       "B": "Disks and static IPs keep billing even when the VM is deallocated.",
       "C": "The license is not the only charge; the compute hardware is the main one.",
       "D": "Azure does not delete stopped VMs on a timer."
+     },
+     "brief": {
+      "for": "b3b65001",
+      "explanation": "Compute is still billed. Shutting down from inside the guest leaves the hardware reserved, and the state is Stopped. Only a deallocated VM, stopped from the portal, CLI or PowerShell, stops the compute charge. Disks and a static public IP still cost money."
      }
     },
     {
@@ -10358,7 +10871,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Separate the disks a machine can have by purpose, then compare the disk types by performance, and say how data is protected."
+     "nudge": "Separate the disks a machine can have by purpose, then compare the disk types by performance, and say how data is protected.",
+     "brief": {
+      "for": "2e950f6b",
+      "answer": "A VM has an OS disk, optional data disks and a temporary disk that is lost on redeploy, so it is only for scratch data. OS and data disks are managed disks: Standard HDD is cheapest, Standard SSD suits light workloads, Premium SSD suits production and databases, and Premium SSD v2 and Ultra allow tuned performance. They are encrypted at rest by default, and snapshots and Azure Backup protect them."
+     }
     },
     {
      "id": "az-vm-vmss",
@@ -10388,7 +10905,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what the group treats as one thing, what it can do automatically, and what the design must assume about each machine."
+     "nudge": "Say what the group treats as one thing, what it can do automatically, and what the design must assume about each machine.",
+     "brief": {
+      "for": "d75a5618",
+      "answer": "A scale set manages identical VMs as one resource. It scales out and in on metrics or a schedule, replaces unhealthy instances, and sits behind a load balancer, spread across zones. It suits stateless tiers, because instances are disposable and keep no local state. Changes roll out through the image and an upgrade policy."
+     }
     },
     {
      "id": "az-vm-paas",
@@ -10418,7 +10939,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think about who patches and manages what in each choice, and how the shape of the work points to one of them."
+     "nudge": "Think about who patches and manages what in each choice, and how the shape of the work points to one of them.",
+     "brief": {
+      "for": "6fd03aab",
+      "answer": "A VM gives full control but you patch it. App Service hosts web apps and APIs with scaling and deployment slots. Functions runs event-driven code and can scale to zero. For containers, ACI is simple, Container Apps suits microservices and AKS is full Kubernetes. I pick the most managed service that fits, and fall back to VMs when it does not."
+     }
     },
     {
      "id": "az-vm-sql",
@@ -10454,6 +10979,10 @@ window.SEED = {
       "B": "SQL Database lacks instance features like SQL Server Agent and general cross-database queries.",
       "C": "Correct: Managed Instance has near-full compatibility, managed by Azure.",
       "D": "Table storage is a NoSQL key-value store, not SQL Server."
+     },
+     "brief": {
+      "for": "fa3ed7fd",
+      "explanation": "Azure SQL Managed Instance has nearly full SQL Server compatibility, including SQL Server Agent and cross-database queries, so it is the usual lift-and-shift target. Azure SQL Database is simpler but lacks those features, and SQL Server on a VM means you manage the patching."
      }
     }
    ]
@@ -10494,7 +11023,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what a virtual network is scoped to, then list what you must decide before building it and what can cause trouble later."
+     "nudge": "Say what a virtual network is scoped to, then list what you must decide before building it and what can cause trouble later.",
+     "brief": {
+      "for": "f4bcee9b",
+      "answer": "A VNet is your private network in one region and subscription, divided into subnets from its address space. Azure reserves five addresses in every subnet, and some services need their own subnet, such as GatewaySubnet. Plan the address space so it does not overlap with on-premises networks or VNets you will connect. Traffic inside the VNet is allowed by default and controlled with NSGs."
+     }
     },
     {
      "id": "az-net-nsg",
@@ -10530,6 +11063,10 @@ window.SEED = {
       "B": "NSGs attach to subnets and to network interfaces.",
       "C": "It is lowest number first, not highest.",
       "D": "Correct: lowest number first, first match wins, default inbound deny."
+     },
+     "brief": {
+      "for": "e1565a49",
+      "explanation": "NSG rules are processed from the lowest priority number to the highest, and the first match wins. NSGs are stateful, and the default rules deny other inbound traffic from the internet. An NSG can sit on a subnet, a network interface or both."
      }
     },
     {
@@ -10560,7 +11097,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Compare the three by what layer they look at, where they sit and what each costs, then say why you might use more than one."
+     "nudge": "Compare the three by what layer they look at, where they sit and what each costs, then say why you might use more than one.",
+     "brief": {
+      "for": "0daa3d23",
+      "answer": "A network security group is a free filter on layers 3 and 4, attached to subnets or network interfaces. Azure Firewall is a managed central firewall with FQDN rules, threat intelligence and logging, and traffic is forced through it with user-defined routes. A WAF works at layer 7 for web apps, on Application Gateway or Front Door. They are layers of defense, not alternatives."
+     }
     },
     {
      "id": "az-net-connect",
@@ -10590,7 +11131,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Split the question in two: network to network inside Azure, and Azure to your own site. Name the options and what each one trades."
+     "nudge": "Split the question in two: network to network inside Azure, and Azure to your own site. Name the options and what each one trades.",
+     "brief": {
+      "for": "1af59fd8",
+      "answer": "Between VNets I use peering, which goes over the Microsoft backbone and is not transitive; the common design is hub and spoke. To reach on premises, a VPN Gateway builds an IPsec tunnel over the internet, while ExpressRoute is a private circuit with predictable latency and higher bandwidth, not encrypted by default. Virtual WAN simplifies many branches."
+     }
     },
     {
      "id": "az-net-lb",
@@ -10626,6 +11171,10 @@ window.SEED = {
       "B": "Traffic Manager is DNS only: no path routing, no WAF.",
       "C": "VPN Gateway connects networks; it does not balance web traffic.",
       "D": "Load Balancer is layer 4 and regional, with no path routing or WAF."
+     },
+     "brief": {
+      "for": "fca5cf6e",
+      "explanation": "Azure Front Door is a global layer 7 service: it routes HTTP by path, supports a WAF and fails over between regions quickly. Load Balancer and Application Gateway work within one region, and Traffic Manager is DNS-based with no path routing."
      }
     },
     {
@@ -10656,7 +11205,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Compare two ways to reach a platform service privately, say which gives it an address in your network, and where each goes wrong."
+     "nudge": "Compare two ways to reach a platform service privately, say which gives it an address in your network, and where each goes wrong.",
+     "brief": {
+      "for": "4e4bbede",
+      "answer": "A service endpoint sends traffic over the Azure backbone and allows only your subnet, but the service keeps its public endpoint. A private endpoint gives the resource a private IP in your subnet, works from on premises and lets you turn public access off. The catch is DNS: the name must resolve to the private address."
+     }
     },
     {
      "id": "az-net-dns-routes",
@@ -10686,7 +11239,18 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Take two halves in turn: who answers name lookups, and how you extend that to your own servers; then how a packet picks a route."
+     "nudge": "Take two halves in turn: who answers name lookups, and how you extend that to your own servers; then how a packet picks a route.",
+     "brief": {
+      "for": "27a80b9f",
+      "answer": "By default VMs use Azure-provided DNS; for my own names I use Azure DNS public and private zones, and for on-premises names I use custom DNS servers or the DNS Private Resolver. Azure creates system routes automatically. To change a path I use a route table with user-defined routes on a subnet, such as sending 0.0.0.0/0 to a firewall. The longest prefix wins.",
+      "keyPoints": [
+       "Default DNS 168.63.129.16; Azure DNS public and private zones",
+       "Custom DNS (domain controllers) or DNS Private Resolver for hybrid names",
+       "System routes work automatically",
+       "A UDR on a subnet changes the path, such as to a firewall",
+       "Longest prefix wins; UDR, then BGP, then system"
+      ]
+     }
     },
     {
      "id": "az-net-retired",
@@ -10716,7 +11280,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think about which older network products and defaults have been replaced, and which direction the platform has moved for new networks."
+     "nudge": "Think about which older network products and defaults have been replaced, and which direction the platform has moved for new networks.",
+     "brief": {
+      "for": "3362efcb",
+      "answer": "As of December 2026 I would not use the Basic load balancer or Basic public IP, retired in 2025, so I use Standard. Application Gateway V1 is retired, so I use V2. New virtual networks use private subnets by default, so a VM needs an explicit outbound method such as a NAT gateway. Front Door (classic) retires in 2027. Dates can change, so I check Microsoft's announcements."
+     }
     }
    ]
   },
@@ -10756,7 +11324,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what the account is as a container and an address, which services live in it, and which choices you make when you create it."
+     "nudge": "Say what the account is as a container and an address, which services live in it, and which choices you make when you create it.",
+     "brief": {
+      "for": "b9f1e1bc",
+      "answer": "A storage account is the top-level namespace for Azure Storage, with a globally unique name. General-purpose v2 covers Blob storage, Azure Files, Queues and Tables. When you create one you choose region, performance, redundancy and access tier. Network rules, encryption and access methods are set per account, so workloads with different security needs get separate accounts."
+     }
     },
     {
      "id": "az-sto-redundancy",
@@ -10792,6 +11364,10 @@ window.SEED = {
       "B": "Correct: ZRS spreads copies across three zones in the region.",
       "C": "GRS protects against a region loss, more than is needed, and still uses LRS in the primary region.",
       "D": "All Azure Storage keeps multiple copies; snapshots do not replace redundancy."
+     },
+     "brief": {
+      "for": "16158ce1",
+      "explanation": "ZRS copies the data synchronously across three availability zones in the primary region, so it survives a zone failure without paying for geo-replication. LRS stays in one datacenter, and GRS and GZRS add a copy in a second region."
      }
     },
     {
@@ -10822,7 +11398,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say how data gets to the second region and when, what that means for the loss you can accept, and what replication cannot protect against."
+     "nudge": "Say how data gets to the second region and when, what that means for the loss you can accept, and what replication cannot protect against.",
+     "brief": {
+      "for": "e77eba00",
+      "answer": "With GRS or GZRS, writes are committed in the primary region and copied asynchronously to a secondary region, so a recent write can be lost. The secondary is readable only with RA-GRS or RA-GZRS. If the primary fails, I can start an account failover, which loses unreplicated data, so I rehearse it. Geo-redundancy is not a backup, because deletes and corruption are replicated too."
+     }
     },
     {
      "id": "az-sto-tiers",
@@ -10858,6 +11438,10 @@ window.SEED = {
       "B": "Hot has the highest storage cost; it is for active data.",
       "C": "Cool is online and priced for data read now and then; Archive is cheaper for data almost never read.",
       "D": "Cold is online too; because waiting hours is acceptable, a cheaper tier exists."
+     },
+     "brief": {
+      "for": "c88dfc59",
+      "explanation": "Archive is the cheapest storage, but it is offline and must be rehydrated first, which can take hours, so it fits long-term retention that is almost never read. Hot is for frequent access, and Cool and Cold are online tiers for rare access."
      }
     },
     {
@@ -10888,7 +11472,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Rank the ways to get in from best to worst, say what each one limits, and what else surrounds the account."
+     "nudge": "Rank the ways to get in from best to worst, say what each one limits, and what else surrounds the account.",
+     "brief": {
+      "for": "2970d0e8",
+      "answer": "I use layers. For authorization I prefer Entra ID with Azure RBAC data roles over account keys; keys stay in Key Vault, are rotated, and can be disabled. For temporary access I use a user delegation SAS. I turn off anonymous access, use the storage firewall or private endpoints, require HTTPS, and log access with Defender for Storage."
+     }
     },
     {
      "id": "az-sto-files",
@@ -10918,7 +11506,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what it replaces, how users are identified on it, and how the cloud share relates to a server on site. Mention one common blocker."
+     "nudge": "Say what it replaces, how users are identified on it, and how the cloud share relates to a server on site. Mention one common blocker.",
+     "brief": {
+      "for": "dfb3118e",
+      "answer": "Azure Files provides managed SMB and NFS shares that replace a file server VM, with identity-based access and snapshots. Azure File Sync turns a Windows Server into a cache of an Azure share, and cloud tiering keeps only hot files local. Port 445 is often blocked by internet providers, so remote clients use a VPN, ExpressRoute or a private endpoint."
+     }
     },
     {
      "id": "az-sto-protect",
@@ -10948,7 +11540,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think about the different ways data can disappear, and for each one the feature that gets it back or stops it happening."
+     "nudge": "Think about the different ways data can disappear, and for each one the feature that gets it back or stops it happening.",
+     "brief": {
+      "for": "1b34a374",
+      "answer": "I use soft delete for blobs, containers and shares, plus versioning and point-in-time restore. Immutable (WORM) storage protects data that must not change. A CanNotDelete lock and narrow delete permissions protect the account, and Azure Backup protects shares and blobs. Geo-redundancy alone does not cover this, because it copies deletes too."
+     }
     }
    ]
   },
@@ -10987,7 +11583,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "List the ways to give cloud servers a directory, from reaching your own to using a managed one to avoiding it, with each trade-off."
+     "nudge": "List the ways to give cloud servers a directory, from reaching your own to using a managed one to avoiding it, with each trade-off.",
+     "brief": {
+      "for": "57f17599",
+      "answer": "There are three options. First, extend the on-premises domain over VPN or ExpressRoute and either use the on-premises DCs or deploy extra domain controllers on Azure VMs. Second, Entra Domain Services, a managed domain with no domain admin rights. Third, remove the dependency with Entra join, Intune and modern authentication. The choice depends on whether the applications need the real corporate domain.",
+      "keyPoints": [
+       "Extend on-premises AD: VPN or ExpressRoute, then on-premises DCs or DCs on Azure VMs",
+       "Entra Domain Services: managed domain, no DC access, no schema extension",
+       "Or move apps to modern authentication and Entra join",
+       "Back up DC VMs with system state; avoid restoring old snapshots"
+      ]
+     }
     },
     {
      "id": "az-hy-arc",
@@ -11016,7 +11622,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what runs outside Azure, what you install to connect it, and what you can manage centrally afterward."
+     "nudge": "Say what runs outside Azure, what you install to connect it, and what you can manage centrally afterward.",
+     "brief": {
+      "for": "5f09b444",
+      "answer": "Azure Arc extends Azure management to servers and Kubernetes clusters outside Azure. A lightweight agent registers the machine as a resource in Azure, so I can use Azure Policy, Update Manager, Defender for Cloud, Monitor, RBAC and tags on it. It gives one control plane for a hybrid estate while the workloads stay where they are."
+     }
     },
     {
      "id": "az-hy-migrate",
@@ -11046,7 +11656,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Walk the project in order: discover, choose a strategy for each workload, build the destination, move with a test, then finish the job."
+     "nudge": "Walk the project in order: discover, choose a strategy for each workload, build the destination, move with a test, then finish the job.",
+     "brief": {
+      "for": "47146e37",
+      "answer": "I start with discovery and assessment using Azure Migrate, then pick a strategy per workload: rehost, replatform, refactor, or retire and replace. I build the landing zone first: networking, identity, policy, monitoring and backup. Then a test migration, a cutover in a window with a rollback plan, validation, right-sizing and decommissioning the old servers."
+     }
     },
     {
      "id": "az-hy-link",
@@ -11082,6 +11696,10 @@ window.SEED = {
       "B": "Point-to-site is for individual clients, not for a site.",
       "C": "A VPN crosses the public internet, so latency varies.",
       "D": "Correct: ExpressRoute is a private, provider-based circuit."
+     },
+     "brief": {
+      "for": "e34df9bb",
+      "explanation": "ExpressRoute is a private connection that does not use the public internet, with predictable latency, higher bandwidth and an SLA. A site-to-site VPN is an encrypted tunnel over the internet, often the backup. Peering connects VNets, not on premises. ExpressRoute is not encrypted by default."
      }
     },
     {
@@ -11112,7 +11730,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say who runs which part, the two kinds of desktops, how apps and users are connected, and how profiles follow users."
+     "nudge": "Say who runs which part, the two kinds of desktops, how apps and users are connected, and how profiles follow users.",
+     "brief": {
+      "for": "c0505d95",
+      "answer": "Azure Virtual Desktop is a Microsoft-managed desktop virtualization service. Microsoft runs the control plane, and you run the session hosts in host pools, either pooled multi-session or personal. Application groups publish desktops or apps, and FSLogix profiles on Azure Files follow users between hosts. Autoscale saves cost, and licensing is a key part of planning. Windows 365 is the simpler alternative with a fixed Cloud PC."
+     }
     },
     {
      "id": "az-hy-domain-join",
@@ -11142,7 +11764,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Ask what the new machine must be able to reach and how it finds the domain, then how the join is done and where it usually fails."
+     "nudge": "Ask what the new machine must be able to reach and how it finds the domain, then how the join is done and where it usually fails.",
+     "brief": {
+      "for": "2d7e43a2",
+      "answer": "The VM needs a network path to a domain controller, such as a VPN or ExpressRoute, and its DNS must point to servers that hold the AD zone. The ports must be open and the time correct. Then I join it manually, by script or with the domain join extension. A failure usually points to DNS first."
+     }
     }
    ]
   },
@@ -11182,7 +11808,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Separate the two kinds of data it holds, how each is stored and queried, and what must be switched on before some of it appears."
+     "nudge": "Separate the two kinds of data it holds, how each is stored and queried, and what must be switched on before some of it appears.",
+     "brief": {
+      "for": "e78bbc2e",
+      "answer": "Azure Monitor collects and analyzes telemetry from Azure and hybrid resources. Metrics are numbers collected at regular intervals, near real time, and platform metrics are automatic. Logs go to a Log Analytics workspace and are queried with KQL. Resource logs need a diagnostic setting, and data inside a VM needs the Azure Monitor Agent. Application Insights covers application performance, and alerts and workbooks sit on top."
+     }
     },
     {
      "id": "az-mon-kql",
@@ -11218,6 +11848,10 @@ window.SEED = {
       "B": "filter and group by are not KQL operators.",
       "C": "The operators are in the wrong order and the syntax is invalid.",
       "D": "Correct: table, where to filter, summarize ... by to group."
+     },
+     "brief": {
+      "for": "652be1e2",
+      "explanation": "KQL reads like a pipeline: a table name, then operators separated by pipes. where filters to the last day with ago(1d), and summarize count() by ResultCode groups and counts. The other options use SQL syntax or operators KQL does not have."
      }
     },
     {
@@ -11254,6 +11888,10 @@ window.SEED = {
       "B": "Correct: the activity log records control-plane operations with the caller.",
       "C": "Guest counters describe the operating system load.",
       "D": "Advisor makes recommendations; it does not record deletions."
+     },
+     "brief": {
+      "for": "55271c02",
+      "explanation": "The activity log records control-plane operations: who created, changed or deleted a resource, when, and from which IP address. It is kept for 90 days and can be sent to Log Analytics for longer. Metrics and resource logs do not show who did it."
      }
     },
     {
@@ -11284,7 +11922,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Break a rule into what is watched and what happens when it fires, then how you route, tune and silence alerts."
+     "nudge": "Break a rule into what is watched and what happens when it fires, then how you route, tune and silence alerts.",
+     "brief": {
+      "for": "92259e48",
+      "answer": "An alert rule watches a signal and fires when a condition is met: metric alerts, log search alerts that run a KQL query, or activity log alerts. It triggers an action group that notifies people or starts a Function, Logic App or runbook. To keep alerts useful I alert on symptoms users feel, use real baselines or dynamic thresholds, route by severity, suppress during maintenance, and tune noisy ones."
+     }
     },
     {
      "id": "az-gov-policy",
@@ -11320,6 +11962,10 @@ window.SEED = {
       "B": "RBAC controls who can act, not which regions may be used.",
       "C": "Correct: a Deny policy such as Allowed locations, even for Owners.",
       "D": "A lock prevents delete or change; it does not restrict the location of new resources."
+     },
+     "brief": {
+      "for": "bc7c240a",
+      "explanation": "Azure Policy with a Deny effect answers what is allowed to exist: the built-in Allowed locations policy blocks creating resources outside the approved regions, even for Owners. RBAC says who can do what, a lock protects against deletion, and Advisor only recommends."
      }
     },
     {
@@ -11349,7 +11995,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Split it into what it tells you about your setup and what it protects while running, and say what job it does not do."
+     "nudge": "Split it into what it tells you about your setup and what it protects while running, and say what job it does not do.",
+     "brief": {
+      "for": "1aa6c924",
+      "answer": "Defender for Cloud is Azure's security posture and workload protection service. Its posture part assesses your subscriptions against benchmarks, gives a secure score and prioritized recommendations, and the foundational features are free. Its paid plans protect workloads such as servers, storage, SQL and containers. It is not a SIEM; Microsoft Sentinel is the SIEM."
+     }
     },
     {
      "id": "az-gov-health",
@@ -11385,6 +12035,10 @@ window.SEED = {
       "B": "Policy compliance shows configuration rules, not outages.",
       "C": "Advisor gives recommendations, not incidents.",
       "D": "Correct: Service Health shows platform outages and maintenance for your regions and services."
+     },
+     "brief": {
+      "for": "6a56e2e6",
+      "explanation": "Azure Service Health tells you about Azure platform issues that affect your subscriptions: outages, planned maintenance and advisories. Resource Health covers one resource, and Advisor gives recommendations. Checking Service Health first saves hours of troubleshooting your own configuration."
      }
     }
    ]
@@ -11426,7 +12080,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say where the backups are held and what defines how often and how long, what you can restore, and how you protect the backups themselves."
+     "nudge": "Say where the backups are held and what defines how often and how long, what you can restore, and how you protect the backups themselves.",
+     "brief": {
+      "for": "2d037819",
+      "answer": "Azure Backup stores backups in a vault. I create a policy with a schedule and retention and enable it on the VM; each run takes a snapshot and sends the changed data to the vault. I can restore the whole VM, just the disks, or single files. I protect the backups with soft delete, an immutable vault and role separation, and I test restores regularly."
+     }
     },
     {
      "id": "az-bdr-asr",
@@ -11456,7 +12114,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Contrast the two by the kind of disaster each answers and how much data and time you can lose, and say why companies run both."
+     "nudge": "Contrast the two by the kind of disaster each answers and how much data and time you can lose, and say why companies run both.",
+     "brief": {
+      "for": "d0dc615b",
+      "answer": "Azure Site Recovery is disaster recovery: it continuously replicates VMs to another region or to Azure, so I can fail over in minutes with a recovery point of seconds to minutes. Recovery plans start the machines in order, and a test failover proves the plan without affecting production. Azure Backup is different: point-in-time copies for restoring after deletion, corruption or ransomware. Many designs use both."
+     }
     },
     {
      "id": "az-bdr-rpo",
@@ -11492,6 +12154,10 @@ window.SEED = {
       "B": "Weekly same-region snapshots miss both objectives and fail with the region.",
       "C": "A lock does not provide any recovery.",
       "D": "A daily backup has an RPO of up to a day, and restore is slow."
+     },
+     "brief": {
+      "for": "521e1173",
+      "explanation": "Azure Site Recovery replicates continuously, so the RPO is seconds to minutes, and a recovery plan automates the failover within the RTO in a surviving region. A daily backup has an RPO of up to 24 hours and restores too slowly."
      }
     },
     {
@@ -11522,7 +12188,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what it holds, how an application gets what it needs without a password in code, and which safeguards protect the vault itself."
+     "nudge": "Say what it holds, how an application gets what it needs without a password in code, and which safeguards protect the vault itself.",
+     "brief": {
+      "for": "5d93daa4",
+      "answer": "Key Vault stores secrets, keys and certificates. Applications read them at run time with a managed identity and a data role such as Key Vault Secrets User, so nothing sits in code. I use Azure RBAC for the vault, turn on soft delete and purge protection, restrict access with the firewall or a private endpoint, send logs to Log Analytics, and set expiry dates and rotation."
+     }
     },
     {
      "id": "az-sec-encryption",
@@ -11552,7 +12222,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Treat data moving and data stored separately: what you get by default, what you can control, and what encryption does not replace."
+     "nudge": "Treat data moving and data stored separately: what you get by default, what you can control, and what encryption does not replace.",
+     "brief": {
+      "for": "50444278",
+      "answer": "Data is encrypted in transit with TLS and at rest, by default with Microsoft-managed keys. When policy requires control of the keys, I use customer-managed keys in Key Vault. For VMs there are server-side disk encryption, encryption at host and Azure Disk Encryption. Encryption at rest does not stop someone with valid access, so I combine it with identity and network controls."
+     }
     },
     {
      "id": "az-sec-access",
@@ -11583,7 +12257,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Start from why open management ports are a problem, then compare the safer ways in and what protects the admin's identity."
+     "nudge": "Start from why open management ports are a problem, then compare the safer ways in and what protects the admin's identity.",
+     "brief": {
+      "for": "88665a6c",
+      "answer": "I never publish port 3389 or 22 to the internet. Azure Bastion gives RDP and SSH through the browser with no public IP on the VM, and just-in-time access keeps the ports closed until a request is approved, for a limited time. A VPN or ExpressRoute to private addresses also works. I add Entra sign-in with MFA, PIM, and LAPS or SSH keys, and log sign-ins."
+     }
     }
    ]
   },
@@ -11623,7 +12301,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what the idea buys you, then compare the three tools by how they relate to Azure, how they are written, and when each fits."
+     "nudge": "Say what the idea buys you, then compare the three tools by how they relate to Azure, how they are written, and when each fits.",
+     "brief": {
+      "for": "325eb3fc",
+      "answer": "Infrastructure as code describes the environment in files in source control, deployed by a tool, so environments are repeatable and changes are reviewed. ARM templates are Azure's native JSON; Bicep compiles to ARM with simpler syntax. Terraform is multi-cloud and keeps a state file that must be protected. All are declarative, and I preview with what-if or plan. Bicep for Azure-only work, Terraform for several clouds."
+     }
     },
     {
      "id": "az-iac-mode",
@@ -11659,6 +12341,10 @@ window.SEED = {
       "B": "Correct: Complete mode deletes extra resources; run what-if first.",
       "C": "The deployment does not fail; it just deletes.",
       "D": "Azure never changes the mode on its own."
+     },
+     "brief": {
+      "for": "ef339f52",
+      "explanation": "The VM and the storage account are deleted. Complete mode makes the resource group match the template, so resources not in it are removed. Incremental, the default, leaves other resources alone. Always run what-if first, and use locks and deployment stacks to reduce the risk."
      }
     },
     {
@@ -11689,7 +12375,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what the two share, how their output differs, and what habits keep a script from running against the wrong place."
+     "nudge": "Say what the two share, how their output differs, and what habits keep a script from running against the wrong place.",
+     "brief": {
+      "for": "b4e1383b",
+      "answer": "Both use the same ARM API. The Azure CLI uses short commands that return JSON, filtered with --query; Azure PowerShell uses Az cmdlets that return objects, which suits PowerShell users. For automation I use a managed identity or a federated credential, not a stored password. I select the subscription explicitly, test destructive commands first, and keep scripts in source control."
+     }
     },
     {
      "id": "az-iac-automation",
@@ -11719,7 +12409,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "List the automation services by the kind of job each suits, and say what triggers them and how you keep them safe."
+     "nudge": "List the automation services by the kind of job each suits, and say what triggers them and how you keep them safe.",
+     "brief": {
+      "for": "d277dcd3",
+      "answer": "Azure Automation runs PowerShell and Python runbooks on a schedule, for jobs like starting and stopping VMs. Logic Apps is low-code workflows with connectors for approvals and business processes. Functions runs code on events and scales automatically. Event Grid delivers events to them. Update Manager handles patching. I use a managed identity with least privilege, logging, and runs that are safe to repeat."
+     }
     },
     {
      "id": "az-iac-pipelines",
@@ -11749,7 +12443,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Walk the path from a pull request to Azure: what is checked before deployment, how the pipeline signs in, and what it is allowed to touch."
+     "nudge": "Walk the path from a pull request to Azure: what is checked before deployment, how the pipeline signs in, and what it is allowed to touch.",
+     "brief": {
+      "for": "5e9a9075",
+      "answer": "I keep Bicep or Terraform in Git with pull requests and review. The pipeline validates the code, shows a what-if or plan, and deploys through stages with approvals before production. It signs in with a federated credential, so no password is stored, with only the roles it needs at the narrowest scope. I protect the main branch, store Terraform state remotely with locking, and watch for drift."
+     }
     },
     {
      "id": "az-iac-retired",
@@ -11778,7 +12476,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think about which older tools for scripting, monitoring, patching and environment setup were replaced, and what took their place."
+     "nudge": "Think about which older tools for scripting, monitoring, patching and environment setup were replaced, and what took their place.",
+     "brief": {
+      "for": "b5838bba",
+      "answer": "As of December 2026, the MSOnline and AzureAD modules are retired, so I use Microsoft Graph PowerShell. The Log Analytics agent and Update Management are retired, so I use the Azure Monitor Agent and Update Manager. Azure Blueprints retires in 2027, so I move to template specs and deployment stacks. Dates can change, so I check Microsoft's announcements and Advisor.",
+      "keyPoints": [
+       "MSOnline and AzureAD modules: retired; use Microsoft Graph PowerShell",
+       "Log Analytics agent and Update Management: retired; use Azure Monitor Agent and Update Manager",
+       "Azure Blueprints: retires January 31, 2027; use template specs and deployment stacks",
+       "Advisor lists retirements that affect you; check announcements"
+      ]
+     }
     }
    ]
   },
@@ -11808,7 +12516,18 @@ window.SEED = {
       "If the VM is not recoverable: redeploy it to another host, or restore from backup; record the cause"
      ],
      "answer": "Work from outside in: VM state, address, NSG and routing (IP flow verify), then the guest OS (boot diagnostics, serial console, Run Command), then credentials.",
-     "nudge": "Start with whether the machine is even running, then follow the connection from your end to the VM, and finally look inside it."
+     "nudge": "Start with whether the machine is even running, then follow the connection from your end to the VM, and finally look inside it.",
+     "brief": {
+      "for": "5432b90a",
+      "steps": [
+       "Check the VM is running, and Resource Health or Service Health shows no problem.",
+       "Check how you connect: public IP (it may have changed after deallocation), private IP over VPN, or Bastion.",
+       "Check the NSGs for an allow rule on port 3389 or 22; IP flow verify tests it.",
+       "Check effective routes and any firewall that blocks the traffic.",
+       "Check inside the VM with boot diagnostics, serial console or Run Command: OS booted, service running, guest firewall.",
+       "Check credentials: reset the password or key, and the login role; if not recoverable, redeploy or restore."
+      ]
+     }
     },
     {
      "id": "az-tr-network",
@@ -11828,7 +12547,18 @@ window.SEED = {
       "Fix one thing at a time, retest and document"
      ],
      "answer": "Split name resolution from connectivity, then follow the path: outbound method, routes, NSGs on both ends, guest firewall, and the remote side; Network Watcher shows where it stops.",
-     "nudge": "Pin down exactly what fails, test names apart from addresses, then check what lets traffic out, what filters it, and the platform tools."
+     "nudge": "Pin down exactly what fails, test names apart from addresses, then check what lets traffic out, what filters it, and the platform tools.",
+     "brief": {
+      "for": "013eacaa",
+      "steps": [
+       "Define the problem: what fails, from where to where, and what changed.",
+       "Test name resolution separately with nslookup, and check the VNet DNS settings.",
+       "Check outbound access: the VM needs an explicit outbound method, and the effective routes may send traffic to a firewall.",
+       "Check the NSGs on both ends; IP flow verify and the effective rules show the answer.",
+       "Use Network Watcher connection troubleshoot and next hop to see where traffic stops.",
+       "Check the guest firewall, peering or VPN, overlapping address spaces and on-premises routes; fix one thing at a time."
+      ]
+     }
     },
     {
      "id": "az-tr-access",
@@ -11848,7 +12578,18 @@ window.SEED = {
       "Fix by granting the smallest role at the smallest scope (to a group), and record the change"
      ],
      "answer": "Separate RBAC (role, scope, plane) from other blockers: locks, Policy, Conditional Access and PIM activation; the activity log and sign-in logs show what was denied.",
-     "nudge": "Start with the exact error, then check the layers that decide permission one at a time, including the ones that can override a good role."
+     "nudge": "Start with the exact error, then check the layers that decide permission one at a time, including the ones that can override a good role.",
+     "brief": {
+      "for": "31e0f009",
+      "steps": [
+       "Get the exact error, the resource and the action, and ask whether it ever worked.",
+       "Check Azure RBAC role assignments at every scope with Check access; groups count.",
+       "Check the plane: a management role like Contributor does not grant data access such as reading blobs.",
+       "Check deny assignments, resource locks and Azure Policy; the error names the policy.",
+       "Check the sign-in: the right tenant, Conditional Access or MFA blocking, and whether a PIM role needs activating.",
+       "Check the activity log for what was denied, then grant the smallest role at the smallest scope, to a group."
+      ]
+     }
     },
     {
      "id": "az-tr-storage",
@@ -11868,7 +12609,18 @@ window.SEED = {
       "Fix the cause, test from the same place the application runs, and avoid widening access more than needed"
      ],
      "answer": "Read the error code, then check identity and role (data plane), the SAS or key, the firewall and private endpoint with DNS, and account settings; the diagnostic logs confirm.",
-     "nudge": "Start from what the failure says, then ask who is asking and with which credential, and what lies between them and the data."
+     "nudge": "Start from what the failure says, then ask who is asking and with which credential, and what lies between them and the data.",
+     "brief": {
+      "for": "200646fb",
+      "steps": [
+       "Read the error code: authorization errors mean permissions, AuthenticationFailed means a bad key, token or signature, a timeout means network.",
+       "Identify how the app authenticates: managed identity, account key or SAS token.",
+       "For Entra ID: check for a data role such as Storage Blob Data Reader; new assignments can take minutes.",
+       "For a SAS: check expiry, permissions, IP range and whether the key was rotated.",
+       "Check the storage firewall, private endpoint and DNS, and settings such as HTTPS and minimum TLS.",
+       "Read the diagnostic logs, fix the cause, and test from where the app runs."
+      ]
+     }
     },
     {
      "id": "az-tr-bill",
@@ -11887,7 +12639,18 @@ window.SEED = {
       "Report the cause and the savings to the owners"
      ],
      "answer": "Find what grew and when with Cost Management, trace it to an owner and a change, check for abuse, fix it, and put budgets, alerts and policy in place.",
-     "nudge": "Work out where the change is compared with earlier, who owns it, and which usual causes (including a security one) apply, before you cut."
+     "nudge": "Work out where the change is compared with earlier, who owns it, and which usual causes (including a security one) apply, before you cut.",
+     "brief": {
+      "for": "afaba3df",
+      "steps": [
+       "In Cost Management, compare periods and group by subscription, group, service and resource to find what grew.",
+       "Find the owner through tags or resource groups, and ask what changed.",
+       "Check the usual causes: VMs left running or too large, unattached disks, snapshots, data transfer, log ingestion, autoscale.",
+       "Check for abuse, such as crypto mining VMs from a leaked credential.",
+       "Stop the cost safely after confirming with the owner: shut down, delete or resize.",
+       "Prevent a repeat: budgets and alerts, policy on sizes and regions, auto-shutdown, reservations."
+      ]
+     }
     },
     {
      "id": "az-tr-deploy",
@@ -11907,7 +12670,18 @@ window.SEED = {
       "Record the lesson in the pipeline checks (what-if, policy validation)"
      ],
      "answer": "Find the first error in the deployment operations, classify it (provider, quota, name, SKU, permission, policy, template), fix and redeploy, and add a check so it is caught earlier.",
-     "nudge": "Find the failing resource and what it reports, match it to the usual causes, then check the deployer's rights and the template itself."
+     "nudge": "Find the failing resource and what it reports, match it to the usual causes, then check the deployer's rights and the template itself.",
+     "brief": {
+      "for": "d572c6c1",
+      "steps": [
+       "Open the deployment and find the first failed operation and its error message; later errors are often a result.",
+       "Match common causes: provider not registered, quota, a name already taken, a SKU not available, or a missing dependency.",
+       "Check authorization: the deploying identity's role, and whether an Azure Policy denies the request.",
+       "Check the template: run the Bicep build or linter, validate parameters and run what-if.",
+       "Look at the activity log and the resource's own status, such as a failing VM extension.",
+       "Fix the cause and redeploy, since deployments are idempotent, and add the check to the pipeline."
+      ]
+     }
     },
     {
      "id": "az-tr-vpn",
@@ -11927,7 +12701,18 @@ window.SEED = {
       "Open a support case with logs if the cause is on the platform, and document the fix; consider a second tunnel or an active-active gateway for resilience"
      ],
      "answer": "Check tunnel status and gateway health first, then the shared key and the IKE and IPsec settings on both sides, the local network gateway, and finally routes, NSGs and firewalls if the tunnel is up.",
-     "nudge": "Confirm what is affected and since when, check both ends of the tunnel, and then what each side expects to send through it."
+     "nudge": "Confirm what is affected and since when, check both ends of the tunnel, and then what each side expects to send through it.",
+     "brief": {
+      "for": "8003f832",
+      "steps": [
+       "Confirm the scope and what changed on either side: firmware, public IP, shared key or configuration.",
+       "Check the connection status and gateway health in Azure, and the IKE and tunnel logs.",
+       "Check the on-premises device: public IP, shared key, and matching IKE and IPsec settings.",
+       "Check the local network gateway: the on-premises public IP and address prefixes.",
+       "If the tunnel is up but traffic fails: check routes, overlapping address spaces, NSGs and firewalls.",
+       "Use Network Watcher VPN troubleshooting, reset the connection if needed, and open a support case for platform faults."
+      ]
+     }
     }
    ]
   },
@@ -11967,7 +12752,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Go from the largest unit to the smallest, say what each gives you for availability, then what you weigh when you choose where to run."
+     "nudge": "Go from the largest unit to the smallest, say what each gives you for availability, then what you weigh when you choose where to run.",
+     "brief": {
+      "for": "f5c3bd74",
+      "answer": "A Region is an isolated geographic area with several Availability Zones, which are separate data centers with independent power and networking. I spread across AZs for availability and across Regions for disaster recovery. Edge locations cache content for CloudFront and answer DNS for Route 53. I choose a Region by compliance, latency, service availability and price."
+     }
     },
     {
      "id": "aws-orgs-accounts",
@@ -11997,7 +12786,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what one account is a boundary for, why a company has many, and what the organization service and its companions add on top."
+     "nudge": "Say what one account is a boundary for, why a company has many, and what the organization service and its companions add on top.",
+     "brief": {
+      "for": "8b85b62f",
+      "answer": "An AWS account is the strongest boundary for access, billing and blast radius, so companies use separate accounts for production, development, logging, security and teams. Organizations groups accounts into OUs, gives consolidated billing and applies SCPs as maximum permissions. Control Tower sets up a landing zone with guardrails, and IAM Identity Center gives single sign-on. The management account stays almost empty."
+     }
     },
     {
      "id": "aws-well-architected",
@@ -12027,7 +12820,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what it is, how it is organized, what the review produces, and why it is something you return to."
+     "nudge": "Say what it is, how it is organized, what the review produces, and why it is something you return to.",
+     "brief": {
+      "for": "d066581c",
+      "answer": "It is a set of best practices for reviewing workloads, with six pillars: operational excellence, security, reliability, performance efficiency, cost optimization and sustainability. The Well-Architected Tool walks a team through questions and produces a risk list. I use it to discuss trade-offs, such as Multi-AZ improving reliability at higher cost, and I repeat the review as the workload changes."
+     }
     },
     {
      "id": "aws-global-services",
@@ -12063,6 +12860,10 @@ window.SEED = {
       "B": "These are all Regional; S3 only has a global name space.",
       "C": "These are tied to a single AZ or Region.",
       "D": "Correct: these are managed globally."
+     },
+     "brief": {
+      "for": "e8667f4d",
+      "explanation": "IAM, Route 53, CloudFront and AWS Organizations are managed globally. Most other services are Regional, and some resources, such as EC2 instances and EBS volumes, live in a single AZ. S3 is a trap: bucket names are global, but each bucket lives in one Region."
      }
     },
     {
@@ -12093,7 +12894,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Separate how you reach AWS from how you prove who you are, then say how people and applications should each get credentials."
+     "nudge": "Separate how you reach AWS from how you prove who you are, then say how people and applications should each get credentials.",
+     "brief": {
+      "for": "8e45a045",
+      "answer": "You can use the Console, the CLI or the SDKs, and all of them call the same APIs with signed credentials. People should sign in through IAM Identity Center or assume a role and get short-lived credentials. Applications on AWS use IAM roles, so no keys are stored. Access keys are the last resort: rotate them and never put them in code."
+     }
     }
    ]
   },
@@ -12133,7 +12938,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Define the four building blocks, then say what makes a role different from a user and where roles are the better choice."
+     "nudge": "Define the four building blocks, then say what makes a role different from a user and where roles are the better choice.",
+     "brief": {
+      "for": "6bf1f932",
+      "answer": "A user is a long-term identity, a group is a set of users, and a role has no long-term credentials: a person, application or service assumes it and gets temporary credentials. Policies are JSON documents that allow or deny actions on resources. I use a role for services such as EC2 and Lambda, for cross-account access and for single sign-on. I keep IAM users few and use Identity Center for people."
+     }
     },
     {
      "id": "aws-iam-eval",
@@ -12163,7 +12972,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Start with what happens when nothing says yes, then which answer wins when two disagree, and how the limits around a permission work."
+     "nudge": "Start with what happens when nothing says yes, then which answer wins when two disagree, and how the limits around a permission work.",
+     "brief": {
+      "for": "fece4364",
+      "answer": "Every request starts as an implicit deny. An explicit deny in any policy always wins. Otherwise the request needs an allow that also fits inside every guardrail, such as SCPs, permission boundaries and session policies, which limit but never grant. Across accounts, both sides must allow."
+     }
     },
     {
      "id": "aws-iam-cross-account",
@@ -12199,6 +13012,10 @@ window.SEED = {
       "B": "A public bucket exposes the data to everyone, whatever the IP restriction.",
       "C": "Correct: a role with a trust policy gives temporary credentials and no stored keys.",
       "D": "The root user should never run routine jobs."
+     },
+     "brief": {
+      "for": "e023cf6a",
+      "explanation": "Create a role in Account B that trusts the application's role in Account A and allows reading the bucket; the application assumes it for temporary credentials. Stored keys can leak, public buckets expose the data, and root breaks least privilege."
      }
     },
     {
@@ -12229,7 +13046,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think about the most powerful identity in the account: how you protect its sign-in, whether it ever needs keys, and when you should use it."
+     "nudge": "Think about the most powerful identity in the account: how you protect its sign-in, whether it ever needs keys, and when you should use it.",
+     "brief": {
+      "for": "d5250ef9",
+      "answer": "The root user has unrestricted access, so I protect it and almost never use it. I turn on MFA with more than one device, create no access keys, and register a company mailbox and phone, with the credentials in a vault. I use it only for the few tasks that need it, and alert on any root sign-in."
+     }
     },
     {
      "id": "aws-iam-guardrails",
@@ -12265,6 +13086,10 @@ window.SEED = {
       "B": "A boundary is per identity and set locally, so a local administrator can change it.",
       "C": "Correct: an SCP denies the actions in every member account.",
       "D": "It only affects identities of the management account."
+     },
+     "brief": {
+      "for": "637cc9b8",
+      "explanation": "Use a service control policy that denies cloudtrail:StopLogging and cloudtrail:DeleteTrail, attached to the root or OUs. An SCP caps every user and role in member accounts, even full administrators, and they cannot remove it. A permission boundary could be removed locally."
      }
     },
     {
@@ -12295,7 +13120,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Order your actions: what you do in the first minute, what you investigate, what you clean up afterward, and how you prevent a repeat."
+     "nudge": "Order your actions: what you do in the first minute, what you investigate, what you clean up afterward, and how you prevent a repeat.",
+     "brief": {
+      "for": "9f5f7b3f",
+      "answer": "I treat it as compromised straight away: deactivate the key, then check CloudTrail in every Region for what it did, remove what the attacker created, revoke sessions and rotate other credentials, and check the bill. Deleting the commit is not enough, because the key was already copied. To prevent a repeat I use roles instead of keys, credential scanning and GuardDuty."
+     }
     }
    ]
   },
@@ -12341,6 +13170,10 @@ window.SEED = {
       "B": "AWS does not terminate stopped instances on a timer.",
       "C": "Correct: no compute charge, but EBS keeps billing and instance store data is gone.",
       "D": "EBS volumes keep billing and instance store data is lost when stopped."
+     },
+     "brief": {
+      "for": "289fe6d9",
+      "explanation": "Compute charges stop when an instance is stopped, but EBS volumes keep billing and instance store data is lost. An Elastic IP is charged by the hour, and an automatic public IPv4 address is released on stop."
      }
     },
     {
@@ -12371,7 +13204,18 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say how you size from real data and what an image is, then what to be careful about at launch, including credentials."
+     "nudge": "Say how you size from real data and what an image is, then what to be careful about at launch, including credentials.",
+     "brief": {
+      "for": "3fe13a6d",
+      "answer": "An instance type name gives the family, generation and size, such as m7g.large; m is general purpose, c compute, r memory and t burstable. I choose from measured CPU, memory, network and disk needs and confirm with CloudWatch and Compute Optimizer. An AMI is the template an instance starts from, and it is Regional. I require IMDSv2 to protect role credentials.",
+      "keyPoints": [
+       "Family, generation and size, such as m7g.large; Graviton for price performance",
+       "Size from measured needs; check Compute Optimizer",
+       "AMI = root volume template; build golden images; Regional",
+       "User data runs at first boot; keep credentials out of it",
+       "Require IMDSv2 to protect role credentials"
+      ]
+     }
     },
     {
      "id": "aws-elb",
@@ -12401,7 +13245,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Compare the three by the layer they work at and the traffic they handle, and say how you choose and keep them healthy."
+     "nudge": "Compare the three by the layer they work at and the traffic they handle, and say how you choose and keep them healthy.",
+     "brief": {
+      "for": "11b361a1",
+      "answer": "The ALB works at layer 7 for HTTP and routes by host name or path. The NLB works at layer 4 for TCP, UDP and TLS, with very low latency and a static IP per AZ. The GWLB works at layer 3 and sends traffic through virtual appliances such as firewalls. I spread targets across AZs, use health checks, and pick the simplest one that fits the protocol."
+     }
     },
     {
      "id": "aws-asg-health",
@@ -12437,6 +13285,10 @@ window.SEED = {
       "B": "A larger size does not fix a hung application.",
       "C": "A schedule changes capacity at a set time, not instance replacement.",
       "D": "Correct: enable the ELB health check type."
+     },
+     "brief": {
+      "for": "7ae4915f",
+      "explanation": "Turn on ELB health checks for the Auto Scaling group. By default it uses only EC2 health checks, which cannot see whether the application works. With ELB checks it replaces an instance the load balancer reports unhealthy, and a grace period lets new instances start."
      }
     },
     {
@@ -12467,7 +13319,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what each service is and who runs the control plane and the servers, then how you choose and which two roles tasks use."
+     "nudge": "Say what each service is and who runs the control plane and the servers, then how you choose and which two roles tasks use.",
+     "brief": {
+      "for": "9f3b070e",
+      "answer": "ECS is the AWS-native orchestrator and is simpler. EKS is managed Kubernetes with the standard API but more to operate. Fargate is serverless compute for both. On ECS the task role gives the application permissions and the execution role pulls the image. A good default is ECS on Fargate, and EKS when the team needs Kubernetes."
+     }
     },
     {
      "id": "aws-compute-retired",
@@ -12497,7 +13353,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think about the older operating system image, the old launch settings, and the mesh and code services, and what replaced each."
+     "nudge": "Think about the older operating system image, the old launch settings, and the mesh and code services, and what replaced each.",
+     "brief": {
+      "for": "44f07615",
+      "answer": "As of December 2026, Amazon Linux 2 reached end of support on June 30, 2026, so I move to Amazon Linux 2023. Launch configurations are legacy, so I use launch templates. App Mesh was discontinued on September 30, 2026, with ECS Service Connect for ECS. Product direction can reverse, as with CodeCommit, so I check the current status."
+     }
     }
    ]
   },
@@ -12537,7 +13397,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Design from the outside in: the address plan and zones first, then what sits in which tier, then how traffic flows and how the tiers talk."
+     "nudge": "Design from the outside in: the address plan and zones first, then what sits in which tier, then how traffic flows and how the tiers talk.",
+     "brief": {
+      "for": "0640ba05",
+      "answer": "I start with a CIDR block that does not overlap other networks and use at least two AZs. In each AZ I create public subnets for the load balancer and NAT gateway, private application subnets and private data subnets. Public routes go to the internet gateway, application subnets to the NAT gateway, and data subnets have no internet route. Security groups reference each other tier by tier, and I add gateway endpoints and flow logs."
+     }
     },
     {
      "id": "aws-vpc-endpoints",
@@ -12573,6 +13437,10 @@ window.SEED = {
       "B": "A public subnet weakens security and still costs money for public IPs.",
       "C": "A second NAT gateway adds hourly cost and does not reduce data charges.",
       "D": "Interface endpoints charge by the hour and are not created per instance."
+     },
+     "brief": {
+      "for": "b102022d",
+      "explanation": "Add a gateway VPC endpoint for S3 and route S3 traffic to it. It sends traffic over the AWS network without a NAT gateway and has no hourly or data processing charge. A second NAT gateway only adds cost."
      }
     },
     {
@@ -12603,7 +13471,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Contrast the two by how many networks they join and how well they scale, then what each costs and when each fits."
+     "nudge": "Contrast the two by how many networks they join and how well they scale, then what each costs and when each fits.",
+     "brief": {
+      "for": "1b2b2f34",
+      "answer": "VPC peering is a simple, cheap one-to-one connection between two VPCs, but it is not transitive and the CIDR blocks must not overlap. A Transit Gateway is a regional hub: each network needs one attachment, it routes between them with route tables, and it charges per attachment and per gigabyte. I use peering for a few VPCs, and a Transit Gateway for many VPCs, shared services or hybrid connectivity."
+     }
     },
     {
      "id": "aws-route53",
@@ -12633,7 +13505,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what the service answers and checks, how an alias differs from an ordinary record, then the routing policies by what each decides."
+     "nudge": "Say what the service answers and checks, how an alias differs from an ordinary record, then the routing policies by what each decides.",
+     "brief": {
+      "for": "ade72db3",
+      "answer": "Route 53 is AWS's DNS service: public and private zones, domain registration and health checks. An alias record maps a name to an AWS resource and works at the zone apex. The routing policies are simple, weighted, latency, failover, geolocation, geoproximity and multivalue. Private zones resolve only in the VPCs you associate, and I lower the TTL before a migration."
+     }
     },
     {
      "id": "aws-cloudfront",
@@ -12663,7 +13539,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what it does for speed and load, what it can sit in front of, and how you keep the origin private and the content fresh."
+     "nudge": "Say what it does for speed and load, what it can sit in front of, and how you keep the origin private and the content fresh.",
+     "brief": {
+      "for": "2b9e4634",
+      "answer": "CloudFront is a content delivery network: requests go to the nearest edge location, which returns a cached copy or fetches it from the origin, so users get lower latency and the origin gets less load. For a private S3 origin I use origin access control. I add AWS WAF, signed URLs and HTTPS with an ACM certificate. To publish a change early I use an invalidation or versioned file names."
+     }
     },
     {
      "id": "aws-nat-ipv4",
@@ -12699,6 +13579,10 @@ window.SEED = {
       "B": "One NAT gateway is a single point of failure and adds cross-AZ traffic.",
       "C": "Correct: one per AZ in a public subnet, each used by its own AZ.",
       "D": "That turns the private subnets into public ones."
+     },
+     "brief": {
+      "for": "fde309fb",
+      "explanation": "Put a NAT gateway in a public subnet of each AZ, and route each private subnet to the one in its own AZ. A single NAT gateway is a single point of failure for the other AZ and adds cross-AZ charges."
      }
     }
    ]
@@ -12739,7 +13623,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Start with what a new bucket does by default, then the layers you add: who may read, encryption, how traffic arrives, and monitoring."
+     "nudge": "Start with what a new bucket does by default, then the layers you add: who may read, encryption, how traffic arrives, and monitoring.",
+     "brief": {
+      "for": "45e1aa79",
+      "answer": "As of December 2026 a new bucket has Block Public Access on, ACLs disabled and SSE-S3 encryption by default. On top of that I grant least privilege with IAM and bucket policies, use SSE-KMS when I need key control and audit, require TLS, and use VPC endpoints and presigned URLs. I turn on versioning and logging, and use Access Analyzer and Macie to find exposure."
+     }
     },
     {
      "id": "aws-s3-protect",
@@ -12775,6 +13663,10 @@ window.SEED = {
       "B": "Replication copies data; it does not block deletion.",
       "C": "Versions can still be deleted by someone with permission.",
       "D": "Correct: compliance mode cannot be overridden by anyone until retention ends."
+     },
+     "brief": {
+      "for": "b2289584",
+      "explanation": "S3 Object Lock in compliance mode with a seven-year retention period. In compliance mode no user, including root, can overwrite or delete a protected version or shorten the retention until it ends. Versioning alone and replication do not stop deletions."
      }
     },
     {
@@ -12805,7 +13697,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Compare the four by how the data is accessed and who can share it, then say what you ask yourself when you choose."
+     "nudge": "Compare the four by how the data is accessed and who can share it, then say what you ask yourself when you choose.",
+     "brief": {
+      "for": "82bff109",
+      "answer": "EBS gives block volumes attached to one instance in one AZ; gp3 is the default and io2 is for the highest performance. EFS is a shared NFS file system for Linux across AZs. FSx offers managed file systems such as Windows (SMB) and Lustre. Instance store is fast but temporary. I choose by protocol, sharing, durability and performance."
+     }
     }
    ]
   },
@@ -12845,7 +13741,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what AWS looks after and what is still yours, then how Aurora differs underneath and which workloads point to each."
+     "nudge": "Say what AWS looks after and what is still yours, then how Aurora differs underneath and which workloads point to each.",
+     "brief": {
+      "for": "df35072d",
+      "answer": "RDS is a managed relational database: AWS handles patching, backups with point-in-time recovery and failover, and I still own the schema, indexes and queries. Multi-AZ keeps a standby in another AZ for automatic failover. Aurora is the cloud-built engine with shared storage across three AZs, up to 15 replicas and faster failover, and it costs more. RDS fits a specific engine or modest scale; Aurora fits demanding workloads."
+     }
     },
     {
      "id": "aws-rds-replicas",
@@ -12881,6 +13781,10 @@ window.SEED = {
       "B": "Retention affects how long backups are kept, not load.",
       "C": "Snapshots protect data and do not reduce query load.",
       "D": "In an instance deployment the standby cannot serve reads."
+     },
+     "brief": {
+      "for": "83e44212",
+      "explanation": "Create a read replica and point the reporting queries at its endpoint. A replica receives changes asynchronously and serves read-only queries, so reporting leaves the primary, though its data can lag. A Multi-AZ standby is for availability and cannot be read."
      }
     },
     {
@@ -12911,7 +13815,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Start from how the data will be read, then how you choose a key, how you query it, and how you pay for it."
+     "nudge": "Start from how the data will be read, then how you choose a key, how you query it, and how you pay for it.",
+     "brief": {
+      "for": "ac0d4c30",
+      "answer": "DynamoDB is a serverless key-value database with single-digit millisecond latency at any scale. I design from the access patterns, choosing a partition key with many distinct values and even traffic to avoid hot partitions. I use Query, not Scan, and secondary indexes for other patterns. On-demand fits unpredictable traffic; provisioned with auto scaling fits steady traffic. I choose it for known access patterns, and a relational database for joins and ad hoc queries."
+     }
     },
     {
      "id": "aws-db-cache",
@@ -12947,6 +13855,10 @@ window.SEED = {
       "B": "More disk space does not remove the repeated work.",
       "C": "A NAT gateway has nothing to do with database reads.",
       "D": "A standby adds availability and does not serve reads."
+     },
+     "brief": {
+      "for": "9ead6f4c",
+      "explanation": "Add an ElastiCache cache in front of the database. In the cache-aside pattern the application checks the cache first, reads the database on a miss and stores the result with a TTL, which also limits staleness. For DynamoDB, DAX plays the same role."
      }
     }
    ]
@@ -12987,7 +13899,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what stays inside the service, how it protects the keys that protect your data, the kinds of keys, and who can use a key."
+     "nudge": "Say what stays inside the service, how it protects the keys that protect your data, the kinds of keys, and who can use a key.",
+     "brief": {
+      "for": "c9a821cf",
+      "answer": "KMS creates and controls encryption keys inside hardware security modules. Most services use envelope encryption: KMS protects a data key, and the data key encrypts the data. There are AWS owned, AWS managed and customer managed keys; with customer managed keys I write the key policy, can rotate or disable them, and see every use in CloudTrail. Access needs both the key policy and IAM to allow it."
+     }
     },
     {
      "id": "aws-audit-trio",
@@ -13023,6 +13939,10 @@ window.SEED = {
       "B": "Metrics describe performance and do not record who changed a resource.",
       "C": "Correct: CloudTrail answers who and when, Config answers what it looked like.",
       "D": "Flow logs show traffic and GuardDuty finds threats; neither holds change history."
+     },
+     "brief": {
+      "for": "fe376fe9",
+      "explanation": "CloudTrail shows who made the API call, and AWS Config shows the configuration history, such as the security group's rules last week. CloudWatch is for performance, flow logs show traffic, and GuardDuty detects threats; none of them is an audit trail of changes."
      }
     },
     {
@@ -13053,7 +13973,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Group the services by their job (detect, centralize, find exposure, check configuration) and say what each one watches."
+     "nudge": "Group the services by their job (detect, centralize, find exposure, check configuration) and say what each one watches.",
+     "brief": {
+      "for": "11a6b238",
+      "answer": "GuardDuty detects threats from CloudTrail, flow logs and DNS logs. Security Hub collects findings into one place. Inspector scans for software vulnerabilities, Macie finds sensitive data in S3, Access Analyzer finds unintended sharing, and Config checks configuration against rules. A good answer is layers: prevent with IAM and guardrails, detect, centralize and respond with automation."
+     }
     },
     {
      "id": "aws-waf-shield",
@@ -13089,6 +14013,10 @@ window.SEED = {
       "B": "Network ACLs work on addresses and ports only.",
       "C": "Correct: WAF inspects the request content and rate.",
       "D": "Security groups cannot inspect request content."
+     },
+     "brief": {
+      "for": "0355f2bb",
+      "explanation": "AWS WAF with managed rule groups and rate-based rules. WAF inspects HTTP requests, blocks attacks such as SQL injection, and throttles clients that send too many requests. Security groups and network ACLs do not see request content, and Shield Standard handles network-layer DDoS, not injection."
      }
     },
     {
@@ -13119,7 +14047,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think about what you do to stop the damage, what you must keep before you change anything, and how you recover and learn."
+     "nudge": "Think about what you do to stop the damage, what you must keep before you change anything, and how you recover and learn.",
+     "brief": {
+      "for": "ffbc1750",
+      "answer": "Contain, preserve, investigate, then recover. I isolate the instance with a no-traffic security group and revoke its role sessions, but I do not terminate it, because that destroys evidence. I snapshot the volumes and review CloudTrail, flow logs, DNS logs and GuardDuty to find the entry point. I rebuild from a clean image, rotate reachable credentials, fix the cause and write up lessons learned."
+     }
     }
    ]
   },
@@ -13159,7 +14091,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say how you pay, the main limits, what happens when many requests arrive at once, and why handlers must cope with a retry."
+     "nudge": "Say how you pay, the main limits, what happens when many requests arrive at once, and why handlers must cope with a retry.",
+     "brief": {
+      "for": "0aec798b",
+      "answer": "Lambda runs code on events without servers, and I pay per request and per gigabyte-second. A function runs at most 15 minutes, with 128 to 10,240 MB of memory, and CPU scales with memory. Concurrency is limited per Region; reserved concurrency guarantees a share and provisioned concurrency avoids cold starts. Failures are retried, so handlers must be idempotent, and I keep functions stateless."
+     }
     },
     {
      "id": "aws-messaging",
@@ -13189,7 +14125,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Compare the three by how messages are delivered and who receives them, then name when each one fits and what handles high-volume streams."
+     "nudge": "Compare the three by how messages are delivered and who receives them, then name when each one fits and what handles high-volume streams.",
+     "brief": {
+      "for": "836d96cb",
+      "answer": "SQS is a queue that buffers work and decouples the two sides; a dead-letter queue catches messages that keep failing. SNS is publish and subscribe, pushing one message to many subscribers. EventBridge is an event bus that routes events by rules with filtering and runs schedules. In short: SQS to buffer, SNS to broadcast, EventBridge to route. Kinesis is for replayable high-volume streams."
+     }
     },
     {
      "id": "aws-sqs-dlq",
@@ -13225,6 +14165,10 @@ window.SEED = {
       "B": "Deleting first loses the message if processing fails.",
       "C": "A zero visibility timeout makes duplicates more likely.",
       "D": "Correct: idempotent consumers plus a dead-letter queue."
+     },
+     "brief": {
+      "for": "3ae7f4d6",
+      "explanation": "Make the consumers idempotent and add a dead-letter queue with a maximum receive count. A standard queue delivers at least once, so a message can arrive twice. The dead-letter queue moves a message that keeps failing aside for inspection."
      }
     },
     {
@@ -13261,6 +14205,10 @@ window.SEED = {
       "B": "Lambda network interfaces never get public IP addresses.",
       "C": "The call is blocked by routing, not by time.",
       "D": "A public subnet does not give a function internet access."
+     },
+     "brief": {
+      "for": "c64849ca",
+      "explanation": "Add a NAT gateway in a public subnet, with the private subnets' route table sending 0.0.0.0/0 to it. A function in a VPC never gets a public IP, so it reaches the internet only through a NAT gateway."
      }
     }
    ]
@@ -13301,7 +14249,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Order the options from cheapest and slowest to dearest and fastest, then say how business targets and budget pick one."
+     "nudge": "Order the options from cheapest and slowest to dearest and fastest, then say how business targets and budget pick one.",
+     "brief": {
+      "for": "1752d135",
+      "answer": "There are four, from cheapest and slowest to most expensive and fastest: backup and restore, pilot light, warm standby and multi-site active-active. I choose from the business RTO, RPO and budget. I automate recovery with infrastructure as code, use Route 53 health checks for failover, and test regularly, because an untested plan is a guess."
+     }
     },
     {
      "id": "aws-cloudwatch-agent",
@@ -13337,6 +14289,10 @@ window.SEED = {
       "B": "Correct: install and configure the CloudWatch agent.",
       "C": "Detailed monitoring changes frequency, not the metric set.",
       "D": "Metrics are retained much longer than that."
+     },
+     "brief": {
+      "for": "da6ce5f0",
+      "explanation": "EC2 publishes only what the hypervisor can see: CPU, network, disk I/O and status checks. Memory and file-system usage are inside the guest, so the CloudWatch agent must be installed and configured, with a role that allows publishing. Detailed monitoring does not add them."
      }
     },
     {
@@ -13367,7 +14323,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say how a template becomes resources, how you preview a change, what happens when an update fails, and how you protect important resources."
+     "nudge": "Say how a template becomes resources, how you preview a change, what happens when an update fails, and how you protect important resources.",
+     "brief": {
+      "for": "b722c095",
+      "answer": "CloudFormation creates resources from a template as a stack, working out the order from dependencies. To update safely I create a change set to preview changes, including replacements. A failed update rolls back, drift detection finds manual changes, and DeletionPolicy and stack policies protect key resources. StackSets deploy to many accounts, and the CDK or Terraform are alternatives."
+     }
     },
     {
      "id": "aws-ssm",
@@ -13397,7 +14357,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what jobs it handles across many machines, how you get a shell without opening a port, and what an instance needs before it shows up."
+     "nudge": "Say what jobs it handles across many machines, how you get a shell without opening a port, and what an instance needs before it shows up.",
+     "brief": {
+      "for": "a9034c4c",
+      "answer": "Systems Manager is the operations toolbox for fleets. Session Manager gives a shell without open ports or SSH keys, logged and controlled by IAM. Run Command runs scripts on many instances, Patch Manager patches on a schedule, and Parameter Store keeps configuration. An instance needs the SSM Agent, an instance profile, and a network path through NAT or VPC endpoints."
+     }
     },
     {
      "id": "aws-cost-tools",
@@ -13427,7 +14391,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think about the order: how spend is labeled and viewed, how you are warned, which tools suggest savings, and what pricing lowers the rate."
+     "nudge": "Think about the order: how spend is labeled and viewed, how you are warned, which tools suggest savings, and what pricing lowers the rate.",
+     "brief": {
+      "for": "52754c20",
+      "answer": "First I make costs visible: consistent tags activated as cost allocation tags, and separate accounts. Cost Explorer analyzes spend, Budgets alerts me, and Cost Anomaly Detection finds spikes. Then I reduce: remove idle resources, right-size, use Savings Plans or Spot, lifecycle rules, and endpoints to cut data transfer. I put guardrails in place and review costs regularly."
+     }
     },
     {
      "id": "aws-cost-transfer",
@@ -13463,6 +14431,10 @@ window.SEED = {
       "B": "Same-Region EC2 to S3 has no transfer charge; a NAT gateway adds its own.",
       "C": "It is the other way round: inbound is free and outbound is charged.",
       "D": "Correct: outbound and cross-AZ or cross-Region traffic cost money."
+     },
+     "brief": {
+      "for": "44d4f541",
+      "explanation": "Data in from the internet is generally free; data out to the internet, between Availability Zones and between Regions is charged. Traffic within the same AZ over private IPs is free. Through a NAT gateway, charges apply, so gateway endpoints save money."
      }
     }
    ]
@@ -13493,7 +14465,18 @@ window.SEED = {
       "Find the cause (a full disk, a bad update, an out-of-memory condition), fix it, and add monitoring so you hear about it earlier"
      ],
      "answer": "Identify which status check failed: system problems are fixed by moving the instance to a new host with a stop and start, instance problems by reading the console output and repairing the operating system, using a helper instance if it cannot boot.",
-     "nudge": "Find out which kind of check failed, because the two kinds point to different owners and different fixes. Then follow the path for each."
+     "nudge": "Find out which kind of check failed, because the two kinds point to different owners and different fixes. Then follow the path for each.",
+     "brief": {
+      "for": "18891b88",
+      "steps": [
+       "Read which check failed: the system check (AWS host) or the instance check (operating system).",
+       "Check the Health Dashboard and instance events for maintenance or a host problem.",
+       "For a failed system check, stop and start the instance, which moves it to a new host.",
+       "For a failed instance check, read the system log and screenshot for the boot error.",
+       "If the operating system cannot start, use a helper instance to fix the root volume, after a snapshot.",
+       "Find the cause, fix it, and add monitoring and a recover alarm."
+      ]
+     }
     },
     {
      "id": "aws-wk-bill-spike",
@@ -13512,7 +14495,18 @@ window.SEED = {
       "Prevent a repeat: set a budget with alerts, turn on Cost Anomaly Detection, require cost allocation tags, and review the bill monthly"
      ],
      "answer": "Find the service, then the usage type, account and date; rule out a security incident; remove the waste; then add budgets, anomaly detection and tagging so the next spike is found in days, not at the end of the month.",
-     "nudge": "Compare with last month to find where the change is, narrow it by cause and by place, and look for things nobody remembers creating."
+     "nudge": "Compare with last month to find where the change is, narrow it by cause and by place, and look for things nobody remembers creating.",
+     "brief": {
+      "for": "40a37056",
+      "steps": [
+       "In Cost Explorer, compare with last month and group by service to find what grew.",
+       "Drill down by usage type, Region, account and tag to see what drives it.",
+       "Rule out a security problem: unknown Regions or resources, leaked credentials mining crypto; check CloudTrail and GuardDuty.",
+       "Look for forgotten resources: unattached volumes, old snapshots, idle load balancers, test environments.",
+       "Match the start date with changes in CloudTrail, and ask the owner team.",
+       "Fix the waste, then add budgets, anomaly detection, tagging and a monthly review."
+      ]
+     }
     },
     {
      "id": "aws-wk-cfn-rollback",
@@ -13531,7 +14525,18 @@ window.SEED = {
       "Add the fix to version control, and consider turning off rollback during development to inspect the failed resources, and protecting stateful resources with DeletionPolicy"
      ],
      "answer": "Start with the first failed event, classify the cause, then use the right recovery for the stack state: delete and recreate after a failed create, continue the rollback after a failed rollback, and use change sets before the next update.",
-     "nudge": "Find what failed first, sort the cause into a few kinds, then handle each kind of stuck state and look for manual changes."
+     "nudge": "Find what failed first, sort the cause into a few kinds, then handle each kind of stuck state and look for manual changes.",
+     "brief": {
+      "for": "96857cbe",
+      "steps": [
+       "Open the stack Events tab and find the first failed resource and its reason.",
+       "Classify the cause: permission, quota, existing name, invalid property or an unavailable resource.",
+       "After a failed create (ROLLBACK_COMPLETE), fix the template and delete and recreate the stack.",
+       "After UPDATE_ROLLBACK_FAILED, fix the resource changed by hand and continue the rollback.",
+       "Run drift detection, and test the fix in non-production with a change set.",
+       "Keep the fix in version control, and protect stateful resources with DeletionPolicy."
+      ]
+     }
     },
     {
      "id": "aws-wk-assume-role",
@@ -13551,7 +14556,18 @@ window.SEED = {
       "Use the IAM policy simulator or Access Analyzer to confirm the fix, then test again"
      ],
      "answer": "Compare the caller and the role: the trust policy must name the caller, the caller must be allowed to assume, conditions such as MFA or external ID must be met, and no service control policy, boundary or deny may block it.",
-     "nudge": "Start from the error, then check both sides: the role must trust the caller, and the caller must be allowed to ask."
+     "nudge": "Start from the error, then check both sides: the role must trust the caller, and the caller must be allowed to ask.",
+     "brief": {
+      "for": "68fa5ab3",
+      "steps": [
+       "Read the exact error and the CloudTrail call: who tried to assume which role.",
+       "Check the role's trust policy: the Principal names the caller correctly and the action is sts:AssumeRole.",
+       "Check the caller is allowed to call sts:AssumeRole; across accounts both sides must allow it.",
+       "Check trust conditions: MFA, external ID, source IP, tags, session name.",
+       "Check guardrails: a service control policy, permission boundary or explicit deny.",
+       "Check for a recreated principal, role chaining limits and the Region; confirm with the policy simulator."
+      ]
+     }
     },
     {
      "id": "aws-wk-stale-content",
@@ -13570,7 +14586,18 @@ window.SEED = {
       "Fix it for the future: use versioned file names (a hash in the name) for assets, a short TTL or no-cache for the HTML entry file, and an invalidation step in the deployment pipeline"
      ],
      "answer": "Find which cache holds the old copy (browser, edge, or origin) from the headers, clear it with an invalidation, and prevent the problem with versioned file names, sensible TTLs and a pipeline step.",
-     "nudge": "Follow the content outward from the source: is the new file there, which cache serves it, how long it keeps it, and how you force a refresh."
+     "nudge": "Follow the content outward from the source: is the new file there, which cache serves it, how long it keeps it, and how you force a refresh.",
+     "brief": {
+      "for": "97578840",
+      "steps": [
+       "Confirm the new files are really in the origin bucket, with the right names.",
+       "Read the response headers: X-Cache, Age and Cache-Control show whether the edge or browser serves the old copy.",
+       "Check the cache behavior: the TTL, the cache policy and the headers the origin sends.",
+       "Create an invalidation for the changed paths, such as /index.html.",
+       "Check the browser and other caches, such as a proxy, and that DNS points at the right distribution.",
+       "Prevent a repeat: versioned file names, a short TTL for the HTML, and an invalidation step in the pipeline."
+      ]
+     }
     }
    ]
   },
@@ -13611,7 +14638,18 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Go through the layers with what each one carries, then how naming the layer helps you find a fault and the ways you can search for it."
+     "nudge": "Go through the layers with what each one carries, then how naming the layer helps you find a fault and the ways you can search for it.",
+     "brief": {
+      "for": "26967e6d",
+      "answer": "OSI has seven layers and TCP/IP groups them into four. Each layer has its own addressing, devices and failure symptoms: layer 1 is cables, layer 2 frames and MAC addresses, layer 3 IP and routing, layer 4 TCP and UDP ports. I troubleshoot bottom up, top down, or by dividing the problem, and naming the layer narrows the cause.",
+      "keyPoints": [
+       "Seven OSI layers; TCP/IP has four",
+       "L1 cables, L2 MAC addresses, L3 IP and routing, L4 TCP and UDP",
+       "Each layer has its own devices, addressing and failure symptoms",
+       "Troubleshoot bottom up, top down or by dividing the problem",
+       "Name the layer to narrow the cause"
+      ]
+     }
     },
     {
      "id": "ne-tcp-udp",
@@ -13641,7 +14679,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Compare what each protocol promises and what that costs, match each to the kind of traffic that needs it, and say what ports are for."
+     "nudge": "Compare what each protocol promises and what that costs, match each to the kind of traffic that needs it, and say what ports are for.",
+     "brief": {
+      "for": "24df1542",
+      "answer": "TCP is connection oriented: a three-way handshake, acknowledgments, ordering, retransmission and congestion control. UDP is connectionless, with no guarantees and less overhead. I use TCP for web, SSH, email and file transfer, and UDP for DNS, DHCP, voice and video, NTP and syslog. A port number identifies the service, and the client uses a random source port."
+     }
     },
     {
      "id": "ne-packet-journey",
@@ -13672,7 +14714,18 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Follow the request in order: the first lookup, the decisions on your own network and at each router, and finally the connection itself."
+     "nudge": "Follow the request in order: the first lookup, the decisions on your own network and at each router, and finally the connection itself.",
+     "brief": {
+      "for": "03847c87",
+      "answer": "The host asks DNS for the IP address, then decides local or remote. For a remote destination it uses ARP to find the default gateway's MAC address. Each router hop looks up the longest prefix match, decreases the TTL and rewrites the MAC addresses, while the IP addresses stay the same. NAT at the edge translates the source address and port. Then come the TCP handshake, usually TLS, and HTTP.",
+      "keyPoints": [
+       "DNS first, to get the IP address",
+       "Local or remote decision, then ARP for the default gateway",
+       "Each hop rewrites the MAC addresses and decreases the TTL",
+       "NAT at the edge changes the source address and port",
+       "Then TCP handshake, TLS handshake and HTTP"
+      ]
+     }
     },
     {
      "id": "ne-arp-switch",
@@ -13702,7 +14755,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Cover two learning jobs: how a host finds an address on its network, and how a switch builds its table and treats traffic it does not know."
+     "nudge": "Cover two learning jobs: how a host finds an address on its network, and how a switch builds its table and treats traffic it does not know.",
+     "brief": {
+      "for": "0404f1fb",
+      "answer": "ARP maps an IPv4 address to a MAC address on the same network: a broadcast request and a unicast reply, cached for a few minutes. For another subnet the host does ARP for its default gateway. A switch learns the source MAC address of each frame per port and forwards by destination MAC; unknown destinations and broadcasts are flooded in the VLAN. A MAC address moving between ports suggests a loop."
+     }
     },
     {
      "id": "ne-ports-mc",
@@ -13738,6 +14795,10 @@ window.SEED = {
       "B": "Wrong: HTTPS defaults to 443, and NTP is UDP 123 (UDP 161 is SNMP).",
       "C": "Wrong: SSH and Telnet cannot share port 22, and syslog is normally UDP 514, not TCP 161.",
       "D": "Correct: this list matches every service to its default port."
+     },
+     "brief": {
+      "for": "9699a1ec",
+      "explanation": "SSH is TCP 22, DNS is UDP and TCP 53, HTTPS is TCP 443, NTP is UDP 123 and syslog is UDP 514. Others worth knowing: Telnet 23 (avoid it), SMTP 25, HTTP 80, SNMP 161, RDP 3389 and BGP 179."
      }
     }
    ]
@@ -13778,7 +14839,18 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Work from the prefix: what it says about host bits and block size, then find which block the host is in and what lies at its two ends."
+     "nudge": "Work from the prefix: what it says about host bits and block size, then find which block the host is in and what lies at its two ends.",
+     "brief": {
+      "for": "f3167e24",
+      "answer": "Using 192.168.10.77/26 as the example: a /26 leaves 6 host bits, so each block has 64 addresses and the mask is 255.255.255.192. The subnets start at 0, 64, 128 and 192. The address .77 is in the block that starts at 64, so the network is 192.168.10.64, the broadcast is 192.168.10.127, and the usable hosts are .65 to .126. The method: find the interesting octet, the block size, then the block containing the host.",
+      "keyPoints": [
+       "Addresses per subnet = 2 to the power of the host bits",
+       "Block size = 256 minus the mask value in the interesting octet",
+       "Network = block containing the host; broadcast = next network minus 1",
+       "Usable hosts = block size minus 2",
+       "/30 or /31 for point-to-point links, /32 for one host"
+      ]
+     }
     },
     {
      "id": "ne-subnet-mc",
@@ -13814,6 +14886,10 @@ window.SEED = {
       "B": "Correct: the block that contains 45 starts at 32 and ends at 47.",
       "C": "Wrong: 40 is not a multiple of 16, so no /20 network starts there.",
       "D": "Wrong: 44 is not a multiple of 16 either."
+     },
+     "brief": {
+      "for": "1c94e469",
+      "explanation": "A /20 mask is 255.255.240.0, so the block size in the third octet is 16 and the subnets start at 0, 16, 32 and so on. The value 45 lies in the block that starts at 32, so the network is 172.16.32.0/20."
      }
     },
     {
@@ -13850,6 +14926,10 @@ window.SEED = {
       "B": "Wrong: 100.64.0.0/10 is not one of the RFC 1918 private ranges (10/8, 172.16/12, 192.168/16).",
       "C": "Correct: this is shared address space for carrier-grade NAT, so inbound connections need another approach.",
       "D": "Wrong: link-local addresses start with 169.254."
+     },
+     "brief": {
+      "for": "70cd433f",
+      "explanation": "The address is in 100.64.0.0/10, the shared range for carrier-grade NAT, so the provider is probably translating many customers behind a few public addresses. Inbound connections will not reach the branch; ask for a public address or build the tunnel outbound."
      }
     },
     {
@@ -13881,7 +14961,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what problem it solves and the three flavors, then think about what stops working or gets harder when addresses are rewritten."
+     "nudge": "Say what problem it solves and the three flavors, then think about what stops working or gets harder when addresses are rewritten.",
+     "brief": {
+      "for": "60596fa4",
+      "answer": "NAT rewrites IP addresses at a boundary: static NAT maps one to one, dynamic NAT uses a pool, and PAT lets many hosts share one public address by rewriting source ports and tracking a translation table. Inbound access needs a static mapping or port forward. It breaks protocols that carry addresses in the data, such as SIP and active FTP, and IPsec needs NAT traversal. NAT is not a firewall."
+     }
     },
     {
      "id": "ne-ipv6",
@@ -13911,7 +14995,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Compare it with IPv4 on address size, how hosts get addresses, what replaces some old tools, and what you must not block."
+     "nudge": "Compare it with IPv4 on address size, how hosts get addresses, what replaces some old tools, and what you must not block.",
+     "brief": {
+      "for": "cbbcd896",
+      "answer": "IPv6 addresses are 128 bits, and a /64 is the standard subnet. There is no broadcast, and neighbor discovery over ICMPv6 replaces ARP. Hosts get addresses through SLAAC or DHCPv6, with the gateway from router advertisements, and every interface has a link-local fe80::/10 address. I do not block ICMPv6, and dual stack needs IPv6 firewall rules and AAAA records."
+     }
     }
    ]
   },
@@ -13952,7 +15040,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what a VLAN separates, what each type of port carries and who plugs into it, and how traffic gets from one VLAN to another."
+     "nudge": "Say what a VLAN separates, what each type of port carries and who plugs into it, and how traffic gets from one VLAN to another.",
+     "brief": {
+      "for": "b4082f10",
+      "answer": "A VLAN is a separate layer 2 broadcast domain, usually its own subnet. An access port belongs to one VLAN, untagged, for end devices. A trunk port carries many VLANs with 802.1Q tags, and the untagged native VLAN must match on both ends. I allow only the needed VLANs on trunks, and traffic between VLANs needs a router or a layer 3 switch."
+     }
     },
     {
      "id": "ne-stp",
@@ -13982,7 +15074,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Start with the problem of a loop at layer 2, then how switches agree on a topology, who leads it, and which protections you add at the edge."
+     "nudge": "Start with the problem of a loop at layer 2, then how switches agree on a topology, who leads it, and which protections you add at the edge.",
+     "brief": {
+      "for": "3e73897a",
+      "answer": "A layer 2 loop causes a broadcast storm because frames have no TTL, so spanning tree blocks redundant links to make a loop-free tree. The root bridge is the lowest priority, then the lowest MAC address, so I set the priority on the core switch deliberately. I run Rapid STP and protect edge ports with PortFast and BPDU guard, with root guard and loop guard where needed."
+     }
     },
     {
      "id": "ne-stp-root-mc",
@@ -14018,6 +15114,10 @@ window.SEED = {
       "B": "Wrong: the number of ports plays no part in the election.",
       "C": "Wrong: power-on order does not matter in the election.",
       "D": "Correct: the lowest priority wins first; the MAC address only breaks a tie."
+     },
+     "brief": {
+      "for": "d50c17f2",
+      "explanation": "SW2 becomes the root bridge. The lowest bridge ID wins: priority first, and the MAC address only breaks a tie. SW2 has priority 4096, lower than 32768, even though its MAC address is the highest."
      }
     },
     {
@@ -14048,7 +15148,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what you gain by bundling links, how the two ends agree to do it, what has to match, and why one flow does not use all links."
+     "nudge": "Say what you gain by bundling links, how the two ends agree to do it, what has to match, and why one flow does not use all links.",
+     "brief": {
+      "for": "9a68cd78",
+      "answer": "An EtherChannel bundles several links into one logical link for more bandwidth and redundancy, and spanning tree sees it as one link. LACP negotiates it, and at least one side must be active. Member ports must match in speed, duplex and VLAN or trunk settings. Load is shared per flow, so one flow uses one link. To troubleshoot I read show etherchannel summary and compare both ends."
+     }
     },
     {
      "id": "ne-l2security-mc",
@@ -14084,6 +15188,10 @@ window.SEED = {
       "B": "Correct: snooping drops DHCP server messages that arrive on untrusted ports.",
       "C": "Wrong: table size has nothing to do with rogue DHCP offers.",
       "D": "Wrong: this limits how many MAC addresses a port learns but does not stop DHCP offers."
+     },
+     "brief": {
+      "for": "5d128708",
+      "explanation": "DHCP snooping, with only the uplink to the real DHCP server trusted. It accepts DHCP offers only on trusted ports, so a rogue server on an access port is ignored. Port security and BPDU guard do not stop a rogue DHCP server."
      }
     },
     {
@@ -14115,7 +15223,18 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say why traffic cannot simply pass between VLANs, compare the two ways to provide that, and how you control what passes."
+     "nudge": "Say why traffic cannot simply pass between VLANs, compare the two ways to provide that, and how you control what passes.",
+     "brief": {
+      "for": "0c518235",
+      "answer": "Different VLANs are different subnets, so traffic must be routed. With router-on-a-stick, one trunk goes to a router with a subinterface per VLAN. The usual design is a layer 3 switch with an SVI per VLAN holding the gateway address, with routing enabled on the switch. Hosts use that address as their default gateway, and ACLs or a firewall control which VLANs may talk.",
+      "keyPoints": [
+       "Different VLANs are different subnets and need a router",
+       "Router-on-a-stick: one trunk, a subinterface per VLAN",
+       "Layer 3 switch: an SVI per VLAN holds the gateway address",
+       "The SVI is up only if the VLAN has an active port or trunk",
+       "Control traffic between VLANs with ACLs or a firewall"
+      ]
+     }
     }
    ]
   },
@@ -14155,7 +15274,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Order the tie-breakers from the first one the router checks to the last, then say what happens with equal paths and with a backup route."
+     "nudge": "Order the tie-breakers from the first one the router checks to the last, then say what happens with equal paths and with a backup route.",
+     "brief": {
+      "for": "b2450ea3",
+      "answer": "Three rules apply in order. First the longest prefix match: the most specific route wins. Then, for the same prefix from different sources, the lowest administrative distance wins. Then, inside one protocol, the lowest metric wins. Equal-cost paths can be shared per flow, and a floating static route with a high distance is only a backup. I verify with show ip route and traceroute."
+     }
     },
     {
      "id": "ne-ad-mc",
@@ -14191,6 +15314,10 @@ window.SEED = {
       "B": "Correct: the more specific /24 route wins before distance is considered.",
       "C": "Wrong: routes with different prefix lengths are never load shared.",
       "D": "Wrong: the default route is used only when no other route matches."
+     },
+     "brief": {
+      "for": "2485b05c",
+      "explanation": "The OSPF /24 route, because the longest prefix match is applied before administrative distance. The /24 is more specific and contains 10.20.0.50. Administrative distance only chooses between routes to the same prefix from different sources."
      }
     },
     {
@@ -14221,7 +15348,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what kind of protocol it is and how routers reach the same picture, what two routers must settle first, and where it usually gets stuck."
+     "nudge": "Say what kind of protocol it is and how routers reach the same picture, what two routers must settle first, and where it usually gets stuck.",
+     "brief": {
+      "for": "d8285ece",
+      "answer": "OSPF is a link-state protocol: routers flood LSAs, every router in an area builds the same database, and SPF finds the lowest-cost path. Neighbors must match on area, timers, subnet, authentication and area type, and have unique router IDs; an MTU mismatch blocks the adjacency later. Broadcast networks elect a DR and BDR, and area 0 is the backbone. I raise the reference bandwidth on fast links."
+     }
     },
     {
      "id": "ne-ospf-mc",
@@ -14257,6 +15388,10 @@ window.SEED = {
       "B": "Wrong: the process ID only has local meaning and need not match.",
       "C": "Correct: Init means hellos are seen in one direction only; find what blocks the return hellos.",
       "D": "Wrong: an MTU mismatch gives ExStart or Exchange, not Init."
+     },
+     "brief": {
+      "for": "64c03662",
+      "explanation": "Hellos reach one router but the other's hellos do not get through, for example because of an ACL, a passive interface or a one-way link. Init means a hello was received but the neighbor has not listed this router yet."
      }
     },
     {
@@ -14288,7 +15423,18 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what it connects and how sessions are made, the two kinds of sessions, how it chooses a path from attributes, and why filtering matters."
+     "nudge": "Say what it connects and how sessions are made, the two kinds of sessions, how it chooses a path from attributes, and why filtering matters.",
+     "brief": {
+      "for": "35de9a3f",
+      "answer": "BGP is the path-vector protocol that connects autonomous systems, and large enterprises use it for ISPs and clouds. It runs between configured neighbors over TCP 179: eBGP between different AS numbers, iBGP inside one. It picks a path by policy: weight, local preference, shortest AS path, then MED and other tie-breakers. Local preference steers outbound traffic; prepending and MED influence inbound. I always filter what I accept and advertise.",
+      "keyPoints": [
+       "Path-vector protocol between autonomous systems, TCP 179",
+       "eBGP between AS numbers, iBGP inside one; iBGP needs mesh or route reflectors",
+       "Best path by policy: weight, local preference, AS-path length, MED",
+       "Local preference steers outbound; prepending and MED influence inbound",
+       "Always filter what you accept and advertise"
+      ]
+     }
     },
     {
      "id": "ne-fhrp",
@@ -14318,7 +15464,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what hosts need when a gateway fails, how a shared address provides it, who takes the role, and how failover is tuned."
+     "nudge": "Say what hosts need when a gateway fails, how a shared address provides it, who takes the role, and how failover is tuned.",
+     "brief": {
+      "for": "c580db9c",
+      "answer": "A first hop redundancy protocol lets two or more routers share a virtual IP and MAC address, so when the active router fails another takes over and hosts notice nothing. HSRP is Cisco's and VRRP is the open standard. Priority decides the active router, hello and hold timers decide failover speed, and preemption takes the role back. I track the uplink so a gateway with no path steps down."
+     }
     }
    ]
   },
@@ -14358,7 +15508,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Follow one lookup from your own machine to the answer, list the records worth knowing, and say how you test and read the failure messages."
+     "nudge": "Follow one lookup from your own machine to the answer, list the records worth knowing, and say how you test and read the failure messages.",
+     "brief": {
+      "for": "0fb61c66",
+      "answer": "A client checks its cache and hosts file, then asks its recursive resolver, which walks root, TLD and authoritative servers and caches the answer for its TTL. Common records are A, AAAA, CNAME, MX, NS, PTR, TXT and SRV, over UDP and TCP port 53. To troubleshoot I use nslookup or dig against a specific server and read NXDOMAIN, SERVFAIL and timeouts, then check client settings, caches and split-horizon DNS."
+     }
     },
     {
      "id": "ne-dhcp",
@@ -14389,7 +15543,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Tell the exchange in order and what the client gets, then what to check when it gets nothing, working from the client toward the server."
+     "nudge": "Tell the exchange in order and what the client gets, then what to check when it gets nothing, working from the client toward the server.",
+     "brief": {
+      "for": "e760bd7d",
+      "answer": "DHCP hands out an address, mask, gateway, DNS servers and a lease. The exchange is DORA: Discover, Offer, Request, Acknowledgment, over UDP 67 and 68. A relay agent (ip helper-address) forwards requests when the server is on another subnet. A 169.254 address means nobody answered. I check the VLAN, relay, scope exhaustion, the server, snooping and rogue servers."
+     }
     },
     {
      "id": "ne-lb-mc",
@@ -14425,6 +15583,10 @@ window.SEED = {
       "B": "Wrong: layer 7 balancers commonly end TLS; layer 4 balancers usually pass it through.",
       "C": "Correct: layer 4 uses addresses and ports; layer 7 uses the application request.",
       "D": "Wrong: this reverses the two."
+     },
+     "brief": {
+      "for": "600a29d6",
+      "explanation": "A layer 4 load balancer decides by IP address and TCP or UDP port without reading the content. A layer 7 load balancer reads the application request, such as the host name, URL path or cookie, and can route on it. Both need health checks."
      }
     },
     {
@@ -14456,7 +15618,18 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Tell the setup of a secure connection in order, what usually goes wrong with certificates, and what is changing about their lifetimes."
+     "nudge": "Tell the setup of a secure connection in order, what usually goes wrong with certificates, and what is changing about their lifetimes.",
+     "brief": {
+      "for": "34290a43",
+      "answer": "The client opens a TCP connection to port 443 and the TLS handshake starts: hello with SNI, a certificate chain check, key agreement, then fast symmetric encryption. TLS 1.3 is current. Failures are an expired certificate, a wrong name, a missing intermediate or a wrong clock. As of December 2026 public certificates last at most 200 days, falling to 47 by 2029, so renewal must be automated.",
+      "keyPoints": [
+       "Handshake: hello and SNI, certificate chain check, key exchange, then encryption",
+       "TLS 1.3 is current; TLS 1.0 and 1.1 are deprecated",
+       "Failures: expired, wrong name, missing intermediate, untrusted issuer, wrong clock",
+       "Public certificates: 200 days now, 47 days by 2029",
+       "Automate renewal everywhere certificates are installed"
+      ]
+     }
     }
    ]
   },
@@ -14496,7 +15669,18 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say why a shared medium behaves differently from a cable, compare the bands, and name the decisions to make before placing access points."
+     "nudge": "Say why a shared medium behaves differently from a cable, compare the bands, and name the decisions to make before placing access points.",
+     "brief": {
+      "for": "15b3cfe3",
+      "answer": "Wi-Fi is a shared medium, so performance depends on airtime and interference, not just link speed. 2.4 GHz reaches farther but is crowded, with only three channels that do not overlap; 5 and 6 GHz have more channels and a shorter range. Good design is a site survey first, a channel plan, sensible power and enough access points for the clients. I also check the wired side: PoE, uplinks, VLANs and DHCP.",
+      "keyPoints": [
+       "Shared medium: devices take turns, so airtime and interference matter",
+       "2.4 GHz is crowded: channels 1, 6 and 11 only",
+       "Plan channels, power and overlap; survey first",
+       "Size for the number of clients and their traffic",
+       "Do not forget PoE, uplinks, VLANs and DHCP"
+      ]
+     }
     },
     {
      "id": "ne-wifi-sec-mc",
@@ -14532,6 +15716,10 @@ window.SEED = {
       "B": "Wrong: an open network gives no strong encryption or identity.",
       "C": "Wrong: MAC addresses can be copied and do not provide authentication.",
       "D": "Wrong: a shared passphrase cannot be revoked for one person and everyone must change it."
+     },
+     "brief": {
+      "for": "2a43fe2b",
+      "explanation": "WPA2 or WPA3 Enterprise: 802.1X authentication against a RADIUS server that uses the company directory. Each user or device authenticates individually and gets its own keys, so access can be removed per person. A shared passphrase cannot be revoked for one person."
      }
     },
     {
@@ -14562,7 +15750,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Narrow it to who and where, then check the client, then the radio environment, then capacity and the wired side, and fix in that order."
+     "nudge": "Narrow it to who and where, then check the client, then the radio environment, then capacity and the wired side, and fix in that order.",
+     "brief": {
+      "for": "83c1d2d1",
+      "answer": "I start with the scope: one user or many, one device type, one SSID or location. Then the client: signal strength, band, driver and roaming. Then the radio environment: channel utilization, interference, co-channel overlap and power. Then capacity and legacy data rates, and the wired side: uplink, PoE, VLAN, DHCP and authentication. Fixes are channels, power and rates, then more capacity."
+     }
     },
     {
      "id": "ne-wifi-standards",
@@ -14592,7 +15784,18 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Put the generation names next to their technical names and what is new in each, then say what the current security standard requires."
+     "nudge": "Put the generation names next to their technical names and what is new in each, then say what the current security standard requires.",
+     "brief": {
+      "for": "d5767256",
+      "answer": "Wi-Fi 5 is 802.11ac, Wi-Fi 6 is 802.11ax, Wi-Fi 6E is 802.11ax extended to 6 GHz, and Wi-Fi 7 is 802.11be with 320 MHz channels and Multi-Link Operation. As of December 2026 Wi-Fi 8 is still in development. WPA3 is the current security standard, with SAE for Personal and protected management frames, and the 6 GHz band allows only WPA3 or Enhanced Open.",
+      "keyPoints": [
+       "Wi-Fi 5 is 802.11ac, 6 is 802.11ax, 6E adds 6 GHz, 7 is 802.11be",
+       "Wi-Fi 7: 320 MHz channels in 6 GHz and Multi-Link Operation",
+       "As of December 2026 Wi-Fi 8 (802.11bn) is still in development",
+       "WPA3: SAE for Personal, protected management frames, OWE for open networks",
+       "6 GHz needs WPA3 or Enhanced Open; WEP and TKIP are obsolete"
+      ]
+     }
     }
    ]
   },
@@ -14632,7 +15835,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say how a list is read and what happens when nothing matches, the two types, where they are attached, and what a list cannot remember."
+     "nudge": "Say how a list is read and what happens when nothing matches, the two types, where they are attached, and what a list cannot remember.",
+     "brief": {
+      "for": "656245e6",
+      "answer": "An ACL is an ordered list of permit and deny rules: the first match decides, and there is an implicit deny at the end. Standard ACLs match only the source; extended ACLs match protocol, source, destination and ports. I place extended ACLs close to the source and standard ones close to the destination. ACLs are stateless, so return traffic needs its own rule."
+     }
     },
     {
      "id": "ne-acl-mc",
@@ -14668,6 +15875,10 @@ window.SEED = {
       "B": "Correct: the broad permit matches first, so the deny line below it is never reached.",
       "C": "Wrong: ACLs can be applied in either direction.",
       "D": "Wrong: the implicit deny only applies when nothing else matches."
+     },
+     "brief": {
+      "for": "ffdc7d9e",
+      "explanation": "The first line, permit ip any any, matches all traffic, and processing stops at the first match, so the deny line is never reached. Put the specific deny above the broad permit."
      }
     },
     {
@@ -14698,7 +15909,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what a stateful firewall remembers that a plain list does not, and what the next generation adds on top."
+     "nudge": "Say what a stateful firewall remembers that a plain list does not, and what the next generation adds on top.",
+     "brief": {
+      "for": "f7142088",
+      "answer": "A stateful firewall tracks connections in a state table and automatically allows the return traffic, while unsolicited inbound traffic is dropped. Rules are written between zones, with a DMZ for servers the internet must reach. A next-generation firewall adds application, user and threat awareness and optional TLS inspection. I use default deny, review rules, log, and run a high-availability pair. Asymmetric routing breaks stateful inspection."
+     }
     },
     {
      "id": "ne-vpn",
@@ -14729,7 +15944,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Contrast the two kinds by what they connect, then tell how the tunnel is set up in two stages and what has to be settled between the peers."
+     "nudge": "Contrast the two kinds by what they connect, then tell how the tunnel is set up in two stages and what has to be settled between the peers.",
+     "brief": {
+      "for": "cd413353",
+      "answer": "A site-to-site VPN joins two networks and stays up; a remote-access VPN connects one user, with MFA. IPsec works in two stages: IKE authenticates the peers and sets up a protected channel, then IPsec SAs carry the data. Both ends must agree on encryption, integrity, the DH group, lifetimes and traffic selectors. A proposal mismatch stops the first stage, and a selector mismatch the second."
+     }
     },
     {
      "id": "ne-aaa-mc",
@@ -14765,6 +15984,10 @@ window.SEED = {
       "B": "Wrong: this reverses the two; RADIUS classically encrypts only the password.",
       "C": "Correct: TACACS+ is TCP 49 with full encryption and per-command control; RADIUS is UDP and is used for network access.",
       "D": "Wrong: the transports are swapped; RADIUS is UDP and TACACS+ is TCP 49."
+     },
+     "brief": {
+      "for": "0f97f46e",
+      "explanation": "TACACS+ runs over TCP port 49, encrypts the whole body and keeps authentication, authorization and accounting separate, so it suits device administration with per-command control. RADIUS runs over UDP and is the usual choice for network access such as Wi-Fi and 802.1X."
      }
     },
     {
@@ -14796,7 +16019,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what you split and what controls the paths between the parts, why that limits damage, and which zones most networks have."
+     "nudge": "Say what you split and what controls the paths between the parts, why that limits damage, and which zones most networks have.",
+     "brief": {
+      "for": "15138645",
+      "answer": "Segmentation splits a network into zones and controls what passes between them, using VLANs, subnets, firewalls, ACLs and microsegmentation. It limits the blast radius, because a compromised device cannot move freely, and it narrows compliance scope. Typical zones are users, servers, a DMZ, voice, guest, IoT and a management network. Zero trust goes further by authenticating and authorizing every request. I avoid any-to-any rules and verify the design with flow logs."
+     }
     }
    ]
   },
@@ -14836,7 +16063,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Compare the three by cost, quality guarantees and how quickly they can be set up, then say what decides between them."
+     "nudge": "Compare the three by cost, quality guarantees and how quickly they can be set up, then say what decides between them.",
+     "brief": {
+      "for": "3f4b8c55",
+      "answer": "MPLS is a private carrier WAN with predictable latency and service levels, but it costs more and is slow to order. An internet VPN is cheap and fast but has no guaranteed quality. SD-WAN is an encrypted overlay over any mix of links, with central policy, per-application path choice and local internet breakout. Whichever I choose I plan redundancy, sizing and QoS; it is a trade-off of cost, performance and complexity."
+     }
     },
     {
      "id": "ne-sdwan-mc",
@@ -14872,6 +16103,10 @@ window.SEED = {
       "B": "Wrong: the link bandwidth is whatever the providers deliver; SD-WAN only uses it better.",
       "C": "Correct: local breakout with central policy and application-aware path choice suits cloud and SaaS.",
       "D": "Wrong: branches still need routing and security controls."
+     },
+     "brief": {
+      "for": "a2f1b8c0",
+      "explanation": "Branches can send cloud and SaaS traffic straight to the internet over local links, while central policy chooses the best path for each application and monitors link quality. Backhauling through a data center adds delay. SD-WAN does not remove the need for security."
      }
     },
     {
@@ -14903,7 +16138,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Compare the main ways to link to a cloud by speed, cost and consistency, then what you must plan for either way."
+     "nudge": "Compare the main ways to link to a cloud by speed, cost and consistency, then what you must plan for either way.",
+     "brief": {
+      "for": "0445c66d",
+      "answer": "A site-to-site IPsec VPN is quick, cheap and encrypted, but its throughput is limited and latency varies. A dedicated connection such as Direct Connect or ExpressRoute gives consistent latency and more bandwidth, but takes longer, costs more and is not encrypted by default. Routing is usually BGP. I use redundant connections in different locations, keep a VPN as backup, and avoid overlapping address ranges."
+     }
     },
     {
      "id": "ne-qos",
@@ -14933,7 +16172,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Start with when it matters at all, then walk one packet through the stages in order, and say why every device on the path must agree."
+     "nudge": "Start with when it matters at all, then walk one packet through the stages in order, and say why every device on the path must agree.",
+     "brief": {
+      "for": "eb1e50b1",
+      "answer": "QoS gives important traffic priority only when a link is congested, and it cannot create bandwidth. I classify the traffic, mark it with DSCP as close to the source as I trust, then queue on the congested outgoing interface, with voice in a priority queue. Policing drops or re-marks the excess; shaping buffers it and smooths the rate. It must be consistent end to end."
+     }
     }
    ]
   },
@@ -14973,7 +16216,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what question each of the three data types answers, and how you turn that data into alerts that people can act on."
+     "nudge": "Say what question each of the three data types answers, and how you turn that data into alerts that people can act on.",
+     "brief": {
+      "for": "6b085704",
+      "answer": "SNMP polls devices for counters and status and receives traps; I use SNMPv3. Syslog sends events to a central server, with severity 0 to 7. Flow data shows who talked to whom, for top talkers and capacity planning. I add active checks, alert on what matters with thresholds from a baseline, keep a runbook for each alert, and keep time synchronized on every device."
+     }
     },
     {
      "id": "ne-ntp-mc",
@@ -15009,6 +16256,10 @@ window.SEED = {
       "B": "Wrong: the root port is chosen by path cost, not time.",
       "C": "Wrong: time affects security and troubleshooting, not only the display.",
       "D": "Correct: log correlation, certificates and authentication all depend on correct time."
+     },
+     "brief": {
+      "for": "df19ec3f",
+      "explanation": "It lets you correlate logs between devices, and certificates and authentication systems that depend on the time work correctly. Without synchronized clocks incidents are hard to reconstruct, and certificates and Kerberos reject requests when the clock is off. Use NTP from reliable sources."
      }
     },
     {
@@ -15039,7 +16290,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think of a change as before, during and after: what you write and approve, how you protect yourself, and when you decide to go back."
+     "nudge": "Think of a change as before, during and after: what you write and approve, how you protect yourself, and when you decide to go back.",
+     "brief": {
+      "for": "4c59bc2b",
+      "answer": "I plan first: what will change, why, the impact, the exact steps, the tests and a rollback plan. I get approval and a maintenance window, back up the configurations and record the current state. I work in small steps with a safety net such as a timed reload. Afterwards I validate and update the documentation, and I roll back at the agreed decision point if validation fails."
+     }
     },
     {
      "id": "ne-automation",
@@ -15069,7 +16324,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what it replaces, where a careful beginner would start, which tools and interfaces exist, and what keeps it safe."
+     "nudge": "Say what it replaces, where a careful beginner would start, which tools and interfaces exist, and what keeps it safe.",
+     "brief": {
+      "for": "bce23994",
+      "answer": "Network automation uses code and tools instead of typing on each device, so changes are faster, consistent and recorded. I start small and read-only: collect data, back up configurations and check compliance, then use templates stored in Git, then controlled pushes with validation and rollback. Devices increasingly offer APIs. Good practice is a source of truth, version control, review, lab testing, small batches and idempotent runs, and standardize the design first."
+     }
     },
     {
      "id": "ne-interface-errors-mc",
@@ -15105,6 +16364,10 @@ window.SEED = {
       "B": "Correct: a forced side and an auto side produce a duplex mismatch with collisions and CRC errors.",
       "C": "Wrong: a VLAN mismatch gives no connectivity, not errors.",
       "D": "Wrong: a wrong gateway would not produce physical-layer errors."
+     },
+     "brief": {
+      "for": "76ea2963",
+      "explanation": "A duplex mismatch: the forced side runs full duplex while the auto-negotiating side falls back to half duplex, so late collisions appear on one side and CRC errors on the other. Fix it by setting both sides to auto-negotiate or hard-setting both identically."
      }
     }
    ]
@@ -15134,7 +16397,18 @@ window.SEED = {
       "Fix the cause, confirm with the user, and note the root cause and the fix in the ticket"
      ],
      "answer": "Find the scope, then walk up the layers: link, address and gateway, public IP, then name resolution, until you find where the path breaks.",
-     "nudge": "Narrow it from what exactly fails, through the physical connection and the computer's configuration, then test outward step by step."
+     "nudge": "Narrow it from what exactly fails, through the physical connection and the computer's configuration, then test outward step by step.",
+     "brief": {
+      "for": "c2148f1b",
+      "steps": [
+       "Find the scope: every site or one, internal resources too, when it started, and who else is affected.",
+       "Check layer 1: link light or Wi-Fi, the cable and the switch port status.",
+       "Check the IP configuration: address, mask, gateway and DNS; a 169.254 address means DHCP failed.",
+       "Ping the loopback, itself and the default gateway; if the gateway fails, check the VLAN, ARP and the MAC table.",
+       "Ping 8.8.8.8: if it works but names fail, it is DNS; if not, traceroute to see where it stops.",
+       "Check machine-specific causes, or for many users the gateway, NAT, ACLs and circuit; then fix and record."
+      ]
+     }
     },
     {
      "id": "ne-wk-slow-network",
@@ -15154,7 +16428,18 @@ window.SEED = {
       "Add monitoring and alert thresholds so the next occurrence is caught earlier"
      ],
      "answer": "Measure and scope first, separate network from application, follow utilization, errors, latency and top talkers along the path, fix the cause, and compare with the baseline.",
-     "nudge": "Define slow and who feels it, separate network from application, then look along the path for strain and gather numbers before you conclude."
+     "nudge": "Define slow and who feels it, separate network from application, then look along the path for strain and gather numbers before you conclude.",
+     "brief": {
+      "for": "f710782a",
+      "steps": [
+       "Define slow: who, which application, since when; reproduce and measure it against a baseline.",
+       "Separate network from application: one application or all, is the server busy, is name resolution slow.",
+       "Check the path for saturated links, errors, drops and duplex mismatches.",
+       "Measure latency, jitter and loss with ping, traceroute or mtr, and find where it begins.",
+       "Use flow data for top talkers, and check that QoS protects voice and business traffic.",
+       "Fix the cause, measure again against the baseline, and add monitoring."
+      ]
+     }
     },
     {
      "id": "ne-wk-new-port",
@@ -15173,7 +16458,18 @@ window.SEED = {
       "Test the gateway, then a remote address, fix the problem and record the port description and VLAN"
      ],
      "answer": "Work from the port outward: link state, err-disabled reasons, VLAN, authentication, MAC learning, then addressing.",
-     "nudge": "Start at the cable, then ask what the switch has done to the port, which network it belongs to, and whether the device is allowed on."
+     "nudge": "Start at the cable, then ask what the switch has done to the port, which network it belongs to, and whether the device is allowed on.",
+     "brief": {
+      "for": "194e6b5f",
+      "steps": [
+       "Check the physical link: light, cable, patch panel and the port status, including err-disabled.",
+       "If err-disabled, find the reason, such as port security or BPDU guard, fix it and re-enable the port.",
+       "Check the VLAN: access port in the right VLAN, and the VLAN exists and is allowed on the trunks.",
+       "Check authentication: 802.1X may have put the device in a guest or quarantine VLAN.",
+       "Check that the MAC address is learned on the port, then addressing: DHCP, relay, scope or static settings.",
+       "Test the gateway and a remote address, and record the port description and VLAN."
+      ]
+     }
     },
     {
      "id": "ne-wk-broadcast-storm",
@@ -15192,7 +16488,18 @@ window.SEED = {
       "Prevent a repeat: PortFast with BPDU guard on access ports, storm control on broadcast and multicast, root guard and loop guard, a deliberately set root bridge, and clear rules about unmanaged switches"
      ],
      "answer": "Recognize the storm, break the loop by removing the suspect link, verify spanning tree and recovery, then find the cause and add BPDU guard, storm control and a fixed root bridge.",
-     "nudge": "Recognize what a storm looks like, stabilize the network first, then find the cause, remove it, and confirm recovery."
+     "nudge": "Recognize what a storm looks like, stabilize the network first, then find the cause, remove it, and confirm recovery.",
+     "brief": {
+      "for": "3a6ee3b5",
+      "steps": [
+       "Recognize the signs: high utilization on many links, high switch CPU, MAC addresses flapping, users losing connections.",
+       "Find the source: the interfaces with the highest broadcast rates, and what changed recently.",
+       "Break the loop: shut down or unplug the suspect port or link, using console access if needed.",
+       "Check spanning tree: the intended root bridge, the expected blocking ports, and any switch filtering BPDUs.",
+       "Confirm recovery: utilization and CPU normal, MAC addresses stable, hosts reach their gateway.",
+       "Find the root cause, and prevent a repeat with PortFast and BPDU guard, storm control and a fixed root bridge."
+      ]
+     }
     },
     {
      "id": "ne-wk-vpn-down",
@@ -15211,7 +16518,18 @@ window.SEED = {
       "Fix it, test with a real application, document the cause, and add alerts for tunnel state and a backup tunnel or path"
      ],
      "answer": "Check the underlay first, then the IKE stage, then the IPsec stage and selectors, then routing, NAT exemption and MTU, and add monitoring and a backup path.",
-     "nudge": "First decide what kind of failure it is, then check the path beneath the tunnel, each stage of the setup, and finally the routes."
+     "nudge": "First decide what kind of failure it is, then check the path beneath the tunnel, each stage of the setup, and finally the routes.",
+     "brief": {
+      "for": "afc44772",
+      "steps": [
+       "Define the problem: tunnel down, or up with no traffic; since when; and what changed.",
+       "Check the underlay: peers reach each other's public address, the circuit is up, and UDP 500 and 4500 are allowed.",
+       "Read the IKE logs: no response means reachability; a proposal or authentication failure means a mismatch, key or clock.",
+       "If the first stage is up, check the second: traffic selectors, lifetimes, and that interesting traffic is generated.",
+       "If the tunnel is up but no traffic passes: check routes, NAT exemption, firewall policy and encrypted versus decrypted counters.",
+       "Check MTU if large transfers stall, fix it, test with a real application and add alerts."
+      ]
+     }
     }
    ]
   },
@@ -15251,7 +16569,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Separate three layers: what runs the hardware, what makes a usable system, and what you type commands into. Then the two families."
+     "nudge": "Separate three layers: what runs the hardware, what makes a usable system, and what you type commands into. Then the two families.",
+     "brief": {
+      "for": "724e5c59",
+      "answer": "Linux is a kernel that manages hardware, memory, processes and files. A distribution adds the command-line tools, the init system, the package manager and defaults. Debian and Ubuntu use apt, and Red Hat, Rocky and Fedora use dnf. The shell, usually bash, reads the commands I type, and most configuration is plain text under /etc. I name the family I know best, since the concepts carry over."
+     }
     },
     {
      "id": "lin-fs-layout",
@@ -15281,7 +16603,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Start with how the tree begins and how other disks join it, then the main folders by purpose, then what the phrase says about devices."
+     "nudge": "Start with how the tree begins and how other disks join it, then the main folders by purpose, then what the phrase says about devices.",
+     "brief": {
+      "for": "6467b011",
+      "answer": "Linux has one directory tree starting at /, with other disks mounted inside it. /etc holds configuration, /var changing data and logs, /home user files, /usr programs, and /dev, /proc and /sys expose devices and the kernel. Everything is a file means the same tools and permissions apply to disks, terminals and processes. An absolute path starts at /; a relative path starts from the current directory."
+     }
     },
     {
      "id": "lin-tail-follow",
@@ -15317,6 +16643,10 @@ window.SEED = {
       "B": "head shows the first lines of a file, not the new ones.",
       "C": "wc counts lines; it prints a number and shows no content.",
       "D": "cat prints the whole file once and stops, so it does not follow new lines."
+     },
+     "brief": {
+      "for": "46a060b3",
+      "explanation": "tail -f prints the last lines of a file and keeps printing new lines as they arrive; Ctrl+C stops it. tail -F keeps following after log rotation, and journalctl -f does the same for the systemd journal."
      }
     },
     {
@@ -15347,7 +16677,18 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Explain the three streams and how commands connect, then build the one-liner step by step: filter, pick, count, rank."
+     "nudge": "Explain the three streams and how commands connect, then build the one-liner step by step: filter, pick, count, rank.",
+     "brief": {
+      "for": "7b98c2a8",
+      "answer": "Every program has standard input, output and error. A pipe, |, connects one command's output to the next, and redirection sends output to a file: > overwrites, >> appends, 2>&1 joins errors. To count failed SSH logins per address: grep the failed lines, awk the address field, then sort | uniq -c | sort -rn | head. The log is auth.log or secure, or I use journalctl. I preview before destructive commands.",
+      "keyPoints": [
+       "stdin, stdout and stderr; | connects commands",
+       "> overwrites, >> appends, 2> and 2>&1 handle errors",
+       "grep to filter, awk to pick the field, then sort, uniq -c, sort -rn",
+       "Log file differs by family: auth.log or secure, or use journalctl",
+       "Preview before destructive commands"
+      ]
+     }
     },
     {
      "id": "lin-links",
@@ -15383,6 +16724,10 @@ window.SEED = {
       "B": "This reverses the two types.",
       "C": "Reversed: hard links cannot cross filesystems and cannot point to directories.",
       "D": "They are not copies; neither type duplicates the data."
+     },
+     "brief": {
+      "for": "529f83cd",
+      "explanation": "A symbolic link stores the path of its target and breaks if the target is moved or removed. A hard link is another name for the same file data, and the data stays until every name is removed. Hard links cannot cross filesystems."
      }
     }
    ]
@@ -15423,7 +16768,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Name who the three sets are for and what each bit allows, then how the numbers add up, the two commands, and the habit to avoid."
+     "nudge": "Name who the three sets are for and what each bit allows, then how the numbers add up, the two commands, and the habit to avoid.",
+     "brief": {
+      "for": "624a6dae",
+      "answer": "Every file has an owner, a group and three sets of bits for the owner, the group and everyone else, each allowing read, write and execute. Numerically r is 4, w is 2 and x is 1, so 640 means the owner reads and writes, the group reads and others get nothing. chmod changes the bits and chown changes the owner and group. I avoid 777 and fix groups or use ACLs instead."
+     }
     },
     {
      "id": "lin-users-groups",
@@ -15453,7 +16802,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say which files describe accounts and which keeps the hashes, then the everyday commands, and the one option people forget."
+     "nudge": "Say which files describe accounts and which keeps the hashes, then the everyday commands, and the one option people forget.",
+     "brief": {
+      "for": "ea2f200f",
+      "answer": "Accounts are in /etc/passwd and /etc/group, and password hashes are in /etc/shadow, readable only by root. I create a user with useradd -m, set a password with passwd, and add groups with usermod -aG; the -a matters, because without it other groups are replaced. chage controls expiry, usermod -L locks an account, and service accounts get a nologin shell. Larger environments use SSSD with LDAP or Active Directory."
+     }
     },
     {
      "id": "lin-read-permissions",
@@ -15489,6 +16842,10 @@ window.SEED = {
       "B": "Correct: owner read and write, group read only, others nothing (640).",
       "C": "This mixes up the owner and group sets and gives others read access.",
       "D": "Others have no permission bits at all, so they cannot read it."
+     },
+     "brief": {
+      "for": "d57f4962",
+      "explanation": "Alice can read and write it, the dev group can read it, and everyone else has no access. In numbers that is 640: rw- for the owner, r-- for the group and --- for everyone else. Nobody can execute it."
      }
     },
     {
@@ -15519,7 +16876,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Compare the three by whose password they ask for and what is recorded, then say how the rules are stored, edited and kept narrow."
+     "nudge": "Compare the three by whose password they ask for and what is recorded, then say how the rules are stored, edited and kept narrow.",
+     "brief": {
+      "for": "819b5577",
+      "answer": "su switches to another user with that user's password. sudo runs one command as another user, normally root, with your own password, and records who ran what. I disable direct root login over SSH and use named accounts with sudo, edit the rules with visudo, which checks the syntax, and allow only the commands a person needs rather than everything. I review the sudo log."
+     }
     },
     {
      "id": "lin-special-bits-umask",
@@ -15549,7 +16910,18 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Take the three bits one at a time by what they change on a file and on a directory, then say how default permissions are worked out."
+     "nudge": "Take the three bits one at a time by what they change on a file and on a directory, then say how default permissions are worked out.",
+     "brief": {
+      "for": "1f1c5a15",
+      "answer": "setuid makes a program run with its owner's privileges, as passwd does. setgid does the same for the group, and on a directory new files inherit the group. The sticky bit on a directory lets only a file's owner delete it, which is why /tmp has it. I audit setuid files with find / -perm -4000. umask removes bits from the defaults: 022 gives files 644 and directories 755.",
+      "keyPoints": [
+       "setuid: run with the file owner's privileges (passwd)",
+       "setgid: group privileges; on a directory, new files inherit the group",
+       "Sticky bit on a directory: only the owner can delete files (/tmp)",
+       "Audit setuid files with find / -perm -4000",
+       "umask removes bits from 666 and 777; 022 gives 644 and 755"
+      ]
+     }
     }
    ]
   },
@@ -15589,7 +16961,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say how you list and watch processes, what the state letters tell you, then compare the two signals by what the program gets to do."
+     "nudge": "Say how you list and watch processes, what the state letters tell you, then compare the two signals by what the program gets to do.",
+     "brief": {
+      "for": "5563a986",
+      "answer": "ps and pgrep list processes, and top or htop show them live. States include R running, S sleeping, D waiting on I/O and Z zombie. kill 15 (SIGTERM) asks a program to shut down cleanly; kill 9 (SIGKILL) cannot be caught and is the last resort. 1 (SIGHUP) often reloads configuration. I run long jobs as services or in tmux, and nice lowers priority."
+     }
     },
     {
      "id": "lin-systemd",
@@ -15619,7 +16995,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what the main tool shows, separate acting now from acting at boot, then where unit files live and what you run after editing one."
+     "nudge": "Say what the main tool shows, separate acting now from acting at boot, then where unit files live and what you run after editing one.",
+     "brief": {
+      "for": "c03c29fe",
+      "answer": "systemctl status shows the state and last log lines, and start, stop and restart act now. enable makes a service start at boot but does not start it now; enable --now does both. Local changes go in /etc/systemd/system, ideally with systemctl edit, and after changing a unit file I run daemon-reload and restart the service. journalctl -u name -f follows its log."
+     }
     },
     {
      "id": "lin-enable-now",
@@ -15655,6 +17035,10 @@ window.SEED = {
       "B": "daemon-reload re-reads unit files and does not start or enable a service.",
       "C": "start runs it now but does not enable it for the next boot.",
       "D": "Correct: enable creates the boot links and --now also starts it."
+     },
+     "brief": {
+      "for": "f90aacc4",
+      "explanation": "systemctl enable --now name. enable creates the links that start the service at boot, and --now also starts it straight away. start alone lasts only until the next reboot, and daemon-reload only makes systemd re-read unit files."
      }
     },
     {
@@ -15685,7 +17069,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Name the two places logs live, the options you use to narrow the journal, what keeps their size in check, and why they may vanish."
+     "nudge": "Name the two places logs live, the options you use to narrow the journal, what keeps their size in check, and why they may vanish.",
+     "brief": {
+      "for": "4dff71f4",
+      "answer": "Most systems run the systemd journal: journalctl -u for a service, -f to follow, -b for this boot, --since for a time window and -p err for errors. Classic logs are under /var/log: syslog or messages, and auth.log or secure for logins. dmesg shows kernel messages, and logrotate keeps logs from filling the disk. The journal is persistent only if /var/log/journal exists."
+     }
     },
     {
      "id": "lin-packages",
@@ -15715,7 +17103,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Do the two families side by side, then say how you trust a source, how you roll out updates, and how you keep a version fixed."
+     "nudge": "Do the two families side by side, then say how you trust a source, how you roll out updates, and how you keep a version fixed.",
+     "brief": {
+      "for": "e23de157",
+      "answer": "On the Debian family I use apt update, then apt install or upgrade; on the Red Hat family dnf install, update and remove, and dnf history can undo a transaction. Repositories are in /etc/apt/sources.list.d or /etc/yum.repos.d and are checked by signatures, so I add only trusted ones. I test updates, schedule them, automate security updates where policy allows, hold versions when needed and check whether a reboot is required."
+     }
     }
    ]
   },
@@ -15755,7 +17147,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Go bottom-up: interface and address, route, listening ports, reachability, names, firewall, and where permanent settings belong."
+     "nudge": "Go bottom-up: interface and address, route, listening ports, reachability, names, firewall, and where permanent settings belong.",
+     "brief": {
+      "for": "bc209135",
+      "answer": "I work from the bottom up. ip addr and ip route show interfaces, addresses and the default gateway, and ss -tulpn lists listening ports and their programs. ping, traceroute or mtr and nc -zv test reachability and one port. For names I use dig and check resolv.conf. The firewall is ufw or firewalld, and lasting settings belong to NetworkManager, netplan or systemd-networkd."
+     }
     },
     {
      "id": "lin-storage",
@@ -15785,7 +17181,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say how you see devices and space, how a mount becomes permanent and safe to test, which filesystems you name, and what LVM adds."
+     "nudge": "Say how you see devices and space, how a mount becomes permanent and safe to test, which filesystems you name, and what LVM adds.",
+     "brief": {
+      "for": "b5feea3b",
+      "answer": "lsblk shows disks and mounts, and df -hT and du -sh show space. To make a mount permanent I add it to /etc/fstab by UUID, because device names can change. I test with mount -a before rebooting, since a bad entry can drop the server into emergency mode, and use nofail for non-essential disks. With LVM I can grow a volume online with lvextend -r."
+     }
     },
     {
      "id": "lin-inodes",
@@ -15821,6 +17221,10 @@ window.SEED = {
       "B": "Execute permission is not needed to create a file.",
       "C": "Swap is separate from the filesystem and does not block file creation.",
       "D": "Correct: inode exhaustion fits the symptom, and df -i confirms it."
+     },
+     "brief": {
+      "for": "477c813e",
+      "explanation": "The filesystem has run out of inodes, often from millions of tiny files, which df -i shows. Each file needs an inode, and there is a fixed number of them. Remove or archive the files, or recreate the filesystem with more inodes."
      }
     },
     {
@@ -15851,7 +17255,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Give the five fields with an example, say why the environment matters, then what a timer adds that cron lacks."
+     "nudge": "Give the five fields with an example, say why the environment matters, then what a timer adds that cron lacks.",
+     "brief": {
+      "for": "f29e922d",
+      "answer": "crontab -e edits a user's schedule. A line has five time fields (minute, hour, day of month, month, day of week) then the command; */15 * * * * runs every 15 minutes. Cron has a minimal environment, so I use full paths and redirect output to a log. A systemd timer adds Persistent=true for missed runs, dependencies and journal logs. at runs a command once."
+     }
     },
     {
      "id": "lin-bash-scripting",
@@ -15881,7 +17289,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Start from the first line and the executable bit, then how you handle values, errors and cleanup, and what you use to check the script."
+     "nudge": "Start from the first line and the executable bit, then how you handle values, errors and cleanup, and what you use to check the script.",
+     "brief": {
+      "for": "f067d3a9",
+      "answer": "I start with a shebang and chmod +x. I quote variables, check exit codes, and use set -euo pipefail so the script stops on errors, unset variables and failed pipes. trap and mktemp clean up temporary files, and I write functions and make the script safe to run twice. I run shellcheck, and anything bigger than glue work moves to Python or a configuration tool."
+     }
     }
    ]
   },
@@ -15911,7 +17323,18 @@ window.SEED = {
       "Fix the cause (restart, tune, limit or add capacity), confirm users see the improvement, and add monitoring and an alert"
      ],
      "answer": "Describe the symptom, then work through CPU, memory, disk and network with load average, top, free, iostat and ss, confirm the cause in the logs, fix it and add monitoring so you hear about it first next time.",
-     "nudge": "Narrow the problem first, then go through CPU, memory, disk and network in turn, then prove the cause and prevent a repeat."
+     "nudge": "Narrow the problem first, then go through CPU, memory, disk and network in turn, then prove the cause and prevent a repeat.",
+     "brief": {
+      "for": "996780aa",
+      "steps": [
+       "Ask what is slow, since when and what changed, and whether it is the whole server or one service.",
+       "Check load average against the CPU count, then top or htop for CPU split and the heaviest processes.",
+       "Check memory with free -h and the kernel log for out-of-memory kills.",
+       "If iowait is high, check iostat -x 1, df -h and df -i, and find the process with iotop.",
+       "For remote symptoms, check network errors and retransmits, and read the logs and scheduled jobs around the start time.",
+       "Fix the cause, confirm users see the improvement, and add monitoring and an alert."
+      ]
+     }
     },
     {
      "id": "lin-wk-disk-full",
@@ -15930,7 +17353,18 @@ window.SEED = {
       "Fix the cause: log rotation and retention, an alert at 80 percent, and, if the data is legitimate, grow the volume (LVM or the cloud disk) and the filesystem"
      ],
      "answer": "Check space and inodes, find the biggest directories on that filesystem, free space safely (including deleted-but-open files), then prevent a repeat with log rotation, alerts and capacity planning.",
-     "nudge": "Confirm what is full, find what fills it without leaving that filesystem, think about hidden space, free it safely, then prevent a repeat."
+     "nudge": "Confirm what is full, find what fills it without leaving that filesystem, think about hidden space, free it safely, then prevent a repeat.",
+     "brief": {
+      "for": "84cd8436",
+      "steps": [
+       "Confirm which filesystem is full with df -h, and check df -i, since running out of inodes looks the same.",
+       "Find the biggest directories on that mount with du -xh --max-depth=1 and go down level by level.",
+       "Check the usual suspects: /var/log, the journal, package caches, old kernels, core dumps and container images.",
+       "Look for deleted files that a process still holds open with lsof +L1; the space returns after a restart.",
+       "Free space safely: rotate logs, vacuum the journal, clean caches, and truncate an active log instead of deleting it.",
+       "Prevent a repeat with log rotation, an alert before the disk fills, and more capacity if the data is legitimate."
+      ]
+     }
     },
     {
      "id": "lin-wk-service-wont-start",
@@ -15950,7 +17384,18 @@ window.SEED = {
       "Fix the cause, start the service, confirm with systemctl status and a real test, and revert the change if you cannot find the cause"
      ],
      "answer": "Read status and the journal for the first error, test the configuration, compare with what changed, check ports, permissions, SELinux or AppArmor and dependencies, reproduce by hand as the service user, then fix and verify.",
-     "nudge": "Read what the system says, test the configuration, ask what changed, check ports, permissions and dependencies, then reproduce by hand."
+     "nudge": "Read what the system says, test the configuration, ask what changed, check ports, permissions and dependencies, then reproduce by hand.",
+     "brief": {
+      "for": "d3cc9d5e",
+      "steps": [
+       "Run systemctl status name for the state, exit code and last log lines.",
+       "Read journalctl -u name -b and find the first error, not the last.",
+       "Test the configuration with the program's own check, such as nginx -t or sshd -t.",
+       "Ask what changed: an edit, a package update, a new certificate or a changed file.",
+       "Check ports in use with ss -tulpn, file ownership and permissions, SELinux or AppArmor, and dependencies such as mounts.",
+       "Run it by hand as the service user to see the real error, then fix, verify and revert if needed."
+      ]
+     }
     },
     {
      "id": "lin-wk-ssh-fails",
@@ -15970,7 +17415,18 @@ window.SEED = {
       "For a changed host key, confirm it is expected (a rebuilt server) before removing the old line from known_hosts; if you are locked out, use the provider console or recovery mode"
      ],
      "answer": "Let the error message pick the layer: network and firewall for a timeout, the service and port for a refusal, keys, permissions and sshd_config for a denial, and use the server log or console when you are locked out.",
-     "nudge": "Let the exact error pick the layer: network, service and port, or authentication. Say what you check at each, and the way in if locked out."
+     "nudge": "Let the exact error pick the layer: network, service and port, or authentication. Say what you check at each, and the way in if locked out.",
+     "brief": {
+      "for": "e4cf1870",
+      "steps": [
+       "Read the exact error: timeout, connection refused, permission denied or a host key warning each point to a different layer.",
+       "Timeout: check reachability, DNS, routes and the firewall or security group with nc -zv host 22.",
+       "Connection refused: use the console to check that sshd is running, its port in sshd_config, and the host firewall.",
+       "Permission denied: run ssh -v, check the user and key, and the ~/.ssh and authorized_keys permissions on the server.",
+       "Check the account is not locked, and read sshd_config and the server log (auth.log or secure) for the reason.",
+       "For a changed host key, confirm it is expected before removing the old line; if locked out, use the console."
+      ]
+     }
     },
     {
      "id": "lin-wk-permission-denied",
@@ -15990,7 +17446,18 @@ window.SEED = {
       "Test as the real user (sudo -u name command) and confirm that the application works"
      ],
      "answer": "Identify the user and the exact path, check each directory and the file, then mounts, ACLs and SELinux or AppArmor; make the smallest fix, test it as the real user and never open everything with 777.",
-     "nudge": "Find who runs it and which path, then each folder on the way, the file itself, the mount, extra rules, and fix narrowly."
+     "nudge": "Find who runs it and which path, then each folder on the way, the file itself, the mount, extra rules, and fix narrowly.",
+     "brief": {
+      "for": "e699cb23",
+      "steps": [
+       "Read the exact message: which file or directory, and which user runs the program (id).",
+       "Check every directory on the path with namei -l; each needs x for that user.",
+       "Check the file with ls -l: the execute bit for scripts, and the right owner and group.",
+       "Check for a noexec or read-only mount, and for ACLs with getfacl.",
+       "Check SELinux or AppArmor denials with ausearch -m avc or the journal.",
+       "Make the narrowest fix, such as a group or chmod g+rx, never 777, and test as the real user."
+      ]
+     }
     }
    ]
   },
@@ -16030,7 +17497,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say how you search for a command, how you read its help and examples, what keeps the help current, and how you write names in scripts."
+     "nudge": "Say how you search for a command, how you read its help and examples, what keeps the help current, and how you write names in scripts.",
+     "brief": {
+      "for": "9ba2672f",
+      "answer": "I search with Get-Command, then read Get-Help name -Examples, after running Update-Help once. Get-Member shows the properties and methods of an output, and names follow Verb-Noun, so tab completion helps. Aliases are fine when typing, but scripts use full names. Before a command changes anything, I try it with -WhatIf."
+     }
     },
     {
      "id": "pws-objects",
@@ -16060,7 +17531,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Contrast what a command returns here with a text shell, show a filter on a property, then say how a piped object finds its parameter."
+     "nudge": "Contrast what a command returns here with a text shell, show a filter on a property, then say how a piped object finds its parameter.",
+     "brief": {
+      "for": "725e1f09",
+      "answer": "A traditional shell passes text that the next command must cut apart. PowerShell commands return objects with typed properties and methods, so I can filter and sort on real properties without parsing columns. The next command binds the object by value or by property name. Formatting or text conversion discards the objects, and objects from remoting are copies without most methods."
+     }
     },
     {
      "id": "pws-versions",
@@ -16090,7 +17565,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Compare the two by where they run, what they are built on and how they are installed. Add what is new, and how you choose per script."
+     "nudge": "Compare the two by where they run, what they are built on and how they are installed. Add what is new, and how you choose per script.",
+     "brief": {
+      "for": "6d8fa181",
+      "answer": "Windows PowerShell 5.1 is built into Windows, runs on Windows only, and gets fixes but no new features. PowerShell 7 is current, open source and cross-platform, and installs side by side with 5.1. Some older modules need 5.1 or the compatibility layer. I write new scripts for PowerShell 7 and state the version with #requires."
+     }
     },
     {
      "id": "pws-get-member",
@@ -16126,6 +17605,10 @@ window.SEED = {
       "B": "Correct: Get-Member lists the properties and methods of piped objects.",
       "C": "Out-String converts to text, which throws the object structure away.",
       "D": "Get-Help shows the help of a command; it does not describe its output objects."
+     },
+     "brief": {
+      "for": "3e922e97",
+      "explanation": "Get-Member lists the type of the objects it receives with their properties, methods and events, for example Get-Service | Get-Member. Select-Object * shows values, Get-Help explains a command, and Get-Command finds commands."
      }
     },
     {
@@ -16162,6 +17645,10 @@ window.SEED = {
       "B": "Correct: Get-ChildItem lists the children of a provider path, here the subkeys.",
       "C": "Get-Service lists Windows services and has no -Path parameter for registry keys.",
       "D": "Get-Location shows the current location and does not list anything."
+     },
+     "brief": {
+      "for": "34ce3d25",
+      "explanation": "Get-ChildItem -Path HKLM:\\SOFTWARE\\Microsoft. Providers expose data stores such as the registry, certificates and environment variables as drives, so the same cmdlets work everywhere: Get-ChildItem lists subkeys, Get-ItemProperty reads values and Test-Path checks a path."
      }
     }
    ]
@@ -16202,7 +17689,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Walk through the five verbs for shaping a list, give the example in order, and say where in the line the filtering should happen."
+     "nudge": "Walk through the five verbs for shaping a list, give the example in order, and say where in the line the filtering should happen.",
+     "brief": {
+      "for": "ed5cf5c2",
+      "answer": "For the five biggest processes: Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 5 Name, Id, WorkingSet. Where-Object filters, Select-Object picks properties, Sort-Object orders, Group-Object groups and Measure-Object counts and totals. I filter as early as I can, using a command's own -Filter parameter, so fewer objects travel down the pipeline."
+     }
     },
     {
      "id": "pws-format-out-export",
@@ -16232,7 +17723,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Sort the three families by purpose, say what the first one does to your data and so where it belongs, then how you pick CSV columns."
+     "nudge": "Sort the three families by purpose, say what the first one does to your data and so where it belongs, then how you pick CSV columns.",
+     "brief": {
+      "for": "21b0c3b0",
+      "answer": "Format cmdlets turn objects into formatting instructions for the screen only, so they always go last: anything after Format-Table receives formatting objects, not your data. Out cmdlets send output to a destination, and Export and ConvertTo cmdlets write data. For a CSV I choose properties with Select-Object, not Format-Table."
+     }
     },
     {
      "id": "pws-format-csv-bug",
@@ -16268,6 +17763,10 @@ window.SEED = {
       "B": "Correct: formatting objects replaced the services, so the CSV holds formatting data.",
       "C": "Export-Csv can export the objects of almost any command.",
       "D": "There is no -IncludeStatus parameter; the status is a normal property."
+     },
+     "brief": {
+      "for": "d49fcfae",
+      "explanation": "Format-Table turned the services into formatting objects, and Export-Csv exported those, so the file describes the formatting instead of the services. Replace Format-Table with Select-Object Name, Status. Keep Format cmdlets for the end of a pipeline meant for a person."
      }
     },
     {
@@ -16298,7 +17797,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Cover the four containers and quotes in turn, say what is costly about one operator, and finish with the way to pass many parameters."
+     "nudge": "Cover the four containers and quotes in turn, say what is costly about one operator, and finish with the way to pass many parameters.",
+     "brief": {
+      "for": "43fa43dc",
+      "answer": "A variable starts with $ and can hold anything. An array is fixed size, so += copies it and is slow in big loops. A hashtable holds key and value pairs, and [pscustomobject] turns one into an object I can pipe and export. Single quotes are literal; double quotes expand variables. Splatting passes a hashtable of parameters with @params."
+     }
     },
     {
      "id": "pws-functions-parameters",
@@ -16328,7 +17831,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Describe the skeleton of a function, how its parameters are made safe, how it handles a pipeline and previews, and what it returns."
+     "nudge": "Describe the skeleton of a function, how its parameters are made safe, how it handles a pipeline and previews, and what it returns.",
+     "brief": {
+      "for": "de4058ce",
+      "answer": "I write an advanced function: a Verb-Noun name, [CmdletBinding()] and a param() block. Parameter attributes such as Mandatory and ValidateSet reject bad values early. SupportsShouldProcess gives -WhatIf and -Confirm. The function returns objects, not text, and has comment-based help, Write-Verbose messages, Pester tests and a home in a module."
+     }
     }
    ]
   },
@@ -16368,7 +17875,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Go area by area: services, processes, files, event logs, system information, network checks. Say which cmdlet is old and which is current."
+     "nudge": "Go area by area: services, processes, files, event logs, system information, network checks. Say which cmdlet is old and which is current.",
+     "brief": {
+      "for": "9cdbc565",
+      "answer": "Services use Get-Service, Start-Service, Stop-Service and Set-Service -StartupType, and processes use Get-Process and Stop-Process. For files I use Get-ChildItem, Copy-Item, Test-Path and Get-FileHash. Event logs use Get-WinEvent with -FilterHashtable, which is faster than Where-Object. System information comes from Get-CimInstance, and Test-NetConnection and Resolve-DnsName cover networking."
+     }
     },
     {
      "id": "pws-active-directory",
@@ -16398,7 +17909,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say where the cmdlets come from, what they return by default, where filtering belongs, and how you make bulk changes safe."
+     "nudge": "Say where the cmdlets come from, what they return by default, where filtering belongs, and how you make bulk changes safe.",
+     "brief": {
+      "for": "891b8868",
+      "answer": "The ActiveDirectory module gives Get-ADUser, Set-ADUser, Get-ADGroup and Add-ADGroupMember. Get-ADUser returns few properties, so I request more with -Properties, and I filter on the server with -Filter and limit the search with -SearchBase. Before a bulk change I read the query results, use -WhatIf, test on a few accounts and keep a CSV of the changes, using only the delegated rights I need."
+     }
     },
     {
      "id": "pws-reports-csv",
@@ -16428,7 +17943,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Split it in two: building a report from objects and its output formats, then a bulk change from a file with checks, errors and a log."
+     "nudge": "Split it in two: building a report from objects and its output formats, then a bulk change from a file with checks, errors and a log.",
+     "brief": {
+      "for": "9211112a",
+      "answer": "For a report I collect objects, pick columns with Select-Object, sort, and export with Export-Csv or ConvertTo-Html. For a bulk change, Import-Csv gives one object per row to loop over with ForEach-Object. I validate the input first, wrap each change in try/catch so one bad row does not stop the others, log a result for each row, and run with -WhatIf first."
+     }
     },
     {
      "id": "pws-whatif",
@@ -16464,6 +17983,10 @@ window.SEED = {
       "B": "-PassThru returns the objects afterward and still performs the action.",
       "C": "-Verbose shows more messages while the command really runs.",
       "D": "Correct: -WhatIf shows what would happen and makes no change."
+     },
+     "brief": {
+      "for": "d3c3ece1",
+      "explanation": "-WhatIf prints what would happen and changes nothing. -Confirm asks before each change. Only commands that support ShouldProcess have them, and your own advanced functions can too. Run with -WhatIf, read the result, then run for real, and keep a log."
      }
     },
     {
@@ -16494,7 +18017,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what a module consists of and how it is found, then how you set up a scheduled run, its account, and how you know it worked."
+     "nudge": "Say what a module consists of and how it is found, then how you set up a scheduled run, its account, and how you know it worked.",
+     "brief": {
+      "for": "3686f102",
+      "answer": "A module is a folder with a .psm1 file for the functions and a .psd1 manifest for the version and exported functions, found through the module path or installed from a repository. For a schedule I use Task Scheduler: New-ScheduledTaskAction, a trigger and Register-ScheduledTask, under a dedicated least-privilege account. The script logs, uses full paths and exits with a clear code, and I check that the task succeeded."
+     }
     }
    ]
   },
@@ -16534,7 +18061,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what carries remoting and how it starts, the ways to use it, what comes back, how local values get across, and the second hop."
+     "nudge": "Say what carries remoting and how it starts, the ways to use it, what comes back, how local values get across, and the second hop.",
+     "brief": {
+      "for": "d80780b3",
+      "answer": "Remoting uses WinRM on ports 5985 and 5986, enabled with Enable-PSRemoting. Invoke-Command runs code on many machines, Enter-PSSession gives an interactive prompt, and results come back as copies without most methods. I pass local variables with $using:. The second hop problem is that credentials are not forwarded to a third machine, so I avoid the hop or use delegation."
+     }
     },
     {
      "id": "pws-errors",
@@ -16564,7 +18095,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Separate the two kinds of error, say why a catch can seem to be ignored and how you fix it, then the variables and the habits you use."
+     "nudge": "Separate the two kinds of error, say why a catch can seem to be ignored and how you fix it, then the variables and the habits you use.",
+     "brief": {
+      "for": "91b6c5a6",
+      "answer": "A terminating error stops the statement and can be caught; a non-terminating error is written to the error stream and the command carries on. That is why try/catch can seem to do nothing. I add -ErrorAction Stop to the command, or set $ErrorActionPreference to Stop for a script, then use try, catch and finally. I log the details and use SilentlyContinue only on purpose."
+     }
     },
     {
      "id": "pws-erroraction",
@@ -16600,6 +18135,10 @@ window.SEED = {
       "B": "-WhatIf previews changes and has nothing to do with error handling.",
       "C": "Formatting cannot change how an error is raised.",
       "D": "SilentlyContinue hides the error, so catch still would not run."
+     },
+     "brief": {
+      "for": "614fd939",
+      "explanation": "Get-Content writes a non-terminating error by default, and try/catch only catches terminating ones. Adding -ErrorAction Stop makes it terminating, so catch runs. SilentlyContinue would hide the error. For a whole script, set $ErrorActionPreference to Stop at the top."
      }
     },
     {
@@ -16630,7 +18169,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "List the levels in a sentence, say what the setting is meant for and what it is not, then name the layers that really control scripts."
+     "nudge": "List the levels in a sentence, say what the setting is meant for and what it is not, then name the layers that really control scripts.",
+     "brief": {
+      "for": "6b778eeb",
+      "answer": "The execution policy decides whether script files may run: Restricted, AllSigned, RemoteSigned and so on. It stops accidental runs but is not a security boundary, because anyone can paste commands or use -ExecutionPolicy Bypass. Real control comes from application control such as App Control for Business or AppLocker, Constrained Language Mode, script signing and Just Enough Administration, plus logging and least privilege."
+     }
     },
     {
      "id": "pws-secrets-logging",
@@ -16660,7 +18203,11 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Cover the two halves: how a script gets a credential without storing one, and what is recorded so that defenders can see what ran."
+     "nudge": "Cover the two halves: how a script gets a credential without storing one, and what is recorded so that defenders can see what ran.",
+     "brief": {
+      "for": "ffc31c51",
+      "answer": "I never put a password or token in a script or plain file. I use Get-Credential, the SecretManagement modules with a vault, or an identity that needs no password, such as a managed identity. For logging, script block logging records the code that ran, module logging records pipeline details, and transcription records the session. Logs go to a central, protected place and contain no secrets."
+     }
     }
    ]
   },
@@ -16690,7 +18237,18 @@ window.SEED = {
       "Fix the cause, run the task manually from Task Scheduler, check the log and the result code, and set an alert for failures"
      ],
      "answer": "Read the task result, check the run-as account and its rights, remember that the environment differs (profile, paths, drives), log from inside the script, reproduce as that account, then fix and monitor the result.",
-     "nudge": "Start with what the scheduler reports, then who it runs as, how the environment differs, how you see what it did, and how you reproduce it."
+     "nudge": "Start with what the scheduler reports, then who it runs as, how the environment differs, how you see what it did, and how you reproduce it.",
+     "brief": {
+      "for": "b8fa40fd",
+      "steps": [
+       "Check the task history and the last result code, and confirm the task really started.",
+       "Check which account runs it, and that it can log on, read the script and reach the resources.",
+       "Compare the environment: no profile, a different working directory, no mapped drives and a different PATH, so use full paths.",
+       "Check the action: powershell.exe or pwsh.exe, the arguments (-NoProfile -File with the full path) and quoting of paths with spaces.",
+       "Add logging or Start-Transcript to the script, since a scheduled run has no console, and reproduce it as that account.",
+       "Check the execution policy and modules for that account, fix the cause, run the task manually and alert on failures."
+      ]
+     }
     },
     {
      "id": "pws-wk-remoting-fails",
@@ -16710,7 +18268,18 @@ window.SEED = {
       "Fix the cause, retest with a simple Invoke-Command { hostname }, and document the requirement"
      ],
      "answer": "Read the error, then test the name, the port, WinRM itself, firewalls, authentication and permissions in that order; remember the second hop for access to a third machine; retest with a simple command.",
-     "nudge": "Let the error pick the layer, then test from the name to the port to the service to the firewall to authentication, and the third hop."
+     "nudge": "Let the error pick the layer, then test from the name to the port to the service to the firewall to authentication, and the third hop.",
+     "brief": {
+      "for": "8f883969",
+      "steps": [
+       "Read the exact error: WinRM, authentication and name or network errors point to different causes.",
+       "Check the basics: the name resolves, the host answers, and Test-NetConnection to port 5985 or 5986 succeeds.",
+       "Run Test-WSMan, and check on the target that WinRM is running and Enable-PSRemoting was run.",
+       "Check firewalls on the target and between machines for the WinRM ports, and the target network profile.",
+       "Check authentication: the account may connect, and Kerberos works, or the target is trusted or uses HTTPS.",
+       "If it connects but cannot reach a third resource, suspect the second hop; then retest with a simple Invoke-Command."
+      ]
+     }
     },
     {
      "id": "pws-wk-script-blocked",
@@ -16730,7 +18299,18 @@ window.SEED = {
       "Confirm that the script runs, and document the decision"
      ],
      "answer": "Read which policy blocks it and from which scope, find out why the script is not trusted, fix it in an approved way (signing or a narrow scoped policy), and never disable the controls for everyone.",
-     "nudge": "Read what blocked it and at which scope, find out what makes the script untrusted, choose an approved fix, and say what you never do."
+     "nudge": "Read what blocked it and at which scope, find out what makes the script untrusted, choose an approved fix, and say what you never do.",
+     "brief": {
+      "for": "4bb7b7ab",
+      "steps": [
+       "Read the message: it comes from the execution policy and names the policy that applies.",
+       "Run Get-ExecutionPolicy -List to see which scope sets it; Group Policy overrides the others.",
+       "Ask why the script is blocked: downloaded from the internet, unsigned, or on a share.",
+       "If signing is required, sign it with an approved code-signing certificate, or ask the script owner to.",
+       "For a trusted internal script, a narrower fix is RemoteSigned for the current user, if policy allows.",
+       "Never bypass the policy as a habit or disable it for everyone, and document the decision."
+      ]
+     }
     },
     {
      "id": "pws-wk-slow-script",
@@ -16750,7 +18330,18 @@ window.SEED = {
       "Re-measure, check that the results are identical to the original script, and keep the faster version with a comment on why"
      ],
      "answer": "Measure to find the slow part, remove repeated work from loops, filter at the source, avoid array growth with +=, consider parallel processing, then re-measure and confirm the results are unchanged.",
-     "nudge": "Begin with measuring, then look for repeated work in loops, filtering at the source, growing arrays, parallel work, and a final comparison."
+     "nudge": "Begin with measuring, then look for repeated work in loops, filtering at the source, growing arrays, parallel work, and a final comparison.",
+     "brief": {
+      "for": "8d937fed",
+      "steps": [
+       "Measure first with Measure-Command or timings, so you optimise the slow part and not a guess.",
+       "Move repeated calls out of loops, such as a query or file read for each item.",
+       "Filter at the source with -Filter or -FilterHashtable instead of getting everything and using Where-Object.",
+       "Avoid += on arrays and strings in big loops; collect the output into a variable or use a List.",
+       "Use the foreach statement for items in memory, avoid Write-Host in big loops, and consider ForEach-Object -Parallel in PowerShell 7.",
+       "Re-measure, check the results are identical to the original, and keep the faster version with a comment."
+      ]
+     }
     },
     {
      "id": "pws-wk-not-recognized",
@@ -16770,7 +18361,1835 @@ window.SEED = {
       "Run the command again and add the fix to the script, such as #requires -Modules or an explicit Import-Module"
      ],
      "answer": "Check spelling with Get-Command, then whether the module or tool is installed and imported, the PowerShell version, the current-folder rule (.\\), the PATH and the session; make the script state its requirements.",
-     "nudge": "Go from spelling to module, version, tools, the current-folder rule, the PATH and the session, and make the script state its needs."
+     "nudge": "Go from spelling to module, version, tools, the current-folder rule, the PATH and the session, and make the script state its needs.",
+     "brief": {
+      "for": "019ec5e8",
+      "steps": [
+       "Check the spelling, and use Get-Command name to see whether PowerShell can find it at all.",
+       "For a module cmdlet, check the module is installed with Get-Module -ListAvailable, and import it.",
+       "Check the version: some modules need Windows PowerShell 5.1 or the compatibility layer, and AD cmdlets need RSAT.",
+       "A script in the current folder needs .\\script.ps1 or the full path.",
+       "For an external program, check it is installed and its folder is on the PATH.",
+       "Check the function or alias is defined in the session, and add the fix to the script, such as #requires."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "compliance-essentials",
+   "id": "cmp-frameworks",
+   "title": "1. Frameworks and authorization",
+   "description": "The Risk Management Framework and the Authorization to Operate, the POA&M, the System Security Plan, and what happens when a weakness cannot be fixed in time.",
+   "questions": [
+    {
+     "id": "cmp-rmf-ato",
+     "kind": "recall",
+     "area": "frameworks",
+     "topic": "RMF and the Authorization to Operate",
+     "difficulty": "medium",
+     "text": "In plain words, what are the Risk Management Framework (RMF) and an Authorization to Operate (ATO)?",
+     "answer": "The Risk Management Framework is the NIST process for managing the security risk of a system, in seven steps. The ATO is the official permission to run the system, given by the authorizing official who accepts the remaining risk, and my part is to harden, patch, supply evidence and close POA&M items.",
+     "keyPoints": [
+      "1. Prepare",
+      "2. Categorize the system",
+      "3. Select the security controls (NIST SP 800-53)",
+      "4. Implement the controls",
+      "5. Assess the controls",
+      "6. Authorize (the ATO)",
+      "7. Monitor all the time"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What happens to the authorization when you make a significant change to the system?",
+       "keyPoints": [
+        "It may need a reassessment, so the change goes through change control and the security team",
+        "The security impact is reviewed first, and the documents are updated"
+       ]
+      }
+     ],
+     "nudge": "Start with what the two terms mean, then name the seven steps in order and say who signs the permission."
+    },
+    {
+     "id": "cmp-poam",
+     "kind": "recall",
+     "area": "frameworks",
+     "topic": "POA&M",
+     "difficulty": "easy",
+     "text": "What is a POA&M?",
+     "answer": "A POA&M, a plan of action and milestones, is the list of known security weaknesses in a system. Each item has a fix, an owner and a due date, and it stays on the list until it is closed. It is how you keep working on a weakness that cannot be fixed right away.",
+     "keyPoints": [
+      "The list of known weaknesses in a system",
+      "Each item has a fix, an owner and a due date",
+      "It is reviewed until the item is closed",
+      "Used when a fix cannot be done right away"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "When does something go on a POA&M?",
+       "keyPoints": [
+        "A finding from a scan or an assessment that is not fixed yet",
+        "A missing patch, a setting that cannot be applied or a gap in a control"
+       ]
+      }
+     ],
+     "nudge": "Say what this list is for, what each item must have, and when you would add one."
+    },
+    {
+     "id": "cmp-ssp",
+     "kind": "mc",
+     "area": "frameworks",
+     "topic": "The System Security Plan",
+     "difficulty": "easy",
+     "text": "Which document describes the system and how it meets its security controls?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The daily backup log"
+      },
+      {
+       "id": "B",
+       "text": "The change request form"
+      },
+      {
+       "id": "C",
+       "text": "The vulnerability scan report"
+      },
+      {
+       "id": "D",
+       "text": "The System Security Plan (SSP)"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "The System Security Plan describes the system and how each selected control is met. Assessors and the authorizing official read it first.",
+     "optionNotes": {
+      "A": "A backup log shows backups, not how controls are met.",
+      "B": "A change form asks for approval of one change.",
+      "C": "A scan report lists flaws; it does not describe the controls.",
+      "D": "Correct: it describes the system and each control."
+     }
+    },
+    {
+     "id": "cmp-poam-deadline",
+     "kind": "walkthrough",
+     "area": "frameworks",
+     "topic": "A weakness you cannot fix in time",
+     "difficulty": "medium",
+     "text": "An assessor finds a weakness you cannot fix by the deadline. What happens?",
+     "steps": [
+      "Confirm the finding is real and note what it affects.",
+      "Explain why the fix cannot be done in time.",
+      "Add it to the POA&M with a fix, an owner and a due date.",
+      "Add a temporary safeguard to lower the risk.",
+      "Ask the authorizing official to accept the remaining risk.",
+      "Report progress until the item is closed."
+     ],
+     "answer": "Confirm it, record it on the POA&M, lower the risk meanwhile, get the risk accepted and keep reporting until it is closed.",
+     "nudge": "Start by checking the finding, then say where the weakness is written down, how the risk is lowered meanwhile and who accepts it."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "compliance-essentials",
+   "id": "cmp-hardening",
+   "title": "2. Hardening and baselines",
+   "description": "STIGs, baseline configurations, the STIG finding categories, and what to do when a setting would break the application.",
+   "questions": [
+    {
+     "id": "cmp-stig",
+     "kind": "recall",
+     "area": "hardening",
+     "topic": "STIGs and system hardening",
+     "difficulty": "medium",
+     "text": "What is a STIG, and how do you use it to harden a system?",
+     "answer": "A STIG is a security checklist that DISA publishes for one product, such as an operating system or a web server. I apply it, scan to confirm, and write up any setting that breaks the application as an approved exception.",
+     "keyPoints": [
+      "DISA publishes a STIG for each product",
+      "Findings are CAT I, II or III (I is the worst)",
+      "Apply it, then scan to check",
+      "If a setting breaks the app: a documented, approved exception"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How often do you check a system against its STIG?",
+       "keyPoints": [
+        "After the build, and then on a regular schedule",
+        "Again when a new version of the STIG comes out"
+       ]
+      }
+     ],
+     "nudge": "Say what a STIG is and who publishes it, then how you apply it, check it and deal with a setting that breaks something."
+    },
+    {
+     "id": "cmp-baseline-config",
+     "kind": "recall",
+     "area": "hardening",
+     "topic": "Baseline configuration",
+     "difficulty": "easy",
+     "text": "What is a baseline configuration, and why keep one?",
+     "answer": "A baseline configuration is the approved, written-down set of settings for a type of system, such as a standard server build. I build new systems from it, compare running systems with it to catch drift, and change it only through change control.",
+     "keyPoints": [
+      "The approved settings for a type of system",
+      "New systems are built from it",
+      "Compare running systems with it to find drift",
+      "Change it only through change control"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "A server no longer matches the baseline. What do you do?",
+       "keyPoints": [
+        "Find out what changed and whether it was approved",
+        "Fix the drift, or approve the change and update the baseline"
+       ]
+      }
+     ],
+     "nudge": "Say what it holds, how new systems use it, how you notice a system drifting from it, and how it changes."
+    },
+    {
+     "id": "cmp-cat",
+     "kind": "mc",
+     "area": "hardening",
+     "topic": "STIG severity categories",
+     "difficulty": "easy",
+     "text": "In a STIG, which finding category is the most serious?",
+     "options": [
+      {
+       "id": "A",
+       "text": "CAT I"
+      },
+      {
+       "id": "B",
+       "text": "CAT II"
+      },
+      {
+       "id": "C",
+       "text": "CAT III"
+      },
+      {
+       "id": "D",
+       "text": "They are all equal"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "CAT I findings are the most serious, so they are fixed first. CAT II and CAT III follow.",
+     "optionNotes": {
+      "A": "Correct: the most serious category, fixed first.",
+      "B": "CAT II is serious, but less than CAT I.",
+      "C": "CAT III is the least serious of the three.",
+      "D": "They are ranked, with CAT I the most serious."
+     }
+    },
+    {
+     "id": "cmp-stig-breaks",
+     "kind": "walkthrough",
+     "area": "hardening",
+     "topic": "A STIG setting that breaks the application",
+     "difficulty": "medium",
+     "text": "A STIG setting would break the application. What do you do?",
+     "steps": [
+      "Test and confirm that the setting is the cause.",
+      "Check for another setting that meets the same goal.",
+      "If there is none, write down the reason and the risk.",
+      "Add a safeguard that lowers the risk.",
+      "Get the exception approved by the right person.",
+      "Review the exception on a schedule."
+     ],
+     "answer": "Do not just ignore it: confirm it, record an exception with a safeguard, get it approved and review it later.",
+     "nudge": "Prove the cause first, look for another way to meet the goal, then say how an exception is written, lowered in risk and approved."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "compliance-essentials",
+   "id": "cmp-vulns",
+   "title": "3. Vulnerabilities and patching",
+   "description": "A vulnerability and patching cycle, what to patch first, vulnerability scans and compliance scans, and findings that look wrong.",
+   "questions": [
+    {
+     "id": "cmp-patch-cycle",
+     "kind": "walkthrough",
+     "area": "vulns",
+     "topic": "A vulnerability management and patching cycle",
+     "difficulty": "medium",
+     "text": "Walk me through a vulnerability management and patching cycle for a group of servers.",
+     "steps": [
+      "Know what you have: an inventory with an owner for every system.",
+      "Scan regularly, with credentials, for flaws and patch levels.",
+      "Rank the findings by severity, exploitation and exposure.",
+      "Test the patch, then deploy it in stages.",
+      "Rescan to confirm the flaw is gone.",
+      "Handle exceptions with a safeguard and approval, and report."
+     ],
+     "answer": "Inventory, scan, rank, test and deploy, rescan, handle exceptions and report.",
+     "nudge": "Go from knowing your servers to scanning, ranking, testing and rescanning, and say what happens when a patch cannot be used."
+    },
+    {
+     "id": "cmp-patch-priority",
+     "kind": "recall",
+     "area": "vulns",
+     "topic": "What to patch first",
+     "difficulty": "medium",
+     "text": "How do you decide what to patch first?",
+     "answer": "I rank by how serious the flaw is, whether attackers are already using it, and how exposed and important the system is. Exploited flaws on internet-facing or critical systems go first. The rest follow a regular schedule.",
+     "keyPoints": [
+      "How serious the flaw is (the severity score)",
+      "Whether it is being exploited right now",
+      "How exposed and important the system is",
+      "The rest follow a regular schedule"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A patch cannot go in yet. What do you do?",
+       "keyPoints": [
+        "Add a safeguard, such as limiting access to the system",
+        "Record an exception with a due date and get it approved"
+       ]
+      }
+     ],
+     "nudge": "Name the three things you weigh, say which combination goes first, and what happens to everything else."
+    },
+    {
+     "id": "cmp-scan-types",
+     "kind": "recall",
+     "area": "vulns",
+     "topic": "Vulnerability scan and compliance scan",
+     "difficulty": "easy",
+     "text": "What is the difference between a vulnerability scan and a compliance scan?",
+     "answer": "A vulnerability scan looks for known flaws, such as missing patches. A compliance scan checks settings against a standard, such as a STIG or a baseline. I run both, and I scan with credentials so the results are accurate.",
+     "keyPoints": [
+      "Vulnerability scan: known flaws and missing patches",
+      "Compliance scan: settings checked against a standard",
+      "Run both on a regular schedule",
+      "Scan with credentials for accurate results"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "Why scan with credentials?",
+       "keyPoints": [
+        "The scanner can look inside the system, so it finds more and guesses less",
+        "Fewer false alarms and missed findings"
+       ]
+      }
+     ],
+     "nudge": "Say what each scan looks for, give one example of each finding, and why you scan with a sign-in."
+    },
+    {
+     "id": "cmp-false-positive",
+     "kind": "mc",
+     "area": "vulns",
+     "topic": "A finding that looks wrong",
+     "difficulty": "medium",
+     "text": "A scan reports a finding that you think is wrong. What is the best next step?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Apply the patch without checking anything"
+      },
+      {
+       "id": "B",
+       "text": "Check the evidence on the system and, if it is a false positive, record the proof"
+      },
+      {
+       "id": "C",
+       "text": "Ignore the scan results from now on"
+      },
+      {
+       "id": "D",
+       "text": "Turn the scanner off"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "Verify the finding on the system first. If it is a false positive, record the proof so the result can be marked and the review can go on.",
+     "optionNotes": {
+      "A": "Patching blindly can break things and prove nothing.",
+      "B": "Correct: verify it, then record the proof.",
+      "C": "Ignoring all results hides real problems.",
+      "D": "Turning the scanner off removes the check altogether."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "compliance-essentials",
+   "id": "cmp-access",
+   "title": "4. Access control and accounts",
+   "description": "Least privilege, joiners, movers and leavers, protecting administrator accounts, and a request for admin rights.",
+   "questions": [
+    {
+     "id": "cmp-least-privilege",
+     "kind": "mc",
+     "area": "access",
+     "topic": "Least privilege for administrators",
+     "difficulty": "easy",
+     "text": "Which practice best applies the principle of least privilege to administrators?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Share one administrator account so that its password is managed in one place"
+      },
+      {
+       "id": "B",
+       "text": "Let administrators use their daily account for administration to avoid extra sign-ins"
+      },
+      {
+       "id": "C",
+       "text": "Give each administrator only the rights the job needs, use separate admin accounts, and log and review elevated use"
+      },
+      {
+       "id": "D",
+       "text": "Make every administrator a domain administrator so that nobody is blocked"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "Least privilege means only the access the job needs. Separate admin accounts and logged, reviewed elevated use keep it that way.",
+     "optionNotes": {
+      "A": "A shared account means nobody can tell who did what.",
+      "B": "Daily accounts are exposed to email and browsing.",
+      "C": "Correct: limited rights, separate admin accounts, reviewed use.",
+      "D": "Too much access for everyone is the opposite."
+     }
+    },
+    {
+     "id": "cmp-joiners-leavers",
+     "kind": "recall",
+     "area": "access",
+     "topic": "Joiners, movers and leavers",
+     "difficulty": "medium",
+     "text": "How do you manage accounts when people join, move or leave?",
+     "answer": "New people get only the access their role needs, approved by their manager. When someone moves, the old access is removed and the new access added. When someone leaves, the account is disabled right away and what it owned is reviewed.",
+     "keyPoints": [
+      "Joiners: only the access the role needs, approved",
+      "Movers: remove the old access, add the new",
+      "Leavers: disable the account right away",
+      "Review accounts on a regular schedule"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you find accounts that should no longer exist?",
+       "keyPoints": [
+        "Compare the account list with the list of current staff",
+        "Look for accounts that have not signed in for a long time"
+       ]
+      }
+     ],
+     "nudge": "Take the three moments in turn and say what happens to the access at each, then how you catch what was missed."
+    },
+    {
+     "id": "cmp-admin-accounts",
+     "kind": "recall",
+     "area": "access",
+     "topic": "Protecting administrator accounts",
+     "difficulty": "medium",
+     "text": "How do you protect administrator accounts?",
+     "answer": "Administrators get a separate account used only for admin work, with multifactor sign-in. Rights are limited and raised only when needed, there are no shared accounts, and every admin action is logged and reviewed.",
+     "keyPoints": [
+      "A separate admin account, used only for admin work",
+      "Multifactor sign-in",
+      "No shared accounts, so every action has one name",
+      "Log and review admin actions"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why not use the same account for email and administration?",
+       "keyPoints": [
+        "Email and browsing can be attacked, and an attacker would then hold admin rights",
+        "Separate accounts limit the damage"
+       ]
+      }
+     ],
+     "nudge": "Think of separate account, sign-in strength, limited rights, no sharing and a record of what admins do."
+    },
+    {
+     "id": "cmp-admin-request",
+     "kind": "walkthrough",
+     "area": "access",
+     "topic": "A user asks for admin rights to install software",
+     "difficulty": "medium",
+     "text": "A user asks for admin rights to install software. What do you do?",
+     "steps": [
+      "Ask what the software is and why it is needed.",
+      "Check whether it is approved and whether IT can install it.",
+      "If it is needed, get the manager and security approval.",
+      "Prefer a limited fix, such as IT installing it for them.",
+      "Record the request and the decision.",
+      "Remove any temporary rights afterwards."
+     ],
+     "answer": "Do not just say yes: find out why, check approval, give the least access that works, record it and remove it afterwards.",
+     "nudge": "Ask why before anything else, then say what you would offer that gives less access, and how it is recorded and ended."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "compliance-essentials",
+   "id": "cmp-logging",
+   "title": "5. Logging, audit and evidence",
+   "description": "What a server should log, what an assessor asks for, why logs are protected, and how to prove a server is patched and hardened.",
+   "questions": [
+    {
+     "id": "cmp-what-to-log",
+     "kind": "recall",
+     "area": "logging",
+     "topic": "What a server should log",
+     "difficulty": "medium",
+     "text": "What should a server log, and how do you protect the logs?",
+     "answer": "Sign-ins and failed sign-ins, admin actions, changes to accounts and settings, and security events. Logs go to a central system so they are kept off the server, the clocks are in sync, and only a few people can change or delete them.",
+     "keyPoints": [
+      "Sign-ins, admin actions and changes to accounts and settings",
+      "Send the logs to a central system",
+      "Keep the clocks in sync",
+      "Only a few people can change or delete logs"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How long do you keep logs?",
+       "keyPoints": [
+        "As long as the policy or the contract says",
+        "Long enough to investigate something that is found later"
+       ]
+      }
+     ],
+     "nudge": "Say what events matter, where the logs go, and what stops someone from changing or deleting them."
+    },
+    {
+     "id": "cmp-assessor-asks",
+     "kind": "recall",
+     "area": "logging",
+     "topic": "What an assessor asks for",
+     "difficulty": "medium",
+     "text": "What does an assessor usually ask a system administrator for?",
+     "answer": "Evidence that the controls work: system settings and scan results, patch status, account lists, sample logs and change records. I keep these current so I can show them quickly, with dates.",
+     "keyPoints": [
+      "System settings and scan results",
+      "Patch status",
+      "Account lists and sample logs",
+      "Change records, with dates"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "You cannot find a piece of evidence. What do you do?",
+       "keyPoints": [
+        "Say so honestly, and do not make anything up",
+        "Collect it from the system now, and record the gap on the POA&M if needed"
+       ]
+      }
+     ],
+     "nudge": "Think in evidence: what could you show that proves a control is working, and how current is it?"
+    },
+    {
+     "id": "cmp-log-protect",
+     "kind": "mc",
+     "area": "logging",
+     "topic": "Protecting logs from change",
+     "difficulty": "easy",
+     "text": "Why should logs be protected from being changed?",
+     "options": [
+      {
+       "id": "A",
+       "text": "So they use less disk space"
+      },
+      {
+       "id": "B",
+       "text": "So the applications run faster"
+      },
+      {
+       "id": "C",
+       "text": "So users can read them more easily"
+      },
+      {
+       "id": "D",
+       "text": "So they can be trusted as a record of what happened"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "A log is only useful as evidence if nobody can quietly edit or delete it. That is why logs go to a central place with limited access.",
+     "optionNotes": {
+      "A": "Protection does not save disk space.",
+      "B": "It has no effect on application speed.",
+      "C": "It limits who can read and change logs.",
+      "D": "Correct: a record that can be changed cannot be trusted."
+     }
+    },
+    {
+     "id": "cmp-prove-patched",
+     "kind": "walkthrough",
+     "area": "logging",
+     "topic": "Proving a server is patched and hardened",
+     "difficulty": "medium",
+     "text": "An assessor asks you to prove a server is patched and hardened. What do you show?",
+     "steps": [
+      "The current patch list and the date of the last update.",
+      "The latest scan with credentials.",
+      "The compliance scan against the baseline or STIG.",
+      "The approved exceptions and POA&M items.",
+      "The change records for recent work.",
+      "Reports with dates, taken from the system."
+     ],
+     "answer": "Show the patch list, the scans, the exceptions and the change records, all with dates.",
+     "nudge": "Pick what proves each half, the patching and the hardening, then the exceptions, then the paper trail, all dated."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "compliance-essentials",
+   "id": "cmp-change",
+   "title": "6. Change control and incidents",
+   "description": "How change control works, the first steps in a security incident, a suspicious email, and an unapproved change on a production server.",
+   "questions": [
+    {
+     "id": "cmp-change-control",
+     "kind": "recall",
+     "area": "change",
+     "topic": "Change control",
+     "difficulty": "medium",
+     "text": "How does change management work, and what are standard, normal and emergency changes?",
+     "answer": "Every change is described, risk-checked, tested, approved and scheduled, with a plan to go back. A standard change is routine and pre-approved. A normal change is approved by the change authority. An emergency change is fast-tracked and reviewed afterwards. The records are also compliance evidence.",
+     "keyPoints": [
+      "Assess the risk, test, schedule, plan the back-out, get approval",
+      "Standard: routine and pre-approved",
+      "Normal: approved by the change authority",
+      "Emergency: fast approval, reviewed afterwards"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A change fails halfway through the window. What do you do?",
+       "keyPoints": [
+        "Stop, and follow the back-out plan",
+        "Restore and check the service, tell people and review why it failed"
+       ]
+      }
+     ],
+     "nudge": "Say what every change must carry, then sort changes by risk into three kinds and say who approves each."
+    },
+    {
+     "id": "cmp-incident-first",
+     "kind": "recall",
+     "area": "change",
+     "topic": "First steps in a security incident",
+     "difficulty": "medium",
+     "text": "You suspect a security incident on a server. What are your first steps?",
+     "answer": "I would not delete or fix anything yet. I report it at once through the incident process, leave the server as it is, and write down what I saw and when. I limit the damage only as my procedure allows, for example by isolating it, and the security team leads from there.",
+     "keyPoints": [
+      "Report it at once, through the incident process",
+      "Do not delete or fix anything yet",
+      "Write down what you saw and when",
+      "Limit the damage only as the procedure allows"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why not just fix it quickly?",
+       "keyPoints": [
+        "Fixing can destroy the evidence, and you may not know the full extent",
+        "The security team needs the facts to decide what to do"
+       ]
+      }
+     ],
+     "nudge": "Say what you do not touch, who you tell and how fast, and what you write down before anyone acts."
+    },
+    {
+     "id": "cmp-phish-report",
+     "kind": "mc",
+     "area": "change",
+     "topic": "A suspicious email",
+     "difficulty": "easy",
+     "text": "A user says they clicked a link in a suspicious email. What is the best first step?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Report it right away through the incident process"
+      },
+      {
+       "id": "B",
+       "text": "Tell the user to delete the email and carry on"
+      },
+      {
+       "id": "C",
+       "text": "Wait to see whether anything happens"
+      },
+      {
+       "id": "D",
+       "text": "Reinstall the computer without telling anyone"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "Report it at once so the security team can act while it matters. Deleting quietly or waiting gives an attacker more time and loses evidence.",
+     "optionNotes": {
+      "A": "Correct: report it at once.",
+      "B": "Deleting the email does not undo the click.",
+      "C": "Waiting gives an attacker more time.",
+      "D": "Hiding it removes the evidence and the record."
+     }
+    },
+    {
+     "id": "cmp-unapproved-change",
+     "kind": "walkthrough",
+     "area": "change",
+     "topic": "An unapproved change on a production server",
+     "difficulty": "medium",
+     "text": "You find an unapproved change on a production server. What do you do?",
+     "steps": [
+      "Confirm what changed, when, and who or what made it.",
+      "Check whether it was an emergency change that was not recorded.",
+      "If it is harmful or unknown, report it as a possible incident.",
+      "If it is safe and needed, raise a change record after the fact.",
+      "Undo it only through the approved process.",
+      "Record it and close the gap that allowed it."
+     ],
+     "answer": "Find out what changed, report or record it, undo it only through change control and close the gap.",
+     "nudge": "First find out what and who, then decide whether it is harm or a missed record, and say how it is undone and prevented."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "job-sysadmin2-atg",
+   "id": "jsa-itsm",
+   "title": "1. IT service management (ITIL)",
+   "description": "Incident, problem, change and service request, how priority is set, handling a major incident, change types and approval, and service level agreements.",
+   "questions": [
+    {
+     "id": "jsa-itil-terms",
+     "kind": "recall",
+     "area": "itsm",
+     "topic": "Incident, problem, change and service request",
+     "difficulty": "easy",
+     "text": "What is the difference between an incident, a problem, a change and a service request?",
+     "answer": "An incident is an unplanned interruption of a service, or a drop in its quality, for example an application that is down. The goal is to restore service as fast as possible. A problem is the underlying cause of one or more incidents. The goal is to find the root cause and remove it, or to document a workaround (a known error) until a permanent fix is in place. A change is the addition, modification or removal of anything that could affect a service, and the goal is to make it with controlled risk. A service request is a formal request for something standard and pre-approved, such as a new account, a software install or access to a folder. For example, a server runs out of disk space and users cannot save: that is the incident, and freeing space restores service. Finding out why the disk filled is the problem. Changing the log rotation is the change. A user asking for a shared folder is a service request. In a ticket system these records are linked to each other.",
+     "keyPoints": [
+      "Incident: restore the service quickly",
+      "Problem: the root cause behind one or more incidents",
+      "Change: a controlled modification with a risk assessment",
+      "Service request: a standard, pre-approved ask",
+      "The records are linked in the ticket system"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "An application is down. Do you work the incident or the problem first?",
+       "keyPoints": [
+        "The incident: restore service first, with a workaround if needed",
+        "Open or link a problem record afterwards so the root cause is found; root cause analysis must not delay the restore"
+       ]
+      }
+     ],
+     "nudge": "Define the four words by what each one is for, give one small example that touches all four, and say which gets worked first.",
+     "brief": {
+      "for": "8e07a3b2",
+      "answer": "An incident is an unplanned break in service, and I restore it fast. A problem is the root cause behind incidents, and I find and remove it. A change is a planned modification, made with controlled risk. A service request is a standard ask, like a new account. A full disk is the incident; why it filled is the problem."
+     }
+    },
+    {
+     "id": "jsa-priority",
+     "kind": "mc",
+     "area": "itsm",
+     "topic": "Incident priority",
+     "difficulty": "easy",
+     "text": "How is the priority of an incident usually set in an ITIL-style process?",
+     "options": [
+      {
+       "id": "A",
+       "text": "By how senior the person is who reported it"
+      },
+      {
+       "id": "B",
+       "text": "In the order the tickets arrive, with no exceptions"
+      },
+      {
+       "id": "C",
+       "text": "By how long the fix will take, shortest first"
+      },
+      {
+       "id": "D",
+       "text": "From its impact and its urgency together"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "Priority is normally worked out from two things: impact (how many users or how critical a business function is affected) and urgency (how quickly the business needs it resolved). A priority matrix turns the pair into a level such as P1 to P4, and each level has response and resolution targets in the service level agreement (SLA). Seniority, arrival order or length of the fix are not the basis, although a documented rule for VIP users or security events may raise a priority.",
+     "optionNotes": {
+      "A": "Seniority alone does not set priority; a documented VIP rule may adjust it, but the business effect decides.",
+      "B": "First come first served ignores the effect on the business: a major outage must jump the queue.",
+      "C": "Quick fixes can be done first by choice, but that is not how priority is defined.",
+      "D": "Correct: priority comes from impact and urgency, usually through a matrix tied to SLA targets."
+     },
+     "brief": {
+      "for": "34147696",
+      "explanation": "Priority comes from impact (how many users or how critical) and urgency (how fast it is needed) together. A matrix turns the pair into a level such as P1 to P4, each with its own response and fix targets."
+     }
+    },
+    {
+     "id": "jsa-major-incident",
+     "kind": "walkthrough",
+     "area": "itsm",
+     "topic": "Handling a major incident",
+     "difficulty": "medium",
+     "text": "A critical application goes down for many users. Walk me through how you handle it as a major incident.",
+     "steps": [
+      "Confirm and scope it: what is failing, who is affected, since when, and what monitoring and recent changes show",
+      "Declare the incident at the right priority, open or update the ticket, alert the incident manager or on-call staff, and start a bridge call with clear roles",
+      "Communicate early to users and stakeholders with what is known, the impact, and the time of the next update",
+      "Restore service first: check the most recent changes and roll one back if it fits, use the runbook, restart, fail over or apply a workaround",
+      "Make one change at a time and keep a timeline with times and actions, so nothing is repeated or lost",
+      "Verify with monitoring, a test transaction and a few real users before declaring it fixed",
+      "Close with a final message, then hold a post-incident review and open a problem record for the root cause and follow-up actions"
+     ],
+     "answer": "Scope it, declare it and bring in the right people, communicate on a schedule, restore service before hunting the root cause, change one thing at a time, verify with users, then review and open a problem record.",
+     "nudge": "Order your first minutes: confirm the size, raise the alarm, keep people informed, restore before you investigate, then review afterwards.",
+     "brief": {
+      "for": "5ddbc0be",
+      "steps": [
+       "Confirm and scope it: what is failing, who is affected, since when.",
+       "Declare it, alert the right people and open a bridge call.",
+       "Communicate early, then update on a schedule.",
+       "Restore service first: roll back a recent change, use the runbook, fail over or work around.",
+       "Change one thing at a time and keep a timeline.",
+       "Verify with monitoring and real users, then review and open a problem record."
+      ]
+     }
+    },
+    {
+     "id": "jsa-change-types",
+     "kind": "recall",
+     "area": "itsm",
+     "topic": "Change management and change types",
+     "difficulty": "medium",
+     "text": "How does change management work, and what are standard, normal and emergency changes?",
+     "answer": "Change management, called change enablement in ITIL 4, makes sure changes are made with controlled risk. Each change has a description and reason, an impact and risk assessment, test evidence, a schedule in an agreed window, implementation steps, a rollback plan and an approval. A standard change is low risk, routine and pre-approved, with a documented procedure, for example a routine patch to a known baseline or a new user account, so it needs no approval each time. A normal change is assessed and approved by the change authority, which can be a manager, or a change advisory board (CAB) for higher risk, and is scheduled in a maintenance window. An emergency change is needed urgently, for example to fix a major incident or close a serious security hole. It follows a faster approval path and is documented, then reviewed afterwards. For every change I communicate, verify the result and update the records.",
+     "keyPoints": [
+      "Assess impact and risk; test; schedule; back-out plan; approval",
+      "Standard: low risk, routine, pre-approved procedure",
+      "Normal: reviewed by the change authority or CAB, in a window",
+      "Emergency: fast approval for an urgent fix, reviewed afterwards",
+      "ITIL 4 calls the practice change enablement"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A change fails halfway through the maintenance window. What do you do?",
+       "keyPoints": [
+        "Stop, and follow the rollback plan at the decision point agreed beforehand",
+        "Restore and verify the service, tell the stakeholders, record the outcome and review why it failed"
+       ]
+      }
+     ],
+     "nudge": "Say what every change must carry, then sort changes by risk into three kinds and say who approves each; add the name ITIL 4 uses.",
+     "brief": {
+      "for": "5d86def1",
+      "answer": "Change management makes sure changes are made with controlled risk: each one is described, risk-checked, tested, scheduled and approved, with a rollback plan. A standard change is routine and pre-approved. A normal change is approved by the change authority. An emergency change is fast-tracked for an urgent fix and reviewed afterwards."
+     }
+    },
+    {
+     "id": "jsa-sla",
+     "kind": "recall",
+     "area": "itsm",
+     "topic": "Service level agreements",
+     "difficulty": "easy",
+     "text": "What is an SLA, and what do you do when a ticket is about to miss it?",
+     "answer": "A service level agreement (SLA) is the promise to the customer about how fast you respond and fix, by priority. When a ticket is close to breaching it, I check where it is stuck, ask for help or escalate, tell the customer where it stands, and note why it is slow.",
+     "keyPoints": [
+      "An SLA is a promise of response and fix times, by priority",
+      "Watch the clock and flag tickets that are close to breaching",
+      "Escalate or get help early",
+      "Keep the customer updated and record why"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "How is an SLA different from an OLA?",
+       "keyPoints": [
+        "An SLA is with the customer; an OLA is an internal agreement between support teams",
+        "The OLAs help you meet the SLA"
+       ]
+      }
+     ],
+     "nudge": "Say what an SLA promises, then list what you do as the clock runs down."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "job-sysadmin2-atg",
+   "id": "jsa-appsupport",
+   "title": "2. Tier II application support",
+   "description": "What Tier II does and when to escalate, troubleshooting a slow or failing application layer by layer, HTTP status codes, database connection problems, and handing a ticket to the next shift.",
+   "questions": [
+    {
+     "id": "jsa-support-tiers",
+     "kind": "recall",
+     "area": "appsupport",
+     "topic": "Support tiers and escalation",
+     "difficulty": "easy",
+     "text": "What does Tier II support do, and when do you escalate to Tier III?",
+     "answer": "Tier I is the first contact: it logs the ticket, applies known fixes, resets passwords and does basic checks. Tier II goes deeper into the technical problem. It reproduces the issue, reads the application and system logs, checks configuration and dependencies, restarts services, applies documented fixes and works with other teams. Tier III is the engineers, developers or the vendor, who can change code or design and fix root causes such as bugs. I escalate when the fix needs a code change or vendor patch, when it needs access or knowledge beyond my role, when the service level target is at risk, or when there is a security concern. A good escalation gives a short summary, what was already tried, the evidence (error messages, log lines, timestamps, affected users) and the business impact. I stay in contact with the user and keep the ticket updated until it is resolved.",
+     "keyPoints": [
+      "Tier I: first contact, known fixes; Tier II: reproduce, logs, configuration, dependencies",
+      "Tier III: engineers, developers or the vendor who change code or design",
+      "Escalate for a code fix, missing access, SLA risk or a security concern",
+      "A good escalation: summary, steps tried, evidence, business impact",
+      "Keep the ticket and the user updated"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is the difference between a functional escalation and a hierarchical escalation?",
+       "keyPoints": [
+        "Functional: pass the ticket to a team with more skill or access",
+        "Hierarchical: inform management because of impact, risk or a service level breach"
+       ]
+      }
+     ],
+     "nudge": "Describe each tier by what it can touch, then give the reasons to hand a ticket up and what a good handover contains.",
+     "brief": {
+      "for": "2a1de4f5",
+      "answer": "Tier I is first contact and known fixes. Tier II goes deeper: it reproduces the problem, reads the logs and checks configuration and dependencies. Tier III is the engineers, developers or vendor who change code. I escalate for a code fix, access beyond my role, or SLA risk, with a short summary of what I tried and the evidence."
+     }
+    },
+    {
+     "id": "jsa-app-slow",
+     "kind": "walkthrough",
+     "area": "appsupport",
+     "topic": "The application is slow or not working",
+     "difficulty": "medium",
+     "text": "Users report that a business application is slow or not working. How do you troubleshoot it layer by layer?",
+     "steps": [
+      "Define the problem: who is affected, what exactly fails, since when, the exact error text, and what changed recently (a deployment, a patch, a certificate or a configuration change)",
+      "Check monitoring, alerts and any status page, and try to reproduce the problem yourself from the user's point of view",
+      "Narrow the scope: one user or everyone, one location or all, one function or the whole application; for one user check the account, permissions, browser and device",
+      "Application layer: the service or process is running, and the application logs show errors or stack traces around the time of the problem",
+      "Dependencies: the database, the sign-in or directory service, DNS, other services and APIs it calls, and certificate expiry",
+      "Server layer: CPU, memory, free disk space, time synchronization and running services",
+      "Network layer: name resolution, the port is reachable (Test-NetConnection or curl), load balancer health checks and firewall rules",
+      "Fix or work around it, confirm with the user, record the cause and the fix in the ticket and the knowledge base, and escalate if it is beyond Tier II"
+     ],
+     "answer": "Define and scope the problem, reproduce it, then work through the user, application, dependency, server and network layers using logs and monitoring; fix or work around it, verify with the user, document and escalate if needed.",
+     "nudge": "Start by narrowing who and what, then trace the path layer by layer: the screen, the application, its dependencies, the server, the network.",
+     "brief": {
+      "for": "02e09e09",
+      "steps": [
+       "Define the problem: who, what exactly fails, since when, and what changed.",
+       "Check monitoring, and try to reproduce it yourself.",
+       "Narrow the scope: one user or everyone, one place or all.",
+       "Work down the layers: application logs, then dependencies such as the database and DNS, then the server, then the network.",
+       "Fix or work around it, and confirm with the user.",
+       "Record the cause and the fix, and escalate if it is beyond Tier II."
+      ]
+     }
+    },
+    {
+     "id": "jsa-http-status",
+     "kind": "mc",
+     "area": "appsupport",
+     "topic": "Reading HTTP status codes",
+     "difficulty": "medium",
+     "text": "A user's browser shows 502 Bad Gateway for a web application that sits behind a load balancer. What does that usually mean?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The load balancer or proxy could not get a valid answer from the application behind it"
+      },
+      {
+       "id": "B",
+       "text": "The user typed a page address that does not exist"
+      },
+      {
+       "id": "C",
+       "text": "The user is not signed in or is not allowed to see the page"
+      },
+      {
+       "id": "D",
+       "text": "The user has sent too many requests in a short time"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "Status codes starting with 5 are server-side problems. 502 Bad Gateway means a gateway or proxy, such as a load balancer, received an invalid response from, or could not connect to, the server behind it, so I look at the application and the health of its targets. 503 Service Unavailable means the service cannot take the request now, for example it is overloaded or has no healthy targets. 504 Gateway Timeout means the server behind the proxy answered too slowly. Codes starting with 4 are client-side: 401 means not authenticated, 403 forbidden, 404 not found and 429 too many requests.",
+     "optionNotes": {
+      "A": "Correct: 502 means the proxy or load balancer got a bad response from, or could not reach, the backend.",
+      "B": "A page that does not exist gives 404, a 4xx client error.",
+      "C": "Not signed in gives 401 and no permission gives 403, both 4xx.",
+      "D": "Too many requests gives 429, a 4xx code."
+     },
+     "brief": {
+      "for": "1d29faa6",
+      "explanation": "A 502 means the load balancer or proxy got no valid answer from the application behind it, so I check the application and its targets. A 503 means it cannot take requests now, and a 504 means it answered too slowly."
+     }
+    },
+    {
+     "id": "jsa-app-database",
+     "kind": "recall",
+     "area": "appsupport",
+     "topic": "The application cannot reach its database",
+     "difficulty": "medium",
+     "text": "An application cannot connect to its database. What do you check?",
+     "answer": "I start with the exact error, because a timeout, a refused connection, a failed login and an unknown host each point to a different cause. Then I check that the database service is up and accepting connections, with free disk space and not at its connection limit. Next is the name in the connection string and whether it resolves in DNS. Then the network path: the port is open between the application server and the database (for example 1433 for SQL Server, 3306 for MySQL, 5432 for PostgreSQL, 1521 for Oracle), tested with Test-NetConnection or a similar tool, and no firewall or security group blocks it. After that come the credentials: the account may be locked or expired, or its password may have been changed without updating the application, and it needs the right permissions. I also look at TLS certificates, a recent failover, a patch or a change to the connection string. When it works again I confirm in the application and write down the cause.",
+     "keyPoints": [
+      "Read the exact error: timeout, refused, login failed or unknown host",
+      "Database service up, with disk space and free connections",
+      "Name resolution of the host in the connection string",
+      "The port is reachable and no firewall or security group blocks it",
+      "Account locked, expired or rotated; permissions; TLS; recent changes"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What does it mean when the connection pool is exhausted?",
+       "keyPoints": [
+        "The application reuses a limited number of connections; if they are held too long or never returned, new requests wait or fail",
+        "Look for slow queries and connection leaks; a restart is only a workaround"
+       ]
+      }
+     ],
+     "nudge": "Begin with the exact error text, then check the database, the name, the network path, the account and what changed lately.",
+     "brief": {
+      "for": "bcfce0c0",
+      "answer": "I start with the exact error, since a timeout, a refused connection, a failed login and an unknown host each point somewhere different. Then I check that the database is up, the name resolves, the port is reachable and not blocked, and the account is valid with the right permissions. Last I look at recent changes, and I record the cause."
+     }
+    },
+    {
+     "id": "jsa-handoff",
+     "kind": "recall",
+     "area": "appsupport",
+     "topic": "Handing a ticket to the next shift",
+     "difficulty": "easy",
+     "text": "How do you hand a ticket over to the next shift so nothing is lost?",
+     "answer": "I write a short note in the ticket: what the problem is, what I checked and found, what happens next and who is waiting. For anything urgent I also tell the next person directly. Nothing should live only in my head.",
+     "keyPoints": [
+      "Ticket note: the problem, what was checked and what was found",
+      "Say the next step and who is waiting",
+      "Include the priority and any deadline",
+      "Tell the next person directly if it is urgent"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "What if you are handed a ticket with almost no notes?",
+       "keyPoints": [
+        "Read the history, then ask the previous person if you can",
+        "Confirm the current state and continue, instead of starting over"
+       ]
+      }
+     ],
+     "nudge": "Think of the person reading it at the start of their shift: what must they know in the first minute?"
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "job-sysadmin2-atg",
+   "id": "jsa-monitoring",
+   "title": "3. Monitoring, logging and performance",
+   "description": "Metrics, logs and traces, alerting that is useful and not noisy, finding a performance bottleneck, what CloudWatch collects by default, and baselines.",
+   "questions": [
+    {
+     "id": "jsa-metrics-logs-traces",
+     "kind": "recall",
+     "area": "monitoring",
+     "topic": "Metrics, logs and traces",
+     "difficulty": "medium",
+     "text": "What is the difference between metrics, logs and traces, and what do tools such as Splunk and AppDynamics do with them?",
+     "answer": "Metrics are numbers measured over time, such as CPU use, requests per second, error rate and response time. They are cheap to store and good for dashboards, trends and alerts. Logs are timestamped records of events, such as errors, sign-ins and requests. They give the detail and context, and a central log platform such as Splunk collects them from many servers, indexes them and lets me search, correlate and alert on them. Traces follow one request through the different services, so I can see where the time is spent. Application performance monitoring (APM) tools such as AppDynamics instrument the application to show business transactions, response times, errors and the calls to databases and other services. I use them together: a metric alert tells me something is wrong, the logs tell me what happened, and the trace tells me which component is slow. The tools differ, the ideas carry over, and cloud services have their own, such as Amazon CloudWatch.",
+     "keyPoints": [
+      "Metrics: numbers over time for dashboards and alerts",
+      "Logs: timestamped events with detail; centralized and searchable",
+      "Traces and APM: follow a request and show where time is spent",
+      "Alert on metrics, find the cause in logs and traces",
+      "The tools differ; the concepts are the same"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why send logs to a central place instead of reading them on each server?",
+       "keyPoints": [
+        "Search and correlate across many servers in one place",
+        "Keep the evidence if the server fails or is rebuilt, and keep it longer for audits"
+       ]
+      }
+     ],
+     "nudge": "Describe each kind of data in one phrase, say what each is best at, name the tool types, and show how you use them in order.",
+     "brief": {
+      "for": "e3daa44d",
+      "answer": "Metrics are numbers over time, good for dashboards and alerts. Logs are timestamped events with detail, collected in one searchable place such as Splunk. Traces follow one request to show where the time goes, and APM tools such as AppDynamics add that view. I use them together: a metric alert says something is wrong, logs say what, traces say where."
+     }
+    },
+    {
+     "id": "jsa-alerting",
+     "kind": "recall",
+     "area": "monitoring",
+     "topic": "Useful alerting without noise",
+     "difficulty": "medium",
+     "text": "How do you set up alerting so that it is useful and not noisy?",
+     "answer": "I alert on things that need a person to act, such as a service being down, a high error rate, latency above the target, or a disk that will be full in a few hours, and I do not alert on every short spike. Thresholds come from a baseline of what is normal, and the condition has to last for a period, for example five minutes, before it fires. Alerts have severity levels: a page for something urgent, a ticket for something that can wait, and a dashboard only for information. Every alert has an owner and a link to a runbook that says what to check. I group and de-duplicate related alerts, silence them during planned maintenance, and add synthetic checks that test the service from the outside, because a monitoring tool that is itself broken is silent. Then I review the alerts regularly, and tune or delete the ones that nobody acts on.",
+     "keyPoints": [
+      "Alert on symptoms that need action, not on every spike",
+      "Thresholds from a baseline, and the condition must last",
+      "Severity decides page, ticket or dashboard; an owner and a runbook for each",
+      "Group, de-duplicate and silence during maintenance; add outside checks",
+      "Review and tune regularly"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is alert fatigue, and why is it dangerous?",
+       "keyPoints": [
+        "Too many false or low-value alerts make people ignore them",
+        "A real incident can then be missed or noticed late; fix it by tuning and removing alerts"
+       ]
+      }
+     ],
+     "nudge": "Say what deserves a page, how you pick the limits, what every alert should carry, and how you keep the list healthy over time.",
+     "brief": {
+      "for": "d5c6bb3b",
+      "answer": "I alert only on things that need someone to act, not on every spike. Thresholds come from a baseline, and the condition has to last a few minutes. Each alert has a severity, an owner and a runbook. I group duplicates, silence alerts during maintenance, and review and tune them regularly."
+     }
+    },
+    {
+     "id": "jsa-performance",
+     "kind": "walkthrough",
+     "area": "monitoring",
+     "topic": "Finding the performance bottleneck",
+     "difficulty": "medium",
+     "text": "Users say a server or an application is slow. How do you find out whether CPU, memory, disk or network is the bottleneck?",
+     "steps": [
+      "Clarify the complaint: when it started, which function, one user or all, and what changed; compare with the baseline and the dashboards",
+      "CPU: overall use and use per process (Task Manager, Get-Process or top), and the load average or run queue; one busy process or many",
+      "Memory: available memory, paging or swapping, a process whose memory keeps growing, and out-of-memory messages in the logs",
+      "Disk: free space, latency and queue length (Resource Monitor, iostat), and which process is doing the reading or writing",
+      "Network: bandwidth use, dropped packets or retransmits, and the latency to the database and other dependencies, including DNS lookup time",
+      "Application: slow queries, exhausted thread or connection pools, errors in the logs, and the last deployment or configuration change",
+      "Fix the largest bottleneck first (restart a leaking process, tune a query, add resources or scale out), change one thing at a time and measure again",
+      "Record the cause and the fix, and add an alert or a capacity plan so it is caught earlier next time"
+     ],
+     "answer": "Clarify and compare with the baseline, check CPU, memory, disk, network and the application in turn, fix the biggest bottleneck one change at a time, measure again, then record it and add monitoring.",
+     "nudge": "Narrow the complaint first, check the four resources and the application in turn, change one thing, then measure again.",
+     "brief": {
+      "for": "8bc01c44",
+      "steps": [
+       "Clarify the complaint, then compare with the baseline and the dashboards.",
+       "CPU: total use, and which processes use it.",
+       "Memory: free memory, swapping and any process that keeps growing.",
+       "Disk and network: free space and delay, dropped packets, and the path to the database and DNS.",
+       "Application: slow queries, full pools, errors and the last change.",
+       "Fix the biggest bottleneck one change at a time, measure again and record it."
+      ]
+     }
+    },
+    {
+     "id": "jsa-cloudwatch-default",
+     "kind": "mc",
+     "area": "monitoring",
+     "topic": "Amazon CloudWatch default metrics",
+     "difficulty": "medium",
+     "text": "Without installing any agent, which data does Amazon CloudWatch collect for an EC2 instance by default?",
+     "options": [
+      {
+       "id": "A",
+       "text": "The number of users who are signed in to the instance"
+      },
+      {
+       "id": "B",
+       "text": "CPU utilization, network traffic and the instance status checks"
+      },
+      {
+       "id": "C",
+       "text": "Memory use and free disk space inside the operating system"
+      },
+      {
+       "id": "D",
+       "text": "The contents of the application log files"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "EC2 sends metrics that the hypervisor can see to CloudWatch automatically: CPU utilization, network in and out, and the status checks, every five minutes by default (every minute with detailed monitoring). What happens inside the guest operating system is not visible from outside. Memory use, free disk space and log files are collected only after the CloudWatch agent is installed and configured, and it can also send custom metrics. Because of this, a memory alarm needs the agent first.",
+     "optionNotes": {
+      "A": "The number of signed-in users is not a default metric; it would have to be a custom metric.",
+      "B": "Correct: CPU, network and status checks come from the hypervisor with no agent.",
+      "C": "Memory and disk space are inside the operating system, so they need the CloudWatch agent.",
+      "D": "Log files are collected only when the agent is configured to send them."
+     },
+     "brief": {
+      "for": "b349a915",
+      "explanation": "EC2 sends CPU utilization, network traffic and status checks to CloudWatch by default, because the hypervisor can see them. Memory, free disk space and log files need the CloudWatch agent installed first."
+     }
+    },
+    {
+     "id": "jsa-baseline",
+     "kind": "recall",
+     "area": "monitoring",
+     "topic": "Baselines",
+     "difficulty": "easy",
+     "text": "What is a baseline, and how do you use it to spot a problem?",
+     "answer": "A baseline is what normal looks like for a system: its usual CPU, memory, disk, response time and error rate, at different times of day. When a number moves away from it, that is the sign to look. It also helps you set alert thresholds.",
+     "keyPoints": [
+      "Baseline: the normal range of CPU, memory, disk, response time and errors",
+      "Compare now with the same time on a normal day",
+      "A big move away from normal is the signal",
+      "Use it to set alert thresholds"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "How do you build one?",
+       "keyPoints": [
+        "Collect the metrics over a few normal weeks and note the daily and weekly pattern",
+        "Update it after big changes"
+       ]
+      }
+     ],
+     "nudge": "Say what normal means in numbers, and how you notice a change from it."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "job-sysadmin2-atg",
+   "id": "jsa-awsops",
+   "title": "4. AWS application operations",
+   "description": "Load balancer health checks and Auto Scaling, security groups and network ACLs, IAM roles for applications, troubleshooting an unresponsive instance, and CloudWatch versus CloudTrail.",
+   "questions": [
+    {
+     "id": "jsa-lb-autoscaling",
+     "kind": "recall",
+     "area": "awsops",
+     "topic": "Load balancer health checks and Auto Scaling",
+     "difficulty": "medium",
+     "text": "An application runs on EC2 instances behind a load balancer. How do health checks and Auto Scaling keep it available?",
+     "answer": "An Application Load Balancer spreads requests over the instances in its target group, across several Availability Zones. It sends a health check to each target, with a path such as /health, an expected response code, an interval and thresholds. A target that fails is taken out of rotation and gets no traffic until it passes again. An Auto Scaling group keeps the desired number of instances running, built from a launch template, spread over the Zones. It can use the load balancer health check to terminate an unhealthy instance and launch a replacement. It also scales out and in with a policy, such as a target for average CPU or for requests per target, or on a schedule. Together a failed instance is removed from service and replaced, and capacity follows the load. This works best when the application is stateless, with sessions, files and data kept in a database or in S3 rather than on the instance.",
+     "keyPoints": [
+      "The load balancer sends health checks and stops sending traffic to failed targets",
+      "Auto Scaling keeps the desired count from a launch template, across Zones",
+      "It can replace instances that fail the load balancer check",
+      "Scaling policies follow load or a schedule",
+      "Keep the application stateless; state lives in a database or S3"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Targets show as unhealthy, yet the application answers when you browse to the instance. What do you check?",
+       "keyPoints": [
+        "The health check path, port, protocol and expected response codes match what the application returns (not a redirect or a login page)",
+        "The instance security group allows the load balancer on that port, and the application has had time to start"
+       ]
+      }
+     ],
+     "nudge": "Say who checks what, who removes and replaces a failed instance, how capacity moves with load, and what the design must avoid.",
+     "brief": {
+      "for": "dfbefa79",
+      "answer": "The load balancer sends health checks to each target and stops sending traffic to any that fail. An Auto Scaling group keeps the right number of instances running across zones and replaces unhealthy ones. It also adds or removes instances as the load changes. This works best when the application keeps no state on the instance."
+     }
+    },
+    {
+     "id": "jsa-sg-nacl",
+     "kind": "mc",
+     "area": "awsops",
+     "topic": "Security groups and network ACLs",
+     "difficulty": "medium",
+     "text": "Which statement about security groups and network ACLs in a VPC is correct?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Both are stateful and both apply to whole subnets"
+      },
+      {
+       "id": "B",
+       "text": "Security groups can deny traffic explicitly; network ACLs can only allow it"
+      },
+      {
+       "id": "C",
+       "text": "Security groups are stateful and attached to instances; network ACLs are stateless and apply to subnets"
+      },
+      {
+       "id": "D",
+       "text": "Security groups are stateless and apply to subnets; network ACLs are stateful and attached to instances"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "A security group acts like a firewall at the network interface of an instance. It has only allow rules, all rules are evaluated, and it is stateful, so the reply to an allowed request is allowed automatically. A network ACL works at the subnet. Its rules are numbered and evaluated in order, it can allow and deny, and it is stateless, so the return traffic, including ephemeral ports, needs its own rule. Most designs use security groups for day-to-day control and network ACLs only as an extra, coarse layer, for example to block an address range.",
+     "optionNotes": {
+      "A": "Only security groups are stateful; network ACLs are stateless and need return rules.",
+      "B": "Security groups have only allow rules; explicit deny rules are a feature of network ACLs.",
+      "C": "Correct: security groups are stateful and attached to instances; network ACLs are stateless and apply to subnets.",
+      "D": "This is reversed: security groups are the stateful ones and work at the instance, not the subnet."
+     },
+     "brief": {
+      "for": "f120fa9b",
+      "explanation": "Security groups are stateful and sit at the instance, with allow rules only. Network ACLs are stateless and sit at the subnet, so return traffic needs its own rule, and they can allow and deny. Security groups do most of the daily control."
+     }
+    },
+    {
+     "id": "jsa-iam-role-app",
+     "kind": "recall",
+     "area": "awsops",
+     "topic": "IAM roles for applications",
+     "difficulty": "medium",
+     "text": "Why should an application on EC2 use an IAM role instead of access keys stored on the server?",
+     "answer": "A role attached to the instance through an instance profile gives the application temporary credentials from the instance metadata service. They rotate automatically and never appear in code, configuration files, images or backups. Access keys are long-lived: they can leak through a code repository, a backup or a log file, and they are hard to rotate. The role has a permissions policy that grants only what the application needs, for example read access to one S3 bucket, which is least privilege. Actions are recorded in CloudTrail under the role session, and access can be changed or removed by editing the role, with no change on the server. I also require IMDSv2 on the instance, which makes it harder to steal the credentials through a vulnerable web page. The same idea applies to Lambda functions and container tasks, and for people it means federated sign-in rather than IAM users with keys.",
+     "keyPoints": [
+      "Temporary credentials that rotate, from the instance profile",
+      "No keys in code, configuration, images or backups",
+      "The role carries a least-privilege policy for specific resources",
+      "CloudTrail records the role sessions; change access by editing the role",
+      "Use IMDSv2 on the instance"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How can an application in one AWS account use resources in another account?",
+       "keyPoints": [
+        "A role in the other account trusts the application's role in a trust policy",
+        "The application calls AWS STS to assume it and gets temporary credentials"
+       ]
+      }
+     ],
+     "nudge": "Contrast how each option stores and renews its credentials, then say what the role limits, what you can audit, and one hardening setting.",
+     "brief": {
+      "for": "38cef65e",
+      "answer": "A role gives the application temporary credentials that rotate on their own, so no keys sit in code, files or backups. The role has a policy that grants only what the application needs, which is least privilege. Access is changed by editing the role, and CloudTrail records its use."
+     }
+    },
+    {
+     "id": "jsa-aws-unreachable",
+     "kind": "walkthrough",
+     "area": "awsops",
+     "topic": "A web application on EC2 stops responding",
+     "difficulty": "medium",
+     "text": "A web application running on EC2 stops responding. How do you troubleshoot it in AWS?",
+     "steps": [
+      "Check the scope and recent changes: the AWS Health Dashboard, recent deployments, and what CloudTrail shows about recent configuration changes",
+      "Check the instance in the EC2 console: its state and the system and instance status checks",
+      "Check the load balancer target group: which targets are unhealthy and the reason code that is shown",
+      "Check CloudWatch: CPU, network and status check metrics, any alarms, and memory, disk and log data if the agent is installed",
+      "Get onto the instance, for example with Session Manager, and check that the application service is running, free disk space, memory and the application logs",
+      "Check the network path: security groups, network ACLs, route tables, the Route 53 record, and whether the TLS certificate has expired",
+      "Fix it: restart the service, free disk space, roll back the deployment, or let the Auto Scaling group replace the instance",
+      "Verify that the health checks pass and users can work, record the cause, and add an alarm for it"
+     ],
+     "answer": "Check the scope and recent changes, then the instance status, target health, CloudWatch data, the instance itself and the network path; fix it, verify the health checks and users, and add monitoring.",
+     "nudge": "Check recent changes first, then work inward: instance, target health, metrics, the machine itself, and last the network path.",
+     "brief": {
+      "for": "3fd46533",
+      "steps": [
+       "Check the scope and recent changes, including what CloudTrail shows.",
+       "Check the instance state and status checks, and the target health at the load balancer.",
+       "Check the CloudWatch metrics and alarms.",
+       "Get onto the instance and check the service, disk, memory and application logs.",
+       "Check the network path: security groups, network ACLs, routes, the Route 53 record and the TLS certificate.",
+       "Fix it, check that health checks pass and users can work, record the cause and add an alarm."
+      ]
+     }
+    },
+    {
+     "id": "jsa-cw-ct",
+     "kind": "recall",
+     "area": "awsops",
+     "topic": "CloudWatch and CloudTrail",
+     "difficulty": "easy",
+     "text": "What is the difference between CloudWatch and CloudTrail?",
+     "answer": "CloudWatch shows how resources and applications are performing: metrics, logs and alarms. CloudTrail records who did what in the AWS account: the API calls, such as who stopped an instance or changed a security group. One tells you how it is running, the other who changed it.",
+     "keyPoints": [
+      "CloudWatch: metrics, logs and alarms for performance",
+      "CloudTrail: a record of API calls, who did what and when",
+      "Slow or failing? Start with CloudWatch",
+      "Something changed? Check CloudTrail"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "A resource was deleted last night. Where do you look?",
+       "keyPoints": [
+        "CloudTrail, to see who made the call and when",
+        "Then check what else that user or role did"
+       ]
+      }
+     ],
+     "nudge": "Link each tool to one question: how is it running, or who changed it?"
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "job-sysadmin2-atg",
+   "id": "jsa-release",
+   "title": "5. Onboarding, release and service validation",
+   "description": "Operational readiness for a new application, environments and deployment methods, Git and CI/CD basics, validating a service after maintenance, and rollback plans.",
+   "questions": [
+    {
+     "id": "jsa-readiness",
+     "kind": "recall",
+     "area": "release",
+     "topic": "Operational readiness for a new application",
+     "difficulty": "medium",
+     "text": "A development team wants to hand a new application over to operations. What do you check before you accept it into production?",
+     "answer": "I use an operational readiness checklist. First, documentation: an architecture diagram, the dependencies, a runbook for common problems and the contacts. Then monitoring and alerting, with thresholds and a dashboard, and logs going to the central place with a retention period. Backup and restore have to be in place and the restore has to be tested. I want evidence from performance and capacity testing. For security I want the hardening and vulnerability scan results, access controls, a plan for secrets and a patching plan. The deployment and rollback procedure must have been tested in a non-production environment. The support model has to be agreed: who is on call, the escalation path and the service level targets. There should be an approved change record, and knowledge base articles for the help desk. If something is missing I record it as a risk with an owner and a date.",
+     "keyPoints": [
+      "Documentation, runbook and contacts",
+      "Monitoring, alerting and central logging",
+      "Backup with a tested restore; capacity and performance evidence",
+      "Security scan, access, secrets and patching plan",
+      "Tested deploy and rollback, support model and an approved change"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The team wants to go live but the checklist is not finished. What do you do?",
+       "keyPoints": [
+        "Critical gaps such as backup, monitoring, rollback or security block the release",
+        "Smaller gaps are accepted only as documented risks with an owner and a date, approved by the right person"
+       ]
+      }
+     ],
+     "nudge": "Go through what operations needs from the team: papers, visibility, recovery, security, a tested release, and who supports it.",
+     "brief": {
+      "for": "95ffebb6",
+      "answer": "Before I accept it I go through a readiness list: documentation and a runbook, monitoring and alerting, central logs, backup with a tested restore, security scan results, a tested deploy and rollback, and an agreed support model. Anything missing I record as a risk with an owner and a date."
+     }
+    },
+    {
+     "id": "jsa-environments-deploy",
+     "kind": "recall",
+     "area": "release",
+     "topic": "Environments and deployment methods",
+     "difficulty": "medium",
+     "text": "What are the development, test and production environments for, and how do rolling and blue/green deployments reduce risk?",
+     "answer": "Development is where developers build and try changes. Test, QA or staging is as close to production as possible, and is used for integration, acceptance and performance testing with test data. Production serves real users. The same build artifact is promoted from one environment to the next, and the differences, such as addresses and credentials, are set in configuration rather than by changing the code. A rolling deployment updates a few instances at a time behind the load balancer, so capacity stays up, and it stops if the health checks fail. In a blue/green deployment there are two identical environments. The new version goes to the idle one, it is tested, and then traffic is switched over, with the old one kept for an instant rollback. A canary release sends a small share of traffic to the new version first. Whatever the method, a tested rollback plan is needed.",
+     "keyPoints": [
+      "Dev to build, test or staging to verify, production for users",
+      "Promote the same build; configuration differs, not the code",
+      "Rolling: a few instances at a time, stop on failed health checks",
+      "Blue/green: switch traffic to the new environment and keep the old one for rollback",
+      "Canary: a small share of traffic first"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "Why is a database change often the hardest part of a rollback?",
+       "keyPoints": [
+        "The data has changed, so the old version cannot simply be put back",
+        "Use backward-compatible changes, take a backup first and test the rollback in a non-production environment"
+       ]
+      }
+     ],
+     "nudge": "Give each environment its job, say how a build moves between them, then compare the release methods by how they limit risk.",
+     "brief": {
+      "for": "bd8329ee",
+      "answer": "Development is for building, test or staging is for checking as close to production as possible, and production serves real users. The same build moves up each stage; only the configuration differs. A rolling deployment updates a few instances at a time. Blue/green switches traffic to a new environment and keeps the old one for rollback. Any method needs a tested rollback plan."
+     }
+    },
+    {
+     "id": "jsa-git-cicd",
+     "kind": "mc",
+     "area": "release",
+     "topic": "Git and CI/CD basics",
+     "difficulty": "easy",
+     "text": "What does a CI/CD pipeline do?",
+     "options": [
+      {
+       "id": "A",
+       "text": "It replaces source control and code review"
+      },
+      {
+       "id": "B",
+       "text": "It watches production servers and pages the on-call engineer"
+      },
+      {
+       "id": "C",
+       "text": "It keeps the backups of the production database"
+      },
+      {
+       "id": "D",
+       "text": "It builds and tests every code change automatically and can deploy it through the environments"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "Continuous integration means that code changes, kept in a Git repository, are merged often and each one is built and tested automatically. Continuous delivery or deployment extends this so that a tested build can be released to the test and production environments through a repeatable, automated process, often with an approval step before production. A commit or pull request triggers the pipeline. In Git the everyday actions are to commit changes, work on a branch, open a pull request for review and merge it, and tag a release. The pipeline does not replace source control or review, and monitoring and backups are separate jobs.",
+     "optionNotes": {
+      "A": "A pipeline works with source control and reviews; it does not replace them.",
+      "B": "Alerting and paging belong to monitoring tools, not to the pipeline.",
+      "C": "Backups are a separate operations task, not what a pipeline does.",
+      "D": "Correct: the pipeline builds, tests and deploys each change automatically, usually triggered from Git."
+     },
+     "brief": {
+      "for": "3cc42cf3",
+      "explanation": "A CI/CD pipeline builds and tests every code change automatically and can release the tested build through the environments, often with an approval before production. It does not replace source control, review, monitoring or backups."
+     }
+    },
+    {
+     "id": "jsa-service-validation",
+     "kind": "walkthrough",
+     "area": "release",
+     "topic": "Validating the service after maintenance",
+     "difficulty": "medium",
+     "text": "After maintenance or a deployment, how do you validate that the service works before you close the change?",
+     "steps": [
+      "Confirm what \"working\" means: the validation checklist or acceptance criteria written in the change record",
+      "Check that the services and processes are running and that the expected version or build is deployed",
+      "Check the health checks and the monitoring dashboards, and look in the logs for new errors or warnings",
+      "Run smoke tests as a real user would: sign in, do the key transaction, run a search or a report, and call an integration",
+      "Check the dependencies: database connections, sign-in or single sign-on, certificates, scheduled jobs and links to other systems",
+      "Compare response time, resource use and error rate with the baseline from before the change",
+      "Ask the application owner or a business user to confirm that it works",
+      "Close the change if the criteria are met, or roll back by the plan if they are not, then update the ticket and the documentation and tell the stakeholders"
+     ],
+     "answer": "Use the agreed criteria: check services and version, health checks and logs, run smoke tests, check dependencies, compare with the baseline, get the owner to confirm, then close the change or roll back and update the records.",
+     "nudge": "Begin with the agreed definition of working, then check from the machine up to a real user, compare with before and decide.",
+     "brief": {
+      "for": "12c0e19b",
+      "steps": [
+       "Confirm what \"working\" means from the criteria in the change record.",
+       "Check that the services run and the right version is deployed.",
+       "Check the health checks, the dashboards and the logs for new errors.",
+       "Run smoke tests as a real user, and check the dependencies.",
+       "Compare response time and errors with the baseline, and ask the owner to confirm.",
+       "Close the change, or roll back by the plan, then update the records."
+      ]
+     }
+    },
+    {
+     "id": "jsa-rollback",
+     "kind": "recall",
+     "area": "release",
+     "topic": "Rollback plans",
+     "difficulty": "easy",
+     "text": "What goes into a rollback plan?",
+     "answer": "A rollback plan says how to get back to the last working state if a change goes wrong. It has the trigger for going back, the exact steps, a backup or snapshot taken first, who decides, and a check that the old version works again. It is written before the change, not during the outage.",
+     "keyPoints": [
+      "The trigger: when you decide to go back",
+      "The exact steps to restore the old version",
+      "A backup or snapshot taken first",
+      "Who decides, and how you confirm it works again"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "Some changes cannot be rolled back. What then?",
+       "keyPoints": [
+        "Make the change smaller, test more and pick a quiet window",
+        "Plan a way forward instead: a fix, a restore from backup or a failover"
+       ]
+      }
+     ],
+     "nudge": "Plan the way out before the way in: what triggers it, what you do, how you know it worked."
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "job-sysadmin2-atg",
+   "id": "jsa-secureops",
+   "title": "6. Secure operations and compliance",
+   "description": "STIGs and hardening, a vulnerability and patching cycle, the Risk Management Framework and the Authorization to Operate, least privilege for administrators, and the POA&M.",
+   "questions": [
+    {
+     "id": "jsa-stig",
+     "kind": "recall",
+     "area": "secureops",
+     "topic": "STIGs and system hardening",
+     "difficulty": "medium",
+     "text": "What is a STIG, and how do you use it to harden a system?",
+     "answer": "A Security Technical Implementation Guide (STIG) is a configuration standard that DISA, the Defense Information Systems Agency, publishes for a specific product, such as an operating system, a database, a web server or a browser. It lists individual checks, called findings, with a severity category (CAT I is the most serious, then CAT II and CAT III), how to check each one and how to fix it. To harden a system I start from the STIG, or from an image or group policy built from it, and apply it. Then I scan with a compliance tool that reads the same checks, for example an SCAP-based scanner, and review the findings. Each finding is fixed or, where a setting would break the application, documented as an exception with a reason, a mitigation and an approval. I rescan to confirm and keep up as new versions of the STIG are released.",
+     "keyPoints": [
+      "DISA publishes a STIG for each product, with checks and fixes",
+      "Findings have severity categories CAT I, II and III",
+      "Apply from an image or policy, then scan with an SCAP-based tool",
+      "Fix findings, or document exceptions with a reason, mitigation and approval",
+      "Rescan, and update when new versions come out"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "A STIG setting would stop the application from working. What do you do?",
+       "keyPoints": [
+        "Do not just ignore it: test and confirm the conflict, then record an exception with the reason",
+        "Add a mitigation, get the exception approved by the responsible person, and review it regularly"
+       ]
+      }
+     ],
+     "nudge": "Say who writes it and what it contains, then give your loop for applying, checking and handling a setting that cannot be used.",
+     "brief": {
+      "for": "fb3c64cd",
+      "answer": "A STIG is a security checklist that DISA publishes for one product, such as an operating system or a web server. I apply it, scan to confirm, and write up any setting that breaks the application as an approved exception.",
+      "keyPoints": [
+       "DISA publishes a STIG for each product",
+       "Findings are CAT I, II or III (I is the worst)",
+       "Apply it, then scan to check",
+       "If a setting breaks the app: a documented, approved exception"
+      ]
+     }
+    },
+    {
+     "id": "jsa-patch-cycle",
+     "kind": "walkthrough",
+     "area": "secureops",
+     "topic": "A vulnerability management and patching cycle",
+     "difficulty": "medium",
+     "text": "Walk me through a vulnerability management and patching cycle for a group of servers.",
+     "steps": [
+      "Know what you have: an asset inventory with an owner for every system",
+      "Scan regularly with an authenticated vulnerability scanner, and collect the patch levels",
+      "Prioritize with the severity score (CVSS), whether the flaw is being exploited (for example the CISA Known Exploited Vulnerabilities list), whether the system is exposed, and how critical it is",
+      "Plan the change: test the patches in non-production, raise the change ticket, choose a maintenance window, take a backup or snapshot, write the rollback plan and tell the users",
+      "Deploy in stages, a pilot group first and then the rest, with a patch tool such as WSUS, Configuration Manager, Intune, AWS Systems Manager or the package manager",
+      "Verify: rescan, check that the services are running, and have the application owner confirm",
+      "For systems that cannot be patched, mitigate (isolate them or switch off the feature) and record an exception with an approval and a review date",
+      "Report the results, such as the time to patch and the percentage of systems compliant"
+     ],
+     "answer": "Inventory, scan, prioritize by severity, exploitation and exposure, plan and test the change, deploy in stages, rescan to verify, handle exceptions with mitigation and approval, and report.",
+     "nudge": "Walk the loop from knowing the assets to reporting, and say how you rank the work and what you do when a patch cannot go in.",
+     "brief": {
+      "for": "4ea149d8",
+      "steps": [
+       "Know what you have: an inventory with an owner for every system.",
+       "Scan regularly, with credentials, for flaws and patch levels.",
+       "Rank the findings by severity, exploitation and exposure.",
+       "Test the patch, then deploy it in stages.",
+       "Rescan to confirm the flaw is gone.",
+       "Handle exceptions with a safeguard and approval, and report."
+      ]
+     }
+    },
+    {
+     "id": "jsa-rmf-ato",
+     "kind": "recall",
+     "area": "secureops",
+     "topic": "RMF and the Authorization to Operate",
+     "difficulty": "medium",
+     "text": "In plain words, what are the Risk Management Framework (RMF) and an Authorization to Operate (ATO)?",
+     "answer": "The Risk Management Framework is the process from NIST (Special Publication 800-37) that US federal and defense systems use to manage security risk through their life cycle. It has seven steps: prepare; categorize the system by the harm if confidentiality, integrity or availability were lost; select security controls from the NIST SP 800-53 catalog; implement them; assess them; authorize; and monitor. An authorizing official reviews the assessment results and decides whether the remaining risk is acceptable. If it is, the official grants an Authorization to Operate, which is formal permission to run the system, usually for a set period and sometimes with conditions. Known weaknesses are tracked in a plan of action and milestones (POA&M). Continuous monitoring, meaning scans, patching, change control and reviews, keeps the authorization valid. As a system administrator I apply the hardening and patches, supply evidence such as scan results and configurations, document changes and close the POA&M items.",
+     "keyPoints": [
+      "RMF: the NIST SP 800-37 risk process; seven steps from prepare to monitor",
+      "Categorize, then select, implement and assess the SP 800-53 controls",
+      "The authorizing official accepts the risk and grants the ATO",
+      "Weaknesses are tracked in a POA&M",
+      "Continuous monitoring keeps the ATO valid; administrators supply evidence"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What happens to the authorization when you make a significant change to the system?",
+       "keyPoints": [
+        "It may need a reassessment, so changes go through change control and the security team",
+        "Security impact is reviewed before the change, and the documentation and controls are updated"
+       ]
+      }
+     ],
+     "nudge": "Give the seven steps in a sentence, say who decides the risk is acceptable, what the permission is, and what your part is.",
+     "brief": {
+      "for": "a1e754df",
+      "answer": "The Risk Management Framework is the NIST process for managing the security risk of a system, in seven steps. The ATO is the official permission to run the system, given by the authorizing official who accepts the remaining risk, and my part is to harden, patch, supply evidence and close POA&M items.",
+      "keyPoints": [
+       "1. Prepare",
+       "2. Categorize the system",
+       "3. Select the security controls (NIST SP 800-53)",
+       "4. Implement the controls",
+       "5. Assess the controls",
+       "6. Authorize (the ATO)",
+       "7. Monitor all the time"
+      ]
+     }
+    },
+    {
+     "id": "jsa-poam",
+     "kind": "recall",
+     "area": "secureops",
+     "topic": "POA&M",
+     "difficulty": "easy",
+     "text": "What is a POA&M?",
+     "answer": "A POA&M, a plan of action and milestones, is the list of known security weaknesses in a system. Each item has a fix, an owner and a due date, and it stays on the list until it is closed. It is how you keep working on a weakness that cannot be fixed right away.",
+     "keyPoints": [
+      "The list of known weaknesses in a system",
+      "Each item has a fix, an owner and a due date",
+      "It is reviewed until the item is closed",
+      "Used when a fix cannot be done right away"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "When does something go on a POA&M?",
+       "keyPoints": [
+        "A finding from a scan or an assessment that is not fixed yet",
+        "A missing patch, a setting that cannot be applied or a gap in a control"
+       ]
+      }
+     ],
+     "nudge": "Say what the list holds, what every line has, and when an item goes on and comes off."
+    },
+    {
+     "id": "jsa-least-privilege",
+     "kind": "mc",
+     "area": "secureops",
+     "topic": "Least privilege for administrators",
+     "difficulty": "easy",
+     "text": "Which practice best applies the principle of least privilege to administrators?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Give each administrator only the rights the job needs, use separate admin accounts, and log and review elevated use"
+      },
+      {
+       "id": "B",
+       "text": "Make every administrator a domain administrator so that nobody is blocked"
+      },
+      {
+       "id": "C",
+       "text": "Share one administrator account so that its password is managed in one place"
+      },
+      {
+       "id": "D",
+       "text": "Let administrators use their daily account for administration to avoid extra sign-ins"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "Least privilege means giving an account only the access it needs for its tasks, for only as long as it needs it. For administrators that means role-based rights instead of the highest role for everyone, a separate admin account kept apart from the everyday account used for email and browsing, elevation only when needed (just-in-time access or a privileged access tool), and no shared accounts, so every action can be traced to one person. Administrative actions are logged, and the logs and the list of privileged accounts are reviewed. Separation of duties adds a second person for sensitive steps.",
+     "optionNotes": {
+      "A": "Correct: limited rights, separate admin accounts and logged, reviewed use of elevated access.",
+      "B": "Too much access for everyone is the opposite of least privilege and widens the damage of one mistake or stolen account.",
+      "C": "A shared account removes accountability: nobody can tell who did what.",
+      "D": "Using the everyday account for admin work exposes admin rights to phishing and malware."
+     },
+     "brief": {
+      "for": "491941c1",
+      "explanation": "Least privilege means only the access the job needs. Separate admin accounts and logged, reviewed elevated use keep it that way."
+     }
     }
    ]
   }
@@ -16851,6 +20270,12 @@ window.SEED = {
     "group": "AWS",
     "since": 21,
     "title": "Learn 97% of AWS in Under 30 Minutes (Beginner to Pro)"
+   },
+   {
+    "id": "OGYEXGy8ca4",
+    "group": "AWS",
+    "since": 25,
+    "title": "AWS Explained The Most Important AWS Services To Know"
    },
    {
     "id": "qvjRcZcW8CY",

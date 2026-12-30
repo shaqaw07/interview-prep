@@ -14,10 +14,10 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.8.1';
+  const APP_VERSION = '1.10.0';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
-  const SEED_LEVEL = 24; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
+  const SEED_LEVEL = 26; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
   // Cards added to a starter set after the first release. Existing libraries get each one once, when their seedLevel is below `since`.
   const SEED_ADDED_CARDS = [
     { since: 2, trackId: 'general', setId: 'general-interview', id: 'gen-why-hire' },
@@ -33,7 +33,14 @@
     { since: 12, trackId: 'general', setId: 'general-interview', id: 'gen-five-years' },
     { since: 12, trackId: 'general', setId: 'general-interview', id: 'gen-pressure' },
     { since: 13, trackId: 'general', setId: 'general-interview', id: 'beh-cross-team', after: 'beh-teamwork' },
-    { since: 20, trackId: 'general', setId: 'general-salary', id: 'sal-has-offer', after: 'sal-other-offer' }
+    { since: 20, trackId: 'general', setId: 'general-salary', id: 'sal-has-offer', after: 'sal-other-offer' },
+    // 1.10.0: one more card in each of the six sets of the job-position track (a library that has the track gets them once; a library that does not gets the track whole)
+    { since: 26, trackId: 'job-sysadmin2-atg', setId: 'jsa-itsm', id: 'jsa-sla', after: 'jsa-change-types' },
+    { since: 26, trackId: 'job-sysadmin2-atg', setId: 'jsa-appsupport', id: 'jsa-handoff', after: 'jsa-app-database' },
+    { since: 26, trackId: 'job-sysadmin2-atg', setId: 'jsa-monitoring', id: 'jsa-baseline', after: 'jsa-cloudwatch-default' },
+    { since: 26, trackId: 'job-sysadmin2-atg', setId: 'jsa-awsops', id: 'jsa-cw-ct', after: 'jsa-aws-unreachable' },
+    { since: 26, trackId: 'job-sysadmin2-atg', setId: 'jsa-release', id: 'jsa-rollback', after: 'jsa-service-validation' },
+    { since: 26, trackId: 'job-sysadmin2-atg', setId: 'jsa-secureops', id: 'jsa-poam', after: 'jsa-rmf-ato' }
   ];
   // Links added to cards that already exist in an installed library (the seed otherwise only adds cards). A link is set once, only if the card has none.
   const SEED_CARD_LINKS = [
@@ -50,7 +57,7 @@
   const SEED_FOLLOWUP_FIXES = [
     { since: 18, trackId: 'azure-essentials', setId: 'az-networking', id: 'az-net-connect', from: 'A on-premises site reaches the hub but not a spoke. What do you check?', to: 'An on-premises site reaches the hub but not a spoke. What do you check?' }
   ];
-  // Whole tracks added to the starter content after the first release (1.3.6: Network Engineer, now "Network Engineer Full"; 1.3.11: System Administrator Interview Essentials; 1.3.12: Microsoft Azure Interview Essentials; 1.3.13: AWS Interview Essentials; 1.3.14: Network Interview Essentials; 1.8.0: Linux Interview Essentials and PowerShell Interview Essentials). Each is added once, only to a library whose seedLevel is below `since`
+  // Whole tracks added to the starter content after the first release (1.3.6: Network Engineer, now "Network Engineer Full"; 1.3.11: System Administrator Interview Essentials; 1.3.12: Microsoft Azure Interview Essentials; 1.3.13: AWS Interview Essentials; 1.3.14: Network Interview Essentials; 1.8.0: Linux Interview Essentials and PowerShell Interview Essentials; 1.9.0: the first job-posting track, "(Job Position) Systems Administrator II ATG Interview"). Each is added once, only to a library whose seedLevel is below `since`
   // and that has no track with that id, together with every starter set of that track. A track you delete later does not come back.
   const SEED_ADDED_TRACKS = [
     { since: 11, trackId: 'network-engineer' },
@@ -59,7 +66,9 @@
     { since: 16, trackId: 'aws-essentials' },
     { since: 17, trackId: 'network-essentials' },
     { since: 23, trackId: 'linux-essentials' },
-    { since: 23, trackId: 'powershell-essentials' }
+    { since: 23, trackId: 'powershell-essentials' },
+    { since: 25, trackId: 'job-sysadmin2-atg' },
+    { since: 26, trackId: 'compliance-essentials' }
   ];
   // Level 22 (1.7.1): the two longer starter tracks got "Full" in their names, and the last set (number 12) was taken out of the Network Engineer Full track.
   // Both are done once per library by retireStarterItems (a name you changed yourself is left alone).
@@ -203,6 +212,7 @@
   // 1.4.0: an optional `nudge` on a say-it card (recall or walkthrough): one short written pointer, shown as step 1 of the Hint. It points at where
   // to start thinking and never states a key point or the answer. The starter cards all have one; a card you add yourself does not need one.
   const NUDGE_MAX = 140;
+  const BRIEF_TEXT_MAX = 1500; // longest text inside a short version (characters)
   function validNudge(v) { return typeof v === 'string' && v.trim().length > 0 && v.length <= NUDGE_MAX && !/[\r\n]/.test(v); }
   const HINT_PHASES = ['opening', 'screen', 'behavioral', 'closing'];
   function cleanHintLine(v, max) { return typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''; }
@@ -233,6 +243,7 @@
     if (!nonEmpty(p.name)) pushErr(errors, '"name" is required.');
     if (p.shortName !== undefined && typeof p.shortName !== 'string') pushErr(errors, '"shortName" must be text.');
     if (p.description !== undefined && typeof p.description !== 'string') pushErr(errors, '"description" must be text.');
+    if (p.job !== undefined && typeof p.job !== 'boolean') pushErr(errors, '"job" must be true or false (true marks a track made for one real job posting; Home lists these under "Job positions").');
     if (p.shared !== undefined && typeof p.shared !== 'boolean') pushErr(errors, '"shared" must be true or false (true marks a track that applies to every role, such as general and behavioral questions).');
     if (!Array.isArray(p.areas) || p.areas.length === 0) {
       pushErr(errors, '"areas" must be a list with at least one area (a topic group such as "Networking").');
@@ -250,6 +261,29 @@
       });
     }
     return { ok: errors.length === 0, errors, warnings };
+  }
+
+  // 1.10.0: an optional short version of a card's answer, kept BESIDE the full text (see briefOf). `for` is the hash of the full text it was written from.
+  // recall: answer (required) and keyPoints; walkthrough: steps (required) and answer (the one-line summary); multiple choice: explanation (required).
+  const BRIEF_KEYS = ['for', 'answer', 'keyPoints', 'steps', 'explanation'];
+  function validateBrief(q, kind, label, errors, warnings) {
+    if (q.brief === undefined) return;
+    const b = q.brief;
+    if (!isObj(b)) { pushErr(errors, label + ': "brief" must be an object (the short version of the answer).'); return; }
+    if (typeof b.for !== 'string' || !/^[0-9a-f]{8}$/.test(b.for)) pushErr(errors, label + ': "brief.for" must be the 8-character code of the full text the short version belongs to.');
+    Object.keys(b).filter((k) => BRIEF_KEYS.indexOf(k) < 0).forEach((k) => warnings.push(label + ': brief has an unknown part "' + k + '"; it is ignored.'));
+    const text = (k, need) => {
+      if (b[k] === undefined) { if (need) pushErr(errors, label + ': "brief.' + k + '" is required for ' + kind + ' cards.'); return; }
+      if (typeof b[k] !== 'string' || !b[k].trim() || b[k].length > BRIEF_TEXT_MAX) pushErr(errors, label + ': "brief.' + k + '" must be text of at most ' + BRIEF_TEXT_MAX + ' characters.');
+    };
+    const list = (k, need, min, max) => {
+      if (b[k] === undefined) { if (need) pushErr(errors, label + ': "brief.' + k + '" is required for ' + kind + ' cards.'); return; }
+      if (!Array.isArray(b[k]) || b[k].length < min || b[k].length > max || b[k].some((x) => !nonEmpty(x) || String(x).length > BRIEF_TEXT_MAX)) pushErr(errors, label + ': "brief.' + k + '" must be a list of ' + min + ' to ' + max + ' non-empty texts.');
+    };
+    const unused = (ks) => ks.forEach((k) => { if (b[k] !== undefined) warnings.push(label + ': brief.' + k + ' is not used on ' + kind + ' cards; it is ignored.'); });
+    if (kind === 'mc') { text('explanation', true); unused(['answer', 'keyPoints', 'steps']); }
+    else if (kind === 'recall') { text('answer', true); list('keyPoints', false, 1, 12); unused(['steps', 'explanation']); }
+    else { list('steps', true, 2, 16); text('answer', false); unused(['keyPoints', 'explanation']); }
   }
 
   function validateFollowUps(q, label, errors) {
@@ -311,6 +345,7 @@
         if (!Array.isArray(t) || t.length !== 2 || t.some((n) => typeof n !== 'number' || !isFinite(n) || n < 5 || n > 600) || t[0] > t[1]) pushErr(errors, label + ': "targetSeconds" must be [min, max] in seconds, from 5 to 600 (for example [60, 90]).');
       }
       validateFollowUps(q, label, errors);
+      validateBrief(q, kind, label, errors, warnings);
 
       if (kind === 'mc') {
         if (q.nudge !== undefined) warnings.push(label + ': multiple-choice cards do not use "nudge"; it is ignored.');
@@ -678,12 +713,63 @@
     return true;
   }
 
-  // The checklist of a card: key points (recall) or ordered steps (walkthrough).
-  function checklistOf(q) {
+  // The full checklist of a card, as the starter wrote it: key points (recall) or ordered steps (walkthrough).
+  function fullChecklistOf(q) {
     const k = kindOf(q);
     if (k === 'recall') return Array.isArray(q.keyPoints) ? q.keyPoints : [];
     if (k === 'walkthrough') return Array.isArray(q.steps) ? q.steps : [];
     return [];
+  }
+
+  // 1.10.0: short answers. A starter card keeps its full text exactly as it was (its history key depends on it) and may carry a `brief` beside it: the short answer,
+  // and where the full list was long a short checklist. The code that belongs to a brief is the hash of the full text it was written from; when the person has changed
+  // that text the brief no longer matches and is ignored, so a card you edited shows your words.
+  function briefKey(q) {
+    const k = kindOf(q);
+    if (k === 'recall') return String(q.answer || '');
+    if (k === 'walkthrough') return (Array.isArray(q.steps) ? q.steps.join('|') : '') + '\u0001' + String(q.answer || '');
+    return String(q.explanation || '');
+  }
+  function briefOf(q) {
+    if (!isObj(q) || !isObj(q.brief) || q.brief.for !== textHash(briefKey(q))) return null;
+    const b = q.brief;
+    const k = kindOf(q);
+    const text = (x) => typeof x === 'string' && x.trim() !== '';
+    const list = (x) => Array.isArray(x) && x.length > 0 && x.every((y) => typeof y === 'string' && y.trim() !== '');
+    if (k === 'recall') return text(b.answer) ? b : null;
+    if (k === 'walkthrough') return list(b.steps) ? b : null;
+    return text(b.explanation) ? b : null;
+  }
+
+  // The checklist of a card (the one that is ticked): key points (recall) or ordered steps (walkthrough). When the card has a short version of it, that one.
+  function checklistOf(q) {
+    const b = briefOf(q);
+    if (b) {
+      const k = kindOf(q);
+      if (k === 'recall' && list0(b.keyPoints)) return b.keyPoints;
+      if (k === 'walkthrough') return b.steps;
+    }
+    return fullChecklistOf(q);
+  }
+  function list0(x) { return Array.isArray(x) && x.length > 0 && x.every((y) => typeof y === 'string' && y.trim() !== ''); }
+
+  // What a card shows as its answer. `full` asks for the full text; a card without a (valid) short version always shows its own text.
+  // answer / explanation: the text to show; list: the checklist that is ticked; fullList: the full key points or steps when `full` is asked for and they differ from the
+  // ticked list (shown as plain text, not ticked), else []; hasBrief: whether the card has a short version (so a "Show full answer" button makes sense).
+  function answerView(q, full) {
+    const b = briefOf(q);
+    const showFull = !!full || !b;
+    const list = checklistOf(q);
+    const fl = fullChecklistOf(q);
+    const same = list.length === fl.length && list.every((t, i) => t === fl[i]);
+    return {
+      hasBrief: !!b,
+      full: !!b && !!full,
+      answer: !showFull && b && typeof b.answer === 'string' && b.answer.trim() ? b.answer : String((q && q.answer) || ''),
+      explanation: !showFull && b && typeof b.explanation === 'string' && b.explanation.trim() ? b.explanation : String((q && q.explanation) || ''),
+      list,
+      fullList: b && full && !same ? fl : []
+    };
   }
 
   function toggleTick(attempt, q, index) {
@@ -861,7 +947,7 @@
         }
       } else {
         if (q.answer) lines.push('Answer: ' + q.answer);
-        const list = checklistOf(q);
+        const list = fullChecklistOf(q); // the text for Claude keeps the full key points or steps
         if (list.length) {
           lines.push('');
           lines.push(kindOf(q) === 'walkthrough' ? 'Steps:' : 'Key points:');
@@ -1028,6 +1114,19 @@
       npick += 1;
       if (x.backup && x.backup !== x.story && db.stories[x.backup] && setPick(db, x.trackId, x.setId, x.qid, 'backup', x.backup).ok) nback += 1;
     });
+    // Level 25 (1.9.0): a pick and its backup swapped once. Only while the library's pick for that question is still exactly the old pair (the pick and the backup), so a pick you changed yourself is
+    // left alone; both stories of the new pair must exist. A new library already starts with the new pair (the picks above), so nothing is swapped there.
+    const swappedNames = [];
+    (Array.isArray(mine.pickSwaps) ? mine.pickSwaps : []).forEach((x) => {
+      if (!isObj(x) || !due(x) || !isObj(x.from) || !isObj(x.to)) return;
+      const q = findQuestion(db, x.trackId, x.setId, x.qid);
+      if (!q || !db.stories[x.to.story] || (x.to.backup && !db.stories[x.to.backup])) return;
+      const cur = getPick(db, x.trackId, x.setId, x.qid);
+      if (!cur || cur.story !== x.from.story || (cur.backup || '') !== (x.from.backup || '')) return;
+      if (!isObj(db.picks)) db.picks = {};
+      db.picks[pickKey(x.trackId, x.setId, x.qid)] = x.to.backup ? { story: x.to.story, backup: x.to.backup } : { story: x.to.story };
+      swappedNames.push(q.topic || q.id);
+    });
     const storiesNote = 'Added ' + ns + ' new ' + (ns === 1 ? 'story' : 'stories') + ' to My story bank: ' + addedTitles.join('; ') + '.';
     const answersNote = 'Added ' + na + ' new prepared ' + (na === 1 ? 'answer' : 'answers') + ' to My answers: ' + addedAnswers.join('; ') + '.';
     if (opts && opts.cuesOnly) { // an update to a library that already has the rest: say exactly what arrived
@@ -1038,6 +1137,7 @@
     else if (na) notes.push(answersNote);
     if (replacedAnswers.length) notes.push('Updated ' + replacedAnswers.length + ' prepared ' + (replacedAnswers.length === 1 ? 'answer' : 'answers') + ' that still had the earlier wording: ' + replacedAnswers.join('; ') + '.');
     if (npick) notes.push('Set your favorite story (My pick) for ' + npick + ' ' + (npick === 1 ? 'question' : 'questions') + (nback ? ', with a backup for ' + nback : '') + ' (see Story picks on the Home page).');
+    if (swappedNames.length) notes.push('Swapped your pick and backup for the "' + swappedNames.join('", "') + '" ' + (swappedNames.length === 1 ? 'question' : 'questions') + ' (see Story picks on the Home page).');
     const updating = !!(opts && typeof opts.level === 'number'); // a new library is not told about tags and card edits (it simply starts that way)
     if (ntag && updating) notes.push('Added a theme to ' + ntag + ' ' + (ntag === 1 ? 'story' : 'stories') + ' so it also fits the ' + tagNames.join(' and ') + (tagNames.length === 1 ? ' question.' : ' questions.'));
     if (changedCards.length && updating) notes.push('Changed the "' + changedCards.join('", "') + '" card to use your written answer instead of a story.');
@@ -1113,7 +1213,10 @@
       const fu = card && Array.isArray(card.followUps) ? card.followUps.find((f) => isObj(f) && f.text === c.from) : null;
       if (fu) fu.text = c.to;
     });
-    SEED_ADDED_TRACKS.filter((x) => level < x.since).forEach((x) => {
+    // The tracks made for one real job posting (job: true) are added, and announced, last, so they stay the last line whatever the level they came in at (1.10.0: Compliance came after it).
+    const addedTracks = SEED_ADDED_TRACKS.filter((x) => level < x.since);
+    const isJobTrack = (x) => { const t = ((seed && seed.tracks) || []).find((y) => y.id === x.trackId); return !!(t && t.job === true); };
+    addedTracks.filter((x) => !isJobTrack(x)).concat(addedTracks.filter(isJobTrack)).forEach((x) => {
       const tr = ((seed && seed.tracks) || []).find((t) => t.id === x.trackId);
       if (!tr || db.tracks[tr.id]) return; // not in the seed, or the library already has a track with this id: leave it alone
       db.tracks[tr.id] = clone(tr);
@@ -1123,6 +1226,23 @@
       });
       notes.push('Added the "' + tr.name + '" track with ' + added + ' study sets (see Home page).');
     });
+    // Level 26 (1.10.0): the short versions of the answers. Added to a starter card only where the library still has the card with the same question and the same full text
+    // and no short version yet, so a card you reworded is left alone. Cards of a track that is added in this same update already have theirs.
+    if (level < 26) {
+      let shortened = 0;
+      ((seed && seed.sets) || []).forEach((st) => {
+        const set = db.sets[setKey(st.trackId, st.id)];
+        if (!set || !Array.isArray(set.questions)) return;
+        (st.questions || []).forEach((fresh) => {
+          if (!isObj(fresh) || !isObj(fresh.brief)) return;
+          const card = set.questions.find((q) => isObj(q) && q.id === fresh.id);
+          if (!card || card.brief !== undefined || card.text !== fresh.text || briefKey(card) !== briefKey(fresh)) return;
+          card.brief = clone(fresh.brief);
+          shortened += 1;
+        });
+      });
+      if (shortened) notes.push('Added short versions of the answers on ' + shortened + (shortened === 1 ? ' card' : ' cards') + ' (each has a "Show full answer" button; Settings can show the full answer first).');
+    }
     // Level 19 (1.4.0): the written nudge for the say-it cards (the first line of the Hint). Added silently, with no note, and only where the library
     // still has the starter card (same question text) and the card has no nudge yet, so a card you reworded or deleted, or a nudge you already have, is left alone.
     if (level < 19) {
@@ -1136,7 +1256,7 @@
         });
       });
     }
-    // Level 21 (1.7.0): the Overview videos section with its starter videos (only the ones the person has not removed). Level 23 (1.8.0): nine more starter videos (Linux and PowerShell). Level 24 (1.8.1): three more (two in System Admin, one in Networking).
+    // Level 21 (1.7.0): the Overview videos section with its starter videos (only the ones the person has not removed). Level 23 (1.8.0): nine more starter videos (Linux and PowerShell). Level 24 (1.8.1): three more (two in System Admin, one in Networking). Level 25 (1.9.0): one more (AWS).
     // A library that already has the section is told how many videos were added to it; only a library that did not have the section is told that the section was added.
     const videosAdded = applySeedVideos(db, seed && seed.videos, { level });
     if (videosAdded.length) {
@@ -1211,12 +1331,13 @@
   }
 
   // The order of the track cards on Home (and in the Night-before review drop-down): shared tracks (General) first, then every other track in the library's own order,
-  // then the two longer starter tracks. A display rule only: nothing in the library is moved. Returns track ids.
+  // then the two longer starter tracks, then the tracks made for one real job posting (job: true, in the library's order). A display rule only: nothing in the library is moved. Returns track ids.
   function homeTrackOrder(db) {
     const ids = Object.keys((db && db.tracks) || {});
     const rank = (id) => {
       const t = db.tracks[id];
       if (t && t.shared) return 0;
+      if (t && t.job === true) return 10; // 1.9.0: tracks made for one real job posting come last, after the two longer starter tracks (Home shows them under "Job positions")
       const last = TRACKS_LAST.indexOf(id);
       return last >= 0 ? 2 + last : 1;
     };
@@ -3280,7 +3401,7 @@
     const lines = [];
     lines.push(track.shared
       ? 'I want to practice general and behavioral interview questions (not tied to one role). Please act as the interviewer.'
-      : 'I want to practice for an interview. The role is: ' + (TRACKS_LAST.indexOf(track.id) >= 0 ? String(track.name).replace(/ Full$/, '') : track.name) + '. Please act as the interviewer.');
+      : 'I want to practice for an interview. The role is: ' + (TRACKS_LAST.indexOf(track.id) >= 0 ? String(track.name).replace(/ Full$/, '') : String(track.name).replace(/^\(Job Position\) /, '')) + '. Please act as the interviewer.');
     lines.push('');
     lines.push('How to run it:');
     lines.push('- Ask one question at a time and wait for my answer. Do not answer for me.');
@@ -3330,7 +3451,7 @@
   const VOICE_RATE_MAX = 1.3;
   const VOICE_QUIET_MS = 7000; // auto-finish: this much continuous quiet after the person has started speaking ends the answer
   const LISTEN_PAUSES = [5, 10, 20, 30];
-  const LISTEN_READS = [{ id: 'points', name: 'The key points (or the steps)' }, { id: 'answer', name: 'The full model answer' }, { id: 'prepared', name: 'My prepared answer when I have one' }];
+  const LISTEN_READS = [{ id: 'points', name: 'The key points (or the steps)' }, { id: 'answer', name: 'The model answer' }, { id: 'prepared', name: 'My prepared answer when I have one' }];
   const SPEECH_CHUNK = 220; // longest piece handed to the voice at one time (characters)
   // Recording (1.5.0): each answer in a Voice round can be recorded ("take"), played back at once, and replaced by recording again. The audio lives only on the device,
   // in the browser storage (rec.js), never in a backup or the sync file, and is deleted automatically (there is no Delete button): the oldest beyond VOICE_KEEP go,
@@ -3706,15 +3827,15 @@
   }
 
   // The text read in Listen mode after the pause. `prepared` is the person's own prepared answer for the card (or '').
-  function listenAnswerText(q, read, prepared) {
-    const list = checklistOf(q).filter((x) => typeof x === 'string' && x.trim());
+  function listenAnswerText(q, read, prepared, full) {
+    const list = (full ? fullChecklistOf(q) : checklistOf(q)).filter((x) => typeof x === 'string' && x.trim()); // the full answer is read with its full list
     const walk = kindOf(q) === 'walkthrough';
     const points = () => (list.length ? (walk ? 'The steps, in order. ' : 'Key points. ') + list.map((t, i) => (walk ? 'Step ' + (i + 1) + '. ' : '') + String(t).trim().replace(/[.!?]+$/, '') + '.').join(' ') : '');
     let text = '';
-    if (read === 'answer') text = String(q && q.answer || '').trim();
+    if (read === 'answer') text = answerView(q, full).answer.trim();
     else if (read === 'prepared') text = String(prepared || '').trim() || points();
     else text = points();
-    return speakable(text || String(q && q.answer || '').trim());
+    return speakable(text || answerView(q, full).answer.trim());
   }
 
   return {
@@ -3790,6 +3911,12 @@
     revealCard,
     rateCard,
     checklistOf,
+    fullChecklistOf,
+    briefOf,
+    briefKey,
+    answerView,
+    textHash,
+    BRIEF_TEXT_MAX,
     toggleTick,
     suggestedRating,
     progressCounts,
