@@ -410,7 +410,7 @@ window.SEED = {
    "id": "compliance-essentials",
    "name": "Compliance Interview Essentials",
    "shortName": "Compliance",
-   "description": "A short list of 24 questions about the security paperwork and routines that a systems administrator meets in a regulated environment: the Risk Management Framework and the Authorization to Operate, STIGs and baselines, vulnerability scanning and patching, accounts and access, logs and evidence, and change control and incident reporting. Answers are short on purpose, for interview practice. Written as study guidance, not as a claim of experience.",
+   "description": "A short list of 24 questions about the security paperwork and routines that a systems administrator meets in a regulated environment: the Risk Management Framework and the Authorization to Operate, STIGs and baselines, vulnerability scanning and patching, accounts and access, logs and evidence, and change control and incident reporting. Every card shows a short answer first, with the full answer one tap away, for interview practice. Written as study guidance, not as a claim of experience.",
    "areas": [
     {
      "id": "frameworks",
@@ -470,6 +470,45 @@ window.SEED = {
     {
      "id": "secureops",
      "name": "Secure operations and compliance"
+    }
+   ]
+  },
+  {
+   "format": "track",
+   "formatVersion": 1,
+   "id": "job-it-systems-engineer",
+   "name": "(Job Position) IT Systems Engineer SAIC Interview",
+   "shortName": "IT Sys Eng (Job)",
+   "job": true,
+   "description": "A short list of 26 simple, basic questions built from the qualifications of one real IT systems engineer job posting: Active Directory, Group Policy and DNS, Windows Server and Linux basics, configuration management, infrastructure as code and containers, VMware vSphere, Tier 3 troubleshooting, network operations, and failover and privileged access. Every card has a short answer and a full answer. It sits beside the Interview Essentials tracks, which cover the same ground in more depth. Written as study guidance, not as a claim of experience.",
+   "areas": [
+    {
+     "id": "sysadmin",
+     "name": "System administration basics"
+    },
+    {
+     "id": "config",
+     "name": "Configuration management and automation"
+    },
+    {
+     "id": "iac",
+     "name": "Infrastructure as code, CI and containers"
+    },
+    {
+     "id": "vsphere",
+     "name": "VMware vSphere"
+    },
+    {
+     "id": "tier3",
+     "name": "Tier 3 troubleshooting and root cause"
+    },
+    {
+     "id": "netops",
+     "name": "Network operations at scale"
+    },
+    {
+     "id": "maint",
+     "name": "Maintenance, failover and privileged access"
     }
    ]
   }
@@ -18391,15 +18430,15 @@ window.SEED = {
      "topic": "RMF and the Authorization to Operate",
      "difficulty": "medium",
      "text": "In plain words, what are the Risk Management Framework (RMF) and an Authorization to Operate (ATO)?",
-     "answer": "The Risk Management Framework is the NIST process for managing the security risk of a system, in seven steps. The ATO is the official permission to run the system, given by the authorizing official who accepts the remaining risk, and my part is to harden, patch, supply evidence and close POA&M items.",
+     "answer": "The Risk Management Framework, or RMF, is the process from NIST (Special Publication 800-37) that US federal and defense systems use to manage security risk through the whole life of a system. It has seven steps, from preparing to monitoring all the time. An Authorization to Operate, or ATO, is the official permission to run the system. The authorizing official reads the assessment results, accepts the remaining risk and grants it, usually for a set period and sometimes with conditions. Known weaknesses are tracked in a plan of action and milestones, a POA&M. My part as a system administrator is to apply the hardening and the patches, supply evidence such as scan results and configurations, document changes and close POA&M items.",
      "keyPoints": [
-      "1. Prepare",
-      "2. Categorize the system",
-      "3. Select the security controls (NIST SP 800-53)",
-      "4. Implement the controls",
-      "5. Assess the controls",
-      "6. Authorize (the ATO)",
-      "7. Monitor all the time"
+      "1. Prepare: get ready by naming the roles, the system boundary and how risk will be managed",
+      "2. Categorize the system: decide how much harm it would cause if confidentiality, integrity or availability were lost",
+      "3. Select the security controls from the NIST SP 800-53 catalog, and adjust them to the system",
+      "4. Implement the controls: configure, harden and document them",
+      "5. Assess the controls: an assessor tests whether they work as planned",
+      "6. Authorize: the authorizing official accepts the remaining risk and grants the ATO",
+      "7. Monitor all the time: scans, patching, change control and reviews keep the ATO valid"
      ],
      "targetSeconds": [
       30,
@@ -18414,7 +18453,20 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Start with what the two terms mean, then name the seven steps in order and say who signs the permission."
+     "nudge": "Start with what the two terms mean, then name the seven steps in order and say who signs the permission.",
+     "brief": {
+      "for": "9fffa433",
+      "answer": "The Risk Management Framework is the NIST process for managing the security risk of a system, in seven steps. The ATO is the official permission to run the system, given by the authorizing official who accepts the remaining risk, and my part is to harden, patch, supply evidence and close POA&M items.",
+      "keyPoints": [
+       "1. Prepare",
+       "2. Categorize the system",
+       "3. Select the security controls (NIST SP 800-53)",
+       "4. Implement the controls",
+       "5. Assess the controls",
+       "6. Authorize (the ATO)",
+       "7. Monitor all the time"
+      ]
+     }
     },
     {
      "id": "cmp-poam",
@@ -18423,12 +18475,13 @@ window.SEED = {
      "topic": "POA&M",
      "difficulty": "easy",
      "text": "What is a POA&M?",
-     "answer": "A POA&M, a plan of action and milestones, is the list of known security weaknesses in a system. Each item has a fix, an owner and a due date, and it stays on the list until it is closed. It is how you keep working on a weakness that cannot be fixed right away.",
+     "answer": "A POA&M, a plan of action and milestones, is the tracking list of known security weaknesses in a system and how each one will be fixed. A weakness comes from a scan, an assessment or an audit. Each item records what the weakness is, how serious it is, the planned fix and its milestones, the person who owns it, the due date and the current status, and it stays on the list until it is closed. It is used when a fix cannot be done right away, for example when a patch needs testing or the vendor has no fix yet, and it usually comes with a temporary safeguard. The authorizing official reviews it, and it shows that the risk is known and being managed, not ignored. As a system administrator I supply the fix dates and the evidence when an item is closed.",
      "keyPoints": [
-      "The list of known weaknesses in a system",
-      "Each item has a fix, an owner and a due date",
-      "It is reviewed until the item is closed",
-      "Used when a fix cannot be done right away"
+      "The tracking list of known weaknesses and how each will be fixed",
+      "Each item has the weakness, its seriousness, the fix, an owner and a due date",
+      "It stays on the list until the item is closed",
+      "Used when a fix cannot be done right away, with a temporary safeguard",
+      "The authorizing official reviews it; it shows that the risk is managed"
      ],
      "targetSeconds": [
       20,
@@ -18443,7 +18496,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what this list is for, what each item must have, and when you would add one."
+     "nudge": "Say what this list is for, what each item must have, and when you would add one.",
+     "brief": {
+      "for": "d65328c6",
+      "answer": "A POA&M, a plan of action and milestones, is the list of known security weaknesses in a system. Each item has a fix, an owner and a due date, and it stays on the list until it is closed. It is how you keep working on a weakness that cannot be fixed right away.",
+      "keyPoints": [
+       "The list of known weaknesses in a system",
+       "Each item has a fix, an owner and a due date",
+       "It is reviewed until the item is closed",
+       "Used when a fix cannot be done right away"
+      ]
+     }
     },
     {
      "id": "cmp-ssp",
@@ -18473,12 +18536,16 @@ window.SEED = {
      "correct": [
       "D"
      ],
-     "explanation": "The System Security Plan describes the system and how each selected control is met. Assessors and the authorizing official read it first.",
+     "explanation": "The System Security Plan, or SSP, is the main document of an authorization. It describes the system, its boundary and its owner, and for each selected security control it says how that control is met. Assessors and the authorizing official read it first, so it has to be accurate and kept up to date. A backup log, a change form and a scan report each show something useful, but none of them describes how the controls are met.",
      "optionNotes": {
       "A": "A backup log shows backups, not how controls are met.",
       "B": "A change form asks for approval of one change.",
       "C": "A scan report lists flaws; it does not describe the controls.",
       "D": "Correct: it describes the system and each control."
+     },
+     "brief": {
+      "for": "d3b25e6a",
+      "explanation": "The System Security Plan describes the system and how each selected control is met. Assessors and the authorizing official read it first."
      }
     },
     {
@@ -18489,15 +18556,28 @@ window.SEED = {
      "difficulty": "medium",
      "text": "An assessor finds a weakness you cannot fix by the deadline. What happens?",
      "steps": [
-      "Confirm the finding is real and note what it affects.",
-      "Explain why the fix cannot be done in time.",
-      "Add it to the POA&M with a fix, an owner and a due date.",
-      "Add a temporary safeguard to lower the risk.",
-      "Ask the authorizing official to accept the remaining risk.",
-      "Report progress until the item is closed."
+      "Confirm that the finding is real, and note which system and which control it affects.",
+      "Explain why it cannot be fixed by the deadline, for example a patch that needs testing or a vendor that has no fix yet.",
+      "Add it to the POA&M with the weakness, the fix and its milestones, an owner and a due date.",
+      "Add a temporary safeguard that lowers the risk meanwhile, such as limiting access to the system.",
+      "Ask the authorizing official, through the security team, to accept the remaining risk for now.",
+      "Report progress against the milestones, and keep the evidence.",
+      "Close the item when the fix is verified, and update the records."
      ],
-     "answer": "Confirm it, record it on the POA&M, lower the risk meanwhile, get the risk accepted and keep reporting until it is closed.",
-     "nudge": "Start by checking the finding, then say where the weakness is written down, how the risk is lowered meanwhile and who accepts it."
+     "answer": "Confirm the finding, explain why it cannot be fixed in time and record it on the POA&M with an owner and a due date. Lower the risk with a temporary safeguard, get the authorizing official to accept the remaining risk, and keep reporting progress until the fix is verified and the item is closed.",
+     "nudge": "Start by checking the finding, then say where the weakness is written down, how the risk is lowered meanwhile and who accepts it.",
+     "brief": {
+      "for": "d6fc32da",
+      "steps": [
+       "Confirm the finding is real and note what it affects.",
+       "Explain why the fix cannot be done in time.",
+       "Add it to the POA&M with a fix, an owner and a due date.",
+       "Add a temporary safeguard to lower the risk.",
+       "Ask the authorizing official to accept the remaining risk.",
+       "Report progress until the item is closed."
+      ],
+      "answer": "Confirm it, record it on the POA&M, lower the risk meanwhile, get the risk accepted and keep reporting until it is closed."
+     }
     }
    ]
   },
@@ -18516,12 +18596,13 @@ window.SEED = {
      "topic": "STIGs and system hardening",
      "difficulty": "medium",
      "text": "What is a STIG, and how do you use it to harden a system?",
-     "answer": "A STIG is a security checklist that DISA publishes for one product, such as an operating system or a web server. I apply it, scan to confirm, and write up any setting that breaks the application as an approved exception.",
+     "answer": "A Security Technical Implementation Guide (STIG) is a configuration standard that DISA, the Defense Information Systems Agency, publishes for a specific product, such as an operating system, a database, a web server or a browser. It lists individual checks, called findings, with a severity category (CAT I is the most serious, then CAT II and CAT III), how to check each one and how to fix it. To harden a system I start from the STIG, or from an image or group policy built from it, and apply it. Then I scan with a compliance tool that reads the same checks, for example an SCAP-based scanner, and review the findings. Each finding is fixed or, where a setting would break the application, documented as an exception with a reason, a mitigation and an approval. I rescan to confirm and keep up as new versions of the STIG are released.",
      "keyPoints": [
-      "DISA publishes a STIG for each product",
-      "Findings are CAT I, II or III (I is the worst)",
-      "Apply it, then scan to check",
-      "If a setting breaks the app: a documented, approved exception"
+      "DISA publishes a STIG for each product, with checks and fixes",
+      "Findings have severity categories CAT I, II and III",
+      "Apply from an image or policy, then scan with an SCAP-based tool",
+      "Fix findings, or document exceptions with a reason, mitigation and approval",
+      "Rescan, and update when new versions come out"
      ],
      "targetSeconds": [
       30,
@@ -18536,7 +18617,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what a STIG is and who publishes it, then how you apply it, check it and deal with a setting that breaks something."
+     "nudge": "Say what a STIG is and who publishes it, then how you apply it, check it and deal with a setting that breaks something.",
+     "brief": {
+      "for": "fb3c64cd",
+      "answer": "A STIG is a security checklist that DISA publishes for one product, such as an operating system or a web server. I apply it, scan to confirm, and write up any setting that breaks the application as an approved exception.",
+      "keyPoints": [
+       "DISA publishes a STIG for each product",
+       "Findings are CAT I, II or III (I is the worst)",
+       "Apply it, then scan to check",
+       "If a setting breaks the app: a documented, approved exception"
+      ]
+     }
     },
     {
      "id": "cmp-baseline-config",
@@ -18545,12 +18636,13 @@ window.SEED = {
      "topic": "Baseline configuration",
      "difficulty": "easy",
      "text": "What is a baseline configuration, and why keep one?",
-     "answer": "A baseline configuration is the approved, written-down set of settings for a type of system, such as a standard server build. I build new systems from it, compare running systems with it to catch drift, and change it only through change control.",
+     "answer": "A baseline configuration is the approved, written-down set of settings for a type of system, for example the standard build for a server: the operating system version, the patches, the services that run, the security settings and the software that is allowed. I build new systems from it, usually from an image or a script, so every system starts the same. I compare running systems with it, with a scan or a configuration tool, to catch drift, which is a change that nobody approved. The baseline itself changes only through change control, with an approval and a new version, because it is also the evidence an assessor asks for. Many baselines are built from a standard such as a STIG.",
      "keyPoints": [
-      "The approved settings for a type of system",
-      "New systems are built from it",
-      "Compare running systems with it to find drift",
-      "Change it only through change control"
+      "The approved, written-down settings for a type of system",
+      "New systems are built from it, so they all start the same",
+      "Compare running systems with it, to find drift that nobody approved",
+      "Change it only through change control, with a new version",
+      "It is also evidence for an assessor"
      ],
      "targetSeconds": [
       20,
@@ -18565,7 +18657,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what it holds, how new systems use it, how you notice a system drifting from it, and how it changes."
+     "nudge": "Say what it holds, how new systems use it, how you notice a system drifting from it, and how it changes.",
+     "brief": {
+      "for": "95c32e91",
+      "answer": "A baseline configuration is the approved, written-down set of settings for a type of system, such as a standard server build. I build new systems from it, compare running systems with it to catch drift, and change it only through change control.",
+      "keyPoints": [
+       "The approved settings for a type of system",
+       "New systems are built from it",
+       "Compare running systems with it to find drift",
+       "Change it only through change control"
+      ]
+     }
     },
     {
      "id": "cmp-cat",
@@ -18595,12 +18697,16 @@ window.SEED = {
      "correct": [
       "A"
      ],
-     "explanation": "CAT I findings are the most serious, so they are fixed first. CAT II and CAT III follow.",
+     "explanation": "In a STIG every finding has a severity category. CAT I findings are the most serious, because they could lead straight to a loss of confidentiality, integrity or availability, so they are fixed first. CAT II findings are less serious, and CAT III findings are the least serious of the three. The categories set the order of the work, but every open finding is still tracked until it is closed or approved as an exception.",
      "optionNotes": {
       "A": "Correct: the most serious category, fixed first.",
       "B": "CAT II is serious, but less than CAT I.",
       "C": "CAT III is the least serious of the three.",
       "D": "They are ranked, with CAT I the most serious."
+     },
+     "brief": {
+      "for": "684e9389",
+      "explanation": "CAT I findings are the most serious, so they are fixed first. CAT II and CAT III follow."
      }
     },
     {
@@ -18611,15 +18717,28 @@ window.SEED = {
      "difficulty": "medium",
      "text": "A STIG setting would break the application. What do you do?",
      "steps": [
-      "Test and confirm that the setting is the cause.",
-      "Check for another setting that meets the same goal.",
-      "If there is none, write down the reason and the risk.",
-      "Add a safeguard that lowers the risk.",
-      "Get the exception approved by the right person.",
-      "Review the exception on a schedule."
+      "Test and confirm that the setting is really the cause, for example by changing it on a test system.",
+      "Check whether another setting, or another way to configure it, meets the same goal.",
+      "If there is none, write down the reason, the risk and what the application needs.",
+      "Add a safeguard that lowers the risk, such as limiting who can reach the system or adding monitoring.",
+      "Get the exception approved by the right person, for example the security team or the authorizing official.",
+      "Record it with an owner and a review date.",
+      "Review the exception on a schedule, and remove it if the application changes or a fix appears."
      ],
-     "answer": "Do not just ignore it: confirm it, record an exception with a safeguard, get it approved and review it later.",
-     "nudge": "Prove the cause first, look for another way to meet the goal, then say how an exception is written, lowered in risk and approved."
+     "answer": "Do not just ignore the setting, and do not leave the application broken. Confirm that the setting is the cause, look for another way to meet the goal, and if there is none, record an exception with the reason and a safeguard, get it approved and review it on a schedule.",
+     "nudge": "Prove the cause first, look for another way to meet the goal, then say how an exception is written, lowered in risk and approved.",
+     "brief": {
+      "for": "02a4111d",
+      "steps": [
+       "Test and confirm that the setting is the cause.",
+       "Check for another setting that meets the same goal.",
+       "If there is none, write down the reason and the risk.",
+       "Add a safeguard that lowers the risk.",
+       "Get the exception approved by the right person.",
+       "Review the exception on a schedule."
+      ],
+      "answer": "Do not just ignore it: confirm it, record an exception with a safeguard, get it approved and review it later."
+     }
     }
    ]
   },
@@ -18639,15 +18758,29 @@ window.SEED = {
      "difficulty": "medium",
      "text": "Walk me through a vulnerability management and patching cycle for a group of servers.",
      "steps": [
-      "Know what you have: an inventory with an owner for every system.",
-      "Scan regularly, with credentials, for flaws and patch levels.",
-      "Rank the findings by severity, exploitation and exposure.",
-      "Test the patch, then deploy it in stages.",
-      "Rescan to confirm the flaw is gone.",
-      "Handle exceptions with a safeguard and approval, and report."
+      "Know what you have: an asset inventory with an owner for every system",
+      "Scan regularly with an authenticated vulnerability scanner, and collect the patch levels",
+      "Prioritize with the severity score (CVSS), whether the flaw is being exploited (for example the CISA Known Exploited Vulnerabilities list), whether the system is exposed, and how critical it is",
+      "Plan the change: test the patches in non-production, raise the change ticket, choose a maintenance window, take a backup or snapshot, write the rollback plan and tell the users",
+      "Deploy in stages, a pilot group first and then the rest, with a patch tool such as WSUS, Configuration Manager, Intune, AWS Systems Manager or the package manager",
+      "Verify: rescan, check that the services are running, and have the application owner confirm",
+      "For systems that cannot be patched, mitigate (isolate them or switch off the feature) and record an exception with an approval and a review date",
+      "Report the results, such as the time to patch and the percentage of systems compliant"
      ],
-     "answer": "Inventory, scan, rank, test and deploy, rescan, handle exceptions and report.",
-     "nudge": "Go from knowing your servers to scanning, ranking, testing and rescanning, and say what happens when a patch cannot be used."
+     "answer": "Inventory, scan, prioritize by severity, exploitation and exposure, plan and test the change, deploy in stages, rescan to verify, handle exceptions with mitigation and approval, and report.",
+     "nudge": "Go from knowing your servers to scanning, ranking, testing and rescanning, and say what happens when a patch cannot be used.",
+     "brief": {
+      "for": "4ea149d8",
+      "steps": [
+       "Know what you have: an inventory with an owner for every system.",
+       "Scan regularly, with credentials, for flaws and patch levels.",
+       "Rank the findings by severity, exploitation and exposure.",
+       "Test the patch, then deploy it in stages.",
+       "Rescan to confirm the flaw is gone.",
+       "Handle exceptions with a safeguard and approval, and report."
+      ],
+      "answer": "Inventory, scan, rank, test and deploy, rescan, handle exceptions and report."
+     }
     },
     {
      "id": "cmp-patch-priority",
@@ -18656,11 +18789,12 @@ window.SEED = {
      "topic": "What to patch first",
      "difficulty": "medium",
      "text": "How do you decide what to patch first?",
-     "answer": "I rank by how serious the flaw is, whether attackers are already using it, and how exposed and important the system is. Exploited flaws on internet-facing or critical systems go first. The rest follow a regular schedule.",
+     "answer": "I rank patches by three things. First, how serious the flaw is, using its severity score, such as the CVSS score. Second, whether attackers are already using it, for example if it is on the CISA Known Exploited Vulnerabilities list. Third, how exposed and how important the system is: an internet-facing or critical system comes before an internal test machine. Exploited flaws on exposed or critical systems go first, as a fast-track or emergency change if needed. The rest follow the regular patch schedule. If a patch cannot go in yet, I add a safeguard, such as limiting access to the system, and record an exception with a due date and an approval.",
      "keyPoints": [
-      "How serious the flaw is (the severity score)",
-      "Whether it is being exploited right now",
-      "How exposed and important the system is",
+      "How serious the flaw is: the severity score, such as CVSS",
+      "Whether it is being exploited right now, for example on the CISA Known Exploited Vulnerabilities list",
+      "How exposed and how important the system is",
+      "Exploited flaws on exposed or critical systems go first",
       "The rest follow a regular schedule"
      ],
      "targetSeconds": [
@@ -18676,7 +18810,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Name the three things you weigh, say which combination goes first, and what happens to everything else."
+     "nudge": "Name the three things you weigh, say which combination goes first, and what happens to everything else.",
+     "brief": {
+      "for": "f87f647f",
+      "answer": "I rank by how serious the flaw is, whether attackers are already using it, and how exposed and important the system is. Exploited flaws on internet-facing or critical systems go first. The rest follow a regular schedule.",
+      "keyPoints": [
+       "How serious the flaw is (the severity score)",
+       "Whether it is being exploited right now",
+       "How exposed and important the system is",
+       "The rest follow a regular schedule"
+      ]
+     }
     },
     {
      "id": "cmp-scan-types",
@@ -18685,12 +18829,13 @@ window.SEED = {
      "topic": "Vulnerability scan and compliance scan",
      "difficulty": "easy",
      "text": "What is the difference between a vulnerability scan and a compliance scan?",
-     "answer": "A vulnerability scan looks for known flaws, such as missing patches. A compliance scan checks settings against a standard, such as a STIG or a baseline. I run both, and I scan with credentials so the results are accurate.",
+     "answer": "A vulnerability scan looks for known flaws, such as missing patches, old software versions and weak settings that match a known vulnerability. A compliance scan checks the settings of a system against a standard, such as a STIG or the baseline configuration, and shows which settings do not match. They answer different questions: is there a known flaw, and is the system set up as the standard says? I run both on a regular schedule. I scan with credentials, which means the scanner signs in to the system, so it can look inside, find more and guess less. The results go to the system owner and into the patch and POA&M tracking.",
      "keyPoints": [
-      "Vulnerability scan: known flaws and missing patches",
-      "Compliance scan: settings checked against a standard",
+      "Vulnerability scan: known flaws, such as missing patches and old software",
+      "Compliance scan: settings checked against a standard, such as a STIG or a baseline",
+      "Different questions: is there a flaw, and is it set up as required?",
       "Run both on a regular schedule",
-      "Scan with credentials for accurate results"
+      "Scan with credentials, for accurate results with fewer false alarms"
      ],
      "targetSeconds": [
       20,
@@ -18705,7 +18850,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what each scan looks for, give one example of each finding, and why you scan with a sign-in."
+     "nudge": "Say what each scan looks for, give one example of each finding, and why you scan with a sign-in.",
+     "brief": {
+      "for": "c6f25e6e",
+      "answer": "A vulnerability scan looks for known flaws, such as missing patches. A compliance scan checks settings against a standard, such as a STIG or a baseline. I run both, and I scan with credentials so the results are accurate.",
+      "keyPoints": [
+       "Vulnerability scan: known flaws and missing patches",
+       "Compliance scan: settings checked against a standard",
+       "Run both on a regular schedule",
+       "Scan with credentials for accurate results"
+      ]
+     }
     },
     {
      "id": "cmp-false-positive",
@@ -18735,12 +18890,16 @@ window.SEED = {
      "correct": [
       "B"
      ],
-     "explanation": "Verify the finding on the system first. If it is a false positive, record the proof so the result can be marked and the review can go on.",
+     "explanation": "A scanner can be wrong, so first check the evidence on the system itself: the version, the setting or the file that the finding is about. If it is a false positive, record the proof, such as the command output or a screenshot, and follow the process to mark it, so that it does not come back every time and the review can go on. If the finding is real, it is handled like any other finding. Ignoring the results hides real problems, switching the scanner off removes the check, and patching blindly can break things and proves nothing.",
      "optionNotes": {
       "A": "Patching blindly can break things and prove nothing.",
       "B": "Correct: verify it, then record the proof.",
       "C": "Ignoring all results hides real problems.",
       "D": "Turning the scanner off removes the check altogether."
+     },
+     "brief": {
+      "for": "b4c66083",
+      "explanation": "Verify the finding on the system first. If it is a false positive, record the proof so the result can be marked and the review can go on."
      }
     }
    ]
@@ -18781,12 +18940,16 @@ window.SEED = {
      "correct": [
       "C"
      ],
-     "explanation": "Least privilege means only the access the job needs. Separate admin accounts and logged, reviewed elevated use keep it that way.",
+     "explanation": "Least privilege means giving an account only the access it needs for its tasks, for only as long as it needs it. For administrators that means role-based rights instead of the highest role for everyone, a separate admin account kept apart from the everyday account used for email and browsing, elevation only when needed (just-in-time access or a privileged access tool), and no shared accounts, so every action can be traced to one person. Administrative actions are logged, and the logs and the list of privileged accounts are reviewed. Separation of duties adds a second person for sensitive steps.",
      "optionNotes": {
       "A": "A shared account means nobody can tell who did what.",
       "B": "Daily accounts are exposed to email and browsing.",
       "C": "Correct: limited rights, separate admin accounts, reviewed use.",
       "D": "Too much access for everyone is the opposite."
+     },
+     "brief": {
+      "for": "491941c1",
+      "explanation": "Least privilege means only the access the job needs. Separate admin accounts and logged, reviewed elevated use keep it that way."
      }
     },
     {
@@ -18796,12 +18959,13 @@ window.SEED = {
      "topic": "Joiners, movers and leavers",
      "difficulty": "medium",
      "text": "How do you manage accounts when people join, move or leave?",
-     "answer": "New people get only the access their role needs, approved by their manager. When someone moves, the old access is removed and the new access added. When someone leaves, the account is disabled right away and what it owned is reviewed.",
+     "answer": "I follow the life of the account. For a joiner, the account is created from an approved request, with only the access the role needs and the approval of the manager. For a mover, the old access is removed when the new access is added, so rights do not pile up as people change jobs. For a leaver, the account is disabled on the day they leave, or earlier if needed, and what it owned is reviewed: files, mailbox, group memberships and any service it ran. I also review accounts on a regular schedule and compare the account list with the list of current staff, so stale or orphaned accounts are found.",
      "keyPoints": [
-      "Joiners: only the access the role needs, approved",
-      "Movers: remove the old access, add the new",
-      "Leavers: disable the account right away",
-      "Review accounts on a regular schedule"
+      "Joiners: only the access the role needs, approved by the manager",
+      "Movers: remove the old access when adding the new, so rights do not pile up",
+      "Leavers: disable the account right away and review what it owned",
+      "Review all accounts on a regular schedule",
+      "Compare the account list with the list of current staff"
      ],
      "targetSeconds": [
       30,
@@ -18816,7 +18980,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Take the three moments in turn and say what happens to the access at each, then how you catch what was missed."
+     "nudge": "Take the three moments in turn and say what happens to the access at each, then how you catch what was missed.",
+     "brief": {
+      "for": "0aebc3ca",
+      "answer": "New people get only the access their role needs, approved by their manager. When someone moves, the old access is removed and the new access added. When someone leaves, the account is disabled right away and what it owned is reviewed.",
+      "keyPoints": [
+       "Joiners: only the access the role needs, approved",
+       "Movers: remove the old access, add the new",
+       "Leavers: disable the account right away",
+       "Review accounts on a regular schedule"
+      ]
+     }
     },
     {
      "id": "cmp-admin-accounts",
@@ -18825,12 +18999,13 @@ window.SEED = {
      "topic": "Protecting administrator accounts",
      "difficulty": "medium",
      "text": "How do you protect administrator accounts?",
-     "answer": "Administrators get a separate account used only for admin work, with multifactor sign-in. Rights are limited and raised only when needed, there are no shared accounts, and every admin action is logged and reviewed.",
+     "answer": "Administrators get a separate account that is used only for administration, kept apart from the everyday account for email and browsing, because email and browsing can be attacked and an attacker would then hold admin rights. The admin account uses multifactor sign-in. Rights are limited to the role and raised only when needed, for example with just-in-time access or a privileged access tool. There are no shared accounts, so every action can be traced to one person. Every admin action is logged, and the logs and the list of privileged accounts are reviewed on a schedule. For sensitive steps a second person can check, which is called separation of duties.",
      "keyPoints": [
       "A separate admin account, used only for admin work",
       "Multifactor sign-in",
+      "Limited rights, raised only when needed",
       "No shared accounts, so every action has one name",
-      "Log and review admin actions"
+      "Log admin actions, and review the logs and the list of admin accounts"
      ],
      "targetSeconds": [
       30,
@@ -18845,7 +19020,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think of separate account, sign-in strength, limited rights, no sharing and a record of what admins do."
+     "nudge": "Think of separate account, sign-in strength, limited rights, no sharing and a record of what admins do.",
+     "brief": {
+      "for": "b7b6691f",
+      "answer": "Administrators get a separate account used only for admin work, with multifactor sign-in. Rights are limited and raised only when needed, there are no shared accounts, and every admin action is logged and reviewed.",
+      "keyPoints": [
+       "A separate admin account, used only for admin work",
+       "Multifactor sign-in",
+       "No shared accounts, so every action has one name",
+       "Log and review admin actions"
+      ]
+     }
     },
     {
      "id": "cmp-admin-request",
@@ -18855,15 +19040,28 @@ window.SEED = {
      "difficulty": "medium",
      "text": "A user asks for admin rights to install software. What do you do?",
      "steps": [
-      "Ask what the software is and why it is needed.",
-      "Check whether it is approved and whether IT can install it.",
-      "If it is needed, get the manager and security approval.",
-      "Prefer a limited fix, such as IT installing it for them.",
-      "Record the request and the decision.",
-      "Remove any temporary rights afterwards."
+      "Ask what the software is, who needs it and why it is needed.",
+      "Check whether it is on the approved list and whether IT can install it for them.",
+      "If it is not approved, send it for review to the manager and the security team.",
+      "Prefer a limited fix, such as IT installing it or an approved software package, instead of admin rights.",
+      "If rights are truly needed, give the least access that works, for a limited time and on one system.",
+      "Record the request, the approvals and the decision.",
+      "Remove any temporary rights afterwards and confirm that they are gone."
      ],
-     "answer": "Do not just say yes: find out why, check approval, give the least access that works, record it and remove it afterwards.",
-     "nudge": "Ask why before anything else, then say what you would offer that gives less access, and how it is recorded and ended."
+     "answer": "Do not just say yes. Find out why it is needed, check that the software is approved, prefer a limited fix such as IT installing it, give the least access that works for a limited time if rights are truly needed, record the decision and remove the rights afterwards.",
+     "nudge": "Ask why before anything else, then say what you would offer that gives less access, and how it is recorded and ended.",
+     "brief": {
+      "for": "f6f40848",
+      "steps": [
+       "Ask what the software is and why it is needed.",
+       "Check whether it is approved and whether IT can install it.",
+       "If it is needed, get the manager and security approval.",
+       "Prefer a limited fix, such as IT installing it for them.",
+       "Record the request and the decision.",
+       "Remove any temporary rights afterwards."
+      ],
+      "answer": "Do not just say yes: find out why, check approval, give the least access that works, record it and remove it afterwards."
+     }
     }
    ]
   },
@@ -18882,12 +19080,14 @@ window.SEED = {
      "topic": "What a server should log",
      "difficulty": "medium",
      "text": "What should a server log, and how do you protect the logs?",
-     "answer": "Sign-ins and failed sign-ins, admin actions, changes to accounts and settings, and security events. Logs go to a central system so they are kept off the server, the clocks are in sync, and only a few people can change or delete them.",
+     "answer": "A server should log sign-ins and failed sign-ins, administrator actions, changes to accounts, groups and settings, the start and stop of services, and security events such as alerts from the antivirus or the firewall. Each entry needs the time, the account and what happened. To protect the logs, they go to a central log system, so they are kept off the server and survive if the server is attacked. The clocks on all systems are kept in sync, so events from different systems line up. Only a few people can change or delete logs, and their access is itself logged. How long logs are kept follows the policy or the contract, and the logs are reviewed, or alerts are set, so that someone really looks at them.",
      "keyPoints": [
-      "Sign-ins, admin actions and changes to accounts and settings",
-      "Send the logs to a central system",
+      "Log sign-ins, failed sign-ins, admin actions and changes to accounts and settings",
+      "Each entry has the time, the account and what happened",
+      "Send the logs to a central system, off the server",
       "Keep the clocks in sync",
-      "Only a few people can change or delete logs"
+      "Only a few people can change or delete logs",
+      "Review the logs, or set alerts"
      ],
      "targetSeconds": [
       30,
@@ -18902,7 +19102,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what events matter, where the logs go, and what stops someone from changing or deleting them."
+     "nudge": "Say what events matter, where the logs go, and what stops someone from changing or deleting them.",
+     "brief": {
+      "for": "3fe94dc0",
+      "answer": "Sign-ins and failed sign-ins, admin actions, changes to accounts and settings, and security events. Logs go to a central system so they are kept off the server, the clocks are in sync, and only a few people can change or delete them.",
+      "keyPoints": [
+       "Sign-ins, admin actions and changes to accounts and settings",
+       "Send the logs to a central system",
+       "Keep the clocks in sync",
+       "Only a few people can change or delete logs"
+      ]
+     }
     },
     {
      "id": "cmp-assessor-asks",
@@ -18911,12 +19121,13 @@ window.SEED = {
      "topic": "What an assessor asks for",
      "difficulty": "medium",
      "text": "What does an assessor usually ask a system administrator for?",
-     "answer": "Evidence that the controls work: system settings and scan results, patch status, account lists, sample logs and change records. I keep these current so I can show them quickly, with dates.",
+     "answer": "An assessor wants evidence that the controls really work, not only that they are written down. Typical requests are the system settings, for example screenshots or exports; the latest vulnerability and compliance scan results; the patch status and the date of the last update; account lists that show who has admin rights; sample logs of sign-ins and changes; and the change records for recent work. I keep these current and easy to find, with dates, taken from the system itself, so I can show them quickly. If something is missing, I say so honestly, collect it from the system, and record the gap on the POA&M if needed.",
      "keyPoints": [
       "System settings and scan results",
-      "Patch status",
-      "Account lists and sample logs",
-      "Change records, with dates"
+      "Patch status and the date of the last update",
+      "Account lists, including who has admin rights, and sample logs",
+      "Change records for recent work",
+      "Everything with dates, taken from the system"
      ],
      "targetSeconds": [
       20,
@@ -18931,7 +19142,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think in evidence: what could you show that proves a control is working, and how current is it?"
+     "nudge": "Think in evidence: what could you show that proves a control is working, and how current is it?",
+     "brief": {
+      "for": "16887af6",
+      "answer": "Evidence that the controls work: system settings and scan results, patch status, account lists, sample logs and change records. I keep these current so I can show them quickly, with dates.",
+      "keyPoints": [
+       "System settings and scan results",
+       "Patch status",
+       "Account lists and sample logs",
+       "Change records, with dates"
+      ]
+     }
     },
     {
      "id": "cmp-log-protect",
@@ -18961,12 +19182,16 @@ window.SEED = {
      "correct": [
       "D"
      ],
-     "explanation": "A log is only useful as evidence if nobody can quietly edit or delete it. That is why logs go to a central place with limited access.",
+     "explanation": "A log is only useful as evidence if nobody can quietly edit or delete it. If an attacker or a careless administrator could change the log, it could no longer be trusted as a record of what happened. That is why logs go to a central place with limited access, why changes to them are logged too, and why they are kept for the period that the policy requires.",
      "optionNotes": {
       "A": "Protection does not save disk space.",
       "B": "It has no effect on application speed.",
       "C": "It limits who can read and change logs.",
       "D": "Correct: a record that can be changed cannot be trusted."
+     },
+     "brief": {
+      "for": "fd6d4bbb",
+      "explanation": "A log is only useful as evidence if nobody can quietly edit or delete it. That is why logs go to a central place with limited access."
      }
     },
     {
@@ -18977,15 +19202,28 @@ window.SEED = {
      "difficulty": "medium",
      "text": "An assessor asks you to prove a server is patched and hardened. What do you show?",
      "steps": [
-      "The current patch list and the date of the last update.",
-      "The latest scan with credentials.",
-      "The compliance scan against the baseline or STIG.",
-      "The approved exceptions and POA&M items.",
-      "The change records for recent work.",
-      "Reports with dates, taken from the system."
+      "The current patch list and the date of the last update, taken from the system.",
+      "The latest vulnerability scan, run with credentials.",
+      "The compliance scan against the baseline or the STIG.",
+      "The approved exceptions and the POA&M items, with their owners and dates.",
+      "The change records for recent patching and configuration work.",
+      "Sample logs of the updates, if the assessor asks for them.",
+      "Reports with dates, taken from the system and not typed by hand."
      ],
-     "answer": "Show the patch list, the scans, the exceptions and the change records, all with dates.",
-     "nudge": "Pick what proves each half, the patching and the hardening, then the exceptions, then the paper trail, all dated."
+     "answer": "Show the patch list, the credentialed scans, the exceptions and POA&M items, and the change records, all with dates and taken from the system. If something is missing, say so honestly and record the gap.",
+     "nudge": "Pick what proves each half, the patching and the hardening, then the exceptions, then the paper trail, all dated.",
+     "brief": {
+      "for": "09c546fc",
+      "steps": [
+       "The current patch list and the date of the last update.",
+       "The latest scan with credentials.",
+       "The compliance scan against the baseline or STIG.",
+       "The approved exceptions and POA&M items.",
+       "The change records for recent work.",
+       "Reports with dates, taken from the system."
+      ],
+      "answer": "Show the patch list, the scans, the exceptions and the change records, all with dates."
+     }
     }
    ]
   },
@@ -19004,12 +19242,13 @@ window.SEED = {
      "topic": "Change control",
      "difficulty": "medium",
      "text": "How does change management work, and what are standard, normal and emergency changes?",
-     "answer": "Every change is described, risk-checked, tested, approved and scheduled, with a plan to go back. A standard change is routine and pre-approved. A normal change is approved by the change authority. An emergency change is fast-tracked and reviewed afterwards. The records are also compliance evidence.",
+     "answer": "Change management, called change enablement in ITIL 4, makes sure changes are made with controlled risk. Each change has a description and reason, an impact and risk assessment, test evidence, a schedule in an agreed window, implementation steps, a rollback plan and an approval. A standard change is low risk, routine and pre-approved, with a documented procedure, for example a routine patch to a known baseline or a new user account, so it needs no approval each time. A normal change is assessed and approved by the change authority, which can be a manager, or a change advisory board (CAB) for higher risk, and is scheduled in a maintenance window. An emergency change is needed urgently, for example to fix a major incident or close a serious security hole. It follows a faster approval path and is documented, then reviewed afterwards. For every change I communicate, verify the result and update the records, which are also compliance evidence.",
      "keyPoints": [
-      "Assess the risk, test, schedule, plan the back-out, get approval",
-      "Standard: routine and pre-approved",
-      "Normal: approved by the change authority",
-      "Emergency: fast approval, reviewed afterwards"
+      "Assess impact and risk; test; schedule; back-out plan; approval",
+      "Standard: low risk, routine, pre-approved procedure",
+      "Normal: reviewed by the change authority or CAB, in a window",
+      "Emergency: fast approval for an urgent fix, reviewed afterwards",
+      "The records are also compliance evidence"
      ],
      "targetSeconds": [
       30,
@@ -19024,7 +19263,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what every change must carry, then sort changes by risk into three kinds and say who approves each."
+     "nudge": "Say what every change must carry, then sort changes by risk into three kinds and say who approves each.",
+     "brief": {
+      "for": "65883f1f",
+      "answer": "Every change is described, risk-checked, tested, approved and scheduled, with a plan to go back. A standard change is routine and pre-approved. A normal change is approved by the change authority. An emergency change is fast-tracked and reviewed afterwards. The records are also compliance evidence.",
+      "keyPoints": [
+       "Assess the risk, test, schedule, plan the back-out, get approval",
+       "Standard: routine and pre-approved",
+       "Normal: approved by the change authority",
+       "Emergency: fast approval, reviewed afterwards"
+      ]
+     }
     },
     {
      "id": "cmp-incident-first",
@@ -19033,12 +19282,13 @@ window.SEED = {
      "topic": "First steps in a security incident",
      "difficulty": "medium",
      "text": "You suspect a security incident on a server. What are your first steps?",
-     "answer": "I would not delete or fix anything yet. I report it at once through the incident process, leave the server as it is, and write down what I saw and when. I limit the damage only as my procedure allows, for example by isolating it, and the security team leads from there.",
+     "answer": "I would not delete or fix anything yet. First I report it at once through the incident process, for example the help desk, the security team or the incident hotline, because they have the procedure and the authority. I leave the server as it is, so the evidence is kept: the running processes, the logs and the files. I write down what I saw and when, with the times, the account names and anything that was done on the server. I limit the damage only as my procedure allows, for example by isolating the server from the network, and I do not turn it off unless I am told to. Then the security team leads, and I help with what they ask.",
      "keyPoints": [
       "Report it at once, through the incident process",
-      "Do not delete or fix anything yet",
+      "Do not delete or fix anything yet, so the evidence is kept",
       "Write down what you saw and when",
-      "Limit the damage only as the procedure allows"
+      "Limit the damage only as the procedure allows, for example by isolating the server",
+      "Then help the security team, who lead"
      ],
      "targetSeconds": [
       30,
@@ -19053,7 +19303,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what you do not touch, who you tell and how fast, and what you write down before anyone acts."
+     "nudge": "Say what you do not touch, who you tell and how fast, and what you write down before anyone acts.",
+     "brief": {
+      "for": "82d48c11",
+      "answer": "I would not delete or fix anything yet. I report it at once through the incident process, leave the server as it is, and write down what I saw and when. I limit the damage only as my procedure allows, for example by isolating it, and the security team leads from there.",
+      "keyPoints": [
+       "Report it at once, through the incident process",
+       "Do not delete or fix anything yet",
+       "Write down what you saw and when",
+       "Limit the damage only as the procedure allows"
+      ]
+     }
     },
     {
      "id": "cmp-phish-report",
@@ -19083,12 +19343,16 @@ window.SEED = {
      "correct": [
       "A"
      ],
-     "explanation": "Report it at once so the security team can act while it matters. Deleting quietly or waiting gives an attacker more time and loses evidence.",
+     "explanation": "Report it at once through the incident process, so the security team can act while it still matters: they can reset the password, check the computer, block the link and look for other users who got the same email. Deleting the email does not undo the click, waiting gives an attacker more time, and hiding it, or reinstalling the computer without telling anyone, destroys the evidence and leaves the record incomplete.",
      "optionNotes": {
       "A": "Correct: report it at once.",
       "B": "Deleting the email does not undo the click.",
       "C": "Waiting gives an attacker more time.",
       "D": "Hiding it removes the evidence and the record."
+     },
+     "brief": {
+      "for": "ab26db4c",
+      "explanation": "Report it at once so the security team can act while it matters. Deleting quietly or waiting gives an attacker more time and loses evidence."
      }
     },
     {
@@ -19099,15 +19363,28 @@ window.SEED = {
      "difficulty": "medium",
      "text": "You find an unapproved change on a production server. What do you do?",
      "steps": [
-      "Confirm what changed, when, and who or what made it.",
-      "Check whether it was an emergency change that was not recorded.",
-      "If it is harmful or unknown, report it as a possible incident.",
-      "If it is safe and needed, raise a change record after the fact.",
-      "Undo it only through the approved process.",
-      "Record it and close the gap that allowed it."
+      "Confirm what changed, when it changed, and who or what made it, using the logs and the change records.",
+      "Check whether it was an emergency change that was not recorded yet.",
+      "If it is harmful or unknown, report it as a possible incident and leave the evidence as it is.",
+      "If it is safe and needed, raise a change record after the fact, with the reason and an approval.",
+      "Undo it only through the approved process, with a back-out plan.",
+      "Check that the system matches its baseline again.",
+      "Record what happened and close the gap that allowed it, such as access rights or missing alerts."
      ],
-     "answer": "Find out what changed, report or record it, undo it only through change control and close the gap.",
-     "nudge": "First find out what and who, then decide whether it is harm or a missed record, and say how it is undone and prevented."
+     "answer": "Find out what changed and who made it, report it as a possible incident if it is harmful or unknown, or record it after the fact if it is safe. Undo it only through change control and close the gap that allowed it.",
+     "nudge": "First find out what and who, then decide whether it is harm or a missed record, and say how it is undone and prevented.",
+     "brief": {
+      "for": "33b2f14c",
+      "steps": [
+       "Confirm what changed, when, and who or what made it.",
+       "Check whether it was an emergency change that was not recorded.",
+       "If it is harmful or unknown, report it as a possible incident.",
+       "If it is safe and needed, raise a change record after the fact.",
+       "Undo it only through the approved process.",
+       "Record it and close the gap that allowed it."
+      ],
+      "answer": "Find out what changed, report or record it, undo it only through change control and close the gap."
+     }
     }
    ]
   },
@@ -19264,12 +19541,13 @@ window.SEED = {
      "topic": "Service level agreements",
      "difficulty": "easy",
      "text": "What is an SLA, and what do you do when a ticket is about to miss it?",
-     "answer": "A service level agreement (SLA) is the promise to the customer about how fast you respond and fix, by priority. When a ticket is close to breaching it, I check where it is stuck, ask for help or escalate, tell the customer where it stands, and note why it is slow.",
+     "answer": "A service level agreement, or SLA, is a written promise to the customer about how fast the service team will respond to a ticket and how fast it will fix it, usually set by priority, so a critical incident has much shorter targets than a routine request. The ticket system runs a clock against these targets and warns when a ticket is close to breaching. When that happens I check where the ticket is stuck, for example waiting for another team, a vendor or the customer, and I get help or escalate early rather than at the last minute. I tell the customer where it stands, and I record why it is slow, because the pattern of breaches shows where the process or the staffing needs to change.",
      "keyPoints": [
-      "An SLA is a promise of response and fix times, by priority",
-      "Watch the clock and flag tickets that are close to breaching",
-      "Escalate or get help early",
-      "Keep the customer updated and record why"
+      "An SLA is a written promise of response and fix times, set by priority",
+      "The ticket system runs a clock and warns before a breach",
+      "Find out where the ticket is stuck: another team, a vendor or the customer",
+      "Escalate or get help early, not at the last minute",
+      "Keep the customer updated and record why it was slow"
      ],
      "targetSeconds": [
       20,
@@ -19284,7 +19562,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what an SLA promises, then list what you do as the clock runs down."
+     "nudge": "Say what an SLA promises, then list what you do as the clock runs down.",
+     "brief": {
+      "for": "1bfc74df",
+      "answer": "A service level agreement (SLA) is the promise to the customer about how fast you respond and fix, by priority. When a ticket is close to breaching it, I check where it is stuck, ask for help or escalate, tell the customer where it stands, and note why it is slow.",
+      "keyPoints": [
+       "An SLA is a promise of response and fix times, by priority",
+       "Watch the clock and flag tickets that are close to breaching",
+       "Escalate or get help early",
+       "Keep the customer updated and record why"
+      ]
+     }
     }
    ]
   },
@@ -19442,12 +19730,13 @@ window.SEED = {
      "topic": "Handing a ticket to the next shift",
      "difficulty": "easy",
      "text": "How do you hand a ticket over to the next shift so nothing is lost?",
-     "answer": "I write a short note in the ticket: what the problem is, what I checked and found, what happens next and who is waiting. For anything urgent I also tell the next person directly. Nothing should live only in my head.",
+     "answer": "A good handover lets the next person carry on without asking me anything. Before the shift ends I update the ticket with a short note: what the problem is and who it affects, what was already checked and what was found, what was tried and the result, what should happen next, who is waiting for an answer, and the priority and any deadline. For anything urgent or risky I also tell the next person directly, in a short call or message, and I make sure the ticket is assigned to the right person or queue. The rule is that nothing should live only in my head. At the start of my own shift I read the handover notes first and confirm the current state before I continue.",
      "keyPoints": [
-      "Ticket note: the problem, what was checked and what was found",
-      "Say the next step and who is waiting",
-      "Include the priority and any deadline",
-      "Tell the next person directly if it is urgent"
+      "A note in the ticket: the problem, who it affects and the current state",
+      "What was checked, what was found and what was tried",
+      "The next step, who is waiting, the priority and any deadline",
+      "Tell the next person directly if it is urgent or risky",
+      "Assign the ticket to the right person or queue"
      ],
      "targetSeconds": [
       20,
@@ -19462,7 +19751,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Think of the person reading it at the start of their shift: what must they know in the first minute?"
+     "nudge": "Think of the person reading it at the start of their shift: what must they know in the first minute?",
+     "brief": {
+      "for": "7309961b",
+      "answer": "I write a short note in the ticket: what the problem is, what I checked and found, what happens next and who is waiting. For anything urgent I also tell the next person directly. Nothing should live only in my head.",
+      "keyPoints": [
+       "Ticket note: the problem, what was checked and what was found",
+       "Say the next step and who is waiting",
+       "Include the priority and any deadline",
+       "Tell the next person directly if it is urgent"
+      ]
+     }
     }
    ]
   },
@@ -19620,12 +19919,13 @@ window.SEED = {
      "topic": "Baselines",
      "difficulty": "easy",
      "text": "What is a baseline, and how do you use it to spot a problem?",
-     "answer": "A baseline is what normal looks like for a system: its usual CPU, memory, disk, response time and error rate, at different times of day. When a number moves away from it, that is the sign to look. It also helps you set alert thresholds.",
+     "answer": "A baseline is a record of what normal looks like for a system: its usual CPU, memory, disk, network use, response time and error rate, and how they change over the day and the week. Without one, a number such as high CPU use means little by itself, because it might be normal during the morning rush and a warning at night. When a number moves far from the baseline, or the pattern changes, that is the sign to look. It also helps to set alert thresholds that fit the system, and to see slow trends, such as a disk that fills a little more every week. The baseline is updated after big changes.",
      "keyPoints": [
-      "Baseline: the normal range of CPU, memory, disk, response time and errors",
-      "Compare now with the same time on a normal day",
-      "A big move away from normal is the signal",
-      "Use it to set alert thresholds"
+      "A baseline is the normal range of CPU, memory, disk, response time and errors",
+      "It changes over the day and the week, so compare with the same time on a normal day",
+      "A big move away from normal is the signal to look",
+      "Use it to set alert thresholds that fit the system",
+      "It shows slow trends, and it is updated after big changes"
      ],
      "targetSeconds": [
       20,
@@ -19640,7 +19940,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what normal means in numbers, and how you notice a change from it."
+     "nudge": "Say what normal means in numbers, and how you notice a change from it.",
+     "brief": {
+      "for": "220c28bb",
+      "answer": "A baseline is what normal looks like for a system: its usual CPU, memory, disk, response time and error rate, at different times of day. When a number moves away from it, that is the sign to look. It also helps you set alert thresholds.",
+      "keyPoints": [
+       "Baseline: the normal range of CPU, memory, disk, response time and errors",
+       "Compare now with the same time on a normal day",
+       "A big move away from normal is the signal",
+       "Use it to set alert thresholds"
+      ]
+     }
     }
    ]
   },
@@ -19798,12 +20108,13 @@ window.SEED = {
      "topic": "CloudWatch and CloudTrail",
      "difficulty": "easy",
      "text": "What is the difference between CloudWatch and CloudTrail?",
-     "answer": "CloudWatch shows how resources and applications are performing: metrics, logs and alarms. CloudTrail records who did what in the AWS account: the API calls, such as who stopped an instance or changed a security group. One tells you how it is running, the other who changed it.",
+     "answer": "CloudWatch and CloudTrail are two different AWS services. CloudWatch is about performance and health: it collects metrics, such as CPU use, stores logs from servers and applications, draws dashboards and raises alarms when a number crosses a threshold. CloudTrail is about activity: it records the API calls made in the AWS account, who made each call, from where and when, for example who stopped an instance, deleted a bucket or changed a security group. So when something is slow or failing I start with CloudWatch, and when something changed or disappeared I look in CloudTrail. Together they give the health of the system and the history of changes to it.",
      "keyPoints": [
-      "CloudWatch: metrics, logs and alarms for performance",
-      "CloudTrail: a record of API calls, who did what and when",
+      "CloudWatch: metrics, logs, dashboards and alarms for performance and health",
+      "CloudTrail: a record of API calls, who did what, from where and when",
       "Slow or failing? Start with CloudWatch",
-      "Something changed? Check CloudTrail"
+      "Something changed or disappeared? Check CloudTrail",
+      "Together: the health of the system and the history of changes"
      ],
      "targetSeconds": [
       20,
@@ -19818,7 +20129,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Link each tool to one question: how is it running, or who changed it?"
+     "nudge": "Link each tool to one question: how is it running, or who changed it?",
+     "brief": {
+      "for": "88bd8151",
+      "answer": "CloudWatch shows how resources and applications are performing: metrics, logs and alarms. CloudTrail records who did what in the AWS account: the API calls, such as who stopped an instance or changed a security group. One tells you how it is running, the other who changed it.",
+      "keyPoints": [
+       "CloudWatch: metrics, logs and alarms for performance",
+       "CloudTrail: a record of API calls, who did what and when",
+       "Slow or failing? Start with CloudWatch",
+       "Something changed? Check CloudTrail"
+      ]
+     }
     }
    ]
   },
@@ -19976,12 +20297,13 @@ window.SEED = {
      "topic": "Rollback plans",
      "difficulty": "easy",
      "text": "What goes into a rollback plan?",
-     "answer": "A rollback plan says how to get back to the last working state if a change goes wrong. It has the trigger for going back, the exact steps, a backup or snapshot taken first, who decides, and a check that the old version works again. It is written before the change, not during the outage.",
+     "answer": "A rollback plan, also called a back-out plan, says how to return to the last working state if a change goes wrong. It is written before the change, not during the outage, and it is part of the change record. A good plan has the trigger, which is the clear condition that means it is time to go back, for example a failed test or the end of the maintenance window; the exact steps to restore the old version; a backup or snapshot taken first; who makes the decision; and a check that the old version works again, followed by telling the people affected. It should also say how long going back takes, so that the decision is made early enough.",
      "keyPoints": [
-      "The trigger: when you decide to go back",
+      "The trigger: the clear condition that means go back",
       "The exact steps to restore the old version",
-      "A backup or snapshot taken first",
-      "Who decides, and how you confirm it works again"
+      "A backup or snapshot taken before the change",
+      "Who decides, and how long going back takes",
+      "A check that the old version works, and a message to the people affected"
      ],
      "targetSeconds": [
       20,
@@ -19996,7 +20318,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Plan the way out before the way in: what triggers it, what you do, how you know it worked."
+     "nudge": "Plan the way out before the way in: what triggers it, what you do, how you know it worked.",
+     "brief": {
+      "for": "2ddf2d02",
+      "answer": "A rollback plan says how to get back to the last working state if a change goes wrong. It has the trigger for going back, the exact steps, a backup or snapshot taken first, who decides, and a check that the old version works again. It is written before the change, not during the outage.",
+      "keyPoints": [
+       "The trigger: when you decide to go back",
+       "The exact steps to restore the old version",
+       "A backup or snapshot taken first",
+       "Who decides, and how you confirm it works again"
+      ]
+     }
     }
    ]
   },
@@ -20129,12 +20461,13 @@ window.SEED = {
      "topic": "POA&M",
      "difficulty": "easy",
      "text": "What is a POA&M?",
-     "answer": "A POA&M, a plan of action and milestones, is the list of known security weaknesses in a system. Each item has a fix, an owner and a due date, and it stays on the list until it is closed. It is how you keep working on a weakness that cannot be fixed right away.",
+     "answer": "A POA&M, a plan of action and milestones, is the tracking list of known security weaknesses in a system and how each one will be fixed. A weakness comes from a scan, an assessment or an audit. Each item records what the weakness is, how serious it is, the planned fix and its milestones, the person who owns it, the due date and the current status, and it stays on the list until it is closed. It is used when a fix cannot be done right away, for example when a patch needs testing or the vendor has no fix yet, and it usually comes with a temporary safeguard. The authorizing official reviews it, and it shows that the risk is known and being managed, not ignored. As a system administrator I supply the fix dates and the evidence when an item is closed.",
      "keyPoints": [
-      "The list of known weaknesses in a system",
-      "Each item has a fix, an owner and a due date",
-      "It is reviewed until the item is closed",
-      "Used when a fix cannot be done right away"
+      "The tracking list of known weaknesses and how each will be fixed",
+      "Each item has the weakness, its seriousness, the fix, an owner and a due date",
+      "It stays on the list until the item is closed",
+      "Used when a fix cannot be done right away, with a temporary safeguard",
+      "The authorizing official reviews it; it shows that the risk is managed"
      ],
      "targetSeconds": [
       20,
@@ -20149,7 +20482,17 @@ window.SEED = {
        ]
       }
      ],
-     "nudge": "Say what the list holds, what every line has, and when an item goes on and comes off."
+     "nudge": "Say what the list holds, what every line has, and when an item goes on and comes off.",
+     "brief": {
+      "for": "d65328c6",
+      "answer": "A POA&M, a plan of action and milestones, is the list of known security weaknesses in a system. Each item has a fix, an owner and a due date, and it stays on the list until it is closed. It is how you keep working on a weakness that cannot be fixed right away.",
+      "keyPoints": [
+       "The list of known weaknesses in a system",
+       "Each item has a fix, an owner and a due date",
+       "It is reviewed until the item is closed",
+       "Used when a fix cannot be done right away"
+      ]
+     }
     },
     {
      "id": "jsa-least-privilege",
@@ -20189,6 +20532,1049 @@ window.SEED = {
      "brief": {
       "for": "491941c1",
       "explanation": "Least privilege means only the access the job needs. Separate admin accounts and logged, reviewed elevated use keep it that way."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "job-it-systems-engineer",
+   "id": "jse-sysadmin",
+   "title": "1. System administration basics",
+   "description": "Active Directory, Group Policy and DNS in plain words, Windows Server roles and features, Linux file permissions, and how to troubleshoot a slow Windows or Linux server.",
+   "questions": [
+    {
+     "id": "jse-ad-what",
+     "kind": "recall",
+     "area": "sysadmin",
+     "topic": "Active Directory",
+     "difficulty": "easy",
+     "text": "What is Active Directory?",
+     "answer": "Active Directory is Microsoft's directory service for a Windows network. It stores the users, computers, groups and other objects in one central database, and the servers that hold it are called domain controllers. People sign in with one account, and administrators control who can reach what and apply settings to many computers at once. It depends on DNS to work.",
+     "keyPoints": [
+      "A central directory of users, computers and groups",
+      "Domain controllers hold and serve the directory",
+      "One account signs in to many systems in the network",
+      "Administrators control access and apply settings in one place",
+      "It depends on DNS"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "What is a domain controller?",
+       "keyPoints": [
+        "A server that holds a copy of the Active Directory database and checks sign-ins",
+        "A domain usually has more than one, so it keeps working if one fails"
+       ]
+      }
+     ],
+     "nudge": "Say what it stores, which servers hold it, and what it lets people and administrators do.",
+     "brief": {
+      "for": "5c121b2d",
+      "answer": "Active Directory is Microsoft's central directory for a Windows network. It keeps the users, computers and groups, so people sign in with one account and administrators control access in one place.",
+      "keyPoints": [
+       "A central directory of users, computers and groups",
+       "People sign in with one account",
+       "Administrators control access in one place"
+      ]
+     }
+    },
+    {
+     "id": "jse-gpo-what",
+     "kind": "recall",
+     "area": "sysadmin",
+     "topic": "Group Policy",
+     "difficulty": "easy",
+     "text": "What is Group Policy?",
+     "answer": "Group Policy is the Windows feature that lets an administrator set rules for many computers and users from one place. A Group Policy Object, or GPO, holds the settings, for example password rules, mapped drives or software to install. A GPO is linked to a site, a domain or an organizational unit in Active Directory, and the computers and users there pick the settings up automatically.",
+     "keyPoints": [
+      "Rules and settings set once and applied to many computers and users",
+      "The settings are kept in a Group Policy Object (GPO)",
+      "A GPO is linked to a site, a domain or an organizational unit",
+      "Computers and users get the settings automatically",
+      "Used for passwords, security settings, drive mapping and software"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "A computer does not get a policy it should. What do you check?",
+       "keyPoints": [
+        "Whether the GPO is linked to the right place and applies to that computer",
+        "Run gpresult on the computer and check that it can reach a domain controller"
+       ]
+      }
+     ],
+     "nudge": "Say what it is for, what it holds, and how it is attached so that it reaches the right computers.",
+     "brief": {
+      "for": "b8e4645f",
+      "answer": "Group Policy lets an administrator set rules once and apply them to many computers and users. The settings sit in a Group Policy Object, which is linked to part of Active Directory.",
+      "keyPoints": [
+       "Settings set once, applied to many computers and users",
+       "Kept in a Group Policy Object (GPO)",
+       "Linked to a domain or an organizational unit"
+      ]
+     }
+    },
+    {
+     "id": "jse-dns-what",
+     "kind": "recall",
+     "area": "sysadmin",
+     "topic": "DNS",
+     "difficulty": "easy",
+     "text": "What is DNS?",
+     "answer": "DNS, the Domain Name System, turns names that people can use, such as a server name or a website, into the IP addresses that computers use. A device asks a DNS server, which answers from its records or asks other DNS servers until it finds the answer. Common records are A for an IPv4 address, CNAME for an alias and MX for mail. Answers are cached for a time, so repeat lookups are fast. Active Directory also depends on DNS to find its servers.",
+     "keyPoints": [
+      "Turns names into IP addresses",
+      "A client asks a DNS server, which answers or asks other servers",
+      "Records: A (address), CNAME (alias), MX (mail)",
+      "Answers are cached to be faster",
+      "Active Directory depends on it"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "A user can reach a server by IP address but not by name. What does that point to?",
+       "keyPoints": [
+        "A DNS problem, not a cable or firewall problem",
+        "Check the DNS server settings on the client and test with nslookup"
+       ]
+      }
+     ],
+     "nudge": "Say what problem it solves, how a lookup gets answered, and name one or two record types.",
+     "brief": {
+      "for": "6fbb7011",
+      "answer": "DNS turns a name that people can use into the IP address that computers need. A device asks a DNS server, and the server answers from its records or asks another server.",
+      "keyPoints": [
+       "Turns names into IP addresses",
+       "A client asks a DNS server for the answer",
+       "Active Directory depends on it"
+      ]
+     }
+    },
+    {
+     "id": "jse-roles-features",
+     "kind": "recall",
+     "area": "sysadmin",
+     "topic": "Windows Server roles and features",
+     "difficulty": "easy",
+     "text": "What are server roles and features?",
+     "answer": "In Windows Server, a role is the main job the server does, such as file server, DNS server, DHCP server or Active Directory Domain Services. A feature is a smaller supporting capability that is not a job by itself, such as a backup tool or a management tool. I add them with Server Manager or PowerShell and install only what the server needs, because every extra piece is more to patch and more to attack.",
+     "keyPoints": [
+      "A role is the main job of the server, such as file, DNS, DHCP or Active Directory",
+      "A feature is a supporting capability",
+      "Added with Server Manager or PowerShell",
+      "Install only what the server needs",
+      "Fewer pieces means less to patch and to secure"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "How do you add a role without the graphical tools?",
+       "keyPoints": [
+        "With PowerShell, for example Install-WindowsFeature",
+        "Or with Server Manager from another computer"
+       ]
+      }
+     ],
+     "nudge": "Define a role, then a feature, give one example of each, and say how you add them and why you keep them few.",
+     "brief": {
+      "for": "104a23a2",
+      "answer": "A role is the main job a Windows server does, such as file server, DNS or DHCP. A feature is a smaller supporting capability. I install only what the server needs.",
+      "keyPoints": [
+       "Role: the main job of the server",
+       "Feature: a supporting capability",
+       "Install only what is needed"
+      ]
+     }
+    },
+    {
+     "id": "jse-linux-perms",
+     "kind": "recall",
+     "area": "sysadmin",
+     "topic": "Linux file permissions",
+     "difficulty": "easy",
+     "text": "How do Linux file permissions work?",
+     "answer": "Every file and folder has an owner and a group, and three sets of permissions: one for the owner, one for the group and one for everyone else. Each set can allow read (r), write (w) and execute (x). They are shown as letters, such as rwxr-xr-x, or as numbers where read is 4, write is 2 and execute is 1, so 755 means the owner can do everything and the others can read and run it. I change them with chmod and change the owner with chown.",
+     "keyPoints": [
+      "Each file has an owner, a group and everyone else",
+      "Each can have read, write and execute",
+      "Shown as letters (rwx) or as numbers: 4, 2 and 1",
+      "755: full access for the owner, read and run for the rest",
+      "chmod changes permissions; chown changes the owner"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "A script says \"Permission denied\" when you run it. What do you check?",
+       "keyPoints": [
+        "The execute permission with ls -l, and add it with chmod if it is missing",
+        "Who owns the file and whether the user is in the right group"
+       ]
+      }
+     ],
+     "nudge": "Name the three who can have access, the three things they can do, and the command that changes them.",
+     "brief": {
+      "for": "73a81dc3",
+      "answer": "Each file has an owner, a group and everyone else, and each can be given read, write and execute. I change them with chmod, for example 755 for a script that anyone can run but only the owner can change.",
+      "keyPoints": [
+       "Owner, group and everyone else",
+       "Read, write and execute for each",
+       "chmod changes them; chown changes the owner"
+      ]
+     }
+    },
+    {
+     "id": "jse-win-slow",
+     "kind": "walkthrough",
+     "area": "sysadmin",
+     "topic": "A slow Windows server",
+     "difficulty": "medium",
+     "text": "A Windows server is slow or not responding. How do you troubleshoot it?",
+     "steps": [
+      "Ask what changed and when the slowness started: an update, a new application or more load.",
+      "Check that the server responds at all: remote connection, ping, and the console if needed.",
+      "Open Task Manager and Resource Monitor to see what uses the CPU, memory, disk and network.",
+      "Check the free disk space, because a full disk slows or stops many things.",
+      "Read the Event Viewer logs around the time it started for errors and warnings.",
+      "Check the key services and recent updates, and use Performance Monitor for a longer view.",
+      "Fix the cause, for example stop a runaway process or free space, and confirm that the server is back to normal."
+     ],
+     "answer": "Find what changed, see what is using the CPU, memory, disk and network, check the free space and the event logs, fix the cause and confirm.",
+     "nudge": "Ask what is different from before, then check the main resources one by one, then read the logs.",
+     "brief": {
+      "for": "d6d8b18f",
+      "steps": [
+       "Ask what changed and when it started.",
+       "Check what uses the CPU, memory, disk and network in Task Manager.",
+       "Check the free disk space.",
+       "Read the event logs around the start time.",
+       "Fix the cause and confirm the server is normal again."
+      ],
+      "answer": "Find what changed, see what is using the resources, check disk and logs, fix the cause and confirm."
+     }
+    },
+    {
+     "id": "jse-linux-slow",
+     "kind": "walkthrough",
+     "area": "sysadmin",
+     "topic": "A slow Linux server",
+     "difficulty": "medium",
+     "text": "A Linux server is slow. How do you find out why?",
+     "steps": [
+      "Ask what changed and when the slowness started: a deployment, an update or more users.",
+      "Check the load and the busiest processes with uptime and top.",
+      "Check memory and swap with free; heavy swapping makes a server crawl.",
+      "Check disk space with df and disk activity with iostat.",
+      "Check the network with ss and ping, and look for a slow dependency such as a DNS or database server.",
+      "Read the logs for errors around the start time, for example with journalctl.",
+      "Fix the cause, such as stopping a runaway process or freeing space, and confirm that the load comes back down."
+     ],
+     "answer": "Find what changed, then check load, memory, disk and network, read the logs, fix the cause and confirm.",
+     "nudge": "Start with what changed, then check load, memory, disk and network in that order, then the logs.",
+     "brief": {
+      "for": "f67a0ec1",
+      "steps": [
+       "Ask what changed and when it started.",
+       "Check the load and the busiest processes with top.",
+       "Check memory, swap and disk space.",
+       "Read the logs around the start time.",
+       "Fix the cause and confirm the load is back to normal."
+      ],
+      "answer": "Find what changed, look at load, memory, disk and logs, fix the cause and confirm."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "job-it-systems-engineer",
+   "id": "jse-config",
+   "title": "2. Configuration management and automation",
+   "description": "What configuration management is, what Ansible does, and how Puppet and Chef differ from it.",
+   "questions": [
+    {
+     "id": "jse-cfg-what",
+     "kind": "recall",
+     "area": "config",
+     "topic": "Configuration management",
+     "difficulty": "easy",
+     "text": "What is configuration management?",
+     "answer": "Configuration management means keeping servers and devices set up the same, correct way by describing the setup in files instead of doing it by hand. A tool reads the description, called the desired state, and makes the system match it. Running it again changes nothing if the system already matches, which is called idempotence. It also catches drift, when a system slowly stops matching, and it makes it easy to rebuild a server the same way every time.",
+     "keyPoints": [
+      "The setup is described in files, called the desired state",
+      "A tool makes each system match the description",
+      "Running it again is safe: it only changes what differs",
+      "It catches and fixes drift",
+      "Servers are built the same way every time"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "What is drift?",
+       "keyPoints": [
+        "A system slowly stops matching its intended setup, usually through manual changes",
+        "A configuration tool finds the difference and puts it back"
+       ]
+      }
+     ],
+     "nudge": "Say what you write down, what the tool does with it, and why running it twice is safe.",
+     "brief": {
+      "for": "e9ce6fc9",
+      "answer": "Configuration management keeps servers set up the same way by describing the setup in files and letting a tool make each system match. It is safe to run again, and it fixes drift.",
+      "keyPoints": [
+       "Describe the setup in files",
+       "A tool makes systems match it",
+       "Safe to run again; it fixes drift"
+      ]
+     }
+    },
+    {
+     "id": "jse-ansible-what",
+     "kind": "recall",
+     "area": "config",
+     "topic": "Ansible",
+     "difficulty": "easy",
+     "text": "What is Ansible?",
+     "answer": "Ansible is an automation tool that configures many servers and devices from one place. I describe the work in a playbook, a simple YAML file made of tasks, and Ansible runs it against a list of machines called the inventory. It is agentless: it connects over SSH to Linux machines, or WinRM to Windows machines, so nothing has to be installed on them. Red Hat's Ansible Automation Platform adds a web interface and scheduling through a controller, which used to be called Ansible Tower.",
+     "keyPoints": [
+      "An automation tool that configures many machines from one place",
+      "Work is described in playbooks: YAML files of tasks",
+      "An inventory lists the machines",
+      "Agentless: it uses SSH or WinRM, nothing to install",
+      "A web controller, formerly Tower, adds scheduling and access control"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "Why is it useful that Ansible is agentless?",
+       "keyPoints": [
+        "There is nothing to install or keep updated on each machine",
+        "It only needs network access and a login"
+       ]
+      }
+     ],
+     "nudge": "Say what it does, what a playbook and an inventory are, and how it reaches the machines.",
+     "brief": {
+      "for": "d33b2b44",
+      "answer": "Ansible is a tool that configures many machines from one place. I write the tasks in a playbook, list the machines in an inventory, and Ansible connects over SSH to run them, with nothing to install on the machines.",
+      "keyPoints": [
+       "Configures many machines from one place",
+       "A playbook of tasks and an inventory of machines",
+       "Agentless: it connects over SSH"
+      ]
+     }
+    },
+    {
+     "id": "jse-pull-push",
+     "kind": "mc",
+     "area": "config",
+     "topic": "Puppet and Chef compared with Ansible",
+     "difficulty": "medium",
+     "text": "How are Puppet and Chef different from Ansible?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Puppet and Chef only manage network switches; Ansible only manages Windows"
+      },
+      {
+       "id": "B",
+       "text": "Puppet and Chef are used only for backups; Ansible is used only for monitoring"
+      },
+      {
+       "id": "C",
+       "text": "There is no difference: they are the same tool under three names"
+      },
+      {
+       "id": "D",
+       "text": "Puppet and Chef usually run an agent on each machine that pulls its settings from a server; Ansible usually needs no agent and pushes tasks over SSH"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "Puppet and Chef normally work with an agent installed on every machine. The agent checks in with a central server on a schedule and pulls its configuration. Ansible normally has no agent: the control machine connects, usually over SSH, and pushes the tasks. All three do the same kind of job, which is to keep systems in a described state.",
+     "optionNotes": {
+      "A": "All three manage servers; none is limited to switches or to Windows.",
+      "B": "They are configuration tools, not backup or monitoring tools.",
+      "C": "They are different tools that do a similar job in different ways.",
+      "D": "Correct: agents that pull their settings versus no agent and pushed tasks is the usual difference."
+     },
+     "brief": {
+      "for": "ac50f314",
+      "explanation": "Puppet and Chef normally use an agent on each machine that pulls its settings from a server. Ansible normally has no agent and pushes tasks over SSH."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "job-it-systems-engineer",
+   "id": "jse-iac",
+   "title": "3. Infrastructure as code, CI and containers",
+   "description": "What Terraform and Jenkins do, what containerization is, and how a container differs from a virtual machine.",
+   "questions": [
+    {
+     "id": "jse-terraform",
+     "kind": "recall",
+     "area": "iac",
+     "topic": "Terraform",
+     "difficulty": "easy",
+     "text": "What is Terraform?",
+     "answer": "Terraform is an infrastructure as code tool. I describe the servers, networks and cloud services I want in configuration files, and Terraform works out what has to be created, changed or removed to match. The plan command shows the changes before anything happens, and the apply command makes them. It keeps a state file of what it manages. It is mainly for creating the infrastructure, while a tool such as Ansible is mainly for configuring what runs on it.",
+     "keyPoints": [
+      "Infrastructure is described in code files",
+      "Plan shows the changes; apply makes them",
+      "A state file records what it manages",
+      "It works with many providers: cloud, virtualization and network",
+      "It creates infrastructure; Ansible configures what runs on it"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "Why run the plan command before apply?",
+       "keyPoints": [
+        "It shows exactly what will be created, changed or destroyed",
+        "The plan can be reviewed with others before anything is touched"
+       ]
+      }
+     ],
+     "nudge": "Say what you write, what plan and apply do, and how it differs from a tool like Ansible.",
+     "brief": {
+      "for": "b12fd1d1",
+      "answer": "Terraform lets me describe servers, networks and cloud services in files, and it creates or changes them to match. The plan command shows the changes first, and apply makes them.",
+      "keyPoints": [
+       "Infrastructure described in files",
+       "Plan shows the changes, apply makes them",
+       "A state file records what it manages"
+      ]
+     }
+    },
+    {
+     "id": "jse-jenkins",
+     "kind": "recall",
+     "area": "iac",
+     "topic": "Jenkins",
+     "difficulty": "easy",
+     "text": "What is Jenkins?",
+     "answer": "Jenkins is an automation server that builds, tests and deploys software or configuration automatically. A job or a pipeline is a list of stages, such as get the code, build, test and deploy. It can start when someone saves a change or on a schedule, and it runs the work on build machines called agents. If a stage fails, the run stops and shows the log, so problems are found early. Teams also use it to run other automation, such as scripts and playbooks.",
+     "keyPoints": [
+      "An automation server for build, test and deploy",
+      "A pipeline is a list of stages",
+      "It starts on a code change or on a schedule",
+      "It runs on agents, which are build machines",
+      "A failed stage stops the run and shows the log"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "A Jenkins job that worked yesterday fails today. Where do you start?",
+       "keyPoints": [
+        "Read the console log for the first error",
+        "Ask what changed: the code, a credential, a tool version or the agent"
+       ]
+      }
+     ],
+     "nudge": "Say what it automates, what a pipeline is made of, what starts it, and what happens when a stage fails.",
+     "brief": {
+      "for": "2115754c",
+      "answer": "Jenkins is an automation server that runs a pipeline of stages, such as build, test and deploy, when code changes or on a schedule. If a stage fails, it stops and shows the log.",
+      "keyPoints": [
+       "An automation server for build, test and deploy",
+       "A pipeline is a list of stages",
+       "A failed stage stops the run and shows the log"
+      ]
+     }
+    },
+    {
+     "id": "jse-containerization",
+     "kind": "recall",
+     "area": "iac",
+     "topic": "Containerization",
+     "difficulty": "easy",
+     "text": "What is containerization?",
+     "answer": "Containerization packages an application together with everything it needs to run, such as libraries and settings, into a container image. The container then runs the same way on a laptop, a test server or production. Containers share the operating system of the host, so they are small and start in seconds, and each one is isolated from the others. Docker is the best-known tool, and Kubernetes is commonly used to run many containers across many servers.",
+     "keyPoints": [
+      "An application is packaged with what it needs into an image",
+      "It runs the same way everywhere",
+      "It shares the host operating system, so it is small and starts fast",
+      "Each container is isolated from the others",
+      "Docker builds and runs containers; Kubernetes manages many of them"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "What is the difference between an image and a container?",
+       "keyPoints": [
+        "An image is the packaged, read-only template",
+        "A container is a running copy of an image"
+       ]
+      }
+     ],
+     "nudge": "Say what goes into the package, why it behaves the same on any host, and why it is lighter than a virtual machine.",
+     "brief": {
+      "for": "3621f64e",
+      "answer": "Containerization packs an application with everything it needs into a container, so it runs the same way anywhere. Containers share the host's operating system, so they are small and start quickly.",
+      "keyPoints": [
+       "An application packed with what it needs",
+       "It runs the same way everywhere",
+       "Small, fast, and isolated from each other"
+      ]
+     }
+    },
+    {
+     "id": "jse-container-vm",
+     "kind": "mc",
+     "area": "iac",
+     "topic": "A container compared with a virtual machine",
+     "difficulty": "easy",
+     "text": "How is a container different from a virtual machine?",
+     "options": [
+      {
+       "id": "A",
+       "text": "A container shares the host's operating system and starts fast; a virtual machine has its own full operating system"
+      },
+      {
+       "id": "B",
+       "text": "A container has its own full operating system; a virtual machine shares the host's"
+      },
+      {
+       "id": "C",
+       "text": "A container needs a separate physical server; a virtual machine does not"
+      },
+      {
+       "id": "D",
+       "text": "There is no difference in size or start time"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "A virtual machine runs a complete guest operating system on virtual hardware, so it is larger and slower to start, but it is strongly separated from other machines. A container shares the operating system kernel of the host and packages only the application and what it needs, so it is smaller and starts in seconds. The trade-off is that containers are isolated less strongly than virtual machines.",
+     "optionNotes": {
+      "A": "Correct: a container shares the host's operating system, and a virtual machine has its own.",
+      "B": "This is backwards: it is the virtual machine that carries its own full operating system.",
+      "C": "Neither needs its own physical server; both can run on one host.",
+      "D": "They differ a lot: containers are smaller and start much faster."
+     },
+     "brief": {
+      "for": "9bc4b02e",
+      "explanation": "A virtual machine has its own full operating system. A container shares the host's, so it is smaller and starts faster."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "job-it-systems-engineer",
+   "id": "jse-vsphere",
+   "title": "4. VMware vSphere",
+   "description": "ESXi and vCenter, what vMotion does, and what to check when a virtual machine is slow.",
+   "questions": [
+    {
+     "id": "jse-esxi-vcenter",
+     "kind": "recall",
+     "area": "vsphere",
+     "topic": "ESXi and vCenter",
+     "difficulty": "easy",
+     "text": "What are ESXi and vCenter?",
+     "answer": "ESXi is the VMware hypervisor: the software installed directly on a physical server that lets it run many virtual machines. vCenter Server is the management system that controls many ESXi hosts from one place. With vCenter I group hosts into clusters, create and move virtual machines, use templates, set alarms and manage permissions. Together, ESXi and vCenter are the core of VMware vSphere.",
+     "keyPoints": [
+      "ESXi is the hypervisor installed on a physical server",
+      "It runs many virtual machines on one host",
+      "vCenter manages many ESXi hosts from one place",
+      "Hosts are grouped into clusters",
+      "Together they are the core of vSphere"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "Can you still manage a host if vCenter is down?",
+       "keyPoints": [
+        "Yes, connect directly to the ESXi host",
+        "The virtual machines keep running; some cluster features need vCenter"
+       ]
+      }
+     ],
+     "nudge": "Say what each one is, where it sits, and what you can do with vCenter that you cannot do host by host.",
+     "brief": {
+      "for": "60d0ce28",
+      "answer": "ESXi is the VMware software on a physical server that runs the virtual machines. vCenter is the management system that controls many ESXi hosts from one place.",
+      "keyPoints": [
+       "ESXi runs the virtual machines on a host",
+       "vCenter manages many hosts from one place",
+       "Hosts are grouped into clusters"
+      ]
+     }
+    },
+    {
+     "id": "jse-vmotion",
+     "kind": "recall",
+     "area": "vsphere",
+     "topic": "vMotion",
+     "difficulty": "medium",
+     "text": "What is vMotion?",
+     "answer": "vMotion moves a running virtual machine from one ESXi host to another with no downtime. The memory and state are copied across the network while the machine keeps running, and users do not notice. I use it to empty a host before maintenance and to balance the load across hosts. It needs a fast network between the hosts and shared storage, or Storage vMotion to move the files. It works together with HA, which restarts virtual machines on other hosts if a host fails, and DRS, which balances the load automatically.",
+     "keyPoints": [
+      "Moves a running virtual machine to another host with no downtime",
+      "Used before host maintenance and to balance the load",
+      "Needs a fast network between the hosts",
+      "HA restarts virtual machines on other hosts after a host failure",
+      "DRS balances the load automatically"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is the difference between vMotion and HA?",
+       "keyPoints": [
+        "vMotion is a planned move of a running machine, with no downtime",
+        "HA restarts machines on other hosts after a failure, so there is a short outage"
+       ]
+      }
+     ],
+     "nudge": "Say what moves, when you use it, and how it differs from HA.",
+     "brief": {
+      "for": "e4a0efd9",
+      "answer": "vMotion moves a running virtual machine from one host to another with no downtime, so I can empty a host for maintenance. HA is different: it restarts virtual machines on other hosts when a host fails.",
+      "keyPoints": [
+       "Moves a running virtual machine with no downtime",
+       "Used for host maintenance and balancing load",
+       "HA restarts machines after a host failure"
+      ]
+     }
+    },
+    {
+     "id": "jse-vm-slow",
+     "kind": "walkthrough",
+     "area": "vsphere",
+     "topic": "A slow virtual machine",
+     "difficulty": "medium",
+     "text": "A virtual machine in vSphere is slow. What do you check?",
+     "steps": [
+      "Ask when it started and what changed: a new application, more users, a migration or a snapshot.",
+      "Look inside the machine first: Task Manager or top shows whether one process is using the CPU, memory or disk.",
+      "In vCenter, check the machine's performance charts for CPU, memory, disk and network.",
+      "Check CPU ready time: high values mean the machine waits for CPU time because the host is too busy.",
+      "Check memory pressure on the host, such as ballooning or swapping.",
+      "Check the datastore: free space, disk latency, and whether old snapshots are slowing the machine.",
+      "Fix the cause, for example move the machine with vMotion, add resources or delete old snapshots, and confirm that it is fast again."
+     ],
+     "answer": "Check inside the machine, then the CPU ready time, the host memory and the datastore, fix the cause and confirm.",
+     "nudge": "Start inside the machine, then look at the host: CPU ready time, memory, and the datastore.",
+     "brief": {
+      "for": "a1443f3f",
+      "steps": [
+       "Ask when it started and what changed.",
+       "Check inside the machine for a busy process.",
+       "Check CPU, memory and disk in the vCenter charts, including CPU ready time.",
+       "Check the datastore space and delay, and old snapshots.",
+       "Fix the cause and confirm the machine is fast again."
+      ],
+      "answer": "Check inside the machine, then the CPU ready time, host memory and datastore, fix the cause and confirm."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "job-it-systems-engineer",
+   "id": "jse-tier3",
+   "title": "5. Tier 3 troubleshooting and root cause",
+   "description": "What a root cause is and how to find one, what to put in a vendor escalation, and what to check when several sites lose their connection at once.",
+   "questions": [
+    {
+     "id": "jse-root-cause",
+     "kind": "recall",
+     "area": "tier3",
+     "topic": "Root cause",
+     "difficulty": "medium",
+     "text": "What is a root cause, and how do you find one?",
+     "answer": "A root cause is the underlying reason a problem happened, not just the symptom you saw. Restarting a service may bring it back, but the root cause might be a memory leak or a bad change. To find it I build a timeline of events, ask what changed just before the problem started, narrow it down layer by layer, and test each idea with evidence. Asking why several times in a row helps to reach the real cause. Then I fix it, or record a workaround, and write it down so it does not happen again.",
+     "keyPoints": [
+      "The underlying reason, not the symptom",
+      "Build a timeline and ask what changed",
+      "Narrow it down layer by layer and test ideas with evidence",
+      "Keep asking why until the real cause appears",
+      "Fix it or record a workaround, and write it up"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What do you do if you cannot find the root cause right away?",
+       "keyPoints": [
+        "Restore service first with a workaround",
+        "Keep a problem record open, gather more data and keep testing ideas"
+       ]
+      }
+     ],
+     "nudge": "Separate the symptom from the cause, then give the method: timeline, what changed, narrow down, test.",
+     "brief": {
+      "for": "d3b9ad72",
+      "answer": "A root cause is the real reason a problem happened, not the symptom. I build a timeline, ask what changed, narrow it down step by step with evidence, and then fix it and write it up.",
+      "keyPoints": [
+       "The real reason, not the symptom",
+       "Timeline, what changed, test with evidence",
+       "Fix it and write it up"
+      ]
+     }
+    },
+    {
+     "id": "jse-vendor-case",
+     "kind": "recall",
+     "area": "tier3",
+     "topic": "Escalating to a vendor",
+     "difficulty": "medium",
+     "text": "What do you include when you escalate to a vendor?",
+     "answer": "A good vendor case lets them start work without asking the basic questions again. I include what is failing and the business impact, the exact times, the product and software versions, the error messages and logs, and what has changed recently. I list what was already tried and the results, and I say how urgent it is and how to reach me. A clear summary and the right attachments, such as logs or a support bundle, usually get a faster answer.",
+     "keyPoints": [
+      "What is failing and how it affects the business",
+      "Times, versions, error messages and logs",
+      "What changed recently",
+      "What you already tried and the results",
+      "The urgency and a contact"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "The vendor asks you to try something risky on a production system. What do you do?",
+       "keyPoints": [
+        "Ask about the risk and the rollback first",
+        "Follow change control, or test it on a copy before production"
+       ]
+      }
+     ],
+     "nudge": "Think of what you would want to receive: facts, evidence, what changed, what was tried, and the urgency.",
+     "brief": {
+      "for": "fa208f39",
+      "answer": "I give them the problem and its impact, the times, versions and error messages, what changed, and what I already tried. I also attach the logs and say how urgent it is.",
+      "keyPoints": [
+       "The problem and its impact",
+       "Times, versions, errors and logs",
+       "What changed and what you tried"
+      ]
+     }
+    },
+    {
+     "id": "jse-multisite",
+     "kind": "walkthrough",
+     "area": "tier3",
+     "topic": "Several sites lose their connection",
+     "difficulty": "medium",
+     "text": "Several sites lose their connection at the same time. What do you check?",
+     "steps": [
+      "Confirm the scope: which sites, which services and since when, from monitoring and user reports.",
+      "Look for what the affected sites have in common: the same provider, link, hub site, firewall or routing path.",
+      "Check recent changes at the shared point, such as a configuration change, a firmware upgrade or an expired certificate.",
+      "Check the shared device or link: its status, interfaces, errors, and routing or tunnel state.",
+      "Check the provider status, and call them if the shared link is theirs.",
+      "Restore service first: roll back the change, fail over to a backup path or work around the problem.",
+      "Confirm with the sites, communicate updates, and then find the root cause and record it."
+     ],
+     "answer": "Find what the affected sites share, check recent changes and the shared device or link, restore service first, then confirm and find the root cause.",
+     "nudge": "Look for the common point: what is the same for every site that is down and different from the ones that work?",
+     "brief": {
+      "for": "235a59ae",
+      "steps": [
+       "Confirm which sites and services are affected, and since when.",
+       "Find what the affected sites share: a link, provider, hub or device.",
+       "Check recent changes and the state of that shared point.",
+       "Restore service first: roll back or use a backup path.",
+       "Confirm with the sites, then find the root cause."
+      ],
+      "answer": "Find what the sites share, check recent changes there, restore service first, then find the root cause."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "job-it-systems-engineer",
+   "id": "jse-netops",
+   "title": "6. Network operations at scale",
+   "description": "Monitoring a network with many sites without a flood of alerts, what a CMDB is, and what availability percentages mean.",
+   "questions": [
+    {
+     "id": "jse-monitor-sites",
+     "kind": "recall",
+     "area": "netops",
+     "topic": "Monitoring many sites",
+     "difficulty": "medium",
+     "text": "How do you monitor a network with many sites?",
+     "answer": "I use one central monitoring system that checks every device and link. It polls the devices for their status and numbers, such as CPU, memory and traffic, and it also receives alerts from them as traps and log messages. I watch two things: availability, which is whether a device or service is up, and performance, which is whether it is healthy. To avoid a flood of alerts, I set dependencies, so a failed site router raises one alert instead of one for every device behind it, and I tune the thresholds. Dashboards and regular reports show the trend.",
+     "keyPoints": [
+      "One central system that polls devices and receives their alerts",
+      "Watch availability and performance",
+      "Set dependencies so one failure gives one alert",
+      "Tune thresholds so that alerts are useful",
+      "Dashboards and reports show the trend"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is an alert storm?",
+       "keyPoints": [
+        "Hundreds of alerts at once, usually caused by a single failure",
+        "Dependencies and grouping reduce it"
+       ]
+      }
+     ],
+     "nudge": "Say what is watched, how the data arrives, and how you keep alerts useful when a whole site fails.",
+     "brief": {
+      "for": "c5986425",
+      "answer": "I use one central monitoring system that checks the status and health of every device and link, and receives their alerts. I set dependencies so one failure gives one alert, not hundreds.",
+      "keyPoints": [
+       "One central system for all devices and links",
+       "Watch availability and performance",
+       "Dependencies: one failure, one alert"
+      ]
+     }
+    },
+    {
+     "id": "jse-cmdb",
+     "kind": "recall",
+     "area": "netops",
+     "topic": "CMDB",
+     "difficulty": "medium",
+     "text": "What is a CMDB, and why keep it accurate?",
+     "answer": "A CMDB, a configuration management database, is the record of the things the IT service is made of, such as servers, network devices, applications and licenses, called configuration items, and how they depend on each other. It helps in an outage, because I can see what is affected, and in a change, because I can see what else could break. It is only useful if it is accurate, so it should be updated when things change, ideally automatically through discovery tools, and checked regularly. An old record is worse than none, because people trust it.",
+     "keyPoints": [
+      "A record of servers, devices and applications, called configuration items",
+      "It also records how they depend on each other",
+      "It helps with outages and with judging a change",
+      "Keep it current: update it on change, use discovery and audits",
+      "A wrong record is misleading"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "How do you keep it accurate?",
+       "keyPoints": [
+        "Update it as part of every change",
+        "Use automatic discovery and compare it with what is really on the network"
+       ]
+      }
+     ],
+     "nudge": "Say what it holds, what it helps you do in an outage and in a change, and why accuracy matters.",
+     "brief": {
+      "for": "567a0bb1",
+      "answer": "A CMDB is the database of the servers, devices and applications that make up the service, and how they depend on each other. It helps me judge the effect of an outage or a change, so it has to be kept accurate.",
+      "keyPoints": [
+       "A record of the things in the service",
+       "It shows how they depend on each other",
+       "It must be kept accurate"
+      ]
+     }
+    },
+    {
+     "id": "jse-availability",
+     "kind": "mc",
+     "area": "netops",
+     "topic": "Availability percentages",
+     "difficulty": "medium",
+     "text": "A service has 99.9 percent availability. About how much downtime a year is that?",
+     "options": [
+      {
+       "id": "A",
+       "text": "About 5 minutes"
+      },
+      {
+       "id": "B",
+       "text": "About 9 hours"
+      },
+      {
+       "id": "C",
+       "text": "About 53 minutes"
+      },
+      {
+       "id": "D",
+       "text": "About 3.7 days"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "Availability is the share of time a service is up. A year has about 8,760 hours, so 0.1 percent of that is about 8.8 hours of downtime. Each extra nine cuts the allowed downtime by about ten: 99 percent allows about 3.7 days, 99.99 percent about 53 minutes and 99.999 percent about 5 minutes.",
+     "optionNotes": {
+      "A": "About 5 minutes is what 99.999 percent allows.",
+      "B": "Correct: 0.1 percent of a year is about 9 hours.",
+      "C": "About 53 minutes is what 99.99 percent allows, one more nine.",
+      "D": "About 3.7 days is what 99 percent allows, one nine fewer."
+     },
+     "brief": {
+      "for": "4d62497f",
+      "explanation": "A year has about 8,760 hours, and 0.1 percent of that is about 8.8 hours, so 99.9 percent allows about 9 hours of downtime."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "job-it-systems-engineer",
+   "id": "jse-maint",
+   "title": "7. Maintenance, failover and privileged access",
+   "description": "What a failover test is, what a privileged access management tool does, and how to upgrade one half of a redundant pair.",
+   "questions": [
+    {
+     "id": "jse-failover-test",
+     "kind": "recall",
+     "area": "maint",
+     "topic": "Failover testing",
+     "difficulty": "medium",
+     "text": "What is a failover test, and why do it?",
+     "answer": "A failover test deliberately switches a service from its main system to its backup, such as a standby server, a second firewall or another site, to prove that the backup really works. Without testing, a backup is only a hope: the configuration may have drifted, a license may have expired or the data may be old. I plan it in a maintenance window, tell the people affected, follow a written plan, check that the service works on the backup, and then fail back. I record how long it took and any problems, because the results show whether the recovery goals are met.",
+     "keyPoints": [
+      "Switch from the main system to the backup on purpose",
+      "It proves the backup works and how long the switch takes",
+      "Plan it, announce it and follow a written plan",
+      "Verify the service on the backup, then fail back",
+      "Record the time taken and the problems"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is the difference between failover and a disaster recovery test?",
+       "keyPoints": [
+        "Failover switches to a standby system, often automatically",
+        "A disaster recovery test proves the whole service can be recovered, usually at another site"
+       ]
+      }
+     ],
+     "nudge": "Say what you switch and why, the steps around it (plan, verify, fail back), and what you record.",
+     "brief": {
+      "for": "acd85879",
+      "answer": "A failover test switches a service to its backup on purpose to prove that the backup works. I plan it, follow a written plan, check the service on the backup, fail back, and record how long it took.",
+      "keyPoints": [
+       "Switch to the backup on purpose",
+       "It proves the backup works",
+       "Verify, fail back, record the results"
+      ]
+     }
+    },
+    {
+     "id": "jse-pam",
+     "kind": "recall",
+     "area": "maint",
+     "topic": "Privileged access management",
+     "difficulty": "medium",
+     "text": "What does a privileged access management tool do?",
+     "answer": "A privileged access management tool, or PAM, controls and records the use of powerful accounts such as administrator, root and service accounts. It stores the passwords in a vault and changes them automatically, so people do not know them. An administrator asks for access, gets approval if needed, and the tool checks the account out for a limited time. It records the session, and sometimes the keystrokes, so every action can be reviewed. It also has a break-glass process for emergencies. It supports least privilege and gives an audit trail.",
+     "keyPoints": [
+      "Controls and records the use of powerful accounts",
+      "Passwords are kept in a vault and changed automatically",
+      "Access is requested, approved and limited in time",
+      "Sessions are recorded for review",
+      "A break-glass process covers emergencies"
+     ],
+     "targetSeconds": [
+      30,
+      60
+     ],
+     "followUps": [
+      {
+       "text": "What is break-glass access?",
+       "keyPoints": [
+        "An emergency account for when the normal process is not available",
+        "Its use is strictly controlled, alerted and reviewed afterwards"
+       ]
+      }
+     ],
+     "nudge": "Say which accounts it protects, how access is given and for how long, and what is recorded.",
+     "brief": {
+      "for": "6030f4fa",
+      "answer": "A privileged access management tool keeps administrator passwords in a vault, gives access only when it is requested and approved, and only for a limited time, and records what is done. It gives control and an audit trail.",
+      "keyPoints": [
+       "Passwords kept in a vault",
+       "Access is requested and time-limited",
+       "Sessions are recorded"
+      ]
+     }
+    },
+    {
+     "id": "jse-firmware-pair",
+     "kind": "walkthrough",
+     "area": "maint",
+     "topic": "Upgrading one half of a redundant pair",
+     "difficulty": "medium",
+     "text": "How do you upgrade the firmware on one half of a redundant pair?",
+     "steps": [
+      "Read the release notes and confirm that the new version is approved and supported for the pair.",
+      "Plan the work in a maintenance window, with a change record, a rollback plan and a backup of the configuration.",
+      "Check that the pair is healthy and in sync, so that the standby can really take over.",
+      "Upgrade the standby unit first and check that it comes back up and rejoins the pair.",
+      "Fail over to the upgraded unit during the window and check that traffic and monitoring look normal.",
+      "Upgrade the other unit, then fail back if that is the normal arrangement.",
+      "Verify with tests and monitoring, and keep the rollback ready until it is stable.",
+      "Record the new version in the asset record and close the change."
+     ],
+     "answer": "Plan and back up, upgrade the standby first, fail over, upgrade the other unit, verify, and record the new version.",
+     "nudge": "Think in order: plan and back up, the standby first, fail over, the other unit, verify.",
+     "brief": {
+      "for": "c4d615c1",
+      "steps": [
+       "Check the release notes and plan a window with a backup and a rollback.",
+       "Confirm that the pair is healthy and in sync.",
+       "Upgrade the standby unit first.",
+       "Fail over to it, check that the service is normal, then upgrade the other unit.",
+       "Verify, record the new version and close the change."
+      ],
+      "answer": "Plan and back up, upgrade the standby first, fail over, upgrade the other unit, then verify and record it."
      }
     }
    ]

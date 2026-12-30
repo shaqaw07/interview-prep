@@ -1,5 +1,5 @@
 'use strict';
-/* Interview Prep v1.10 Mobile: logic that only the phone build uses (kept out of core.js so core.js stays identical to the
+/* Interview Prep v1.11 Mobile: logic that only the phone build uses (kept out of core.js so core.js stays identical to the
    desktop app). Pure functions: when to ask for a backup to be restored, when to remind about a backup, and what the restore
    dialog should advise. C is the Core module. */
 (function (root, factory) {

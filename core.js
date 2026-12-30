@@ -14,10 +14,10 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.10.0';
+  const APP_VERSION = '1.11.0';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
-  const SEED_LEVEL = 26; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
+  const SEED_LEVEL = 27; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
   // Cards added to a starter set after the first release. Existing libraries get each one once, when their seedLevel is below `since`.
   const SEED_ADDED_CARDS = [
     { since: 2, trackId: 'general', setId: 'general-interview', id: 'gen-why-hire' },
@@ -68,7 +68,25 @@
     { since: 23, trackId: 'linux-essentials' },
     { since: 23, trackId: 'powershell-essentials' },
     { since: 25, trackId: 'job-sysadmin2-atg' },
-    { since: 26, trackId: 'compliance-essentials' }
+    { since: 26, trackId: 'compliance-essentials' },
+    { since: 27, trackId: 'job-it-systems-engineer' }
+  ];
+  // 1.11.0: the full answer for the cards that 1.10.0 wrote short only (the six cards added to the job-position track, and the 24 Compliance cards). In 1.11.0 the card's own text is the
+  // full answer and the 1.10.0 text is its short version (`brief`). A library that already has such a card gets the full answer once (see applySeedUpdates, level 27), but only where the
+  // card still holds exactly the 1.10.0 text, so a card you reworded is left alone. A card that comes whole from the starter (a library older than 1.10.0) already has both.
+  const SEED_FULL_ANSWERS = [
+    { since: 27, trackId: 'job-sysadmin2-atg', setId: 'jsa-itsm', ids: ['jsa-sla'] },
+    { since: 27, trackId: 'job-sysadmin2-atg', setId: 'jsa-appsupport', ids: ['jsa-handoff'] },
+    { since: 27, trackId: 'job-sysadmin2-atg', setId: 'jsa-monitoring', ids: ['jsa-baseline'] },
+    { since: 27, trackId: 'job-sysadmin2-atg', setId: 'jsa-awsops', ids: ['jsa-cw-ct'] },
+    { since: 27, trackId: 'job-sysadmin2-atg', setId: 'jsa-release', ids: ['jsa-rollback'] },
+    { since: 27, trackId: 'job-sysadmin2-atg', setId: 'jsa-secureops', ids: ['jsa-poam'] },
+    { since: 27, trackId: 'compliance-essentials', setId: 'cmp-frameworks', ids: ['cmp-rmf-ato', 'cmp-poam', 'cmp-ssp', 'cmp-poam-deadline'] },
+    { since: 27, trackId: 'compliance-essentials', setId: 'cmp-hardening', ids: ['cmp-stig', 'cmp-baseline-config', 'cmp-cat', 'cmp-stig-breaks'] },
+    { since: 27, trackId: 'compliance-essentials', setId: 'cmp-vulns', ids: ['cmp-patch-cycle', 'cmp-patch-priority', 'cmp-scan-types', 'cmp-false-positive'] },
+    { since: 27, trackId: 'compliance-essentials', setId: 'cmp-access', ids: ['cmp-least-privilege', 'cmp-joiners-leavers', 'cmp-admin-accounts', 'cmp-admin-request'] },
+    { since: 27, trackId: 'compliance-essentials', setId: 'cmp-logging', ids: ['cmp-what-to-log', 'cmp-assessor-asks', 'cmp-log-protect', 'cmp-prove-patched'] },
+    { since: 27, trackId: 'compliance-essentials', setId: 'cmp-change', ids: ['cmp-change-control', 'cmp-incident-first', 'cmp-phish-report', 'cmp-unapproved-change'] }
   ];
   // Level 22 (1.7.1): the two longer starter tracks got "Full" in their names, and the last set (number 12) was taken out of the Network Engineer Full track.
   // Both are done once per library by retireStarterItems (a name you changed yourself is left alone).
@@ -1242,6 +1260,41 @@
         });
       });
       if (shortened) notes.push('Added short versions of the answers on ' + shortened + (shortened === 1 ? ' card' : ' cards') + ' (each has a "Show full answer" button; Settings can show the full answer first).');
+    }
+    // Level 27 (1.11.0): the full answer for the 30 cards that had only the short one. Done only where the library still has the card with the same question, no short version yet, and
+    // its own text is exactly the short text that 1.10.0 shipped (the starter card's short version now), so a card you reworded is left alone. The card gets the starter's full text and
+    // keeps the short text as its short version. Follow-ups, nudge, target time, notes and options are not touched. A walkthrough card's practice history is tied to its steps, so the six
+    // Compliance walkthrough cards start a new history.
+    if (level < 27) {
+      const sameList = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => x === b[i]);
+      let filled = 0;
+      SEED_FULL_ANSWERS.filter((c) => level < c.since).forEach((c) => {
+        const set = db.sets[setKey(c.trackId, c.setId)];
+        const fromSeed = ((seed && seed.sets) || []).find((x) => x.trackId === c.trackId && x.id === c.setId);
+        if (!set || !Array.isArray(set.questions) || !fromSeed) return;
+        c.ids.forEach((id) => {
+          const fresh = fromSeed.questions.find((q) => isObj(q) && q.id === id);
+          const card = set.questions.find((q) => isObj(q) && q.id === id);
+          if (!fresh || !card || !isObj(fresh.brief) || card.brief !== undefined || card.text !== fresh.text || kindOf(card) !== kindOf(fresh)) return;
+          const b = fresh.brief;
+          const k = kindOf(card);
+          if (k === 'recall') {
+            if (card.answer !== b.answer || !sameList(card.keyPoints, b.keyPoints)) return;
+            card.answer = fresh.answer;
+            card.keyPoints = clone(fresh.keyPoints);
+          } else if (k === 'walkthrough') {
+            if (!sameList(card.steps, b.steps) || card.answer !== b.answer) return;
+            card.steps = clone(fresh.steps);
+            card.answer = fresh.answer;
+          } else {
+            if (card.explanation !== b.explanation) return;
+            card.explanation = fresh.explanation;
+          }
+          card.brief = clone(b);
+          filled += 1;
+        });
+      });
+      if (filled) notes.push('Added the full answer to ' + filled + (filled === 1 ? ' card that had' : ' cards that had') + ' only the short one (each has a "Show full answer" button).');
     }
     // Level 19 (1.4.0): the written nudge for the say-it cards (the first line of the Hint). Added silently, with no note, and only where the library
     // still has the starter card (same question text) and the card has no nudge yet, so a card you reworded or deleted, or a nudge you already have, is left alone.
