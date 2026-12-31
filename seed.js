@@ -441,6 +441,32 @@ window.SEED = {
   {
    "format": "track",
    "formatVersion": 1,
+   "id": "automation-devops",
+   "name": "Automation and DevOps",
+   "shortName": "Automation and DevOps",
+   "description": "A short list of 12 very simple, basic questions on what DevOps is, CI/CD pipelines, infrastructure as code with Terraform and Ansible, containers and Docker, Kubernetes, and APIs. Each card has a short answer and a full one.",
+   "areas": [
+    {
+     "id": "devops",
+     "name": "DevOps and CI/CD"
+    },
+    {
+     "id": "iac",
+     "name": "Infrastructure as code and automation"
+    },
+    {
+     "id": "containers",
+     "name": "Containers and Kubernetes"
+    },
+    {
+     "id": "apis",
+     "name": "APIs"
+    }
+   ]
+  },
+  {
+   "format": "track",
+   "formatVersion": 1,
    "id": "job-sysadmin2-atg",
    "name": "(Job Position) Systems Administrator II ATG Interview",
    "shortName": "Sys Admin II (Job)",
@@ -14839,6 +14865,47 @@ window.SEED = {
       "for": "9699a1ec",
       "explanation": "SSH is TCP 22, DNS is UDP and TCP 53, HTTPS is TCP 443, NTP is UDP 123 and syslog is UDP 514. Others worth knowing: Telnet 23 (avoid it), SMTP 25, HTTP 80, SNMP 161, RDP 3389 and BGP 179."
      }
+    },
+    {
+     "id": "ne-hierarchy",
+     "kind": "recall",
+     "area": "fundamentals",
+     "topic": "The three-tier hierarchical model",
+     "difficulty": "easy",
+     "text": "What are the three layers of Cisco's hierarchical network model, and why use it?",
+     "answer": "Cisco's three-tier hierarchical model splits a campus network into three layers: access, distribution and core. The access layer is where end devices such as PCs, phones, printers and wireless access points plug in. It is mostly switches rather than routers, and it handles port security, VLAN assignment and PoE (power over Ethernet). The distribution layer aggregates the access switches. Routing between VLANs, ACLs, policy and route summarization usually happen here, which is why you hear \"distribution routers\". The core layer is the high-speed backbone that connects the distribution blocks, the data center and the WAN edge. Its only job is to move traffic fast, so it has little policy, no heavy filtering and plenty of redundancy. Smaller networks often use a collapsed core, where the core and distribution are one layer. Many modern data centers use spine-leaf instead. Interviewers ask why use layers: it is easier to scale, easier to troubleshoot, and failures stay contained.",
+     "keyPoints": [
+      "Three layers: access, distribution and core",
+      "Access: where end devices plug in; port security, VLAN assignment and PoE",
+      "Distribution: aggregates access switches; routing between VLANs, ACLs and policy",
+      "Core: fast backbone with little policy and plenty of redundancy",
+      "Small networks collapse the core into distribution; many data centers use spine-leaf",
+      "Why layers: easier to scale, easier to troubleshoot, failures stay contained"
+     ],
+     "targetSeconds": [
+      45,
+      90
+     ],
+     "followUps": [
+      {
+       "text": "When would you collapse the core and distribution layers?",
+       "keyPoints": [
+        "In a small network, such as one building or a small campus",
+        "Fewer devices and lower cost: one layer does both jobs",
+        "Split them again if the network grows"
+       ]
+      }
+     ],
+     "nudge": "Go layer by layer, starting where devices connect, say what each one is for, then what building it in layers buys you as the network grows.",
+     "brief": {
+      "for": "d8977bd5",
+      "answer": "The model has three layers. Access is where end devices plug in. Distribution aggregates the access switches and handles routing between VLANs and policy. Core is the fast backbone that moves traffic with little policy. Layers make a network easier to scale and troubleshoot, and failures stay contained. Small networks often collapse the core into distribution.",
+      "keyPoints": [
+       "Access: where end devices plug in",
+       "Distribution: aggregation, routing between VLANs, policy",
+       "Core: fast backbone, little policy, redundancy"
+      ]
+     }
     }
    ]
   },
@@ -19391,6 +19458,461 @@ window.SEED = {
   {
    "format": "interview-set",
    "formatVersion": 1,
+   "trackId": "automation-devops",
+   "id": "ado-devops-cicd",
+   "title": "1. DevOps and CI/CD",
+   "description": "What DevOps is, what CI/CD means, continuous delivery compared with continuous deployment, and what to do when a pipeline fails.",
+   "questions": [
+    {
+     "id": "ado-devops",
+     "kind": "recall",
+     "area": "devops",
+     "topic": "DevOps",
+     "difficulty": "easy",
+     "text": "What is DevOps?",
+     "answer": "DevOps is a way of working in which the people who build software and the people who run it work as one team, with shared goals. Instead of handing work over from one group to the other, they use automation to build, test, release and monitor changes in small, frequent steps. The aim is to release faster and with fewer mistakes, and to fix problems quickly when they happen. Common practices are version control, automated testing, CI/CD pipelines, infrastructure as code and monitoring.",
+     "keyPoints": [
+      "Developers and operations work as one team with shared goals",
+      "Automation builds, tests and releases the changes",
+      "Small, frequent releases instead of rare big ones",
+      "Monitoring brings problems back to the team quickly",
+      "Common practices: version control, CI/CD, infrastructure as code"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "Is DevOps a tool you can buy?",
+       "keyPoints": [
+        "No: it is a way of working that tools support",
+        "The team habits matter more than any one tool"
+       ]
+      }
+     ],
+     "nudge": "Say who works together, what gets automated between writing code and running it, and how often changes go out.",
+     "brief": {
+      "for": "9cae8fb7",
+      "answer": "DevOps means the people who build software and the people who run it work as one team and automate the steps in between: build, test, release and monitor. Changes go out in small, frequent steps, so releases are faster, mistakes are fewer and problems are fixed sooner."
+     }
+    },
+    {
+     "id": "ado-cicd",
+     "kind": "recall",
+     "area": "devops",
+     "topic": "CI/CD",
+     "difficulty": "easy",
+     "text": "What is CI/CD?",
+     "answer": "CI stands for continuous integration. Developers merge their changes into the shared code often, and every merge automatically builds the code and runs tests, so a broken change is found within minutes. CD stands for continuous delivery, and sometimes continuous deployment. After the tests pass, the change is packaged and moved automatically through the next environments, such as staging, until it is ready for production. Together they form a pipeline that replaces a slow manual release with a repeatable one.",
+     "keyPoints": [
+      "CI: merge often, then build and test automatically",
+      "A broken change is found within minutes",
+      "CD: package the change and move it toward production automatically",
+      "One pipeline makes releases repeatable and less risky"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "Name some CI/CD tools.",
+       "keyPoints": [
+        "Jenkins, GitLab CI and GitHub Actions",
+        "Cloud services too, such as AWS CodePipeline and Azure Pipelines"
+       ]
+      }
+     ],
+     "nudge": "Explain the two letters separately: what happens to each change when it is merged, and what happens to it once the tests pass.",
+     "brief": {
+      "for": "7986cb8a",
+      "answer": "CI means developers merge code often, and every merge is built and tested automatically, so problems show up within minutes. CD means the tested change is packaged and moved automatically toward production. Together they make a repeatable pipeline instead of a slow manual release."
+     }
+    },
+    {
+     "id": "ado-delivery-deployment",
+     "kind": "mc",
+     "area": "devops",
+     "topic": "Continuous delivery or continuous deployment",
+     "difficulty": "medium",
+     "text": "What is the difference between continuous delivery and continuous deployment?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Continuous delivery only builds the code, and continuous deployment only runs the tests"
+      },
+      {
+       "id": "B",
+       "text": "With continuous deployment a person approves the last step to production; with continuous delivery every change goes to production automatically"
+      },
+      {
+       "id": "C",
+       "text": "They are the same practice, and the two names mean exactly the same thing"
+      },
+      {
+       "id": "D",
+       "text": "With continuous delivery a person approves the last step to production; with continuous deployment every change that passes the tests goes to production automatically"
+      }
+     ],
+     "correct": [
+      "D"
+     ],
+     "explanation": "In both, the pipeline builds, tests and prepares every change automatically. The difference is the last step. With continuous delivery a person decides when to release to production, usually with an approval. With continuous deployment there is no approval, so every change that passes the tests goes live by itself. A team chooses between them by how much risk it accepts and how much it trusts its automated tests.",
+     "optionNotes": {
+      "A": "Both of them build and test; the difference is only the last step.",
+      "B": "This reverses the two terms.",
+      "C": "The two names are often mixed up, but the usual meaning differs by that manual approval.",
+      "D": "Correct: delivery keeps a manual approval before production, and deployment removes it."
+     },
+     "brief": {
+      "for": "bd972b32",
+      "explanation": "In both, the pipeline builds and tests automatically. With continuous delivery a person approves the last step to production. With continuous deployment there is no approval, so every change that passes the tests goes live by itself."
+     }
+    },
+    {
+     "id": "ado-pipeline-fails",
+     "kind": "walkthrough",
+     "area": "devops",
+     "topic": "A failed pipeline",
+     "difficulty": "medium",
+     "text": "A CI/CD pipeline run has failed. How do you find out why?",
+     "steps": [
+      "Open the run, find the stage that failed, and read its log from the top for the first error, not only the last line.",
+      "Decide what kind of failure it is: the code, a test, a setting or a stored password or key, or the build machine and the network.",
+      "Check what changed since the last green run: the commit, a dependency, a tool version or a setting.",
+      "Run it again once; a failure that comes and goes points to an unstable test or a busy build machine.",
+      "If the log is not enough, reproduce the failure on your own machine or in a test environment.",
+      "Fix the cause, run the pipeline again, and make sure it is green before you move on."
+     ],
+     "answer": "Find the first error in the failed stage, decide whether the code, a setting or the build machine caused it, check what changed, fix it and run again.",
+     "nudge": "Start with where to look first in the run, sort the possible causes into a few kinds, then say how you test your idea.",
+     "brief": {
+      "for": "4da321b8",
+      "steps": [
+       "Open the failed stage and read its log for the first error.",
+       "Decide whether the cause is the code, a test, a setting or the build machine.",
+       "Check what changed since the last green run.",
+       "Run it again once, and reproduce it on your own machine if the log is not enough.",
+       "Fix the cause and run the pipeline until it is green."
+      ],
+      "answer": "Find the first error, decide where it comes from, check what changed, fix it and run again."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "automation-devops",
+   "id": "ado-iac",
+   "title": "2. Infrastructure as code and automation",
+   "description": "Why describe infrastructure in code, the basic Terraform steps, what idempotent means, and how Terraform and Ansible differ.",
+   "questions": [
+    {
+     "id": "ado-iac",
+     "kind": "recall",
+     "area": "iac",
+     "topic": "Infrastructure as code",
+     "difficulty": "easy",
+     "text": "What is infrastructure as code, and why use it?",
+     "answer": "Infrastructure as code means describing servers, networks and other infrastructure in text files and letting a tool create them, instead of clicking through a console by hand. The files are kept in version control like application code, so every change is reviewed, recorded and can be undone. Because the same files always give the same result, environments such as test and production match, and a lost environment can be rebuilt quickly. It also removes slow, error-prone manual work.",
+     "keyPoints": [
+      "Infrastructure is described in text files and built by a tool",
+      "The files live in version control, so changes are reviewed and tracked",
+      "The same files give the same result every time",
+      "Environments match and can be rebuilt quickly",
+      "Less slow, error-prone manual work"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "What problem does it solve compared with building things by hand in a console?",
+       "keyPoints": [
+        "Hand-built servers slowly differ, and nobody remembers how they were made",
+        "Code gives a repeatable, reviewable record of every change"
+       ]
+      }
+     ],
+     "nudge": "Say what replaces the clicking, where the files are kept, and what you gain when the same files are used again.",
+     "brief": {
+      "for": "ac985c9c",
+      "answer": "Infrastructure as code means describing servers and networks in text files that a tool builds, instead of clicking in a console. The files sit in version control, so changes are reviewed and tracked, and the same files give the same result every time, so environments match and can be rebuilt quickly."
+     }
+    },
+    {
+     "id": "ado-terraform-flow",
+     "kind": "recall",
+     "area": "iac",
+     "topic": "The Terraform workflow",
+     "difficulty": "easy",
+     "text": "What are the basic steps of working with Terraform?",
+     "answer": "I write the infrastructure in configuration files, then run terraform init, which downloads the providers, the plugins that talk to a cloud or another service. Terraform plan compares the files with the real world and the state file, and shows what it would create, change or destroy. Terraform apply makes those changes, and terraform destroy removes everything it manages. The state file is how Terraform remembers what it built, so it is kept in a shared, protected place and never edited by hand.",
+     "keyPoints": [
+      "Write the configuration files",
+      "init downloads the providers",
+      "plan shows what would change",
+      "apply makes the changes; destroy removes them",
+      "The state file records what exists: keep it shared and protected"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "What can go wrong if two people run apply at the same time?",
+       "keyPoints": [
+        "They can damage the state or overwrite each other",
+        "Remote state with locking lets only one run at a time"
+       ]
+      }
+     ],
+     "nudge": "Walk through the commands in the order you run them, and say what each one reads or changes and where it keeps its memory.",
+     "brief": {
+      "for": "9c946f76",
+      "answer": "I write the configuration, run init to download the providers, then plan to see what would be created, changed or destroyed. Apply makes the changes, and destroy removes what Terraform manages. The state file records what exists, so I keep it in a shared, protected place and never edit it by hand."
+     }
+    },
+    {
+     "id": "ado-idempotent",
+     "kind": "mc",
+     "area": "iac",
+     "topic": "Idempotent tasks",
+     "difficulty": "medium",
+     "text": "In automation, what does it mean that a task is idempotent?",
+     "options": [
+      {
+       "id": "A",
+       "text": "Running it again gives the same result and changes nothing if the system is already correct"
+      },
+      {
+       "id": "B",
+       "text": "It runs faster each time it is repeated"
+      },
+      {
+       "id": "C",
+       "text": "It can only be run once, and a second run fails"
+      },
+      {
+       "id": "D",
+       "text": "It always restarts the server when it finishes"
+      }
+     ],
+     "correct": [
+      "A"
+     ],
+     "explanation": "An idempotent task describes an end state, not an action. If the system already matches, running the task again changes nothing, and if it does not match, the task fixes only the difference. This makes automation safe to repeat after a failure or on a schedule. Terraform and most Ansible modules work this way, while a plain script that adds a line to a file on every run does not.",
+     "optionNotes": {
+      "A": "Correct: the end state is the same, and nothing changes if the system is already correct.",
+      "B": "Speed is not what the word describes.",
+      "C": "It is the opposite: an idempotent task is safe to run again.",
+      "D": "Restarting is unrelated; a good task restarts a service only when it changed something."
+     },
+     "brief": {
+      "for": "0c9343f0",
+      "explanation": "An idempotent task describes an end state. If the system already matches, running it again changes nothing, and if not, it fixes only the difference. That makes automation safe to repeat after a failure or on a schedule."
+     }
+    },
+    {
+     "id": "ado-provision-config",
+     "kind": "mc",
+     "area": "iac",
+     "topic": "Creating infrastructure compared with configuring it",
+     "difficulty": "medium",
+     "text": "Which description of Terraform and Ansible is the most accurate?",
+     "options": [
+      {
+       "id": "A",
+       "text": "They are the same tool with two names"
+      },
+      {
+       "id": "B",
+       "text": "Terraform is mainly used to create infrastructure such as networks and servers, and Ansible is mainly used to configure what runs on it"
+      },
+      {
+       "id": "C",
+       "text": "Terraform only configures software on servers, and Ansible only creates cloud networks"
+      },
+      {
+       "id": "D",
+       "text": "Both tools only monitor servers and send alerts"
+      }
+     ],
+     "correct": [
+      "B"
+     ],
+     "explanation": "Terraform is mainly a provisioning tool: it creates and changes infrastructure such as networks, servers and cloud services. Ansible is mainly a configuration tool: it installs software, changes settings and runs tasks on machines that already exist. The two overlap a little, and teams often run Terraform first and then Ansible on what it created.",
+     "optionNotes": {
+      "A": "They are two different tools with different strengths.",
+      "B": "Correct: Terraform builds the infrastructure, and Ansible configures what runs on it.",
+      "C": "This reverses the usual roles of the two tools.",
+      "D": "Neither of them is a monitoring tool."
+     },
+     "brief": {
+      "for": "066d63dc",
+      "explanation": "Terraform mainly creates infrastructure such as networks, servers and cloud services. Ansible mainly configures what runs on it: software, settings and tasks. They overlap a little, and teams often run Terraform first and then Ansible."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
+   "trackId": "automation-devops",
+   "id": "ado-containers-apis",
+   "title": "3. Containers, Kubernetes and APIs",
+   "description": "From a Dockerfile to a running container, what a registry is for, what Kubernetes does, and what an API and REST are.",
+   "questions": [
+    {
+     "id": "ado-dockerfile",
+     "kind": "recall",
+     "area": "containers",
+     "topic": "From a Dockerfile to a container",
+     "difficulty": "easy",
+     "text": "How do you go from an application to a running container with Docker?",
+     "answer": "I write a Dockerfile, a text file that lists the steps to package the application: start from a base image, copy in the code, install what it needs and set the command to run. The docker build command turns the Dockerfile into an image, a read-only template. The docker run command starts a container, a running copy of that image. To share the image, I push it to a registry, and other servers pull it from there and run it the same way.",
+     "keyPoints": [
+      "A Dockerfile lists the steps to package the application",
+      "docker build makes an image, a read-only template",
+      "docker run starts a container from the image",
+      "A registry stores images so other servers can pull them"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "What happens to the data inside a container when it is removed?",
+       "keyPoints": [
+        "Data inside the container is lost with it",
+        "Use a volume or outside storage for data that must stay"
+       ]
+      }
+     ],
+     "nudge": "Follow the path from a text file to a running copy, name each thing it makes, and say how another server gets it.",
+     "brief": {
+      "for": "71d8fec7",
+      "answer": "I write a Dockerfile with the steps to package the application, run docker build to make an image, a read-only template, and docker run to start a container from it. I push the image to a registry so other servers can pull it and run it the same way."
+     }
+    },
+    {
+     "id": "ado-registry",
+     "kind": "mc",
+     "area": "containers",
+     "topic": "A container registry",
+     "difficulty": "easy",
+     "text": "What is a container registry used for?",
+     "options": [
+      {
+       "id": "A",
+       "text": "It watches containers and sends alerts when one fails"
+      },
+      {
+       "id": "B",
+       "text": "It encrypts the data inside a running container"
+      },
+      {
+       "id": "C",
+       "text": "It stores and shares container images so that servers can pull them"
+      },
+      {
+       "id": "D",
+       "text": "It starts and stops containers on a server"
+      }
+     ],
+     "correct": [
+      "C"
+     ],
+     "explanation": "A registry is a storage and distribution service for container images. After a build, the pipeline pushes the image to the registry with a version tag, and servers or Kubernetes pull that exact image to run it. Docker Hub is a public example, and cloud providers offer private ones such as Amazon ECR and Azure Container Registry.",
+     "optionNotes": {
+      "A": "Monitoring tools do that, not a registry.",
+      "B": "A registry holds images; it does not encrypt running containers.",
+      "C": "Correct: a registry stores images and serves them to the machines that run them.",
+      "D": "Starting and stopping is done by the container runtime or an orchestrator, not by a registry."
+     },
+     "brief": {
+      "for": "2a65842a",
+      "explanation": "A registry stores and shares container images. After a build, the pipeline pushes the image with a version tag, and servers pull that exact image to run it. Docker Hub is a public one, and cloud providers offer private ones."
+     }
+    },
+    {
+     "id": "ado-kubernetes",
+     "kind": "recall",
+     "area": "containers",
+     "topic": "Kubernetes",
+     "difficulty": "easy",
+     "text": "What is Kubernetes, and what does it do?",
+     "answer": "Kubernetes is a system that runs and manages containers across many servers. I tell it the state I want, for example three copies of an application, and it keeps the cluster matching that: it starts containers, restarts any that fail, spreads them over the servers and scales the number up or down. The smallest unit is a pod, which holds one or more containers. A deployment manages a set of identical pods, and a service gives them one stable address. A control plane makes the decisions, and worker nodes run the pods.",
+     "keyPoints": [
+      "Runs and manages containers across many servers",
+      "You state the wanted setup and it keeps the cluster matching it",
+      "A pod is the smallest unit and holds one or more containers",
+      "A deployment manages identical pods; a service gives them a stable address",
+      "The control plane decides; worker nodes run the pods"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "What happens when a pod crashes?",
+       "keyPoints": [
+        "The deployment sees that fewer pods run than wanted",
+        "It starts a new pod to replace the crashed one"
+       ]
+      }
+     ],
+     "nudge": "Say what job it does, what you give it instead of commands, then name the building blocks from smallest to largest.",
+     "brief": {
+      "for": "30f322c7",
+      "answer": "Kubernetes runs and manages containers across many servers. I state the setup I want, such as three copies of an application, and it keeps the cluster matching it: it restarts failed containers and scales up or down. Containers run in pods, a deployment manages the pods, and a service gives them a stable address."
+     }
+    },
+    {
+     "id": "ado-api",
+     "kind": "recall",
+     "area": "apis",
+     "topic": "APIs and REST",
+     "difficulty": "easy",
+     "text": "What is an API, and what does REST mean?",
+     "answer": "An API, or application programming interface, is a defined way for one program to talk to another, so a program can ask for data or an action without knowing how the other side works. A REST API works over HTTP. Each thing, such as a user, has a URL, and the request method says what to do: GET reads, POST creates, PUT or PATCH changes and DELETE removes. Data usually comes back as JSON, and a status code tells the result, for example 200 for success, 404 for not found and 500 for a server error. Most calls need an API key or token to show who is asking.",
+     "keyPoints": [
+      "An API is a defined way for one program to use another",
+      "REST uses HTTP, with a URL for each thing",
+      "GET reads, POST creates, PUT or PATCH changes, DELETE removes",
+      "Data comes back as JSON, with a status code such as 200, 404 or 500",
+      "A key or token shows who is asking"
+     ],
+     "targetSeconds": [
+      20,
+      45
+     ],
+     "followUps": [
+      {
+       "text": "How can you try an API call without writing a program?",
+       "keyPoints": [
+        "Use a tool such as curl or Postman",
+        "Check the status code and the JSON that comes back"
+       ]
+      }
+     ],
+     "nudge": "Say what one program asks of another, how a request is written, what comes back and how the answer is judged.",
+     "brief": {
+      "for": "d54a0e3e",
+      "answer": "An API is a defined way for one program to use another. A REST API works over HTTP: each thing has a URL, and the method says what to do: GET to read, POST to create, PUT or PATCH to change and DELETE to remove. Data comes back as JSON with a status code, and a key or token shows who is asking."
+     }
+    }
+   ]
+  },
+  {
+   "format": "interview-set",
+   "formatVersion": 1,
    "trackId": "job-sysadmin2-atg",
    "id": "jsa-itsm",
    "title": "1. IT service management (ITIL)",
@@ -21588,7 +22110,8 @@ window.SEED = {
    "System Admin",
    "Networking",
    "Linux",
-   "PowerShell"
+   "PowerShell",
+   "Automation and DevOps"
   ],
   "items": [
    {
@@ -21608,6 +22131,42 @@ window.SEED = {
     "group": "Networking",
     "since": 24,
     "title": "I Bet Nobody Has Ever Explained the Networking Topics Like This Before"
+   },
+   {
+    "id": "s_Ntt6eTn94",
+    "group": "Networking",
+    "since": 28,
+    "title": "Subnet Mask - Explained"
+   },
+   {
+    "id": "jC6MJTh9fRE",
+    "group": "Networking",
+    "since": 30,
+    "title": "VLAN Explained"
+   },
+   {
+    "id": "6_giEv20En0",
+    "group": "Networking",
+    "since": 30,
+    "title": "Subnets vs VLANs"
+   },
+   {
+    "id": "MNZa-S4E-To",
+    "group": "Networking",
+    "since": 30,
+    "title": "VLANs, Tagging, Trunking, VxLAN, & Native VLAN"
+   },
+   {
+    "id": "CGmTvukObOw",
+    "group": "Networking",
+    "since": 30,
+    "title": "Routing Tables   CCNA - Explained"
+   },
+   {
+    "id": "6MW5P6Ci7lw",
+    "group": "Networking",
+    "since": 30,
+    "title": "Spanning Tree Protocol   CCNA - Explained"
    },
    {
     "id": "QxsqVuwWrZs",
@@ -21634,6 +22193,18 @@ window.SEED = {
     "title": "Microsoft 365 for Beginners   The Complete Admin Guide (2026)"
    },
    {
+    "id": "p_sQGb9CWqg",
+    "group": "System Admin",
+    "since": 31,
+    "title": "What are Group Policies [in 2 minutes]"
+   },
+   {
+    "id": "rEhTzP-ScBo",
+    "group": "System Admin",
+    "since": 31,
+    "title": "Learn Microsoft Group Policy the Easy Way!"
+   },
+   {
     "id": "w_G1Rufop-s",
     "group": "Azure",
     "since": 21,
@@ -21644,6 +22215,12 @@ window.SEED = {
     "group": "Azure",
     "since": 21,
     "title": "90% Of Azure EXPLAINED In 20 Minutes   COMPLETE Crash Course For Beginners"
+   },
+   {
+    "id": "0qZzcK1mHwA",
+    "group": "Azure",
+    "since": 30,
+    "title": "Microsoft Entra ID Beginner's Tutorial (Azure Active Directory)"
    },
    {
     "id": "01yVc3xJ7Jk",
@@ -21662,6 +22239,12 @@ window.SEED = {
     "group": "AWS",
     "since": 25,
     "title": "AWS Explained The Most Important AWS Services To Know"
+   },
+   {
+    "id": "9Pk2J_5qnlk",
+    "group": "AWS",
+    "since": 30,
+    "title": "Learn AWS IAM in less than 10 minutes"
    },
    {
     "id": "qvjRcZcW8CY",
@@ -21700,6 +22283,12 @@ window.SEED = {
     "title": "Every Core LINUX Concepts Explained in 5 Minutes"
    },
    {
+    "id": "fwP2JW_VnZI",
+    "group": "Linux",
+    "since": 28,
+    "title": "Linux Commands in 30 Mins (Real-World Example)"
+   },
+   {
     "id": "IHrGresKu2w",
     "group": "PowerShell",
     "since": 23,
@@ -21716,6 +22305,108 @@ window.SEED = {
     "group": "PowerShell",
     "since": 23,
     "title": "Learn PowerShell Episode 1, The Basics"
+   },
+   {
+    "id": "GwYx0-7o_vg",
+    "group": "Automation and DevOps",
+    "since": 28,
+    "title": "I Wish Someone Explained DevOps to Me Like This"
+   },
+   {
+    "id": "EY1hsh-HCjo",
+    "group": "Automation and DevOps",
+    "since": 28,
+    "title": "Every DevOps Tools Explained in 8 Minutes!"
+   },
+   {
+    "id": "ddDJxFnv-qs",
+    "group": "Automation and DevOps",
+    "since": 28,
+    "title": "CI CD Explained in 5 Minutes"
+   },
+   {
+    "id": "Xv9dnKHO8tg",
+    "group": "Automation and DevOps",
+    "since": 28,
+    "title": "Kubernetes Simply Explained"
+   },
+   {
+    "id": "POPP2WTJ8es",
+    "group": "Automation and DevOps",
+    "since": 28,
+    "title": "What is Infrastructure as Code Difference of Infrastructure as Code Tools"
+   },
+   {
+    "id": "l5k1ai_GBDE",
+    "group": "Automation and DevOps",
+    "since": 28,
+    "title": "Terraform explained in 15 mins   Terraform Tutorial for Beginners"
+   },
+   {
+    "id": "1id6ERvfozo",
+    "group": "Automation and DevOps",
+    "since": 28,
+    "title": "What is Ansible   Ansible Playbook explained   Ansible Tutorial for Beginners"
+   },
+   {
+    "id": "0spp_CRM3tQ",
+    "group": "Automation and DevOps",
+    "since": 28,
+    "title": "Give Me 8 Minutes and Docker Will Finally Make Sense"
+   },
+   {
+    "id": "jvycAUm6Dao",
+    "group": "Automation and DevOps",
+    "since": 28,
+    "title": "What Is an API and How Does It Work (2027)   API Explained   API for Beginners"
+   }
+  ]
+ },
+ "images": {
+  "items": [
+   {
+    "id": "linux-commands",
+    "track": "linux-essentials",
+    "caption": "Linux command cheat sheet: 16 groups of everyday commands",
+    "file": "linux-commands.jpg",
+    "w": 800,
+    "h": 1200,
+    "thumb": "linux-commands-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "powershell-commands",
+    "track": "powershell-essentials",
+    "caption": "PowerShell cheat sheet: essential commands in seven groups",
+    "file": "powershell-commands.jpg",
+    "w": 864,
+    "h": 1755,
+    "thumb": "powershell-commands-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "ci-cd-pipeline",
+    "track": "automation-devops",
+    "caption": "Continuous integration and continuous delivery, from developer to production",
+    "file": "ci-cd-pipeline.png",
+    "w": 1626,
+    "h": 718,
+    "thumb": "ci-cd-pipeline-t.jpg",
+    "tw": 400,
+    "th": 177
+   },
+   {
+    "id": "iac-tools-compared",
+    "track": "automation-devops",
+    "caption": "Infrastructure as code tools compared by what they cover: Terraform, Ansible, Puppet and Chef",
+    "file": "iac-tools-compared.png",
+    "w": 1687,
+    "h": 929,
+    "thumb": "iac-tools-compared-t.jpg",
+    "tw": 400,
+    "th": 220
    }
   ]
  }

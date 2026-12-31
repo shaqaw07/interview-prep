@@ -294,3 +294,12 @@ a.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #vidPlaylistLink,#vidYT{display:inline-flex;align-items:center}
 #vidStopped{min-height:40px;font-size:16px}
 #vidNote,#vidLink,#vidTitle,#vidNewGroup{font-size:16px}
+/* 1.12.0: the Images section of a track page and the picture viewer (a picture opens at the full width of the screen and scrolls inside the sheet; the page allows pinch zoom) */
+.imgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 16px}
+.imgTile{display:block;width:100%;text-align:left;padding:0;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;overflow:hidden;font:inherit}
+.imgTile img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#e9edf2}
+.imgTile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.imgCap{display:block;padding:8px 10px;font-size:13px;line-height:1.35}
+.imgView img{display:block;width:100%;height:auto}
+.imgviewer .modal{padding-bottom:0}
+.imgviewer .modal .row.end{position:sticky;bottom:0;background:var(--panel);padding:10px 0 calc(14px + env(safe-area-inset-bottom));margin-top:10px}

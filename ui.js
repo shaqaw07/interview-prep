@@ -8,7 +8,7 @@
   let db = C.createEmptyDb();
   const QL = window.QuickLogic;
   const ML = window.MobileLogic;
-  const APP_BUILD = '1.11.0';
+  const APP_BUILD = '1.12.2';
   const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
   let view = { name: 'home' };
   let attempt = null; // the attempt being taken (also lives in db.attempts)
@@ -136,6 +136,16 @@
 
   const confirmBox = (title, text, yes, kind) =>
     modal(title, h('p', null, text), [{ label: 'Cancel', value: false }, { label: yes, value: true, kind: kind || 'primary' }]);
+
+  // 1.12.0: the picture viewer. The picture opens at the full width of the window and scrolls inside the box when it is taller (a tall cheat sheet is not shrunk to fit,
+  // which would make its text unreadable); Close or Esc closes it. The phone page also lets you pinch-zoom.
+  function openImage(it) {
+    const body = h('div', { class: 'imgView', id: 'imageView' }, h('img', { src: 'images/' + it.file, alt: it.caption, width: it.w, height: it.h }));
+    const done = modal(it.caption, body, [{ label: 'Close', value: true, kind: 'primary' }]);
+    const back = $('modalRoot').lastElementChild;
+    if (back) back.classList.add('imgviewer');
+    return done;
+  }
 
   // Small settings kept outside the main data (last backup time, the import banner switch). IndexedDB when available, else localStorage.
   const META_LS = 'interviewprep.mobile.meta';
@@ -496,6 +506,17 @@
             h('button', { class: 'primary', onclick: () => start(p, s, 'study') }, 'Study'),
             h('button', { class: 'danger', onclick: async () => { if (await confirmBox('Delete set?', 'Delete "' + s.title + '"? Past results stay.', 'Delete', 'danger')) { C.deleteSet(db, p.id, s.id); save(); render(); } } }, 'Delete')))));
     });
+
+    // 1.12.0: the pictures built into the app for this track (static starter content, see Core.imagesFor). Shown only when the track has some.
+    const pics = C.imagesFor(window.SEED && window.SEED.images, p.id);
+    if (pics.length) {
+      root.appendChild(h('h2', { id: 'imagesHeading' }, 'Images'));
+      const grid = h('div', { class: 'imgGrid', id: 'imageGrid' });
+      pics.forEach((it) => grid.appendChild(h('button', { class: 'imgTile', 'data-image': it.id, 'aria-label': 'Open image: ' + it.caption, onclick: () => openImage(it) },
+        h('img', { src: 'images/' + it.thumb, alt: '', width: it.tw, height: it.th, loading: 'lazy' }),
+        h('span', { class: 'imgCap' }, it.caption))));
+      root.appendChild(grid);
+    }
 
     root.appendChild(h('h2', null, 'Past attempts'));
     const past = C.attemptsForTrack(db, p.id).filter((a) => a.status === 'finished');
@@ -3823,7 +3844,7 @@
         h('button', { class: 'primary', id: 'saveBackupBtn', onclick: () => { download('interview-prep-backup-' + stamp() + '.json', JSON.stringify(C.makeBackup(db, Date.now()), null, 1), 'application/json', () => { setMeta({ lastBackupAt: Date.now() }); const l = $('lastBackupLine'); if (l) l.textContent = 'Last backup: ' + dateText(Date.now()) + '.'; renderKeepModal(); }); } }, 'Save backup file'),
         h('button', { onclick: () => { document.querySelectorAll('.modal-back').forEach((m) => m.remove()); openImport(); } }, 'Restore from file...')),
       h('p', { class: 'small', id: 'lastBackupLine' }, getMeta().lastBackupAt ? 'Last backup: ' + dateText(getMeta().lastBackupAt) + '.' : 'No backup saved yet.'),
-      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.11 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
+      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.12 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
       Nat.available() ? h('p', { class: 'small muted', id: 'voiceCredit' }, 'Natural voices (Voice practice): spoken once, before this app was built, with the Kokoro 82M model (Apache 2.0 licence). Nothing is made or sent from this device.') : null,
       syncBox(),
       textSizeBox(),

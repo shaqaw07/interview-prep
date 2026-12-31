@@ -14,10 +14,10 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.11.0';
+  const APP_VERSION = '1.12.2';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
-  const SEED_LEVEL = 27; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
+  const SEED_LEVEL = 31; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
   // Cards added to a starter set after the first release. Existing libraries get each one once, when their seedLevel is below `since`.
   const SEED_ADDED_CARDS = [
     { since: 2, trackId: 'general', setId: 'general-interview', id: 'gen-why-hire' },
@@ -40,7 +40,9 @@
     { since: 26, trackId: 'job-sysadmin2-atg', setId: 'jsa-monitoring', id: 'jsa-baseline', after: 'jsa-cloudwatch-default' },
     { since: 26, trackId: 'job-sysadmin2-atg', setId: 'jsa-awsops', id: 'jsa-cw-ct', after: 'jsa-aws-unreachable' },
     { since: 26, trackId: 'job-sysadmin2-atg', setId: 'jsa-release', id: 'jsa-rollback', after: 'jsa-service-validation' },
-    { since: 26, trackId: 'job-sysadmin2-atg', setId: 'jsa-secureops', id: 'jsa-poam', after: 'jsa-rmf-ato' }
+    { since: 26, trackId: 'job-sysadmin2-atg', setId: 'jsa-secureops', id: 'jsa-poam', after: 'jsa-rmf-ato' },
+    // 1.11.1: one more card in Network Interview Essentials (set 1: the three-tier hierarchical model)
+    { since: 28, trackId: 'network-essentials', setId: 'ne-fundamentals', id: 'ne-hierarchy', after: 'ne-ports-mc' }
   ];
   // Links added to cards that already exist in an installed library (the seed otherwise only adds cards). A link is set once, only if the card has none.
   const SEED_CARD_LINKS = [
@@ -57,7 +59,7 @@
   const SEED_FOLLOWUP_FIXES = [
     { since: 18, trackId: 'azure-essentials', setId: 'az-networking', id: 'az-net-connect', from: 'A on-premises site reaches the hub but not a spoke. What do you check?', to: 'An on-premises site reaches the hub but not a spoke. What do you check?' }
   ];
-  // Whole tracks added to the starter content after the first release (1.3.6: Network Engineer, now "Network Engineer Full"; 1.3.11: System Administrator Interview Essentials; 1.3.12: Microsoft Azure Interview Essentials; 1.3.13: AWS Interview Essentials; 1.3.14: Network Interview Essentials; 1.8.0: Linux Interview Essentials and PowerShell Interview Essentials; 1.9.0: the first job-posting track, "(Job Position) Systems Administrator II ATG Interview"). Each is added once, only to a library whose seedLevel is below `since`
+  // Whole tracks added to the starter content after the first release (1.3.6: Network Engineer, now "Network Engineer Full"; 1.3.11: System Administrator Interview Essentials; 1.3.12: Microsoft Azure Interview Essentials; 1.3.13: AWS Interview Essentials; 1.3.14: Network Interview Essentials; 1.8.0: Linux Interview Essentials and PowerShell Interview Essentials; 1.9.0: the first job-posting track, "(Job Position) Systems Administrator II ATG Interview"; 1.12.0: Automation and DevOps). Each is added once, only to a library whose seedLevel is below `since`
   // and that has no track with that id, together with every starter set of that track. A track you delete later does not come back.
   const SEED_ADDED_TRACKS = [
     { since: 11, trackId: 'network-engineer' },
@@ -69,7 +71,8 @@
     { since: 23, trackId: 'powershell-essentials' },
     { since: 25, trackId: 'job-sysadmin2-atg' },
     { since: 26, trackId: 'compliance-essentials' },
-    { since: 27, trackId: 'job-it-systems-engineer' }
+    { since: 27, trackId: 'job-it-systems-engineer' },
+    { since: 29, trackId: 'automation-devops' }
   ];
   // 1.11.0: the full answer for the cards that 1.10.0 wrote short only (the six cards added to the job-position track, and the 24 Compliance cards). In 1.11.0 the card's own text is the
   // full answer and the 1.10.0 text is its short version (`brief`). A library that already has such a card gets the full answer once (see applySeedUpdates, level 27), but only where the
@@ -2767,6 +2770,49 @@
     return { total: ids.length, watched: ids.filter((id) => db.videos.state[id] && db.videos.state[id].watched).length };
   }
 
+  // The starter images (1.12.0; seed.images: { items: [{ id, track, caption, file, w, h, thumb, tw, th }] }): pictures built into the app, shown in an "Images" section on the page of the
+  // track named in `track`. They are static starter content, not part of the library file (nothing to migrate, back up or sync). Files are in the images folder next to the page.
+  const IMAGE_FILE_RE = /^[a-z0-9][a-z0-9-]*\.(png|jpg|webp)$/;
+  const IMAGE_MAX_PER_TRACK = 12;
+  const IMAGE_CAPTION_MIN = 3;
+  const IMAGE_CAPTION_MAX = 140;
+  const IMAGE_SIDE_MAX = 4000;
+  // One item is usable when every field below is right; the list check returns every problem in plain words (tests and the build tool use it).
+  function imageProblems(it, label) {
+    const errs = [];
+    if (!isObj(it)) return [label + ': must be an object.'];
+    if (!isId(it.id)) errs.push(label + ': "id" is required (letters, numbers, dots, dashes, underscores).');
+    if (!nonEmpty(it.track)) errs.push(label + ': "track" is required.');
+    if (typeof it.caption !== 'string' || it.caption.trim().length < IMAGE_CAPTION_MIN || it.caption.length > IMAGE_CAPTION_MAX) errs.push(label + ': "caption" must be ' + IMAGE_CAPTION_MIN + ' to ' + IMAGE_CAPTION_MAX + ' characters.');
+    else if (/[\r\n]/.test(it.caption)) errs.push(label + ': "caption" must be one line.');
+    if (typeof it.file !== 'string' || !IMAGE_FILE_RE.test(it.file)) errs.push(label + ': "file" must be a lower-case file name ending in .png, .jpg or .webp.');
+    if (typeof it.thumb !== 'string' || !IMAGE_FILE_RE.test(it.thumb)) errs.push(label + ': "thumb" must be a lower-case file name ending in .png, .jpg or .webp.');
+    ['w', 'h', 'tw', 'th'].forEach((k) => { if (!Number.isInteger(it[k]) || it[k] < 1 || it[k] > IMAGE_SIDE_MAX) errs.push(label + ': "' + k + '" must be a whole number from 1 to ' + IMAGE_SIDE_MAX + '.'); });
+    return errs;
+  }
+  function validateImages(list, trackIds) {
+    const errors = [];
+    const items = isObj(list) ? list.items : null;
+    if (!Array.isArray(items)) return { ok: false, errors: ['"items" must be a list of images.'] };
+    const seen = {};
+    const perTrack = {};
+    items.forEach((it, i) => {
+      const label = 'Image ' + (i + 1) + (isObj(it) && it.id ? ' (' + it.id + ')' : '');
+      imageProblems(it, label).forEach((m) => errors.push(m));
+      if (!isObj(it)) return;
+      if (isId(it.id)) { if (seen[it.id]) errors.push(label + ': duplicate id.'); seen[it.id] = true; }
+      if (Array.isArray(trackIds) && nonEmpty(it.track) && trackIds.indexOf(it.track) < 0) errors.push(label + ': the track "' + it.track + '" does not exist.');
+      if (nonEmpty(it.track)) perTrack[it.track] = (perTrack[it.track] || 0) + 1;
+    });
+    Object.keys(perTrack).forEach((t) => { if (perTrack[t] > IMAGE_MAX_PER_TRACK) errors.push('The track "' + t + '" has ' + perTrack[t] + ' images (at most ' + IMAGE_MAX_PER_TRACK + ').'); });
+    return { ok: errors.length === 0, errors };
+  }
+  // The images of one track, in list order. An item that fails its check is skipped, so one bad entry can never break the track page.
+  function imagesFor(seedImages, trackId) {
+    const items = isObj(seedImages) && Array.isArray(seedImages.items) ? seedImages.items : [];
+    return items.filter((it, i) => isObj(it) && it.track === trackId && imageProblems(it, 'Image ' + (i + 1)).length === 0).slice(0, IMAGE_MAX_PER_TRACK).map((it) => clone(it));
+  }
+
   // The starter videos (seed.videos: { playlist, groups, items: [{ id, title, group, since }] }). Added only when missing and not removed by the person.
   // A new library gets them all; an older library only the ones marked `since: N` with N above its seed level. Returns the titles added.
   function applySeedVideos(db, seedVideos, opts) {
@@ -4065,6 +4111,10 @@
     videosList,
     videoCounts,
     applySeedVideos,
+    validateImages,
+    imagesFor,
+    IMAGE_FILE_RE,
+    IMAGE_MAX_PER_TRACK,
     retireStarterItems,
     reorderStarterVideoGroups,
     homeTrackOrder,
