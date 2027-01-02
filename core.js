@@ -14,10 +14,10 @@
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Core = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
-  const APP_VERSION = '1.12.2';
+  const APP_VERSION = '1.13.1';
   const FORMAT_VERSION = 1; // file format of tracks, interview sets and backups
   const DB_VERSION = 1; // format of the saved library (data.json)
-  const SEED_LEVEL = 31; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
+  const SEED_LEVEL = 33; // bump when the starter content changes in a way that existing libraries need updated (see applySeedUpdates)
   // Cards added to a starter set after the first release. Existing libraries get each one once, when their seedLevel is below `since`.
   const SEED_ADDED_CARDS = [
     { since: 2, trackId: 'general', setId: 'general-interview', id: 'gen-why-hire' },
@@ -2812,6 +2812,21 @@
     const items = isObj(seedImages) && Array.isArray(seedImages.items) ? seedImages.items : [];
     return items.filter((it, i) => isObj(it) && it.track === trackId && imageProblems(it, 'Image ' + (i + 1)).length === 0).slice(0, IMAGE_MAX_PER_TRACK).map((it) => clone(it));
   }
+  // 1.13.0: the Images page. The pictures of every track that is in the library, grouped by track in the order of the Home page (General first, job positions last).
+  // A track the person removed is not listed (its pictures are not reachable from a track page either). Returns [{ trackId, name, items }], only tracks that have pictures.
+  function imagesByTrack(seedImages, db) {
+    const out = [];
+    if (!db || !isObj(db.tracks)) return out;
+    homeTrackOrder(db).forEach((id) => {
+      const items = imagesFor(seedImages, id);
+      if (items.length) out.push({ trackId: id, name: (db.tracks[id] && db.tracks[id].name) || id, items });
+    });
+    return out;
+  }
+  // The number the Home card shows: the pictures the page shows (a picture that is listed under two tracks counts twice, as it shows twice).
+  function imageCount(groups) {
+    return Array.isArray(groups) ? groups.reduce((n, g) => n + (g && Array.isArray(g.items) ? g.items.length : 0), 0) : 0;
+  }
 
   // The starter videos (seed.videos: { playlist, groups, items: [{ id, title, group, since }] }). Added only when missing and not removed by the person.
   // A new library gets them all; an older library only the ones marked `since: N` with N above its seed level. Returns the titles added.
@@ -4113,6 +4128,8 @@
     applySeedVideos,
     validateImages,
     imagesFor,
+    imagesByTrack,
+    imageCount,
     IMAGE_FILE_RE,
     IMAGE_MAX_PER_TRACK,
     retireStarterItems,

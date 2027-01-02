@@ -8,7 +8,7 @@
   let db = C.createEmptyDb();
   const QL = window.QuickLogic;
   const ML = window.MobileLogic;
-  const APP_BUILD = '1.12.2';
+  const APP_BUILD = '1.13.1';
   const KIND_LABEL = { mc: 'Multiple choice', recall: 'Say it', walkthrough: 'Walkthrough' };
   let view = { name: 'home' };
   let attempt = null; // the attempt being taken (also lives in db.attempts)
@@ -147,6 +147,11 @@
     return done;
   }
 
+  // 1.13.0: one picture tile (thumbnail and caption). The track page and the Images page use the same tile.
+  const imageTile = (it) => h('button', { class: 'imgTile', 'data-image': it.id, 'aria-label': 'Open image: ' + it.caption, onclick: () => openImage(it) },
+    h('img', { src: 'images/' + it.thumb, alt: '', width: it.tw, height: it.th, loading: 'lazy' }),
+    h('span', { class: 'imgCap' }, it.caption));
+
   // Small settings kept outside the main data (last backup time, the import banner switch). IndexedDB when available, else localStorage.
   const META_LS = 'interviewprep.mobile.meta';
   function getMeta() {
@@ -243,7 +248,7 @@
     if (navStack.length > 20) navStack.shift();
   }
   function viewExists(v) {
-    if (v.name === 'home' || v.name === 'stories' || v.name === 'answers' || v.name === 'live' || v.name === 'picks' || v.name === 'videos') return true;
+    if (v.name === 'home' || v.name === 'stories' || v.name === 'answers' || v.name === 'live' || v.name === 'picks' || v.name === 'videos' || v.name === 'images') return true;
     if (v.name === 'video') return !!db.videos.items[v.id];
     if (v.name === 'results') return !!(db.attempts[v.attemptId] && db.tracks[db.attempts[v.attemptId].trackId]);
     return !!db.tracks[v.trackId];
@@ -392,7 +397,7 @@
     let jobHeadShown = false;
     ids.forEach((id) => {
       const p = db.tracks[id];
-      if (!videosShown && !p.shared) { grid.appendChild(vidHomeCard()); videosShown = true; }
+      if (!videosShown && !p.shared) { grid.appendChild(vidHomeCard()); const imgCard = imagesHomeCard(); if (imgCard) grid.appendChild(imgCard); videosShown = true; }
       // 1.9.0: tracks made for one real job posting (job: true) come last, under their own heading.
       if (!jobHeadShown && p.job === true) { grid.appendChild(h('h2', { id: 'jobPositionsHeading', style: 'grid-column:1 / -1;margin:10px 0 0' }, 'Job positions')); jobHeadShown = true; }
       const sum = C.topicSummary(db, id);
@@ -403,7 +408,7 @@
         h('div', { class: 'small muted', style: 'margin-bottom:10px' }, C.setsForTrack(db, id).length + ' set(s), ' + sum.total + ' cards' + (sum.total ? ' (' + kindsText(sum.kinds) + ')' : '')),
         h('button', { class: 'primary', onclick: () => go({ name: 'track', trackId: id }) }, 'Open')));
     });
-    if (!videosShown) grid.appendChild(vidHomeCard());
+    if (!videosShown) { grid.appendChild(vidHomeCard()); const imgCard = imagesHomeCard(); if (imgCard) grid.appendChild(imgCard); }
     root.appendChild(grid);
     const nStories = Object.keys(db.stories).length;
     const picksList = C.themedQuestions(db);
@@ -512,9 +517,7 @@
     if (pics.length) {
       root.appendChild(h('h2', { id: 'imagesHeading' }, 'Images'));
       const grid = h('div', { class: 'imgGrid', id: 'imageGrid' });
-      pics.forEach((it) => grid.appendChild(h('button', { class: 'imgTile', 'data-image': it.id, 'aria-label': 'Open image: ' + it.caption, onclick: () => openImage(it) },
-        h('img', { src: 'images/' + it.thumb, alt: '', width: it.tw, height: it.th, loading: 'lazy' }),
-        h('span', { class: 'imgCap' }, it.caption))));
+      pics.forEach((it) => grid.appendChild(imageTile(it)));
       root.appendChild(grid);
     }
 
@@ -3114,6 +3117,33 @@
       h('div', { class: 'row' }, h('button', { id: 'vidAddSubmit', class: 'primary', onclick: add }, 'Add'), h('button', { id: 'vidAddCancel', onclick: () => { vidUi.adding = false; render(true); } }, 'Cancel')));
   }
 
+  // ---------- Images page (1.13.0) ----------
+  // The Home card and the page that lists every picture of the app, grouped by track (see Core.imagesByTrack). The pictures are starter content: not in the library, in backups or in the sync file.
+  const imagesHomeCard = () => {
+    const n = C.imageCount(C.imagesByTrack(window.SEED && window.SEED.images, db));
+    if (!n) return null;
+    return h('div', { class: 'card', id: 'imagesCard' },
+      h('h3', { style: 'margin-top:0' }, 'Images'),
+      h('div', { class: 'muted small' }, 'Cheat sheets and charts that come with the app, grouped by track. Tap one to open it at the full size.'),
+      h('div', { class: 'small', id: 'imagesCount', style: 'margin:8px 0 10px' }, n + ' ' + (n === 1 ? 'picture' : 'pictures')),
+      h('button', { class: 'primary', id: 'imagesBtn', onclick: () => go({ name: 'images' }) }, 'Open'));
+  };
+  VIEWS.images = function renderImages() {
+    $('crumb').textContent = '/ images';
+    const root = h('div', { id: 'imagesPage' });
+    root.appendChild(h('h1', null, 'Images'));
+    const groups = C.imagesByTrack(window.SEED && window.SEED.images, db);
+    if (!groups.length) { root.appendChild(h('p', { class: 'muted', id: 'imagesEmpty' }, 'There are no pictures to show.')); return root; }
+    root.appendChild(h('p', { class: 'muted' }, 'Pictures that come with the app, grouped by track. They work offline and are not part of your library or your backups. Tap one to open it at the full width of the screen.'));
+    groups.forEach((g) => {
+      root.appendChild(h('h2', { class: 'imgTrackHead', 'data-track': g.trackId }, g.name));
+      const grid = h('div', { class: 'imgGrid', 'data-track': g.trackId });
+      g.items.forEach((it) => grid.appendChild(imageTile(it)));
+      root.appendChild(grid);
+    });
+    return root;
+  };
+
   // ----- the Home card (1.7.1): the Overview videos entry sits among the track cards -----
   const vidHomeCard = () => {
     const c = C.videoCounts(db);
@@ -3844,7 +3874,7 @@
         h('button', { class: 'primary', id: 'saveBackupBtn', onclick: () => { download('interview-prep-backup-' + stamp() + '.json', JSON.stringify(C.makeBackup(db, Date.now()), null, 1), 'application/json', () => { setMeta({ lastBackupAt: Date.now() }); const l = $('lastBackupLine'); if (l) l.textContent = 'Last backup: ' + dateText(Date.now()) + '.'; renderKeepModal(); }); } }, 'Save backup file'),
         h('button', { onclick: () => { document.querySelectorAll('.modal-back').forEach((m) => m.remove()); openImport(); } }, 'Restore from file...')),
       h('p', { class: 'small', id: 'lastBackupLine' }, getMeta().lastBackupAt ? 'Last backup: ' + dateText(getMeta().lastBackupAt) + '.' : 'No backup saved yet.'),
-      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.12 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
+      h('p', { class: 'small muted', id: 'versionLine' }, 'Interview Prep v1.13 Mobile (build ' + APP_BUILD + ', app logic ' + C.APP_VERSION + ', data format ' + C.DB_VERSION + '). ' + (adapter.kind === 'phone' ? 'Saved on this phone, with automatic snapshots.' : 'Saved in browser storage.')),
       Nat.available() ? h('p', { class: 'small muted', id: 'voiceCredit' }, 'Natural voices (Voice practice): spoken once, before this app was built, with the Kokoro 82M model (Apache 2.0 licence). Nothing is made or sent from this device.') : null,
       syncBox(),
       textSizeBox(),

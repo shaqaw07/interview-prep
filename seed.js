@@ -22169,6 +22169,18 @@ window.SEED = {
     "title": "Spanning Tree Protocol   CCNA - Explained"
    },
    {
+    "id": "-YV9Y_YIDcI",
+    "group": "Networking",
+    "since": 32,
+    "title": "Basic Router & Switch IOS configuration commands - CCNA beginner"
+   },
+   {
+    "id": "4FYeIGM_1hc",
+    "group": "Networking",
+    "since": 32,
+    "title": "How to Set up a Cisco Switch in 15 MINUTES   CCNA Basics"
+   },
+   {
     "id": "QxsqVuwWrZs",
     "group": "System Admin",
     "since": 21,
@@ -22221,6 +22233,12 @@ window.SEED = {
     "group": "Azure",
     "since": 30,
     "title": "Microsoft Entra ID Beginner's Tutorial (Azure Active Directory)"
+   },
+   {
+    "id": "LbGNQVbb_VI",
+    "group": "Azure",
+    "since": 33,
+    "title": "Azure PowerShell Tutorial"
    },
    {
     "id": "01yVc3xJ7Jk",
@@ -22307,6 +22325,12 @@ window.SEED = {
     "title": "Learn PowerShell Episode 1, The Basics"
    },
    {
+    "id": "QuLxJRT3Mhg",
+    "group": "PowerShell",
+    "since": 33,
+    "title": "Copy, Move, Delete files with PowerShell"
+   },
+   {
     "id": "GwYx0-7o_vg",
     "group": "Automation and DevOps",
     "since": 28,
@@ -22369,8 +22393,8 @@ window.SEED = {
     "track": "linux-essentials",
     "caption": "Linux command cheat sheet: 16 groups of everyday commands",
     "file": "linux-commands.jpg",
-    "w": 800,
-    "h": 1200,
+    "w": 1600,
+    "h": 2400,
     "thumb": "linux-commands-t.jpg",
     "tw": 400,
     "th": 300
@@ -22407,6 +22431,248 @@ window.SEED = {
     "thumb": "iac-tools-compared-t.jpg",
     "tw": 400,
     "th": 220
+   },
+   {
+    "id": "cisco-ios-commands",
+    "track": "network-essentials",
+    "caption": "Cisco IOS command quick reference: eight groups of commands for setup and troubleshooting",
+    "file": "cisco-ios-commands.jpg",
+    "w": 1800,
+    "h": 1800,
+    "thumb": "cisco-ios-commands-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "cisco-ios-commands-engineer",
+    "track": "network-engineer",
+    "caption": "Cisco IOS quick reference for a router and a switch, from interface setup to an end-to-end test",
+    "file": "cisco-ios-commands.jpg",
+    "w": 1800,
+    "h": 1800,
+    "thumb": "cisco-ios-commands-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "active-directory-cheat-sheet",
+    "track": "sysadmin-essentials",
+    "caption": "Active Directory cheat sheet: the domain controller, organizational units, users and the tools that manage them",
+    "file": "active-directory-cheat-sheet.jpg",
+    "w": 1414,
+    "h": 2000,
+    "thumb": "active-directory-cheat-sheet-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "aws-system-design-map",
+    "track": "aws-essentials",
+    "caption": "AWS system design map: fifty AWS services grouped by the role they play in an architecture",
+    "file": "aws-system-design-map.jpg",
+    "w": 1414,
+    "h": 2000,
+    "thumb": "aws-system-design-map-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "cloud-comparison",
+    "track": "aws-essentials",
+    "caption": "Cloud comparison: the same services by name in AWS, Azure, Google Cloud and Oracle Cloud",
+    "file": "cloud-comparison.jpg",
+    "w": 1638,
+    "h": 2562,
+    "thumb": "cloud-comparison-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "cloud-comparison-engineer",
+    "track": "cloud-engineer",
+    "caption": "Cloud service names side by side for AWS, Azure, Google Cloud and Oracle: compute, containers, functions and storage",
+    "file": "cloud-comparison.jpg",
+    "w": 1638,
+    "h": 2562,
+    "thumb": "cloud-comparison-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "azure-cloud-services",
+    "track": "azure-essentials",
+    "caption": "Azure cloud services cheat sheet: the main Azure services grouped by area",
+    "file": "azure-cloud-services.jpg",
+    "w": 2485,
+    "h": 2700,
+    "thumb": "azure-cloud-services-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "azure-az104-notes-0",
+    "track": "azure-essentials",
+    "caption": "Azure administrator notes, part 0: the study roadmap from beginner to job ready",
+    "file": "azure-az104-notes-0.jpg",
+    "w": 1440,
+    "h": 1783,
+    "thumb": "azure-az104-notes-0-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "azure-az104-notes-1",
+    "track": "azure-essentials",
+    "caption": "Azure administrator notes, part 1: identities and governance",
+    "file": "azure-az104-notes-1.jpg",
+    "w": 1440,
+    "h": 1784,
+    "thumb": "azure-az104-notes-1-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "azure-az104-notes-2",
+    "track": "azure-essentials",
+    "caption": "Azure administrator notes, part 2: storage accounts, blobs and data protection",
+    "file": "azure-az104-notes-2.jpg",
+    "w": 1440,
+    "h": 1783,
+    "thumb": "azure-az104-notes-2-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "azure-az104-notes-3",
+    "track": "azure-essentials",
+    "caption": "Azure administrator notes, part 3: compute, virtual machines, scale sets and containers",
+    "file": "azure-az104-notes-3.jpg",
+    "w": 2160,
+    "h": 2674,
+    "thumb": "azure-az104-notes-3-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "azure-az104-notes-4",
+    "track": "azure-essentials",
+    "caption": "Azure administrator notes, part 4: virtual networking, network security groups and routing",
+    "file": "azure-az104-notes-4.jpg",
+    "w": 1440,
+    "h": 1783,
+    "thumb": "azure-az104-notes-4-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "azure-az104-notes-5",
+    "track": "azure-essentials",
+    "caption": "Azure administrator notes, part 5: monitor and maintain Azure resources",
+    "file": "azure-az104-notes-5.jpg",
+    "w": 1440,
+    "h": 1783,
+    "thumb": "azure-az104-notes-5-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "azure-az104-notes-6",
+    "track": "azure-essentials",
+    "caption": "Azure administrator notes, part 6: organize Azure resources with management groups and subscriptions",
+    "file": "azure-az104-notes-6.jpg",
+    "w": 2160,
+    "h": 2676,
+    "thumb": "azure-az104-notes-6-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "azure-az104-notes-7",
+    "track": "azure-essentials",
+    "caption": "Azure administrator notes, part 7: Microsoft Entra ID, users and groups",
+    "file": "azure-az104-notes-7.jpg",
+    "w": 1440,
+    "h": 1783,
+    "thumb": "azure-az104-notes-7-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "azure-az104-notes-8",
+    "track": "azure-essentials",
+    "caption": "Azure administrator notes, part 8: role-based access control",
+    "file": "azure-az104-notes-8.jpg",
+    "w": 1440,
+    "h": 1783,
+    "thumb": "azure-az104-notes-8-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "azure-az104-notes-9",
+    "track": "azure-essentials",
+    "caption": "Azure administrator notes, part 9: Azure Policy and governance",
+    "file": "azure-az104-notes-9.jpg",
+    "w": 1440,
+    "h": 1783,
+    "thumb": "azure-az104-notes-9-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "azure-az104-notes-10",
+    "track": "azure-essentials",
+    "caption": "Azure administrator notes, part 10: the exam areas from learning to certification",
+    "file": "azure-az104-notes-10.jpg",
+    "w": 1440,
+    "h": 1783,
+    "thumb": "azure-az104-notes-10-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "linux-permissions-terminal",
+    "track": "linux-essentials",
+    "caption": "Linux file permissions explained on an ls -l listing: owner, group, others and the chmod command",
+    "file": "linux-permissions-terminal.jpg",
+    "w": 1600,
+    "h": 1600,
+    "thumb": "linux-permissions-terminal-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "linux-permissions-octal",
+    "track": "linux-essentials",
+    "caption": "Linux file permissions table: binary, octal and rwx for the owner, the group and everyone else",
+    "file": "linux-permissions-octal.jpg",
+    "w": 1598,
+    "h": 1390,
+    "thumb": "linux-permissions-octal-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "subnetting-chart",
+    "track": "network-essentials",
+    "caption": "IPv4 subnet mask chart: prefix length, subnet mask, total addresses and usable hosts",
+    "file": "subnetting-chart.jpg",
+    "w": 1414,
+    "h": 2000,
+    "thumb": "subnetting-chart-t.jpg",
+    "tw": 400,
+    "th": 300
+   },
+   {
+    "id": "subnetting-chart-engineer",
+    "track": "network-engineer",
+    "caption": "Subnet mask chart for quick subnetting: prefix length, mask, total addresses and usable hosts",
+    "file": "subnetting-chart.jpg",
+    "w": 1414,
+    "h": 2000,
+    "thumb": "subnetting-chart-t.jpg",
+    "tw": 400,
+    "th": 300
    }
   ]
  }
